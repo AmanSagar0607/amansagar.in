@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   Award,
   AppWindow,
+  BriefcaseBusiness,
   BookOpen,
   CalendarCheck,
   ChevronRight,
@@ -62,6 +63,10 @@ const groups = [
       { label: "Achievements", href: "/admin/achievements", icon: Award },
       { label: "Media library", href: "/admin/media", icon: Image },
     ],
+  },
+  {
+    label: "Career",
+    items: [{ label: "Jobs", href: "/admin/jobs", icon: BriefcaseBusiness }],
   },
   {
     label: "System",
