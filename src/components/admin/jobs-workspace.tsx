@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { JobConversionCharts } from "@/components/admin/job-conversion-charts";
+import { FollowUpCalendar } from "@/components/admin/follow-up-calendar";
 import type { AdminJob, JobsResult } from "@/lib/admin/notion-jobs";
 
 const statuses = [
@@ -219,6 +220,8 @@ export function JobsWorkspace({ initial }: { initial: JobsResult }) {
           accent="text-amber-300"
         />
       </div>
+
+      <FollowUpCalendar jobs={result.jobs} onSelectJob={setSelected} />
 
       <JobConversionCharts jobs={result.jobs} />
 
