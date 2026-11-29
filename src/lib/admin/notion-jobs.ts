@@ -20,6 +20,7 @@ export type AdminJob = {
   id: string;
   notionUrl: string;
   company: string;
+  companyProfileUrl: string;
   position: string;
   location: string;
   workMode: string;
@@ -30,6 +31,7 @@ export type AdminJob = {
   lastUpdate: string;
   nextFollowUp: string;
   jobLink: string;
+  jobDescriptionUrl: string;
   source: string;
   notes: string;
 };
@@ -127,6 +129,16 @@ function mapPage(page: NotionPage): AdminJob {
         "Organization",
       ),
     ),
+    companyProfileUrl: text(
+      property(
+        properties,
+        "Company Profile URL",
+        "Company Profile",
+        "Company URL",
+        "Company Website",
+        "LinkedIn Company",
+      ),
+    ),
     position:
       text(property(properties, "Position", "Role", "Job Title", "Title")) ||
       text(title),
@@ -159,7 +171,17 @@ function mapPage(page: NotionPage): AdminJob {
         "Follow-up Date",
       ),
     ),
-    jobLink: text(property(properties, "Job Link", "URL", "Job URL", "Link")),
+    jobLink: text(
+      property(properties, "Job Link", "Job URL", "Application URL", "Link"),
+    ),
+    jobDescriptionUrl: text(
+      property(
+        properties,
+        "Job Description URL",
+        "Description URL",
+        "Job Description Link",
+      ),
+    ),
     source: text(property(properties, "Source", "Platform", "Added By")),
     notes: text(
       property(

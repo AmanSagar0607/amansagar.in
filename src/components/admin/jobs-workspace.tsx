@@ -361,10 +361,32 @@ export function JobsWorkspace({ initial }: { initial: JobsResult }) {
                       ))}
                   </SelectContent>
                 </Select>
+                {selected.companyProfileUrl && (
+                  <Button variant="outline" asChild>
+                    <a
+                      href={selected.companyProfileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Company profile <ExternalLink className="ml-2 size-4" />
+                    </a>
+                  </Button>
+                )}
                 {selected.jobLink && (
                   <Button variant="outline" asChild>
                     <a href={selected.jobLink} target="_blank" rel="noreferrer">
-                      Open posting <ExternalLink className="ml-2 size-4" />
+                      Job posting <ExternalLink className="ml-2 size-4" />
+                    </a>
+                  </Button>
+                )}
+                {selected.jobDescriptionUrl && (
+                  <Button variant="outline" asChild>
+                    <a
+                      href={selected.jobDescriptionUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Job description <ExternalLink className="ml-2 size-4" />
                     </a>
                   </Button>
                 )}
