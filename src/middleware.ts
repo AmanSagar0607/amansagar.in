@@ -6,27 +6,17 @@ const publicHosts = new Set(["amansagar.in", "www.amansagar.in"]);
 function configureCrawlerCollector() {
   const projectId = process.env.ZAPPA_PROJECT_ID?.trim();
   const crawlerKey = process.env.ZAPPA_CRAWLER_KEY;
-
-  if (!projectId || projectId.length > 36 || !crawlerKey || !/^ZappaCrawler_[A-Za-z0-9_-]{32,}$/.test(crawlerKey)) {
-    if (process.env.NODE_ENV === "production") {
-      console.warn("Zappa crawler telemetry is disabled; configure valid server-only ZAPPA_PROJECT_ID and ZAPPA_CRAWLER_KEY.");
-    }
-    return undefined;
-  }
+  const validProjectId = projectId && projectId.length <= 36 ? projectId : undefined;
+  const validCrawlerKey = crawlerKey && /^ZappaCrawler_[A-Za-z0-9_-]{32,}$/.test(crawlerKey)
+    ? crawlerKey
+    : undefined;
 
   return createNextCrawlerProxy({
-    projectId,
-    crawlerKey,
-    async fetchImpl(url, init) {
-      try {
-        const response = await fetch(url, { ...init, redirect: "error" });
-        if (response.status !== 202) {
-          console.warn(`Zappa crawler telemetry was not accepted (HTTP ${response.status}).`);
-        }
-        return response;
-      } catch {
-        console.warn("Zappa crawler telemetry forwarding failed.");
-      }
+    projectId: validProjectId,
+    crawlerKey: validCrawlerKey,
+    onDiagnostic(diagnostic) {
+      const status = diagnostic.statusCode === undefined ? "" : ` (HTTP ${diagnostic.statusCode})`;
+      console.warn(`Zappa crawler telemetry diagnostic: ${diagnostic.code}${status}.`);
     },
   });
 }
