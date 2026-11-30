@@ -1,28 +1,44 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
-import { buildCrawlerPayload, classifyCrawler, forwardCrawlerPayload } from "@/lib/zappa-crawler";
+import { createNextCrawlerProxy } from "@aman-sagar06077/zappa-analytics/next-crawler";
 
-let warnedMissingCredentials = false;
+const publicHosts = new Set(["amansagar.in", "www.amansagar.in"]);
 
-export function middleware(request: NextRequest, event: NextFetchEvent) {
-  const projectId = process.env.ZAPPA_PROJECT_ID;
+function configureCrawlerCollector() {
+  const projectId = process.env.ZAPPA_PROJECT_ID?.trim();
   const crawlerKey = process.env.ZAPPA_CRAWLER_KEY;
 
-  if (projectId && crawlerKey) {
-    const payload = buildCrawlerPayload(request, { projectId, crawlerKey }, classifyCrawler);
-    if (payload) {
-      event.waitUntil(
-        forwardCrawlerPayload(payload, crawlerKey).then((status) => {
-          if (status !== 202) {
-            console.warn(`Zappa crawler telemetry was not accepted (HTTP ${status ?? "network error"}).`);
-          }
-        }).catch(() => {
-          console.warn("Zappa crawler telemetry forwarding failed.");
-        }),
-      );
+  if (!projectId || projectId.length > 36 || !crawlerKey || !/^ZappaCrawler_[A-Za-z0-9_-]{32,}$/.test(crawlerKey)) {
+    if (process.env.NODE_ENV === "production") {
+      console.warn("Zappa crawler telemetry is disabled; configure valid server-only ZAPPA_PROJECT_ID and ZAPPA_CRAWLER_KEY.");
     }
-  } else if (process.env.NODE_ENV === "production" && !warnedMissingCredentials) {
-    warnedMissingCredentials = true;
-    console.warn("Zappa crawler telemetry is disabled; configure server-only ZAPPA_PROJECT_ID and ZAPPA_CRAWLER_KEY.");
+    return undefined;
+  }
+
+  return createNextCrawlerProxy({
+    projectId,
+    crawlerKey,
+    async fetchImpl(url, init) {
+      try {
+        const response = await fetch(url, { ...init, redirect: "error" });
+        if (response.status !== 202) {
+          console.warn(`Zappa crawler telemetry was not accepted (HTTP ${response.status}).`);
+        }
+        return response;
+      } catch {
+        console.warn("Zappa crawler telemetry forwarding failed.");
+      }
+    },
+  });
+}
+
+const collectCrawlerRequest = configureCrawlerCollector();
+
+export function middleware(request: NextRequest, event: NextFetchEvent) {
+  const hostname = request.nextUrl.hostname.toLowerCase().replace(/\.$/, "");
+  const isPrefetch = request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.get("purpose")?.toLowerCase().includes("prefetch");
+  if (publicHosts.has(hostname) && !isPrefetch) {
+    collectCrawlerRequest?.(request, event);
   }
 
   return NextResponse.next();
