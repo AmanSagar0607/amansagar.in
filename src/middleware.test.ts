@@ -1,32 +1,6 @@
 import { NextRequest, type NextFetchEvent } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
-
-jest.mock("@aman-sagar06077/zappa-analytics/next-crawler", () => ({
-  createNextCrawlerProxy: (options: {
-    projectId?: string;
-    crawlerKey?: string;
-    onDiagnostic?: (diagnostic: { code: string }) => void;
-  }) => (request: NextRequest, event: NextFetchEvent) => {
-    const userAgent = request.headers.get("user-agent") ?? "";
-    const pathname = request.nextUrl.pathname;
-    if (!options.projectId || !options.crawlerKey) {
-      options.onDiagnostic?.({ code: "missing_credentials" });
-      return false;
-    }
-    if (!/OAI-SearchBot/i.test(userAgent) || request.method !== "GET" ||
-      pathname.startsWith("/api/") || /\.(?:css|js|png|webp|svg)$/i.test(pathname)) return false;
-    const body = JSON.stringify({
-      projectId: options.projectId,
-      requests: [{ hostname: request.nextUrl.hostname, path: pathname, method: "GET", userAgent }],
-    });
-    event.waitUntil(fetch(new URL("https://www.zappa.in/api/ai-crawlers"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Zappa-Crawler-Key": options.crawlerKey },
-      body,
-    }));
-    return true;
-  },
-}));
+import { createNextCrawlerProxy } from "@aman-sagar06077/zappa-analytics/next-crawler";
 
 process.env.ZAPPA_PROJECT_ID = "84c2023d-95b1-46ee-a6d2-3c3ebf1623ee";
 process.env.ZAPPA_CRAWLER_KEY = `ZappaCrawler_${"a".repeat(40)}`;
@@ -73,6 +47,63 @@ describe("crawler middleware integration", () => {
       method: "GET",
       userAgent: "OAI-SearchBot/1.0",
     });
+  });
+
+  test("real collector completes a delayed delivery that takes longer than 800 ms", async () => {
+    fetchMock.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      return new Response(null, { status: 202 });
+    });
+    const started = Date.now();
+
+    const { scheduled } = await runMiddleware("https://www.amansagar.in/about", "OAI-SearchBot/1.0");
+
+    expect(scheduled).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(800);
+  });
+
+  test("reports a true collector timeout", async () => {
+    const diagnostics: Array<{ code: string; statusCode?: number }> = [];
+    const collector = createNextCrawlerProxy({
+      projectId: "84c2023d-95b1-46ee-a6d2-3c3ebf1623ee",
+      crawlerKey: process.env.ZAPPA_CRAWLER_KEY,
+      timeoutMs: 20,
+      onDiagnostic: (diagnostic) => diagnostics.push(diagnostic),
+    });
+    fetchMock.mockImplementation((_input, init) => new Promise((_resolve, reject) => {
+      const signal = (init as RequestInit).signal as AbortSignal;
+      signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    }));
+    const scheduled: Promise<unknown>[] = [];
+    const event = { waitUntil: (task: Promise<unknown>) => scheduled.push(task) } as unknown as NextFetchEvent;
+
+    expect(collector(new NextRequest("https://www.amansagar.in/about", {
+      headers: { "user-agent": "OAI-SearchBot/1.0" },
+    }), event)).toBe(true);
+    await Promise.all(scheduled);
+
+    expect(diagnostics).toEqual([{ code: "collector_timeout" }]);
+  });
+
+  test("reports collector HTTP errors with their status", async () => {
+    const diagnostics: Array<{ code: string; statusCode?: number }> = [];
+    const collector = createNextCrawlerProxy({
+      projectId: "84c2023d-95b1-46ee-a6d2-3c3ebf1623ee",
+      crawlerKey: process.env.ZAPPA_CRAWLER_KEY,
+      timeoutMs: 90_000,
+      onDiagnostic: (diagnostic) => diagnostics.push(diagnostic),
+    });
+    fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
+    const scheduled: Promise<unknown>[] = [];
+    const event = { waitUntil: (task: Promise<unknown>) => scheduled.push(task) } as unknown as NextFetchEvent;
+
+    expect(collector(new NextRequest("https://www.amansagar.in/about", {
+      headers: { "user-agent": "OAI-SearchBot/1.0" },
+    }), event)).toBe(true);
+    await Promise.all(scheduled);
+
+    expect(diagnostics).toEqual([{ code: "collector_http_error", statusCode: 401 }]);
   });
 
   test.each([

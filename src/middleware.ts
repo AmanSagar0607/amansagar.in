@@ -14,6 +14,7 @@ function configureCrawlerCollector() {
   return createNextCrawlerProxy({
     projectId: validProjectId,
     crawlerKey: validCrawlerKey,
+    timeoutMs: 90_000,
     onDiagnostic(diagnostic) {
       const status = diagnostic.statusCode === undefined ? "" : ` (HTTP ${diagnostic.statusCode})`;
       console.warn(`Zappa crawler telemetry diagnostic: ${diagnostic.code}${status}.`);
