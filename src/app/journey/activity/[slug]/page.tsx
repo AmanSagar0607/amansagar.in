@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site-url";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
@@ -52,7 +53,7 @@ export default async function ActivityPage({ params }: Props) {
   );
   const projects = await getPublicProjectsBySlug(activity.projectSlugs);
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.amansagar.in";
+    SITE_URL;
   const url = `${siteUrl}/journey/activity/${activity.slug}`;
   const structuredData = {
     "@context": "https://schema.org",

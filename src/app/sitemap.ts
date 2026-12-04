@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site-url";
 import type { MetadataRoute } from "next";
 import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicPosts } from "@/lib/public-posts";
@@ -7,7 +8,7 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicApps } from "@/lib/public-apps";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.amansagar.in";
+const siteUrl = SITE_URL;
 
 type SitemapPost = {
   slug: string;

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site-url";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Navbar } from "@/components/navbar";
@@ -30,7 +31,7 @@ const instrumentSerif = Instrument_Serif({
   weight: ["400"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.amansagar.in";
+const siteUrl = SITE_URL;
 const zappaProjectId = process.env.NEXT_PUBLIC_ZAPPA_PROJECT_ID;
 const zappaWriteKey = process.env.NEXT_PUBLIC_ZAPPA_WRITE_KEY;
 const zappaEndpoint = process.env.NEXT_PUBLIC_ZAPPA_ENDPOINT;
