@@ -144,19 +144,19 @@ export function PortfolioProjectGrid({
                 target={project.slug ? undefined : "_blank"}
                 className="project-frame spotlight-veil"
               >
-                <Image
+                {project.src ? <Image
                   src={project.src}
                   alt={project.title}
                   fill
                   sizes="(min-width: 640px) 24rem, 100vw"
                   className="project-cover object-cover object-top"
-                />
+                /> : null}
               </Link>
 
               <div className="flex flex-col gap-2 px-1">
                 <div className="project-meta-row">
                   <div>
-                    <h3 className="project-title">{project.title}</h3>
+                    <h3 className="project-title"><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
                     <p className="project-description text-sm">
                       {project.description}
                     </p>

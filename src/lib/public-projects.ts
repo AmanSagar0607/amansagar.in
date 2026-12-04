@@ -3,16 +3,17 @@ import { getAllProjects, getProjectBySlug } from "@/lib/projects";
 import { getCmsPublicContent } from "@/lib/cms-public-content";
 import type { Project } from "@/types/project";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { withProjectDetail } from "@/lib/project-details";
 
 /** Public project access boundary. The local source remains authoritative until migration. */
 export async function getPublicProjects(): Promise<Project[]> {
   if (!(await isPublicPageVisible("/projects"))) return [];
   const cms = await getCmsPublicContent();
-  if (cms) return cms.projects();
+  if (cms) return (await cms.projects()).map(withProjectDetail);
   return getAllProjects().sort(
     (a, b) =>
       Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
-      Date.parse(b.date) - Date.parse(a.date),
+      (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0),
   );
 }
 export async function getPublicProject(
@@ -20,7 +21,11 @@ export async function getPublicProject(
 ): Promise<Project | undefined> {
   if (!(await isPublicPageVisible("/projects"))) return undefined;
   const cms = await getCmsPublicContent();
-  if (cms) return cms.project(slug);
+  if (cms) {
+    const projects = await cms.projects();
+    const project = projects.find((item) => item.slug === slug || withProjectDetail(item).slug === slug);
+    return project ? withProjectDetail(project) : undefined;
+  }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return undefined;
   return getProjectBySlug(slug);
 }

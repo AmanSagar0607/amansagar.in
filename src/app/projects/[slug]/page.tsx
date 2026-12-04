@@ -7,6 +7,7 @@ import { getPublicActivities, getPublicTracks } from '@/lib/public-journey';
 import { activityHref } from '@/lib/journey/logic';
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { projectDetail } from "@/lib/project-details";
 
 type Props = {
   params: Promise<{
@@ -25,25 +26,28 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const project = await getPublicProject(slug);
   if (!project) return {};
+  const detail = projectDetail(project);
+  const title = detail?.heading ?? project.title;
+  const description = detail?.description ?? project.description;
 
   return {
-    title: project.title,
-    description: project.description,
+    title: { absolute: detail ? title : `${title} | Aman Sagar` },
+    description,
     alternates: {
-      canonical: `/projects/${slug}`,
+      canonical: `/projects/${project.slug}`,
     },
     openGraph: {
-      title: `${project.title} | Aman Sagar`,
-      description: project.description,
-      url: `/projects/${slug}`,
+      title,
+      description,
+      url: `/projects/${project.slug}`,
       type: "article",
-      images: [project.src],
+      images: [project.src || "/opengraph-image"],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.title} | Aman Sagar`,
-      description: project.description,
-      images: [project.src],
+      title,
+      description,
+      images: [project.src || "/opengraph-image"],
     },
   };
 }
@@ -75,7 +79,7 @@ export default async function ProjectPage({ params }: Props) {
               Project
             </p>
             <Heading as="h1" className="mb-2 text-black dark:text-white">
-              {project.title}
+              {projectDetail(project)?.heading ?? project.title}
             </Heading>
             <p className="text-base leading-7 text-[#4a4a4a] dark:text-[#b0b0b0] md:text-lg">
               {project.description}
@@ -238,6 +242,7 @@ export default async function ProjectPage({ params }: Props) {
                 developmentTools={project.developmentTools}
                 designTools={project.designTools}
               />
+              {project.technologies.length === 0 ? <p className="text-sm text-muted-foreground">TODO: Confirm the technology stack for this project.</p> : null}
             </div>
           </div>
         </div>

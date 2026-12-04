@@ -1,5 +1,6 @@
 import { Project, Technology } from "@/types/project";
 import { projects as projectData } from "@/constants/projects";
+import { withProjectDetail } from "@/lib/project-details";
 
 // Helper function to clean GitHub image URLs
 const cleanImageUrl = (url: string): string => {
@@ -23,10 +24,10 @@ const defaultTechnologies: Technology[] = [
 const projects: Project[] = projectData.map((project) => {
   const cleanSrc = cleanImageUrl(project.src);
   
-  return {
+  return withProjectDetail({
     ...project,
     src: cleanSrc, // Use cleaned URL
-    slug: project.title.toLowerCase().replace(/\s+/g, '-'),
+    slug: project.slug || project.title.toLowerCase().replace(/\s+/g, '-'),
     // Only use default technologies if project doesn't have its own technologies
     technologies: project.technologies?.length ? project.technologies : defaultTechnologies,
     overview: project.overview || project.description + " This project was built to showcase my skills in modern web development.",
@@ -36,8 +37,8 @@ const projects: Project[] = projectData.map((project) => {
       "Frontend development",
       "Testing and deployment"
     ],
-    date: project.date || "2023-01-01"
-  };
+    date: project.date || ""
+  });
 });
 
 export function getAllProjects(): Project[] {
