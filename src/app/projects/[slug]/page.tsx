@@ -8,6 +8,8 @@ import { activityHref } from '@/lib/journey/logic';
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { projectDetail } from "@/lib/project-details";
+import { SITE_URL } from "@/lib/site-url";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 type Props = {
   params: Promise<{
@@ -63,6 +65,15 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main className="page-shell min-h-screen px-4 py-12 md:px-8 md:py-14">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: projectDetail(project)?.heading ?? project.title,
+          description: projectDetail(project)?.description ?? project.description,
+          applicationCategory: "DeveloperApplication",
+          url: `${SITE_URL}/projects/${project.slug}`,
+          author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Aman Sagar", url: SITE_URL },
+        }) }} />
         <div className="mx-auto max-w-[46rem]">
           <div className="pt-4 pb-8">
           <Link

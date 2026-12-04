@@ -1,3 +1,4 @@
+import { contentModifiedDate } from "@/lib/content-dates";
 import { SITE_URL } from "@/lib/site-url";
 import { notFound } from "next/navigation";
 import { getPublicPost, getPublicPosts } from "@/lib/public-posts";
@@ -83,7 +84,7 @@ export async function generateMetadata({
         url: `/blog/${slug}`,
         type: "article",
         publishedTime: frontmatter.date,
-        modifiedTime: frontmatter.updatedAt || frontmatter.date,
+        modifiedTime: contentModifiedDate(frontmatter.date, frontmatter.updatedAt),
         authors: [frontmatter.author || "Aman Sagar"],
         tags: frontmatter.tags,
         images: [
@@ -134,7 +135,7 @@ export default async function BlogPost({
     const relatedTracks = journeyTracks.filter(t => related?.trackSlugs.includes(t.slug));
     const relatedProjects = await getPublicProjectsBySlug(related?.projectSlugs || []);
     const siteUrl = SITE_URL;
-    const schema = { image: frontmatter.image ? new URL(frontmatter.image, siteUrl).href : undefined, keywords: frontmatter.tags, wordCount: articleText(content).split(/\s+/).filter(Boolean).length, articleSection: frontmatter.category || "Technology", inLanguage: "en", '@context': 'https://schema.org', '@type': 'TechArticle', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, dateModified: frontmatter.updatedAt || frontmatter.date, author: { '@type': 'Person', name: frontmatter.author || 'Aman Sagar', url: siteUrl }, mainEntityOfPage: siteUrl + '/blog/' + slug };
+    const schema = { image: frontmatter.image ? new URL(frontmatter.image, siteUrl).href : undefined, keywords: frontmatter.tags, wordCount: articleText(content).split(/\s+/).filter(Boolean).length, articleSection: frontmatter.category || "Technology", inLanguage: "en", '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, dateModified: contentModifiedDate(frontmatter.date, frontmatter.updatedAt), author: { '@type': 'Person', name: frontmatter.author || 'Aman Sagar', url: siteUrl }, mainEntityOfPage: siteUrl + '/blog/' + slug };
     const readTime = frontmatter.readTime || calculateReadTime(content);
     const headings = articleHeadings(content);
 

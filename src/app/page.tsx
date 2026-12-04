@@ -73,6 +73,8 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { SITE_URL } from "@/lib/site-url";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 type BlogPostFrontmatter = {
   title: string;
@@ -382,6 +384,23 @@ export default async function Home() {
 
   return (
     <main className="page-shell">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: "Aman Sagar",
+        jobTitle: "Software Engineer",
+        worksFor: { "@type": "Organization", name: "Nirnaya" },
+        address: { "@type": "PostalAddress", addressLocality: "Delhi", addressCountry: "IN" },
+        url: SITE_URL,
+        knowsAbout: ["AI Systems", "Developer Tools", "Product Engineering"],
+        sameAs: Array.from(new Set([
+          "https://github.com/AmanSagar0607",
+          ...(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? [])
+            .filter((link) => /^(linkedin|medium|peerlist)$/i.test(link.label))
+            .map((link) => link.href),
+        ])),
+      }) }} />
       <section id="about" className="page-section">
         <div className="hero-stage screen-line-bottom">
           <div className="hero-stage-grid" aria-hidden>
