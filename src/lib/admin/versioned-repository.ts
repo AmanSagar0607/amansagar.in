@@ -101,6 +101,7 @@ export class VersionedContentRepository
       if (!current.revision)
         throw new Error("Storage returned an invalid revision.");
       const { snapshot, result } = operation(structuredClone(current.content));
+      snapshot.siteUpdatedAt = new Date().toISOString();
       if (
         await this.store.compareAndSwap(
           current.revision,

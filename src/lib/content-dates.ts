@@ -7,3 +7,9 @@ export function contentModifiedDate(published: unknown, updated?: unknown): stri
     ? updated
     : published;
 }
+
+export function latestContentDate(dates: unknown[]): string | undefined {
+  return dates.filter((date): date is string =>
+    typeof date === "string" && Number.isFinite(Date.parse(date)),
+  ).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+}

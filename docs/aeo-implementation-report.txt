@@ -97,3 +97,16 @@ Manual steps
 6. Update LinkedIn, Medium (Bhopal), and Peerlist (KodNest) to match the site's
    current Delhi / Nirnaya information. Review identity and currency first.
    No profile was edited and no messages were sent.
+
+Follow-up: site-wide footer date
+The footer now shows the latest site-data update on all public pages, formatted
+in Asia/Kolkata. Successful CMS transactions record siteUpdatedAt, including
+settings saves and deletions. The content API invalidates the root layout so
+cached footers refresh. Older snapshots fall back to existing content dates.
+Article JSON-LD continues to use each article's own dates.
+Validation: lint/typecheck/build passed; 10 focused tests passed; curl checks
+confirmed the same server-rendered footer timestamp across 20 public pages.
+Additional files: src/lib/admin/content-types.ts,
+src/lib/admin/versioned-repository.ts, src/app/api/admin/content/route.ts,
+src/lib/admin/__tests__/versioned-repository.test.ts,
+src/lib/admin/__tests__/site-updated-date.test.ts.

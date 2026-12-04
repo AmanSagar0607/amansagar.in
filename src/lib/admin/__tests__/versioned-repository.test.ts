@@ -50,6 +50,25 @@ function post(slug: string): ManagedPost {
   };
 }
 describe("versioned CMS persistence contract", () => {
+  it("records a site-wide update timestamp for settings saves and deletions", async () => {
+    const storage = store();
+    const repo = new VersionedContentRepository(storage);
+    await repo.initialize(await createInitialContentSnapshot(), async () => undefined);
+    jest.useFakeTimers();
+    try {
+      jest.setSystemTime(new Date("2026-12-04T10:00:00Z"));
+      await repo.transact((snapshot) => ({
+        snapshot: { ...snapshot, settings: { ...snapshot.settings!, siteTitle: "Updated title" } },
+        result: undefined,
+      }));
+      expect(storage.current()?.siteUpdatedAt).toBe("2026-12-04T10:00:00.000Z");
+      jest.setSystemTime(new Date("2026-12-05T10:00:00Z"));
+      await repo.transact((snapshot) => ({ snapshot: { ...snapshot, posts: [] }, result: undefined }));
+      expect(storage.current()?.siteUpdatedAt).toBe("2026-12-05T10:00:00.000Z");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
   it("initializes once and never overwrites existing data", async () => {
     const storage = store();
     const repo = new VersionedContentRepository(storage);

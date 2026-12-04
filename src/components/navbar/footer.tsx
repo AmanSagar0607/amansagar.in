@@ -2,13 +2,21 @@ import { FluidGradientText } from "@/components/fluid-gradient-text";
 import { FooterUpdatedDate } from "@/components/footer-updated-date";
 import { getPublicPosts } from "@/lib/public-posts";
 import { contentModifiedDate } from "@/lib/content-dates";
+import { latestContentDate } from "@/lib/content-dates";
+import { getCmsPublicContent } from "@/lib/cms-public-content";
+import { getPublicProjects } from "@/lib/public-projects";
+import { getPublicActivities } from "@/lib/public-journey";
 
 export const Footer = async () => {
-  const dates: Record<string, string> = {};
-  for (const post of await getPublicPosts()) {
-    const date = contentModifiedDate(post.frontmatter.date, post.frontmatter.updatedAt);
-    if (date) dates[`/blog/${post.slug}`] = date;
-  }
+  const cms = await getCmsPublicContent();
+  const date = cms ? await cms.lastUpdatedAt() : await (async () => {
+    const [posts, projects, activities] = await Promise.all([getPublicPosts(), getPublicProjects(), getPublicActivities()]);
+    return latestContentDate([
+      ...posts.map((post) => contentModifiedDate(post.frontmatter.date, post.frontmatter.updatedAt)),
+      ...projects.map((project) => contentModifiedDate(project.date, project.updatedAt)),
+      ...activities.map((activity) => contentModifiedDate(activity.date, activity.updatedAt)),
+    ]);
+  })();
   return (
   <footer className="view-container mt-auto animate-slide-in px-0 pb-8 pt-0">
     <div className="site-wordmark-section" aria-hidden>
@@ -21,7 +29,7 @@ export const Footer = async () => {
       </div>
     </div>
     <div className="screen-line-top footer-meta">
-      <FooterUpdatedDate dates={dates} />
+      <FooterUpdatedDate date={date} />
       <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
     </div>
   </footer>

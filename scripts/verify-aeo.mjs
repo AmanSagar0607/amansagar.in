@@ -29,6 +29,7 @@ const blog = fetchPage("/blog");
 const projects = fetchPage("/projects");
 const routes = [...new Set(["/", "/projects", "/projects/zappa", "/projects/truememory", "/blog", "/contact",
   ...links(blog.html, "/blog/"), ...links(projects.html, "/projects/")])];
+let siteUpdatedAt;
 for (const path of routes) {
   const { html, status } = fetchPage(path);
   assert.equal(status, 200, `${path}: status`);
@@ -43,10 +44,14 @@ for (const path of routes) {
   const type = path === "/" ? "Person" : path.startsWith("/blog/") ? "BlogPosting"
     : path.startsWith("/projects/") ? "SoftwareApplication" : undefined;
   const schema = schemas.find((item) => item["@type"] === type);
+  const footerDate = html.match(/Last updated[^<]*<time dateTime="([^"]+)"/s)?.[1];
+  assert(footerDate && Number.isFinite(Date.parse(footerDate)), `${path}: site-wide footer date`);
+  siteUpdatedAt ??= footerDate;
+  assert.equal(footerDate, siteUpdatedAt, `${path}: same site-wide footer date`);
   if (type) assert(schema, `${path}: ${type} in raw HTML`);
   if (type === "BlogPosting") {
     assert(Date.parse(schema.dateModified) >= Date.parse(schema.datePublished), `${path}: update date`);
-    assert(html.includes(`dateTime="${schema.dateModified}"`), `${path}: server-rendered footer date`);
+    assert(Date.parse(footerDate) >= Date.parse(schema.dateModified), `${path}: site date includes article update`);
   }
   if (path === "/") {
     assert(schema.email && schema.sameAs.includes("https://github.com/AmanSagar0607"));

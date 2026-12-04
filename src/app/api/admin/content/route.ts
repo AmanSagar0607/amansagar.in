@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 const handlers = createContentRouteHandlers({
   serviceFor: supabaseContentServiceFor,
   async revalidate(targets) {
+    revalidatePath("/", "layout");
     for (const target of targets) revalidatePath(target.path, target.type);
   },
 });

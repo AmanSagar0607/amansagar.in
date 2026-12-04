@@ -86,6 +86,8 @@ export interface ManagedApp {
   pages: ManagedAppPage[];
 }
 export interface InitialContentSnapshot {
+  /** Timestamp of the last successful site-data save, including settings and deletions. */
+  siteUpdatedAt?: string;
   posts: ManagedPost[];
   projects: ManagedProject[];
   /** Optional for compatibility with snapshots created before custom pages existed. */

@@ -4,6 +4,7 @@ import type { MDXFile } from "@/lib/mdx-utils";
 import type { Project } from "@/types/project";
 import type { InitialContentSnapshot, ManagedApp, ManagedPage, ManagedPost } from "./content-types";
 import { projectPublicSnapshot } from "./public-snapshot";
+import { latestContentDate } from "@/lib/content-dates";
 
 export type PublicManagedPost = MDXFile & { format: "markdown" };
 function validSlug(slug: string) {
@@ -31,6 +32,18 @@ export function createPublicContentAdapter(
     return projectPublicSnapshot(await readSnapshot());
   }
   return {
+    async lastUpdatedAt(): Promise<string | undefined> {
+      const snapshot = await readSnapshot();
+      const publicContent = projectPublicSnapshot(snapshot);
+      return latestContentDate([
+        snapshot.siteUpdatedAt,
+        ...publicContent.posts.flatMap((post) => [post.publishedAt, post.updatedAt]),
+        ...publicContent.projects.flatMap((project) => [project.updatedAt, project.project.date]),
+        ...publicContent.pages.map((page) => page.updatedAt),
+        ...publicContent.apps.flatMap((app) => [app.updatedAt, ...app.pages.map((page) => page.updatedAt)]),
+        ...publicContent.journey.activities.flatMap((activity) => [activity.date, activity.updatedAt]),
+      ]);
+    },
     async settings() {
       return (await read()).settings;
     },
