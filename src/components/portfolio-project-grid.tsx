@@ -163,14 +163,14 @@ export function PortfolioProjectGrid({
                   </div>
 
                   <div className="link-icon-row">
-                    <Link
+                    {project.link ? <Link
                       href={project.link}
                       target="_blank"
                       className="icon-action"
                       aria-label={`${project.title} website`}
                     >
                       <Globe className="h-4 w-4" />
-                    </Link>
+                    </Link> : null}
                     {project.githubUrl ? (
                       <Link
                         href={project.githubUrl}
@@ -218,7 +218,7 @@ export function PortfolioProjectGrid({
                   {project.deployment?.platform ?? "Project"}
                 </span>
                 <div className="link-icon-row">
-                  <Link
+                  {liveUrl ? <Link
                     href={liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -226,7 +226,7 @@ export function PortfolioProjectGrid({
                     aria-label={`${project.title} live site`}
                   >
                     <ExternalLink className="h-4 w-4" />
-                  </Link>
+                  </Link> : null}
                   {project.githubUrl ? (
                     <Link
                       href={project.githubUrl}

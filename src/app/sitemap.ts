@@ -10,6 +10,7 @@ import { getPublicApps } from "@/lib/public-apps";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
 
 const siteUrl = SITE_URL;
+export const dynamic = "force-dynamic";
 
 type SitemapPost = {
   slug: string;
@@ -31,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const projectRoutes = (await getPublicProjects()).map((project) => ({
     url: `${siteUrl}/projects/${project.slug}`,
-    lastModified: contentModifiedDate(project.date),
+    lastModified: contentModifiedDate(project.date, project.updatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

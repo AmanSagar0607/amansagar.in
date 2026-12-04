@@ -63,7 +63,7 @@ export function createPublicContentAdapter(
       return post ? asPost(post) : null;
     },
     async projects(): Promise<Project[]> {
-      return (await read()).projects.map((item) => item.project);
+      return (await read()).projects.map((item) => ({ ...item.project, updatedAt: item.updatedAt }));
     },
     async project(slug: string): Promise<Project | undefined> {
       if (!validSlug(slug)) return undefined;

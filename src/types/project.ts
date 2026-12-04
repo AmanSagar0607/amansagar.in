@@ -15,6 +15,7 @@ export interface Project {
   overview: string;
   process?: string[];
   date: string;
+  updatedAt?: string;
   githubUrl?: string;
   features?: string[];
   challenges?: string[];

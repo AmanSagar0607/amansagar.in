@@ -114,6 +114,7 @@ export default async function ProjectPage({ params }: Props) {
         */}
 
         <div className="mx-auto mt-6 grid max-w-[46rem] grid-cols-2 gap-3">
+          {!project.link && !project.githubUrl ? <p className="text-sm text-muted-foreground">TODO: Confirm the live product or repository URL.</p> : null}
           {project.link && (
             <a
               href={project.link}

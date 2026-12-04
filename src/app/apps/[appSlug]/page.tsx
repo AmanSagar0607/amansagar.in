@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site-url";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -39,7 +40,7 @@ export default async function AppDetailPage({ params }: RouteProps) {
     description: app.description,
     applicationCategory: app.category,
     operatingSystem: app.platform,
-    url: new URL(`/apps/${app.slug}`, process.env.NEXT_PUBLIC_SITE_URL || "https://www.amansagar.in").toString(),
+    url: new URL(`/apps/${app.slug}`, SITE_URL).toString(),
     ...(app.launchUrl ? { installUrl: app.launchUrl } : {}),
     ...(app.coverImage ? { image: app.coverImage } : {}),
   };

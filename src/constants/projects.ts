@@ -18,31 +18,6 @@ const technologies: Record<string, Technology> = {
 
 export const projects: Project[] = [
   {
-    title: "Zappa - Privacy First Web Analytics",
-    slug: "zappa",
-    description: "Privacy-first web analytics by Aman Sagar, integrated into this portfolio with browser analytics and AI crawler telemetry.",
-    // TODO: Supply a project screenshot and an actual publication date.
-    src: "",
-    date: "",
-    link: "https://www.zappa.in",
-    technologies: [technologies.nextjs, technologies.react, technologies.typescript],
-    overview: "",
-    pinned: true,
-  },
-  {
-    title: "TrueMemory",
-    slug: "truememory",
-    description: "Persistent memory infrastructure for AI agents by Aman Sagar, previously called Context-OS.",
-    // TODO: Supply a project screenshot, actual publication date and confirmed stack.
-    src: "",
-    date: "",
-    link: "https://github.com/AmanSagar0607/Context-OS",
-    githubUrl: "https://github.com/AmanSagar0607/Context-OS",
-    technologies: [],
-    overview: "",
-    pinned: true,
-  },
-  {
     title: "Sell Better",
     description: "A marketplace for creators to easily sell and showcase digital products, with zero risk and full support",
     src: "https://res.cloudinary.com/dl7zgwx4o/image/upload/v1750500530/Aman-Portfolio/yman8aa31r6dirfvnlww.png",

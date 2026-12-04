@@ -1,0 +1,99 @@
+AEO implementation report - December 4, 2026
+
+Implemented
+Canonical www host and host-specific 301; dynamic sitemap with source dates;
+crawlable project pages and internal title links; server-rendered Person,
+BlogPosting and SoftwareApplication JSON-LD; exact alternatives article title;
+publication-safe footer dates; Context-OS rename note; configured contact email.
+Existing page styling, Cloudflare training restrictions and unrelated working
+changes were preserved. CMS content is read, not mutated. Not deployed.
+
+Files changed (relative to repository root)
+- docs/aeo-implementation-report.txt
+- next.config.ts
+- scripts/verify-aeo.mjs
+- src/app/about/page.tsx
+- src/app/apps/[appSlug]/page.tsx
+- src/app/apps/page.tsx
+- src/app/blog/[slug]/page.tsx
+- src/app/blog/page.tsx
+- src/app/contact/page.tsx
+- src/app/journey/activity/[slug]/page.tsx
+- src/app/layout.tsx
+- src/app/page.tsx
+- src/app/projects/[slug]/page.tsx
+- src/app/robots.ts
+- src/app/sitemap.ts
+- src/components/footer-updated-date.tsx
+- src/components/navbar/footer.tsx
+- src/components/portfolio-project-grid.tsx
+- src/lib/__tests__/content-dates.test.ts
+- src/lib/admin/public-adapter.ts
+- src/lib/content-dates.ts
+- src/lib/mdx-utils.ts
+- src/lib/project-details.ts
+- src/lib/projects.ts
+- src/lib/public-projects.ts
+- src/lib/site-url.ts
+- src/types/project.ts
+
+Verification
+- npm run lint: passed with four existing warnings.
+- npm run typecheck: passed.
+- npm run build with NEXT_OUTPUT_DIR=.next-aeo: passed.
+- Three focused Jest suites: six tests passed (content dates, JSON-LD safe
+  serialization, public content boundaries).
+- Additional public-adapter suite: two passed, one failed. The same pinned:false
+  projection expectation failure was reproduced using pre-change source from
+  bf3af0f^ in an ignored baseline directory. Left unchanged as unrelated.
+- node scripts/verify-aeo.mjs: curl checked 20 pages, all HTTP 200, canonical,
+  Open Graph and sitemap membership. Eight articles and eight project pages
+  included parseable JSON-LD in server HTML. Homepage Person included email and
+  GitHub. Article footer dates rendered server-side and were not before publish.
+  Alternatives title, og:title and H1 matched exactly. Rename note present.
+  Contact email was unobfuscated in local server HTML.
+- Dynamic sitemap: 25 unique canonical URLs.
+- Host-header test: non-www redirects with HTTP 301, preserving path and query.
+- Local production server stopped after verification.
+
+TODOs needing owner input
+The local-only fallback records mark missing facts explicitly; they do not replace
+published CMS records or enter the CMS initialization import.
+- Zappa fallback: confirmed live-product or repository URL, screenshot, and actual
+  publication date. The collector API endpoint is not used as a product link.
+- TrueMemory fallback: confirmed technology stack, screenshot, and actual
+  publication date. Existing Context-OS repository URL is retained; no new URL
+  was invented. Current CMS records already supply their own stack/assets/links.
+- Confirm any newer TrueMemory repository URL before changing the fallback.
+- Supply an IndexNow verification key and host its verification file before pinging.
+
+Manual steps
+1. Deploy the commits, then verify the public host redirect, sitemap and HTML.
+   The repository now implements the redirect. If Cloudflare or the hosting
+   platform intercepts non-www traffic, align its edge redirect with the same
+   www destination, HTTP 301, path and query preservation. DNS alone cannot
+   issue an HTTP redirect.
+2. Cloudflare robots: keep all existing training-crawler blocks. In the managed
+   robots configuration replace the existing Content-Signal line with:
+
+   Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+
+   Preserve the existing use=reference value supplied in the request. Add this
+   sitemap directive if it is absent from the final Cloudflare-served response:
+
+   Sitemap: https://www.amansagar.in/sitemap.xml
+
+   The existing origin robots route already advertises that sitemap; no second
+   robots file was created. Verify the final edge response retains restrictions.
+3. Disable Cloudflare Email Address Obfuscation (Scrape Shield) for /contact
+   using the applicable per-path configuration rule, then confirm raw public HTML
+   exposes the existing email. Also check the homepage Person JSON-LD email.
+4. Submit https://www.amansagar.in/sitemap.xml to Google Search Console and
+   Bing Webmaster Tools after deployment. Request fresh indexing for the
+   homepage, Zappa, TrueMemory, and the corrected alternatives article.
+5. IndexNow: provision and host a verification key on www.amansagar.in, then
+   submit the changed canonical URLs with that key. No ping was sent without
+   domain verification credentials.
+6. Update LinkedIn, Medium (Bhopal), and Peerlist (KodNest) to match the site's
+   current Delhi / Nirnaya information. Review identity and currency first.
+   No profile was edited and no messages were sent.

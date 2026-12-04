@@ -3,14 +3,14 @@ import { getAllProjects, getProjectBySlug } from "@/lib/projects";
 import { getCmsPublicContent } from "@/lib/cms-public-content";
 import type { Project } from "@/types/project";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
-import { withProjectDetail } from "@/lib/project-details";
+import { repositoryProjectFallbacks, withProjectDetail } from "@/lib/project-details";
 
 /** Public project access boundary. The local source remains authoritative until migration. */
 export async function getPublicProjects(): Promise<Project[]> {
   if (!(await isPublicPageVisible("/projects"))) return [];
   const cms = await getCmsPublicContent();
   if (cms) return (await cms.projects()).map(withProjectDetail);
-  return getAllProjects().sort(
+  return [...repositoryProjectFallbacks.map(withProjectDetail), ...getAllProjects()].sort(
     (a, b) =>
       Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
       (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0),
@@ -27,7 +27,8 @@ export async function getPublicProject(
     return project ? withProjectDetail(project) : undefined;
   }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return undefined;
-  return getProjectBySlug(slug);
+  const project = repositoryProjectFallbacks.find((item) => item.slug === slug) ?? getProjectBySlug(slug);
+  return project ? withProjectDetail(project) : undefined;
 }
 export async function getPublicProjectsBySlug(
   slugs: string[],

@@ -6,7 +6,7 @@ const details = {
   zappa: {
     heading: "Zappa: Privacy-First Web Analytics by Aman Sagar",
     description: "Zappa: Privacy-First Web Analytics by Aman Sagar, with browser analytics and server-side AI crawler telemetry integrated into this portfolio.",
-    overview: "Zappa is the analytics product integrated into Aman Sagar's portfolio. This site uses its Next.js browser analytics component alongside a separate server-side collector for AI crawler requests. The two integration points serve different purposes: the browser component runs in the page, while the crawler collector can observe eligible requests from clients that do not execute JavaScript. The portfolio's integration documentation explains how the crawler collector recognizes crawler-like User-Agent values in Next.js middleware and forwards telemetry without delaying the page response. Crawler collection uses a project identifier and a private crawler key. The collector endpoint is fixed in server code, and the private key is kept out of the browser integration. The documentation also describes checking whether credentials are configured and confirming that records appear after a recognized crawler requests a production page. These implementation details show how the portfolio connects browser analytics and crawler visibility through Zappa. The live-product link below points to the same Zappa host already used by this repository's collector integration.",
+    overview: "Zappa is the analytics product integrated into Aman Sagar's portfolio. This site uses its Next.js browser analytics component alongside a separate server-side collector for AI crawler requests. The two integration points serve different purposes: the browser component runs in the page, while the crawler collector can observe eligible requests from clients that do not execute JavaScript. The portfolio's integration documentation explains how the crawler collector recognizes crawler-like User-Agent values in Next.js middleware and forwards telemetry without delaying the page response. Crawler collection uses a project identifier and a private crawler key. The collector endpoint is fixed in server code, and the private key is kept out of the browser integration. The documentation also describes checking whether credentials are configured and confirming that records appear after a recognized crawler requests a production page. These implementation details show how the portfolio connects browser analytics and crawler visibility through Zappa. The repository documents browser-side and server-side integration separately, including configuration and checks for production crawler delivery.",
   },
   truememory: {
     heading: "TrueMemory: Persistent Memory Infrastructure for AI Agents by Aman Sagar",
@@ -26,3 +26,32 @@ export function withProjectDetail(project: Project): Project {
   const detail = projectDetail(project);
   return detail ? { ...project, slug: detail.slug, overview: detail.overview } : project;
 }
+
+/** Local-only public fallbacks; never import undated records into the CMS. */
+export const repositoryProjectFallbacks: Project[] = [
+  {
+    title: "Zappa - Privacy First Web Analytics",
+    slug: "zappa",
+    description: "Privacy-first web analytics by Aman Sagar, integrated into this portfolio with browser analytics and AI crawler telemetry.",
+    // TODO: Supply a project screenshot, actual publication date, and confirmed live/repository URL.
+    src: "",
+    date: "",
+    link: "",
+    technologies: [{ name: "Next.js", category: "frontend" }, { name: "React", category: "frontend" }, { name: "TypeScript", category: "frontend" }],
+    overview: "",
+    pinned: true,
+  },
+  {
+    title: "TrueMemory",
+    slug: "truememory",
+    description: "Persistent memory infrastructure for AI agents by Aman Sagar, previously called Context-OS.",
+    // TODO: Supply a project screenshot, actual publication date and confirmed stack.
+    src: "",
+    date: "",
+    link: "https://github.com/AmanSagar0607/Context-OS",
+    githubUrl: "https://github.com/AmanSagar0607/Context-OS",
+    technologies: [],
+    overview: "",
+    pinned: true,
+  },
+];

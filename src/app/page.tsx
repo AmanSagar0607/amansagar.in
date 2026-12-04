@@ -397,7 +397,7 @@ export default async function Home() {
         knowsAbout: ["AI Systems", "Developer Tools", "Product Engineering"],
         sameAs: Array.from(new Set([
           "https://github.com/AmanSagar0607",
-          ...(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? [])
+          ...[...(defaultSiteSettings.socialLinks ?? []), ...(settings.socialLinks ?? [])]
             .filter((link) => /^(linkedin|medium|peerlist)$/i.test(link.label))
             .map((link) => link.href),
         ])),
