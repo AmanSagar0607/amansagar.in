@@ -45,6 +45,7 @@ export default async function ContactPage() {
         <div className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e7e7e7] dark:border-[#1c1c1c]" />
         <div className="px-4 py-3">
           <p className="text-muted-foreground mt-4 text-sm">
+            {/* Keep this address server-rendered. Disable Cloudflare Email Address Obfuscation for /contact. */}
             Direct email:{" "}
             <Link
               href={`mailto:${contactEmail}`}

@@ -393,6 +393,7 @@ export default async function Home() {
         worksFor: { "@type": "Organization", name: "Nirnaya" },
         address: { "@type": "PostalAddress", addressLocality: "Delhi", addressCountry: "IN" },
         url: SITE_URL,
+        email: settings.contactEmail,
         knowsAbout: ["AI Systems", "Developer Tools", "Product Engineering"],
         sameAs: Array.from(new Set([
           "https://github.com/AmanSagar0607",
