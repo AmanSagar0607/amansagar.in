@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   title: "Apps",
   description: "Explore apps and tools built by Aman Sagar.",
   alternates: { canonical: "/apps" },
+  openGraph: {
+    title: "Apps | Aman Sagar",
+    description: "Explore apps and tools built by Aman Sagar.",
+    url: "/apps",
+    type: "website",
+  },
 };
 
 export default async function AppsPage() {

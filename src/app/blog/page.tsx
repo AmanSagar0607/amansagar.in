@@ -18,6 +18,13 @@ interface BlogPost {
 export const metadata: Metadata = {
   title: "Blog",
   description: "A blog on AI agents, context engineering, product thinking, and building useful software.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    title: "Blog | Aman Sagar",
+    description: "A blog on AI agents, context engineering, product thinking, and building useful software.",
+    url: "/blog",
+    type: "website",
+  },
 };
 
 export default async function BlogPage() {

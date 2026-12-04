@@ -69,11 +69,12 @@ export async function generateMetadata({
     }
 
     const image = frontmatter.image || "/opengraph-image";
-    const seoTitle = typeof frontmatter.seoTitle === "string" && frontmatter.seoTitle.trim() ? frontmatter.seoTitle : frontmatter.title;
+    const exactTitle = slug === "supermemory-mem0-alternatives-ai-memory";
+    const seoTitle = !exactTitle && typeof frontmatter.seoTitle === "string" && frontmatter.seoTitle.trim() ? frontmatter.seoTitle : frontmatter.title;
     const seoDescription = typeof frontmatter.seoDescription === "string" && frontmatter.seoDescription.trim() ? frontmatter.seoDescription : frontmatter.description;
 
     return {
-      title: seoTitle,
+      title: exactTitle ? { absolute: seoTitle } : seoTitle,
       description: seoDescription,
       alternates: {
         canonical: `/blog/${slug}`,
@@ -201,6 +202,7 @@ export default async function BlogPost({
           </div>
 
           <div className="article-body pt-10">
+            {slug === "why-ai-agents-need-persistent-memory" ? <p>Update: Context-OS is now called TrueMemory.</p> : null}
             {post.format === "trusted-mdx" ? <MDXRemote source={content} components={baseComponents} /> : <ActivityMarkdown content={content} />}
           </div>
           {(relatedTracks.length > 0 || relatedProjects.length > 0) && <section className="mt-8 border-t border-border py-6">

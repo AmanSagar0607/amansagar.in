@@ -7,7 +7,12 @@ import { isPublicPageVisible } from "@/lib/public-page-visibility";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSiteSettings();
-  return { title: "About", description: settings.aboutDescription ?? defaultSiteSettings.aboutDescription };
+  const description = settings.aboutDescription ?? defaultSiteSettings.aboutDescription;
+  return {
+    title: "About", description,
+    alternates: { canonical: "/about" },
+    openGraph: { title: "About | Aman Sagar", description, url: "/about", type: "website" },
+  };
 }
 
 export default async function AboutPage() {
