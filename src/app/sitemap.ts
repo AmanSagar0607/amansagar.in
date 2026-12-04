@@ -1,3 +1,4 @@
+import { contentModifiedDate } from "@/lib/content-dates";
 import { SITE_URL } from "@/lib/site-url";
 import type { MetadataRoute } from "next";
 import { getPublicProjects } from "@/lib/public-projects";
@@ -14,6 +15,7 @@ type SitemapPost = {
   slug: string;
   frontmatter: {
     date?: string;
+    updatedAt?: string;
   };
 };
 
@@ -22,7 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = ["", "/about", "/projects", "/apps", "/blog", "/contact", "/journey", "/achievements"].filter((route) => isPagePathVisible(route || "/", settings.hiddenPages)).map(
     (route) => ({
       url: `${siteUrl}${route}`,
-      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: route === "" ? 1 : 0.8,
     })
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const projectRoutes = (await getPublicProjects()).map((project) => ({
     url: `${siteUrl}/projects/${project.slug}`,
-    lastModified: project.date ? new Date(project.date) : new Date(),
+    lastModified: contentModifiedDate(project.date),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
@@ -38,9 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = (await getPublicPosts()) as unknown as SitemapPost[];
   const postRoutes = posts.map((post) => ({
     url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: post.frontmatter.date
-      ? new Date(post.frontmatter.date)
-      : new Date(),
+    lastModified: contentModifiedDate(post.frontmatter.date, post.frontmatter.updatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.75,
   }));

@@ -35,7 +35,7 @@ export async function getMDXFiles(directory: string): Promise<MDXFile[]> {
         frontmatter: {
           ...(frontmatter as Record<string, unknown>),
           title: frontmatter?.title || '',
-          date: frontmatter?.date || new Date().toISOString(),
+          date: frontmatter?.date || '',
         } as Frontmatter,
       };
     });
@@ -67,7 +67,7 @@ export async function getMDXFileBySlug(directory: string, slug: string): Promise
       frontmatter: {
         ...(frontmatter as Record<string, unknown>),
         title: frontmatter?.title || '',
-        date: frontmatter?.date || new Date().toISOString(),
+        date: frontmatter?.date || '',
       } as Frontmatter,
     };
   } catch (error) {
