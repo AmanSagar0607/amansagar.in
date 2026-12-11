@@ -1,5 +1,6 @@
 ﻿"use client";
 import { usePathname } from "next/navigation";
+import { BackToTop } from "@/components/back-to-top";
 
 /** Keep portfolio navigation and footer outside the private admin workspace. */
 export function SiteChrome({
@@ -21,6 +22,7 @@ export function SiteChrome({
       {admin ? null : dock}
       {children}
       {admin ? null : footer}
+      {admin ? null : <BackToTop key={pathname} />}
     </>
   );
 }

@@ -476,13 +476,17 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-y py-3">
+            <div className="profile-detail-grid">
               {details.map((item) => {
                 const Icon = item.icon;
                 const content = (
                   <>
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">{item.label}: {item.value}</span>
+                    <span className="profile-detail-icon" aria-hidden="true">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="sr-only">{item.label}: </span>
+                    <span className="profile-detail-value">{item.value}</span>
+                    {item.href ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
                   </>
                 );
 
@@ -491,13 +495,13 @@ export default async function Home() {
                     key={item.label}
                     href={item.href}
                     target={item.href.startsWith("http") ? "_blank" : undefined}
-                    className="profile-icon-trigger"
+                    className="profile-detail-row"
                     rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                   >
                     {content}
                   </Link>
                 ) : (
-                  <button type="button" className="profile-icon-trigger">
+                  <button type="button" className="profile-detail-row">
                     {content}
                   </button>
                 );

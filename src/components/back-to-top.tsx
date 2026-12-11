@@ -1,21 +1,36 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 export function BackToTop() {
+  const marker = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = marker.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting && window.scrollY > 0);
+    }, { rootMargin: "150px 0px", threshold: 0 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="flex justify-end px-4 py-5">
-      <button
+    <>
+      <div ref={marker} className="h-px shrink-0" aria-hidden="true" />
+      {visible && <button
         type="button"
         aria-label="Back to top"
-        className="text-muted-foreground hover:text-foreground hover:bg-accent flex size-8 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+        className="bg-background text-muted-foreground hover:text-foreground hover:bg-accent fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex size-8 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 xl:right-8 xl:bottom-8"
         onClick={() => window.scrollTo({
           top: 0,
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         })}
       >
         <ArrowUp className="size-4" aria-hidden="true" />
-      </button>
-    </div>
+      </button>}
+    </>
   );
 }

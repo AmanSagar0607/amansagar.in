@@ -1,5 +1,4 @@
 import { FluidGradientText } from "@/components/fluid-gradient-text";
-import { BackToTop } from "@/components/back-to-top";
 import { FooterUpdatedDate } from "@/components/footer-updated-date";
 import { getPublicPosts } from "@/lib/public-posts";
 import { contentModifiedDate } from "@/lib/content-dates";
@@ -19,7 +18,7 @@ export const Footer = async () => {
     ]);
   })();
   return (
-  <footer className="view-container mt-auto animate-slide-in px-0 pb-8 pt-0">
+  <footer className="view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
     <div className="site-wordmark-section" aria-hidden>
       <div className="site-wordmark-wrap">
         <FluidGradientText
@@ -33,7 +32,6 @@ export const Footer = async () => {
       <FooterUpdatedDate date={date} />
       <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
     </div>
-    <BackToTop />
   </footer>
   );
 };

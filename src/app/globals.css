@@ -906,28 +906,6 @@ body {
   max-width: 41rem;
 }
 
-.profile-icon-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  color: var(--muted-foreground);
-  transition: background-color 150ms ease-out, color 150ms ease-out;
-}
-
-.profile-icon-trigger:hover {
-  background: var(--accent-muted);
-  color: var(--foreground);
-}
-
-.profile-icon-trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
-
 .profile-detail-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -937,7 +915,8 @@ body {
 
 .profile-detail-row {
   display: grid;
-  grid-template-columns: auto minmax(5rem, 6.4rem) minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-width: 0;
   align-items: center;
   gap: 0.7rem;
   min-height: 2.95rem;
@@ -945,6 +924,7 @@ body {
   color: var(--foreground);
   transition: background-color 150ms ease-out;
   text-decoration: none;
+  text-align: left;
 }
 
 .profile-detail-row + .profile-detail-row {
@@ -953,6 +933,11 @@ body {
 
 .profile-detail-row:hover {
   background: var(--accent-muted);
+}
+
+.profile-detail-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
 
 .profile-detail-icon {
@@ -964,7 +949,7 @@ body {
   border-radius: 0.5rem;
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  color: var(--muted-foreground);
+  color: var(--foreground);
 }
 
 .profile-detail-label {
@@ -975,6 +960,7 @@ body {
 }
 
 .profile-detail-value {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1706,7 +1692,7 @@ body {
   .profile-detail-row {
     min-height: 3.2rem;
     padding: 0.72rem 0.75rem;
-    grid-template-columns: auto 5.5rem minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .profile-detail-label {
