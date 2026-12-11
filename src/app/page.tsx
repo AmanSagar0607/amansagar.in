@@ -59,6 +59,8 @@ import {
   type SimpleIcon,
 } from "simple-icons";
 import { GitHubActivityCard } from "@/components/github-activity-card";
+import { SiteColophon } from "@/components/site-colophon";
+import { SectionNote } from "@/components/section-note";
 import { GitHubContributionsFallback } from "@/components/github-contributions";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
@@ -525,6 +527,7 @@ export default async function Home() {
       <div className="stripe-divider" />
 
       <section id="stack" className="page-section scroll-mt-24">
+        <SectionNote>Tools behind<br />the work</SectionNote>
         <div className="section-bar screen-line-top screen-line-bottom">
           <h2 className="section-title">Stack</h2>
           <span className="mono-note">
@@ -561,6 +564,7 @@ export default async function Home() {
       <div className="stripe-divider" />
 
       <section id="projects" className="page-section scroll-mt-24">
+        <SectionNote>Things I’m<br />building</SectionNote>
         <div className="section-bar screen-line-top screen-line-bottom">
           <h2 className="section-title">
             {settings.homepageProjectsTitle ?? "Projects"}
@@ -667,6 +671,8 @@ export default async function Home() {
           ))}
         </div>
       </section>
+      <div className="stripe-divider" />
+      <SiteColophon links={settings.socialLinks ?? socialLinks} />
     </main>
   );
 }
