@@ -726,6 +726,28 @@ body {
   max-width: 41rem;
 }
 
+.profile-icon-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.profile-icon-trigger:hover {
+  background: var(--accent-muted);
+  color: var(--foreground);
+}
+
+.profile-icon-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
 .profile-detail-grid {
   display: grid;
   grid-template-columns: 1fr;

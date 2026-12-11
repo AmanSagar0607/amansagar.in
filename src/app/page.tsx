@@ -23,7 +23,7 @@ import {
   Mail,
   MapPin,
   NotebookPen,
-  Sparkles,
+  Focus,
 } from "lucide-react";
 import {
   IconBrandFramerMotion,
@@ -264,7 +264,7 @@ const profileDetails = [
   {
     label: "Focus",
     value: "AI systems",
-    icon: Sparkles,
+    icon: Focus,
   },
   {
     label: "Current",
@@ -474,44 +474,38 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="profile-detail-grid">
+            <div className="flex flex-wrap items-center gap-2 border-y py-3">
               {details.map((item) => {
                 const Icon = item.icon;
                 const content = (
                   <>
-                    <span className="profile-detail-icon" aria-hidden>
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="profile-detail-label">{item.label}</span>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="profile-detail-value" tabIndex={0}>
-                          {item.value}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent showArrow={false} sideOffset={6}>
-                        {item.value}
-                      </TooltipContent>
-                    </Tooltip>
-                    {item.href ? (
-                      <ArrowUpRight className="text-muted-foreground ml-auto h-4 w-4" />
-                    ) : null}
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">{item.label}: {item.value}</span>
                   </>
                 );
 
-                return item.href ? (
+                const trigger = item.href ? (
                   <Link
                     key={item.label}
                     href={item.href}
                     target={item.href.startsWith("http") ? "_blank" : undefined}
-                    className="profile-detail-row"
+                    className="profile-icon-trigger"
+                    rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
                   >
                     {content}
                   </Link>
                 ) : (
-                  <div key={item.label} className="profile-detail-row">
+                  <button type="button" className="profile-icon-trigger">
                     {content}
-                  </div>
+                  </button>
+                );
+                return (
+                  <Tooltip key={item.label}>
+                    <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+                    <TooltipContent showArrow={false} sideOffset={6} className="max-w-72">
+                      {item.label}: {item.value}
+                    </TooltipContent>
+                  </Tooltip>
                 );
               })}
             </div>

@@ -1,4 +1,5 @@
 import { FluidGradientText } from "@/components/fluid-gradient-text";
+import { BackToTop } from "@/components/back-to-top";
 import { FooterUpdatedDate } from "@/components/footer-updated-date";
 import { getPublicPosts } from "@/lib/public-posts";
 import { contentModifiedDate } from "@/lib/content-dates";
@@ -32,6 +33,7 @@ export const Footer = async () => {
       <FooterUpdatedDate date={date} />
       <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
     </div>
+    <BackToTop />
   </footer>
   );
 };
