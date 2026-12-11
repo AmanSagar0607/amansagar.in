@@ -60,6 +60,7 @@ import {
 } from "simple-icons";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import { GitHubContributionsFallback } from "@/components/github-contributions";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
 import {
   WorkExperience,
@@ -482,7 +483,16 @@ export default async function Home() {
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="profile-detail-label">{item.label}</span>
-                    <span className="profile-detail-value">{item.value}</span>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="profile-detail-value" tabIndex={0}>
+                          {item.value}
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent showArrow={false} sideOffset={6}>
+                        {item.value}
+                      </TooltipContent>
+                    </Tooltip>
                     {item.href ? (
                       <ArrowUpRight className="text-muted-foreground ml-auto h-4 w-4" />
                     ) : null}

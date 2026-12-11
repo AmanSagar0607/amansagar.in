@@ -30,6 +30,10 @@ export function GitHubContributions({
   className?: string;
 }) {
   const data = use(contributions);
+  const years = data.map((activity) => Number(activity.date.slice(0, 4)));
+  const firstYear = Math.min(...years);
+  const lastYear = Math.max(...years);
+  const yearLabel = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`;
 
   return (
     <ContributionGraph
@@ -66,9 +70,9 @@ export function GitHubContributions({
 
       <ContributionGraphFooter className="px-2">
         <ContributionGraphTotalCount>
-          {({ totalCount, year }) => (
+          {({ totalCount }) => (
             <div className="text-muted-foreground">
-              {totalCount.toLocaleString("en")} contributions in {year} on{" "}
+              {totalCount.toLocaleString("en")} contributions in {yearLabel} on{" "}
               <a
                 className="text-foreground link-underline"
                 href={githubProfileUrl}

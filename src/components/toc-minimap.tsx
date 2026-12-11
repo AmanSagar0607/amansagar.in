@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
 import { Bookmark, BookmarkCheck, ListTree } from "lucide-react"
@@ -44,6 +44,7 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
   const [bookmarkedHeading, setBookmarkedHeading] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [expandedTitles, setExpandedTitles] = useState<Set<string>>(() => new Set())
+  const activeTickRef = useRef<HTMLAnchorElement | null>(null)
   const toggleTitle = (href: string) => {
     setExpandedTitles((current) => {
       const next = new Set(current)
@@ -54,6 +55,10 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
   }
 
   const [play] = useSound(uMiniMapOpenSound, { volume: 0.3 })
+
+  useEffect(() => {
+    if (!mobile) activeTickRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [activeHeading, mobile])
 
   useEffect(() => {
     const storageKey = `article-bookmark:${pathname}`
@@ -90,30 +95,34 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
     }
   }
 
+  const bookmarkButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-8 shrink-0"
+      aria-label={bookmarkedHeading === activeHeading ? "Remove bookmark" : "Bookmark current section"}
+      onClick={toggleBookmark}
+    >
+      {bookmarkedHeading === activeHeading ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+    </Button>
+  )
+
   const bookmarkControl = activeHeading ? (
     <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
       <span className="min-w-0 truncate text-xs text-muted-foreground">
         {bookmarkedHeading === activeHeading ? "Bookmarked on this device" : "Save your place on this device"}
       </span>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-8 shrink-0"
-            aria-label={bookmarkedHeading === activeHeading ? "Remove bookmark" : "Bookmark current section"}
-            onClick={toggleBookmark}
-          >
-            {bookmarkedHeading === activeHeading ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="left">
-          {bookmarkedHeading === activeHeading
-            ? "Remove this bookmark. Your saved place stays in this browser."
-            : "Bookmark this section. This browser will return here when you revisit."}
-        </TooltipContent>
-      </Tooltip>
+      {mobile ? bookmarkButton : (
+        <Tooltip>
+          <TooltipTrigger asChild>{bookmarkButton}</TooltipTrigger>
+          <TooltipContent side="left">
+            {bookmarkedHeading === activeHeading
+              ? "Remove this bookmark. Your saved place stays in this browser."
+              : "Bookmark this section. This browser will return here when you revisit."}
+          </TooltipContent>
+        </Tooltip>
+      )}
     </div>
   ) : null
 
@@ -166,38 +175,44 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
         }}
       >
         <HoverCardTrigger asChild>
-          <div className="flex max-h-[70dvh] flex-col gap-[2px] overflow-hidden py-3 pl-6 opacity-100 transition-opacity duration-200 data-popup-open:opacity-0">
-            {items.map((item) => (
-              <a
-                key={item.url}
-                aria-label={`Go to ${String(item.title)}`}
-                title={typeof item.title === "string" ? item.title : undefined}
-                data-depth={item.depth}
-                data-active={item.url === `#${activeHeading}`}
-                className={cn(
-                  "group/tick relative flex h-3 w-8 shrink-0 items-center after:absolute after:-inset-y-1 after:-left-2 after:right-0 after:content-['']",
-                  "data-[depth=3]:ml-2 data-[depth=3]:w-3",
-                  "data-[depth=4]:ml-4 data-[depth=4]:w-2",
-                  "data-active:[&>span]:bg-foreground"
-                )}
-                href={item.url}
-                onClick={(event) => {
-                  event.preventDefault()
-                  scrollToHeading(item.url)
-                }}
-                onMouseEnter={() => setHoveredHeading(item.url)}
-                onMouseLeave={() => setHoveredHeading(null)}
-                onFocus={() => setHoveredHeading(item.url)}
-                onBlur={() => setHoveredHeading(null)}
-              >
-                <motion.span
-                  className="h-px rounded-full bg-foreground/35 transition-colors group-hover/tick:bg-foreground group-focus-visible/tick:bg-foreground"
-                  initial={false}
-                  animate={{ width: item.url === `#${activeHeading}` || item.url === hoveredHeading ? 20 : 12 }}
-                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                />
-              </a>
-            ))}
+          <div className="no-scrollbar flex max-h-[70dvh] flex-col gap-[2px] overflow-y-auto overscroll-contain py-3 pl-6 opacity-100 transition-opacity duration-200 data-popup-open:opacity-0">
+            {items.map((item) => {
+              const active = item.url === `#${activeHeading}`
+              const hovered = item.url === hoveredHeading
+              const depth = item.depth ?? 2
+              const restingWidth = depth >= 4 ? 8 : depth === 3 ? 14 : 22
+
+              return (
+                <a
+                  key={item.url}
+                  ref={active ? activeTickRef : null}
+                  aria-label={`Go to ${String(item.title)}`}
+                  title={typeof item.title === "string" ? item.title : undefined}
+                  data-depth={depth}
+                  data-active={active}
+                  className="group/tick relative flex h-3 w-8 shrink-0 items-center justify-end after:absolute after:-inset-y-1 after:-left-2 after:right-0 after:content-['']"
+                  href={item.url}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    scrollToHeading(item.url)
+                  }}
+                  onMouseEnter={() => setHoveredHeading(item.url)}
+                  onMouseLeave={() => setHoveredHeading(null)}
+                  onFocus={() => setHoveredHeading(item.url)}
+                  onBlur={() => setHoveredHeading(null)}
+                >
+                  <motion.span
+                    className={cn(
+                      "h-[2px] rounded-full transition-colors",
+                      active || hovered ? "bg-foreground" : "bg-foreground/35"
+                    )}
+                    initial={false}
+                    animate={{ width: active || hovered ? 24 : restingWidth }}
+                    transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                  />
+                </a>
+              )
+            })}
           </div>
         </HoverCardTrigger>
 

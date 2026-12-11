@@ -110,22 +110,31 @@ const LineNavItem = memo(function LineNavItem({
   onToggleTitle?: () => void
   onClick?: React.MouseEventHandler<HTMLAnchorElement>
 }) {
-  const titleRef = useRef<HTMLSpanElement | null>(null)
+  const titleViewportRef = useRef<HTMLSpanElement | null>(null)
+  const fullTitleRef = useRef<HTMLSpanElement | null>(null)
   const [overflow, setOverflow] = useState(0)
   const [revealing, setRevealing] = useState(false)
 
   useEffect(() => {
-    const element = titleRef.current
-    if (!element) return
+    const viewport = titleViewportRef.current
+    const fullTitle = fullTitleRef.current
+    if (!viewport || !fullTitle) return
 
     const measure = () => {
-      setOverflow(Math.max(0, element.scrollWidth - element.clientWidth))
+      setOverflow(Math.max(0, fullTitle.getBoundingClientRect().width - viewport.clientWidth))
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(element)
+    observer.observe(viewport)
+    observer.observe(fullTitle)
     return () => observer.disconnect()
   }, [title, expanded])
+
+  const travelDuration = Math.max(0.8, overflow / 45)
+  const holdDuration = Math.max(2.5, title.trim().split(/\s+/).length * 0.3)
+  const resetDuration = 0.35
+  const totalDuration = travelDuration + holdDuration + resetDuration
+  const isAnimatingTitle = overflow > 0 && revealing
 
   return (
     <div className="flex w-full min-w-0 flex-wrap items-center gap-x-1 overflow-hidden">
@@ -136,6 +145,7 @@ const LineNavItem = memo(function LineNavItem({
       */}
       <motion.a
         ref={ref}
+        aria-label={title}
         aria-current={active ? "location" : undefined}
         data-depth={depth}
         className="group relative flex min-h-8 min-w-0 flex-1 basis-0 items-center gap-2 overflow-hidden py-1 after:absolute after:top-1/2 after:left-0 after:size-full after:-translate-y-1/2 after:p-3.5 data-[depth=3]:pl-2 data-[depth=4]:pl-4"
@@ -152,16 +162,46 @@ const LineNavItem = memo(function LineNavItem({
           variants={lineVariants}
           transition={{ type: "spring", stiffness: 200, damping: 20 }}
         />
-        <span ref={titleRef} className={cn("block min-w-0 flex-1 overflow-hidden text-sm text-muted-foreground transition-[color] ease-out group-hover:text-foreground group-aria-[current=location]:text-foreground", !expanded && "text-ellipsis whitespace-nowrap", expanded && "whitespace-normal break-words")}>
-          <motion.span
-            className={cn("block", !expanded && "w-max min-w-full whitespace-nowrap", expanded && "whitespace-normal break-words")}
-            animate={{ x: revealing && !expanded ? -overflow : 0 }}
-            transition={revealing
-              ? { duration: Math.max(1.2, overflow / 24), ease: "linear" }
-              : { duration: 0.2, ease: "easeOut" }}
+        <span
+          ref={titleViewportRef}
+          className={cn(
+            "relative block min-w-0 flex-1 text-sm text-muted-foreground transition-[color] ease-out group-hover:text-foreground group-aria-[current=location]:text-foreground",
+            expanded ? "overflow-visible" : "overflow-hidden"
+          )}
+        >
+          {expanded ? (
+            <span aria-hidden="true" className="block whitespace-normal break-words">{title}</span>
+          ) : (
+            <>
+              {!isAnimatingTitle && (
+                <span aria-hidden="true" className="block w-full overflow-hidden text-ellipsis whitespace-nowrap">{title}</span>
+              )}
+              {isAnimatingTitle && (
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 flex w-max items-center whitespace-nowrap"
+                  animate={revealing ? { x: [0, -overflow, -overflow, 0] } : { x: 0 }}
+                  onAnimationComplete={() => setRevealing(false)}
+                  transition={revealing
+                    ? {
+                        duration: totalDuration,
+                        times: [0, travelDuration / totalDuration, (travelDuration + holdDuration) / totalDuration, 1],
+                        ease: "linear",
+                      }
+                    : { duration: 0.2, ease: "easeOut" }}
+                >
+                  {title}
+                </motion.span>
+              )}
+            </>
+          )}
+          <span
+            ref={fullTitleRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 block w-max whitespace-nowrap opacity-0"
           >
             {title}
-          </motion.span>
+          </span>
         </span>
       </motion.a>
 
