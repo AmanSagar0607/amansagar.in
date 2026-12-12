@@ -84,7 +84,7 @@ type Demo = {
   source: string;
   usage: string;
   preview: ReactNode;
-  wide?: boolean;
+  flushPreview?: boolean;
 };
 
 function ShowcaseCard({ demo }: { demo: Demo }) {
@@ -92,7 +92,7 @@ function ShowcaseCard({ demo }: { demo: Demo }) {
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
-      className={cn("min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4", demo.wide && "sm:col-span-2 lg:col-span-3")}
+      className="min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4"
     >
       <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{demo.title}</h2>
       <p className="mt-1 min-h-10 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
@@ -104,7 +104,7 @@ function ShowcaseCard({ demo }: { demo: Demo }) {
         <TabsContent value="preview">
           <div className={cn(
             "rounded-xl border bg-muted/30",
-            demo.wide ? "overflow-hidden" : "grid min-h-64 place-items-center px-1.5 py-4",
+            demo.flushPreview ? "overflow-hidden" : "grid min-h-64 place-items-center px-1.5 py-4",
           )}>
             {demo.preview}
           </div>
@@ -171,7 +171,7 @@ export function ComponentGallery({
       source: "portfolio-banner.tsx",
       usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  interactive\n/>',
       preview: <PortfolioBanner name={name} tagline={tagline} avatarSrc={avatarSrc} interactive headingAs="h3" />,
-      wide: true,
+      flushPreview: true,
     },
   ];
 
@@ -190,7 +190,7 @@ export function ComponentGallery({
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
         {demos.filter((demo) => category === "All" || demo.category === category)
           .map((demo) => <ShowcaseCard key={demo.id} demo={demo} />)}
       </div>
