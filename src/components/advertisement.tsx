@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
+import { StepPlayer } from "@/components/step-player";
 
 type AdvertisementProps = ComponentPropsWithoutRef<"aside"> & {
   ads: SponsorAd[];
@@ -126,33 +127,19 @@ export function Advertisement({
         <p data-slot="advertisement-description" className="mt-2 text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{ad.description}</p>
       </motion.div>
       {count > 1 && (
-        <div data-slot="advertisement-controls" className="flex items-center justify-end gap-1 border-t px-2 py-0.5">
-          {canRotate && (
-            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Resume sponsor rotation" : "Pause sponsor rotation"} className="grid min-h-8 min-w-8 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2">
-              {paused ? <Play aria-hidden="true" className="size-3" /> : <Pause aria-hidden="true" className="size-3" />}
-            </button>
-          )}
-          <button type="button" onClick={advance} aria-label="Show next sponsor" className="grid min-h-8 min-w-8 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2">
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </button>
-        </div>
-      )}
-      {canRotate && (
-        <div aria-hidden="true" data-slot="advertisement-progress" className="mx-3 mb-2 h-px overflow-hidden bg-border">
-          <style>{`
-            @keyframes advertisement-countdown {
-              from { transform: scaleX(0); }
-              to { transform: scaleX(1); }
-            }
-          `}</style>
-          <div
-            key={ad.id + ":" + interval}
-            className="h-full origin-left bg-muted-foreground/70 motion-reduce:hidden"
-            style={{
-              animation: `advertisement-countdown ${interval}ms linear both`,
-              animationPlayState: rotationRunning ? "running" : "paused",
-            }}
-            onAnimationEnd={advance}
+        <div data-slot="advertisement-controls" className="border-t px-2 py-2">
+          <StepPlayer
+            steps={ads.map(({ id, name }) => ({ id, label: name }))}
+            activeIndex={index % count}
+            onSelect={setIndex}
+            label="Sponsor steps"
+            autoplay={canRotate ? {
+              duration: interval,
+              running: rotationRunning,
+              paused,
+              onComplete: advance,
+              onToggle: () => setPaused((value) => !value),
+            } : undefined}
           />
         </div>
       )}
