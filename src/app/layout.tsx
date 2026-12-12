@@ -144,7 +144,7 @@ export default async function RootLayout({
             <Toaster position="top-center" richColors />
             <SiteChrome
               header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
-              dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
+              dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
               footer={<Footer />}
             >
               {children}

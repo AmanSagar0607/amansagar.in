@@ -516,7 +516,7 @@ export default async function Home() {
 
       <Advertisement
         ads={settings.sponsors?.ads ?? []}
-        className={`mx-4 my-4 min-[1440px]:fixed min-[1440px]:right-6 min-[1440px]:z-20 min-[1440px]:m-0 ${settings.sponsors?.placement === "top-right" ? "min-[1440px]:top-32" : "min-[1440px]:bottom-20"}`}
+        className={`mx-4 my-4 hidden xl:block min-[1440px]:fixed min-[1440px]:right-6 min-[1440px]:z-20 min-[1440px]:m-0 ${settings.sponsors?.placement === "top-right" ? "min-[1440px]:top-32" : "min-[1440px]:bottom-20"}`}
       />
 
       <section id="stack" className="page-section scroll-mt-24">

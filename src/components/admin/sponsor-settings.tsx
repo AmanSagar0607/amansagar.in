@@ -23,7 +23,7 @@ export function SponsorSettings({ value, onChange }: { value: Settings; onChange
           <option value="bottom-right">Bottom right</option>
         </select>
       </label>
-      <p className="text-sm text-muted-foreground">Enabled sponsors rotate on the homepage after you save. On smaller screens the slot appears inline.</p>
+      <p className="text-sm text-muted-foreground">Enabled sponsors rotate on the homepage after you save. On smaller screens, visitors open the card from the Sponsors icon in the bottom dock.</p>
       {value.ads.map((ad, index) => (
         <fieldset key={ad.id} className="space-y-3 rounded-lg border p-4">
           <legend className="px-1 text-sm font-medium">Sponsor {index + 1}</legend>

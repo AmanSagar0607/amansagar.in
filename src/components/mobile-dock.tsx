@@ -4,14 +4,17 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { IconBrandGithub, IconBrandX } from "@tabler/icons-react"
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react"
+import { ArrowUpRight, ChevronDown, Megaphone, Menu, X } from "lucide-react"
+import { Advertisement } from "@/components/advertisement"
 import { CommandMenu } from "@/components/command-menu"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import type { NavigationItem } from "@/lib/admin/site-settings"
+import type { SponsorAd } from "@/lib/sponsors"
 
 type ExternalLinks = { github: string; x: string; resume: string }
 
@@ -19,16 +22,21 @@ export function MobileDock({
   items,
   externalLinks,
   hiddenPages,
+  sponsors = [],
 }: {
   items: NavigationItem[]
   externalLinks: ExternalLinks
   hiddenPages?: string[]
+  sponsors?: SponsorAd[]
 }) {
   const [open, setOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [sponsorsOpen, setSponsorsOpen] = useState(false)
   const [tablet, setTablet] = useState(false)
   const pathname = usePathname()
+  const showSponsors = pathname === "/" && sponsors.length > 0
   const dockRef = useRef<HTMLDivElement | null>(null)
+  const sponsorPopoverRef = useRef<HTMLDivElement | null>(null)
   const visibleItems = items.filter((item) => tablet ? item.tablet : item.mobile)
   const primaryItems = visibleItems.filter((item) => item.placement === "primary")
   const moreItems = visibleItems.filter((item) => item.placement === "more")
@@ -59,7 +67,10 @@ export function MobileDock({
       ref={dockRef}
       className="pointer-events-none fixed inset-x-0 bottom-4 z-50 px-4 xl:hidden"
     >
-      <div className="pointer-events-auto relative mx-auto w-[min(15.5rem,calc(100vw-2rem))]">
+      <div className={cn(
+        "pointer-events-auto relative mx-auto",
+        showSponsors ? "w-[min(17.5rem,calc(100vw-2rem))]" : "w-[min(15.5rem,calc(100vw-2rem))]",
+      )}>
         {open && (
           <Collapsible
             open={moreOpen}
@@ -165,11 +176,48 @@ export function MobileDock({
             hiddenPages={hiddenPages}
           />
           <ThemeToggle className="text-muted-foreground hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent transition-colors focus-visible:ring-0" />
+          {showSponsors && (
+            <Popover open={sponsorsOpen} onOpenChange={(value) => {
+              setSponsorsOpen(value)
+              if (value) setOpen(false)
+            }}>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Sponsors"
+                  className="size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
+                >
+                  <Megaphone aria-hidden="true" className="size-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                ref={sponsorPopoverRef}
+                side="top"
+                align="end"
+                sideOffset={14}
+                collisionPadding={16}
+                aria-label="Homepage sponsors"
+                tabIndex={-1}
+                className="max-h-[var(--radix-popover-content-available-height)] w-56 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border-0 bg-transparent p-0 shadow-md motion-reduce:animate-none xl:hidden"
+                onOpenAutoFocus={(event) => {
+                  event.preventDefault()
+                  sponsorPopoverRef.current?.focus()
+                }}
+              >
+                <Advertisement ads={sponsors} />
+              </PopoverContent>
+            </Popover>
+          )}
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => {
+              setSponsorsOpen(false)
+              setOpen((value) => !value)
+            }}
             className={cn(
               "text-muted-foreground hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors",
               open && "bg-accent text-foreground",
