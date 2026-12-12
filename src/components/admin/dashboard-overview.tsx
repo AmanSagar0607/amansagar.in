@@ -19,7 +19,7 @@ import { DashboardPublishingChart } from "./dashboard-publishing-chart";
 
 const panel = "min-w-0 rounded-xl border border-white/[0.08] bg-[#101011]";
 const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-300";
 const count = (value: number) => value.toLocaleString("en-US");
 const dateLabel = (date: string) =>
   new Date(date).toLocaleDateString("en-US", {
@@ -48,10 +48,10 @@ function Status({ item }: { item: DashboardUpdate }) {
             : "Published";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium whitespace-nowrap ${label === "Draft" ? "border-orange-400/15 bg-orange-500/[0.07] text-orange-300" : "border-white/[0.08] bg-white/[0.025] text-zinc-300"}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium whitespace-nowrap ${label === "Draft" ? "border-neutral-300/15 bg-neutral-400/[0.07] text-neutral-200" : "border-white/[0.08] bg-white/[0.025] text-zinc-300"}`}
     >
       <span
-        className={`size-1.5 rounded-full ${label === "Draft" ? "bg-orange-400" : label === "Published" ? "bg-zinc-300" : "bg-zinc-600"}`}
+        className={`size-1.5 rounded-full ${label === "Draft" ? "bg-neutral-300" : label === "Published" ? "bg-zinc-300" : "bg-zinc-600"}`}
         aria-hidden
       />
       {label}
@@ -83,7 +83,7 @@ function DraftQueue({ metrics }: { metrics: DashboardMetrics }) {
           </h2>
         </div>
         <span
-          className={`rounded-md border px-2 py-1 text-xs font-medium tabular-nums ${metrics.drafts ? "border-orange-400/15 bg-orange-500/[0.07] text-orange-300" : "border-white/10 text-zinc-400"}`}
+          className={`rounded-md border px-2 py-1 text-xs font-medium tabular-nums ${metrics.drafts ? "border-neutral-300/15 bg-neutral-400/[0.07] text-neutral-200" : "border-white/10 text-zinc-400"}`}
         >
           {count(metrics.drafts)} drafts
         </span>
@@ -278,7 +278,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
           </Button>
           <Button
             asChild
-            className="min-h-11 bg-orange-500 font-semibold text-black hover:bg-orange-400"
+            className="min-h-11 bg-white font-semibold text-black hover:bg-neutral-200"
           >
             <Link href="/admin/posts/new">
               <Plus className="size-4" aria-hidden />
@@ -302,7 +302,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
               <Icon className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
             </div>
             <p
-              className={`mt-3 text-[32px] leading-none font-semibold tracking-tight tabular-nums ${label === "Drafts" && value > 0 ? "text-orange-300" : "text-zinc-100"}`}
+              className={`mt-3 text-[32px] leading-none font-semibold tracking-tight tabular-nums ${label === "Drafts" && value > 0 ? "text-neutral-200" : "text-zinc-100"}`}
             >
               {count(value)}
             </p>

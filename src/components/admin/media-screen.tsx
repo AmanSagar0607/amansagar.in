@@ -9,7 +9,6 @@ import {
   ChevronRight,
   ExternalLink,
   FileText,
-  FolderOpen,
   Grid2X2,
   HardDrive,
   ImageIcon,
@@ -37,6 +36,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { SiteBrandMark } from "@/components/site-brand-mark";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -164,9 +164,9 @@ export function MediaScreen({
           setRefreshError("");
         }}
         className={cn(
-          "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:outline-none active:scale-[0.98] motion-reduce:transition-none",
+          "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:outline-none active:scale-[0.98] motion-reduce:transition-none",
           view === item.id
-            ? "bg-orange-500/15 text-orange-400"
+            ? "bg-neutral-400/15 text-neutral-300"
             : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
           collapsed && "justify-center px-2",
         )}
@@ -188,9 +188,7 @@ export function MediaScreen({
       >
         <div className="flex h-[76px] items-center justify-between gap-2 border-b border-white/10 px-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-orange-500 text-zinc-950 shadow-[0_4px_16px_rgba(249,115,22,0.18)]">
-              <FolderOpen className="size-[18px]" />
-            </span>
+            <SiteBrandMark theme="dark" className="size-9" />
             {!collapsed && (
               <span className="truncate text-[15px] font-semibold tracking-tight">
                 Aman Drive
@@ -242,7 +240,7 @@ export function MediaScreen({
         <div className="mx-auto max-w-[1440px]">
           <header className="mb-8 flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-white/10 bg-[#18181c] px-5 py-6 sm:px-8 sm:py-8">
             <div>
-              <p className="mb-2 text-xs font-medium tracking-[0.14em] text-orange-400 uppercase">
+              <p className="mb-2 text-xs font-medium tracking-[0.14em] text-neutral-300 uppercase">
                 Your personal workspace
               </p>
               <h1 className="text-3xl leading-tight font-semibold tracking-tight text-zinc-100 sm:text-[34px]">
@@ -261,25 +259,25 @@ export function MediaScreen({
               </p>
               {view === "overview" && (
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => setView("documents")} className="rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2">Browse documents</button>
-                  <button type="button" onClick={() => setView("images")} className="rounded-lg border border-white/10 bg-[#18181c] px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-orange-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2">Browse images</button>
+                  <button type="button" onClick={() => setView("documents")} className="rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-2">Browse documents</button>
+                  <button type="button" onClick={() => setView("images")} className="rounded-lg border border-white/10 bg-[#18181c] px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-neutral-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-2">Browse images</button>
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-3 py-2 text-xs text-orange-300">
-              <LockKeyhole className="size-3.5 text-orange-400" /> Admin
+            <div className="flex items-center gap-2 rounded-full border border-neutral-400/20 bg-neutral-400/10 px-3 py-2 text-xs text-neutral-200">
+              <LockKeyhole className="size-3.5 text-neutral-300" /> Admin
               workspace
             </div>
           </header>
 
           {view === "overview" && (
             <div className="space-y-8">
-              <div className="rounded-xl border border-orange-500/20 bg-orange-500/10 px-4 py-3 text-sm text-zinc-300">
+              <div className="rounded-xl border border-neutral-400/20 bg-neutral-400/10 px-4 py-3 text-sm text-zinc-300">
                 R2 Standard includes 10 GB-month free. Loaded file sizes below
                 are not account-wide usage; Cloudflare may charge beyond its
                 free allowance.{" "}
                 <a
-                  className="font-medium text-orange-400 underline underline-offset-2"
+                  className="font-medium text-neutral-300 underline underline-offset-2"
                   href="https://dash.cloudflare.com/?to=/:account/r2/overview"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -332,9 +330,9 @@ export function MediaScreen({
                   <button
                     type="button"
                     onClick={() => setView("images")}
-                    className="group rounded-2xl border border-white/10 bg-[#18181c] p-5 text-left transition-colors hover:border-orange-500/40 hover:bg-[#202024] focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
+                    className="group rounded-2xl border border-white/10 bg-[#18181c] p-5 text-left transition-colors hover:border-neutral-400/40 hover:bg-[#202024] focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
                   >
-                    <span className="mb-5 grid size-11 place-items-center rounded-xl bg-orange-500/15 text-orange-400">
+                    <span className="mb-5 grid size-11 place-items-center rounded-xl bg-neutral-400/15 text-neutral-300">
                       <ImageIcon className="size-5" />
                     </span>
                     <span className="block text-xs font-medium text-zinc-400">
@@ -351,9 +349,9 @@ export function MediaScreen({
                   <button
                     type="button"
                     onClick={() => setView("documents")}
-                    className="group rounded-2xl border border-white/10 bg-[#18181c] p-5 text-left transition-colors hover:border-orange-500/40 hover:bg-[#202024] focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
+                    className="group rounded-2xl border border-white/10 bg-[#18181c] p-5 text-left transition-colors hover:border-neutral-400/40 hover:bg-[#202024] focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
                   >
-                    <span className="mb-5 grid size-11 place-items-center rounded-xl bg-orange-500/15 text-orange-400">
+                    <span className="mb-5 grid size-11 place-items-center rounded-xl bg-neutral-400/15 text-neutral-300">
                       <FileText className="size-5" />
                     </span>
                     <span className="block text-xs font-medium text-zinc-400">
@@ -371,7 +369,7 @@ export function MediaScreen({
                     </span>
                   </button>
                   <div className="rounded-2xl border border-white/10 bg-[#18181c] p-5">
-                    <span className="mb-5 grid size-11 place-items-center rounded-xl bg-orange-500/15 text-orange-400">
+                    <span className="mb-5 grid size-11 place-items-center rounded-xl bg-neutral-400/15 text-neutral-300">
                       <HardDrive className="size-5" />
                     </span>
                     <span className="block text-xs font-medium text-zinc-400">
@@ -442,7 +440,7 @@ export function MediaScreen({
                       className={cn(
                         "rounded-md p-2",
                         display === "list"
-                          ? "bg-orange-500/15 text-orange-400"
+                          ? "bg-neutral-400/15 text-neutral-300"
                           : "text-zinc-400",
                       )}
                     >
@@ -456,7 +454,7 @@ export function MediaScreen({
                       className={cn(
                         "rounded-md p-2",
                         display === "grid"
-                          ? "bg-orange-500/15 text-orange-400"
+                          ? "bg-neutral-400/15 text-neutral-300"
                           : "text-zinc-400",
                       )}
                     >
@@ -478,7 +476,7 @@ export function MediaScreen({
                           type="button"
                           onClick={() => setPreview(file)}
                           className={cn(
-                            "w-full rounded-lg text-left hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:outline-none",
+                            "w-full rounded-lg text-left hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:outline-none",
                             display === "grid"
                               ? "flex h-full min-h-36 flex-col items-start gap-3 border border-white/10 p-4"
                               : "flex items-center gap-3 py-3",
@@ -497,8 +495,8 @@ export function MediaScreen({
                             className={cn(
                               "grid size-10 shrink-0 place-items-center rounded-lg",
                               file.kind === "pdf"
-                                ? "bg-orange-500/15 text-orange-400"
-                                : "bg-orange-500/15 text-orange-400",
+                                ? "bg-neutral-400/15 text-neutral-300"
+                                : "bg-neutral-400/15 text-neutral-300",
                             )}
                           >
                             {file.kind === "pdf" ? (

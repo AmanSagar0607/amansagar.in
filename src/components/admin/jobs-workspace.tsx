@@ -144,7 +144,7 @@ export function JobsWorkspace({ initial }: { initial: JobsResult }) {
     <div className="space-y-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-orange-400 uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-neutral-300 uppercase">
             Career workspace
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">
@@ -281,7 +281,7 @@ export function JobsWorkspace({ initial }: { initial: JobsResult }) {
                         className="text-left"
                         onClick={() => setSelected(job)}
                       >
-                        <p className="font-medium hover:text-orange-300">
+                        <p className="font-medium hover:text-neutral-200">
                           {job.company || "Unknown company"}
                         </p>
                         <p className="text-muted-foreground mt-1 text-xs">
@@ -427,7 +427,7 @@ export function JobsWorkspace({ initial }: { initial: JobsResult }) {
                 href={selected.notionUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center text-sm text-orange-300 hover:underline"
+                className="inline-flex items-center text-sm text-neutral-200 hover:underline"
               >
                 Open record in Notion <ExternalLink className="ml-2 size-3.5" />
               </a>

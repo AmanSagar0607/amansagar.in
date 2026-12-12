@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { AdminShell } from "../admin-shell";
+global.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 jest.mock("next/navigation", () => ({
   usePathname: () => "/admin/posts/edit/example",
 }));

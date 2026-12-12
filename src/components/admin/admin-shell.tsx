@@ -23,6 +23,7 @@ import {
   UserRound,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { SiteBrandMark } from "@/components/site-brand-mark";
 import {
   Dialog,
   DialogContent,
@@ -113,7 +114,7 @@ function Navigation({
                     className={cn(
                       "focus-visible:ring-ring flex min-h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none",
                       active
-                        ? "bg-orange-500/10 text-orange-400 font-medium"
+                        ? "bg-accent text-foreground font-medium"
                         : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                       collapsed && "justify-center px-0",
                     )}
@@ -172,8 +173,8 @@ export function AdminShell({
             collapsed && "justify-center px-0",
           )}
         >
-          <Link href="/admin" className="flex items-center gap-3 font-semibold tracking-tight">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange-500 text-sm font-bold text-black">A</span>
+          <Link href="/admin" aria-label="Admin dashboard" className="flex items-center gap-3 font-semibold tracking-tight">
+            <SiteBrandMark theme="dark" />
             {!collapsed && <span>Aman Sagar <span className="block text-[10px] font-medium uppercase tracking-[0.17em] text-muted-foreground">Studio</span></span>}
           </Link>
         </div>
@@ -206,7 +207,8 @@ export function AdminShell({
                 </Button>
               </DialogTrigger>
               <DialogContent className="fixed inset-y-0 top-0 left-0 flex h-dvh w-72 max-w-[85vw] translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none p-0">
-                <DialogTitle className="px-6 pt-6">
+                <DialogTitle className="flex items-center gap-3 px-6 pt-6">
+                  <SiteBrandMark theme="dark" />
                   Admin navigation
                 </DialogTitle>
                 <DialogDescription className="sr-only">

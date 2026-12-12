@@ -70,7 +70,7 @@ function JobReminder({
 }) {
   return (
     <button
-      className="w-full rounded-lg border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-orange-400/40 hover:bg-white/[0.06]"
+      className="w-full rounded-lg border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-neutral-300/40 hover:bg-white/[0.06]"
       onClick={() => onSelectJob(item.job)}
     >
       <div className="flex items-start justify-between gap-3">
@@ -189,14 +189,14 @@ export function FollowUpCalendar({ jobs, onSelectJob }: FollowUpCalendarProps) {
                   key={day.toISOString()}
                   className={`min-h-16 rounded-lg border p-2 text-left transition sm:min-h-20 ${
                     selected
-                      ? "border-orange-400/70 bg-orange-400/10"
+                      ? "border-neutral-300/70 bg-neutral-300/10"
                       : "border-white/5 bg-black/10 hover:border-white/20 hover:bg-white/[0.04]"
                   } ${!isSameMonth(day, month) ? "opacity-40" : ""}`}
                   onClick={() => setSelectedDay(day)}
                 >
                   <span
                     className={`inline-flex size-6 items-center justify-center rounded-full text-xs ${
-                      todayCell ? "bg-orange-400 font-semibold text-black" : ""
+                      todayCell ? "bg-neutral-300 font-semibold text-black" : ""
                     }`}
                   >
                     {format(day, "d")}
@@ -229,7 +229,7 @@ export function FollowUpCalendar({ jobs, onSelectJob }: FollowUpCalendarProps) {
         <div className="space-y-4">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <Clock3 className="size-4 text-orange-300" />
+              <Clock3 className="size-4 text-neutral-200" />
               <h3 className="text-sm font-medium">
                 {isSameDay(selectedDay, today)
                   ? "Today"

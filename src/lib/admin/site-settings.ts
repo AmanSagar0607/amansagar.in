@@ -74,6 +74,22 @@ export const componentsNavigationItem: NavigationItem = {
   mobile: true,
 };
 
+const homeNavigationLinks = new Set(["/", "/#stack", "/#experience", "/#socials"]);
+
+export function normalizeNavigationItems(items: readonly NavigationItem[]): NavigationItem[] {
+  const isComponentsLink = (item: NavigationItem) =>
+    item.id === componentsNavigationItem.id || item.href === componentsNavigationItem.href;
+  const components = items.find(isComponentsLink);
+  const ordered = items.filter((item) => !homeNavigationLinks.has(item.href) && !isComponentsLink(item));
+  const projectsIndex = ordered.findIndex((item) => item.href === "/projects");
+  ordered.splice(projectsIndex + 1, 0, {
+    ...componentsNavigationItem,
+    ...components,
+    placement: "primary",
+  });
+  return ordered;
+}
+
 export const defaultSiteSettings: Readonly<SiteSettings> = {
   siteTitle: "Aman Sagar",
   siteDescription:
@@ -85,7 +101,6 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
   homepageBlogTitle: "Blog",
   homepageBlogDescription: "Notes on AI agents, product engineering, and systems thinking.",
   navigationItems: [
-    { id: "home", label: "home", href: "/", placement: "primary", desktop: true, tablet: true, mobile: true },
     { id: "projects", label: "projects", href: "/projects", placement: "primary", desktop: true, tablet: true, mobile: true },
     componentsNavigationItem,
     { id: "apps", label: "apps", href: "/apps", placement: "more", desktop: true, tablet: true, mobile: true },

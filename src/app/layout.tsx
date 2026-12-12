@@ -10,7 +10,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
-import { componentsNavigationItem, defaultSiteSettings, type NavigationItem } from "@/lib/admin/site-settings";
+import { defaultSiteSettings, normalizeNavigationItems, type NavigationItem } from "@/lib/admin/site-settings";
 import { isPublicLinkVisible } from "@/lib/public-page-visibility";
 import { Analytics } from "@aman-sagar06077/zappa-analytics/next";
 
@@ -116,24 +116,8 @@ export default async function RootLayout({
     resume: "/resume",
   };
   const configuredNavigation = settings.navigationItems ?? defaultSiteSettings.navigationItems ?? [];
-  const configuredComponentsLink = configuredNavigation.find(
-    (item) => item.id === componentsNavigationItem.id || item.href === componentsNavigationItem.href,
-  );
-  const homeSectionLinks = new Set(["/#stack", "/#experience", "/#socials"]);
-  const orderedNavigation = configuredNavigation.filter((item) =>
-    item.href !== "/" &&
-    !homeSectionLinks.has(item.href) &&
-    item.id !== componentsNavigationItem.id &&
-    item.href !== componentsNavigationItem.href,
-  );
-  const projectsIndex = orderedNavigation.findIndex((item) => item.href === "/projects");
-  orderedNavigation.splice(projectsIndex + 1, 0, {
-    ...componentsNavigationItem,
-    ...configuredComponentsLink,
-    placement: "primary",
-  });
   const navigationItems = [
-    ...orderedNavigation,
+    ...normalizeNavigationItems(configuredNavigation),
     ...(await getPublicPages())
       .filter((page) => page.showInNavigation && page.slug !== "components" && !configuredNavigation.some((item) => item.href === `/${page.slug}`))
       .map((page): NavigationItem => ({

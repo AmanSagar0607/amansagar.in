@@ -172,7 +172,7 @@ export function DashboardPublishingChart({
           </div>
         )}
         <div className="flex items-baseline gap-2.5">
-          <span className="size-2 rounded-sm bg-orange-400" aria-hidden />
+          <span className="size-2 rounded-sm bg-neutral-300" aria-hidden />
           <span className="text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {count(activityTotal)}
           </span>
@@ -264,7 +264,7 @@ export function DashboardPublishingChart({
                       width={barWidth}
                       height={(month.activities / maximum) * 168}
                       rx="3"
-                      fill={active ? "#fdba74" : "#fb923c"}
+                      fill={active ? "#f5f5f5" : "#b5b5b5"}
                     >
                       <title>
                         {month.label}: {month.activities} journey updates
@@ -276,7 +276,7 @@ export function DashboardPublishingChart({
                       cx={middle}
                       cy="184"
                       r={active ? 3 : 2}
-                      fill={active ? "#fdba74" : "#52525b"}
+                      fill={active ? "#f5f5f5" : "#52525b"}
                     >
                       <title>{month.label}: no public content</title>
                     </circle>
@@ -302,7 +302,7 @@ export function DashboardPublishingChart({
                   )
                 }
                 aria-pressed={selectedMonth === month.month}
-                className={`min-w-0 rounded px-0.5 py-1 text-[10px] text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-400 sm:text-[11px] ${selectedMonth === month.month ? "bg-white/[0.06] text-white" : ""}`}
+                className={`min-w-0 rounded px-0.5 py-1 text-[10px] text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-300 sm:text-[11px] ${selectedMonth === month.month ? "bg-white/[0.06] text-white" : ""}`}
               >
                 {month.label.split(" ")[0]}
               </button>
@@ -326,7 +326,7 @@ export function DashboardPublishingChart({
               </span>
             )}
             <span>
-              <strong className="font-semibold text-orange-300 tabular-nums">
+              <strong className="font-semibold text-neutral-200 tabular-nums">
                 {count(selected.activities)}
               </strong>{" "}
               journey entries
@@ -341,7 +341,7 @@ export function DashboardPublishingChart({
             : "Posts and journey entries are counted independently. Drafts, private and sample content are excluded."}
         </p>
         <details className="group text-[11px] text-zinc-400">
-          <summary className="cursor-pointer rounded-sm underline-offset-4 hover:text-zinc-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">
+          <summary className="cursor-pointer rounded-sm underline-offset-4 hover:text-zinc-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-300">
             View monthly data
           </summary>
           <div className="mt-3">

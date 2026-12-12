@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/ui/select";
-import type { NavigationItem } from "@/lib/admin/site-settings";
+import { componentsNavigationItem, type NavigationItem } from "@/lib/admin/site-settings";
 
 export function NavigationManager({
   value,
@@ -40,6 +40,7 @@ export function NavigationManager({
     <fieldset className="space-y-4">
       <legend className="text-sm font-semibold">Navigation links</legend>
       <p className="text-muted-foreground text-sm">Control link labels, destinations, order, desktop placement, and visibility on desktop, tablet, and mobile. Mobile and tablet links appear in the dock menu.</p>
+      <p className="text-muted-foreground text-sm">The logo links to Home. Components appears after Projects when enabled.</p>
       <div className="space-y-3">
         {value.map((item, index) => (
           <div key={item.id} className="min-w-0 space-y-3 rounded-lg border p-3">
@@ -48,10 +49,10 @@ export function NavigationManager({
                 <Input className="mt-1" maxLength={60} value={item.label} onChange={(event) => update(index, { label: event.target.value })} />
               </label>
               <label className="min-w-48 flex-[2] text-sm font-medium">Link or URL
-                <Input className="mt-1" maxLength={2048} value={item.href} onChange={(event) => update(index, { href: event.target.value })} placeholder="/about or https://…" />
+                <Input className="mt-1" maxLength={2048} value={item.href} readOnly={item.id === componentsNavigationItem.id} onChange={(event) => update(index, { href: event.target.value })} placeholder="/about or https://…" />
               </label>
               <label className="min-w-32 text-sm font-medium">Desktop group
-                <FormSelect className="mt-1" value={item.placement} onChange={(event) => update(index, { placement: event.target.value as NavigationItem["placement"] })}>
+                <FormSelect className="mt-1" value={item.placement} disabled={item.href === componentsNavigationItem.href} onChange={(event) => update(index, { placement: event.target.value as NavigationItem["placement"] })}>
                   <option value="primary">Primary</option><option value="more">More menu</option>
                 </FormSelect>
               </label>

@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
-import { defaultSiteSettings, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
+import { defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
 import { ProfileStatusIcon } from "@/components/profile-status";
 import { WorkExperienceSettings } from "./work-experience-settings";
 import { NavigationManager } from "./navigation-manager";
@@ -18,8 +18,16 @@ import { defaultSponsorSettings } from "@/lib/sponsors";
 const inputClass =
   "border-input bg-background focus-visible:ring-ring mt-1 min-h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2";
 const settingsTabs = ["General", "Profile", "About", "Experience", "Stack", "Social", "Homepage", "Navigation", "Sponsors"] as const;
+
+function withCurrentNavigation(settings: SiteSettings): SiteSettings {
+  return {
+    ...settings,
+    navigationItems: normalizeNavigationItems(settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []),
+  };
+}
+
 export function SettingsScreen({ initial }: { initial: SiteSettings }) {
-  const [settings, setSettings] = useState(initial);
+  const [settings, setSettings] = useState(() => withCurrentNavigation(initial));
   const [resumeDocuments, setResumeDocuments] = useState<AdminDocument[]>([]);
   const [resumeLoadError, setResumeLoadError] = useState("");
   const [resumeChoice, setResumeChoice] = useState("");
@@ -61,8 +69,8 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
     setSaving(true);
     setError("");
     try {
-      const result = await saveContent("settings", settings, "site");
-      setSettings(result.record);
+      const result = await saveContent("settings", withCurrentNavigation(settings), "site");
+      setSettings(withCurrentNavigation(result.record));
       setSaved(true);
       if (!result.revalidated)
         toast.warning(
