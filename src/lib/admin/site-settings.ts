@@ -1,10 +1,13 @@
-﻿export interface SiteSettings {
+﻿import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
+
+export interface SiteSettings {
   siteTitle: string;
   siteDescription: string;
   contactEmail: string;
   profileTagline?: string;
   profileImageUrl?: string;
   profileStatus?: ProfileStatus;
+  sponsors?: SponsorSettings;
   profileRole?: string;
   profileBio?: string;
   profileFocus?: string;
@@ -88,6 +91,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
   profileTagline: "Building practical AI systems. Small details matter.",
   profileImageUrl: "/aman-avatar.webp",
   profileStatus: "hidden",
+  sponsors: defaultSponsorSettings,
   profileRole: "Software Engineer",
   profileBio: "I build full-stack software with a strong bias toward practical AI systems, retrieval workflows, and interfaces that feel clear and human.",
   profileFocus: "AI systems",
@@ -289,6 +293,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     profileTagline: typeof data.profileTagline === "string" ? data.profileTagline.trim() : defaultSiteSettings.profileTagline,
     profileImageUrl,
     profileStatus: profileStatus as ProfileStatus,
+    sponsors: validateSponsorSettings(data.sponsors),
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,
     profileBio: typeof data.profileBio === "string" ? data.profileBio.trim() : defaultSiteSettings.profileBio,
     profileFocus: typeof data.profileFocus === "string" ? data.profileFocus.trim() : defaultSiteSettings.profileFocus,

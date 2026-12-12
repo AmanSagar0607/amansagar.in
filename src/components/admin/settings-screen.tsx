@@ -13,9 +13,11 @@ import { defaultSiteSettings, profileStatusLabels, type ProfileStatus, type Site
 import { ProfileStatusIcon } from "@/components/profile-status";
 import { WorkExperienceSettings } from "./work-experience-settings";
 import { NavigationManager } from "./navigation-manager";
+import { SponsorSettings } from "./sponsor-settings";
+import { defaultSponsorSettings } from "@/lib/sponsors";
 const inputClass =
   "border-input bg-background focus-visible:ring-ring mt-1 min-h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2";
-const settingsTabs = ["General", "Profile", "About", "Experience", "Stack", "Social", "Homepage", "Navigation"] as const;
+const settingsTabs = ["General", "Profile", "About", "Experience", "Stack", "Social", "Homepage", "Navigation", "Sponsors"] as const;
 export function SettingsScreen({ initial }: { initial: SiteSettings }) {
   const [settings, setSettings] = useState(initial);
   const [resumeDocuments, setResumeDocuments] = useState<AdminDocument[]>([]);
@@ -330,6 +332,9 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           </TabsContent>
           <TabsContent forceMount value="Navigation" hidden={activeTab !== "Navigation"} data-settings-tab="Navigation" className="space-y-4">
             <NavigationManager value={settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []} onChange={(navigationItems) => change("navigationItems", navigationItems)} />
+          </TabsContent>
+          <TabsContent forceMount value="Sponsors" hidden={activeTab !== "Sponsors"} data-settings-tab="Sponsors">
+            <SponsorSettings value={settings.sponsors ?? defaultSponsorSettings} onChange={(sponsors) => change("sponsors", sponsors)} />
           </TabsContent>
         </CardContent></Card>
       </Tabs>

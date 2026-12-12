@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PortfolioBanner } from "@/components/portfolio-banner";
+import { Advertisement } from "@/components/advertisement";
 import Link from "next/link";
 import {
   Docker as DevDocker,
@@ -512,6 +513,11 @@ export default async function Home() {
       </section>
 
       <div className="stripe-divider" />
+
+      <Advertisement
+        ads={settings.sponsors?.ads ?? []}
+        className={`mx-4 my-4 min-[1440px]:fixed min-[1440px]:right-6 min-[1440px]:z-20 min-[1440px]:m-0 ${settings.sponsors?.placement === "top-right" ? "min-[1440px]:top-32" : "min-[1440px]:bottom-20"}`}
+      />
 
       <section id="stack" className="page-section scroll-mt-24">
         <SectionNote>Tools behind<br />the work</SectionNote>

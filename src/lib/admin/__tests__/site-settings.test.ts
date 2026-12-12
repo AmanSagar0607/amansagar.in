@@ -44,7 +44,9 @@ describe("public site settings", () => {
     expect(source.settings).toEqual(defaultSiteSettings);
     Object.assign(source.settings!, { internalSecret: "secret" });
     delete source.settings!.profileStatus;
+    delete source.settings!.sponsors;
     expect(projectPublicSnapshot(source).settings.profileStatus).toBe("hidden");
+    expect(projectPublicSnapshot(source).settings.sponsors?.ads).toEqual([]);
     expect(
       JSON.stringify(projectPublicSnapshot(source).settings),
     ).not.toContain("secret");
@@ -104,5 +106,19 @@ describe("public site settings", () => {
     ).toBe(400);
     expect(projectPublicSnapshot(store.value).settings).toEqual(expect.objectContaining(settings));
     expect((await routes.DELETE(request("DELETE", settings))).status).toBe(405);
+
+    const ad = { id: "app", name: "App", description: "A useful tool.", href: "/apps/tool", logoUrl: "/logo.svg", enabled: true };
+    const draft = { ...ad, id: "draft", enabled: false };
+    const sponsors = { placement: "top-right", ads: [ad, draft] };
+    expect((await routes.PUT(request("PUT", { ...settings, sponsors }))).status).toBe(200);
+    expect(store.value.settings?.sponsors).toEqual(sponsors);
+    expect(projectPublicSnapshot(store.value).settings.sponsors).toEqual({ placement: "top-right", ads: [ad] });
+
+    for (const link of ["javascript:alert(1)", "//example.com", "/\\example.com", "https://name:password@example.com"]) {
+      expect((await routes.PUT(request("PUT", {
+        ...settings,
+        sponsors: { ...sponsors, ads: [{ ...ad, href: link }] },
+      }))).status).toBe(400);
+    }
   });
 });

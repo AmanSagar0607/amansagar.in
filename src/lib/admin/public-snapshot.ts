@@ -256,5 +256,11 @@ export function projectPublicSnapshot(
     ? validateSiteSettings(snapshot.settings)
     : { ...defaultSiteSettings };
   delete settings.releaseVersion;
+  if (settings.sponsors) {
+    settings.sponsors = {
+      ...settings.sponsors,
+      ads: settings.sponsors.ads.filter((ad) => ad.enabled),
+    };
+  }
   return structuredClone({ pages, apps, posts, projects, journey, settings });
 }
