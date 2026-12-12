@@ -95,9 +95,9 @@ export function MobileDock({
                 )
                 const content = (
                   <>
-                    <span className="flex min-w-0 flex-col items-start">
-                      {item.href === "/components" && <NewBadge />}
+                    <span className="flex min-w-0 items-center gap-1.5">
                       <span className="max-w-full truncate leading-4">{item.label}</span>
+                      {item.href === "/components" && <NewBadge />}
                     </span>
                     {external && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />}
                   </>
@@ -144,10 +144,7 @@ export function MobileDock({
                   className="mt-1 flex min-h-10 w-full shrink-0 justify-between rounded-lg border-t px-3 pt-2 text-[13px] font-medium text-muted-foreground hover:text-foreground"
                   aria-label={moreOpen ? "View fewer navigation links" : "View more navigation links"}
                 >
-                  <span className="flex flex-col items-start leading-tight">
-                    <NewBadge label="Updates" />
-                    {moreOpen ? "View less" : "View more"}
-                  </span>
+                  <span>{moreOpen ? "View less" : "View more"}</span>
                   <ChevronDown className={cn("size-4 transition-transform duration-200", moreOpen && "rotate-180")} aria-hidden="true" />
                 </Button>
               </CollapsibleTrigger>

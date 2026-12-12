@@ -80,11 +80,11 @@ export const Navbar = ({
         href={item.href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        className={cn(className, item.href === "/components" && "flex-col gap-0 leading-none")}
+        className={cn(className, item.href === "/components" && "gap-1.5")}
         aria-current={active ? "page" : undefined}
       >
+        {item.label}
         {item.href === "/components" && <NewBadge />}
-        {item.href === "/components" ? <span className="leading-4">{item.label}</span> : item.label}
         {external ? <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" /> : null}
       </Link>
     );
@@ -108,13 +108,11 @@ export const Navbar = ({
               <Button
                 type="button"
                 variant="ghost"
-                className="site-more-trigger flex-col gap-0 leading-none"
+                className="site-more-trigger"
                 aria-label="More navigation options"
               >
-                <NewBadge label="Updates" />
-                <span className="inline-flex items-center gap-1 leading-4">
-                  more <ChevronDown className="h-3.5 w-3.5" />
-                </span>
+                more
+                <ChevronDown className="h-3.5 w-3.5" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
