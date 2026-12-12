@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, type PointerEvent, type ReactNode } from "react";
+import { useId, useState, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BookOpen } from "@/components/icons";
-import { ProfileStatusBadge, ProfileStatusLabel } from "@/components/profile-status";
+import { BookOpen, X } from "@/components/icons";
+import { ProfileStatusBadge } from "@/components/profile-status";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import type { ProfileStatus } from "@/lib/admin/site-settings";
 
@@ -44,10 +44,10 @@ export function PortfolioBanner({
   children,
 }: PortfolioBannerProps) {
   const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const headline = bannerText.trim();
   const lastSpace = headline.lastIndexOf(" ");
-  const openProfile = () => dialog.current?.showModal();
+  const openProfile = () => dialog?.showModal();
   const opensFromBanner = interactive && profileTrigger === "banner";
   const opensFromBio = interactive && profileTrigger === "bio";
 
@@ -153,13 +153,27 @@ export function PortfolioBanner({
         </div>
       </div>
       {interactive && (
-        <dialog id={`${id}-bio`} ref={dialog} aria-labelledby={`${id}-profile`} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-border bg-background p-6 text-foreground backdrop:bg-black/55">
+        <dialog
+          id={`${id}-bio`}
+          ref={setDialog}
+          aria-labelledby={`${id}-profile`}
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-border bg-background p-6 text-foreground backdrop:bg-black/55"
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+              event.currentTarget.close();
+            }
+          }}
+        >
           <form method="dialog" className="mb-4 flex justify-end">
-            <button type="submit" className="min-h-11 cursor-pointer rounded-full border border-border px-4 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2">Close</button>
+            <button type="submit" aria-label="Close profile" className="grid size-11 cursor-pointer place-items-center rounded-full border border-border hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
+              <X className="size-5" aria-hidden="true" />
+            </button>
           </form>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="relative size-24 shrink-0 rounded-full bg-muted">{portrait}</div>
-            <ProfileStatusLabel status={status} />
+          <div className="relative mb-4 size-24 rounded-full bg-muted">
+            {portrait}
+            <ProfileStatusBadge status={status} container={dialog} />
           </div>
           <h2 id={`${id}-profile`} className="text-3xl font-bold tracking-tight">{name}</h2>
           <p className="mt-2 font-mono text-sm text-muted-foreground">{tagline}</p>
