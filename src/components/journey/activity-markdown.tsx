@@ -74,7 +74,13 @@ function articleAnchors() {
 }
 
 /** Render editor Markdown as inert content, using the portfolio's article styling. */
-export function ActivityMarkdown({ content }: { content: string }) {
+export function ActivityMarkdown({
+  content,
+  link,
+}: {
+  content: string;
+  link?: Components["a"];
+}) {
   return (
     <div className="article-content prose prose-ncdai dark:prose-invert max-w-none min-w-0 break-words [&_img]:max-w-full [&_pre]:max-w-full [&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:whitespace-pre">
       <ReactMarkdown
@@ -86,6 +92,7 @@ export function ActivityMarkdown({ content }: { content: string }) {
         ]}
         components={{
           ...markdownComponents,
+          ...(link ? { a: link } : {}),
           img: ({ src, alt, width, height, ...props }) => {
             const attrs = props as Record<string, unknown>;
             const align = attrs["data-align"];

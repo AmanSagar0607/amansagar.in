@@ -84,6 +84,7 @@ const commandGroups: CommandMenuGroup[] = [
 ];
 
 type CommandMenuProps = {
+  hiddenPages?: string[];
   triggerClassName?: string;
   hideLabel?: boolean;
   hideShortcut?: boolean;
@@ -91,6 +92,7 @@ type CommandMenuProps = {
 };
 
 export function CommandMenu({
+  hiddenPages = [],
   triggerClassName,
   hideLabel = false,
   hideShortcut = false,
@@ -138,7 +140,7 @@ export function CommandMenu({
 
   const resolvedGroups = commandGroups.map((group) => ({
     ...group,
-    items: group.items.map((item) => ({
+    items: group.items.filter((item) => !hiddenPages.includes(item.href)).map((item) => ({
       ...item,
       href: item.href === "/social/github"
         ? externalLinks.github
@@ -148,7 +150,7 @@ export function CommandMenu({
             ? externalLinks.resume
             : item.href,
     })),
-  }));
+  })).filter((group) => group.items.length > 0);
 
   return (
     <>

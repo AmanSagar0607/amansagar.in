@@ -28,6 +28,17 @@ function getHeadingId(children: React.ReactNode) {
     .replace(/(^-|-$)/g, '');
 }
 
+export function MdxLink({ className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return (
+    <a
+      className={cn('text-foreground underline decoration-current/30 underline-offset-3 hover:decoration-current', className)}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...props}
+    />
+  );
+}
+
 // Define base components with proper types
 const components: MDXComponents = {
   // Headers
@@ -64,14 +75,7 @@ const components: MDXComponents = {
   ),
   
   // Links
-  a: ({ className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a
-      className={cn('text-foreground underline decoration-current/30 underline-offset-3 hover:decoration-current', className)}
-      target="_blank"
-      rel="noopener noreferrer"
-      {...props}
-    />
-  ),
+  a: MdxLink,
   
   // Code blocks
   code: ({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) => {

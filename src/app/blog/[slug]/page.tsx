@@ -8,14 +8,15 @@ import { getPublicProjectsBySlug } from "@/lib/public-projects";
 import Image from "next/image";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
-import { components as baseComponents } from "@/components/mdx-components";
+import { components as baseComponents, MdxLink } from "@/components/mdx-components";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { ShareMenu } from "@/components/share-menu";
 import { TOCMinimap } from "@/components/toc-minimap";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { articleHeadings, articleText } from "@/lib/article-content";
-import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { isPublicLinkVisible, isPublicPageVisible } from "@/lib/public-page-visibility";
+import type { AnchorHTMLAttributes } from "react";
 
 export interface BlogPostMetadata {
   title: string;
@@ -136,6 +137,15 @@ export default async function BlogPost({
     const relatedTracks = journeyTracks.filter(t => related?.trackSlugs.includes(t.slug));
     const relatedProjects = await getPublicProjectsBySlug(related?.projectSlugs || []);
     const siteUrl = SITE_URL;
+    const journeyVisible = await isPublicPageVisible("/journey");
+    function hideJourneyLink(href?: string) {
+      return !journeyVisible && !!href &&
+        !isPublicLinkVisible(href, ["/journey"], `${siteUrl}/blog/${slug}`);
+    }
+    function ArticleLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
+      if (hideJourneyLink(props.href)) return <>{props.children}</>;
+      return <MdxLink {...props} />;
+    }
     const schema = { image: frontmatter.image ? new URL(frontmatter.image, siteUrl).href : undefined, keywords: frontmatter.tags, wordCount: articleText(content).split(/\s+/).filter(Boolean).length, articleSection: frontmatter.category || "Technology", inLanguage: "en", '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, dateModified: contentModifiedDate(frontmatter.date, frontmatter.updatedAt), author: { '@type': 'Person', name: frontmatter.author || 'Aman Sagar', url: siteUrl }, mainEntityOfPage: siteUrl + '/blog/' + slug };
     const readTime = frontmatter.readTime || calculateReadTime(content);
     const headings = articleHeadings(content);
@@ -203,7 +213,19 @@ export default async function BlogPost({
 
           <div className="article-body pt-10">
             {slug === "why-ai-agents-need-persistent-memory" ? <p>Update: Context-OS is now called TrueMemory.</p> : null}
-            {post.format === "trusted-mdx" ? <MDXRemote source={content} components={baseComponents} /> : <ActivityMarkdown content={content} />}
+            {post.format === "trusted-mdx" ? (
+              <MDXRemote source={content} components={{ ...baseComponents, a: ArticleLink }} />
+            ) : (
+              <ActivityMarkdown
+                content={content}
+                link={(props) => {
+                  if (hideJourneyLink(props.href)) return <>{props.children}</>;
+                  const anchorProps = { ...props };
+                  delete anchorProps.node;
+                  return <a {...anchorProps} />;
+                }}
+              />
+            )}
           </div>
           {(relatedTracks.length > 0 || relatedProjects.length > 0) && <section className="mt-8 border-t border-border py-6">
             <h2 className="text-lg font-medium">Related learning and projects</h2>

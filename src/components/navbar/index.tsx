@@ -19,9 +19,11 @@ import type { NavigationItem } from "@/lib/admin/site-settings";
 export const Navbar = ({
   items,
   externalLinks,
+  hiddenPages,
 }: {
   items: NavigationItem[];
   externalLinks: { github: string; x: string; resume: string };
+  hiddenPages?: string[];
 }) => {
   const pathname = usePathname();
   const isActive = (href: string) => {
@@ -125,7 +127,7 @@ export const Navbar = ({
         </nav>
 
         <div className="site-header-actions" aria-label="Header actions">
-          <CommandMenu triggerClassName="site-action-button site-search-button" externalLinks={externalLinks} />
+          <CommandMenu triggerClassName="site-action-button site-search-button" externalLinks={externalLinks} hiddenPages={hiddenPages} />
           <Link
             href="https://github.com/AmanSagar0607/amansagar.in"
             target="_blank"

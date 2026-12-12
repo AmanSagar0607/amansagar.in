@@ -11,7 +11,7 @@ import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
 import { defaultSiteSettings, type NavigationItem } from "@/lib/admin/site-settings";
-import { isPagePathVisible } from "@/lib/public-page-visibility";
+import { isPublicLinkVisible } from "@/lib/public-page-visibility";
 import { Analytics } from "@aman-sagar06077/zappa-analytics/next";
 
 const geist = Geist({
@@ -127,7 +127,7 @@ export default async function RootLayout({
       })),
   ].map((item) => item.id === "resume"
     ? { ...item, href: externalLinks.resume, external: true }
-    : item).filter((item) => isPagePathVisible(item.href, hiddenPages));
+    : item).filter((item) => isPublicLinkVisible(item.href, hiddenPages));
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <body
@@ -143,8 +143,8 @@ export default async function RootLayout({
           <div className="app-frame bg-background text-foreground min-h-screen">
             <Toaster position="top-center" richColors />
             <SiteChrome
-              header={<Navbar items={navigationItems} externalLinks={externalLinks} />}
-              dock={<MobileDock items={navigationItems} externalLinks={externalLinks} />}
+              header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
+              dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
               footer={<Footer />}
             >
               {children}

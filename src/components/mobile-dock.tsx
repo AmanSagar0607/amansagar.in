@@ -18,9 +18,11 @@ type ExternalLinks = { github: string; x: string; resume: string }
 export function MobileDock({
   items,
   externalLinks,
+  hiddenPages,
 }: {
   items: NavigationItem[]
   externalLinks: ExternalLinks
+  hiddenPages?: string[]
 }) {
   const [open, setOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -160,6 +162,7 @@ export function MobileDock({
             hideLabel
             hideShortcut
             externalLinks={externalLinks}
+            hiddenPages={hiddenPages}
           />
           <ThemeToggle className="text-muted-foreground hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent transition-colors focus-visible:ring-0" />
           <Button

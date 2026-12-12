@@ -14,11 +14,14 @@ export const metadata = journeyMetadata(
 
 export default async function AchievementsPage() {
   if (!(await isPublicPageVisible("/achievements"))) notFound();
-  const achievements = await getAchievements();
+  const [achievements, journeyVisible] = await Promise.all([
+    getAchievements(),
+    isPublicPageVisible("/journey"),
+  ]);
   return (
     <main className="page-shell pb-12">
       <PageHeader
-        eyebrow="Journey"
+        eyebrow={journeyVisible ? "Journey" : undefined}
         title="achievements."
         description="Small markers of progress, earned through real work. Each badge shows the published activity or completed milestones needed to unlock it."
         meta={`${achievements.filter((badge) => badge.earnedAt).length} earned · ${achievements.length} available`}
@@ -26,12 +29,14 @@ export default async function AchievementsPage() {
       <section className="page-section pt-6">
         <h2 className="sr-only">Earned and locked achievements</h2>
         <AchievementGrid achievements={achievements} />
-        <Link
-          href="/journey"
-          className="link-underline mx-4 inline-flex min-h-11 items-center self-start text-sm"
-        >
-          Back to Journey
-        </Link>
+        {journeyVisible && (
+          <Link
+            href="/journey"
+            className="link-underline mx-4 inline-flex min-h-11 items-center self-start text-sm"
+          >
+            Back to Journey
+          </Link>
+        )}
       </section>
     </main>
   );
