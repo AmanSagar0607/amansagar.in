@@ -252,6 +252,7 @@ export default async function Home() {
       <section id="about" className="page-section">
         <PortfolioBanner
           name={settings.siteTitle}
+          showIllustration={false}
           tagline={settings.profileTagline ?? defaultSiteSettings.profileTagline ?? ""}
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
           status={settings.profileStatus}

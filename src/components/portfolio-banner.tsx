@@ -13,6 +13,7 @@ export interface PortfolioBannerProps {
   avatarSrc: string;
   status?: ProfileStatus;
   bannerText?: string;
+  showIllustration?: boolean;
   interactive?: boolean;
   className?: string;
   siteLabel?: string;
@@ -32,6 +33,7 @@ export function PortfolioBanner({
   avatarSrc,
   status,
   bannerText = "Ideas, built into products.",
+  showIllustration = true,
   interactive = false,
   className,
   siteLabel,
@@ -84,7 +86,13 @@ export function PortfolioBanner({
           currentTarget.style.removeProperty("--banner-y");
         }}
       >
-        <PortfolioIllustration className="opacity-30 sm:opacity-45" />
+        {showIllustration ? (
+          <PortfolioIllustration className="opacity-30 sm:opacity-45" />
+        ) : (
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-foreground/5" viewBox="0 0 960 300" preserveAspectRatio="none" fill="none">
+            <path d="M0 16 960 272M0 285 960 19" stroke="currentColor" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-safe:translate-[var(--banner-x,0px)_var(--banner-y,0px)] motion-safe:transition-transform motion-safe:duration-300">
           {panels.map((position) => (
             <div
