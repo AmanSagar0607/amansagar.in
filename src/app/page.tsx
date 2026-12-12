@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Image from "next/image";
+import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
 import {
   Docker as DevDocker,
@@ -406,35 +406,17 @@ export default async function Home() {
         ])),
       }) }} />
       <section id="about" className="page-section">
-        <div className="hero-stage screen-line-bottom">
-          <div className="hero-stage-grid" aria-hidden>
-            <div className="hero-stage-block hero-stage-block-large" />
-            <div className="hero-stage-block hero-stage-block-mid" />
-            <div className="hero-stage-block hero-stage-block-small" />
-          </div>
-          <div className="hero-stage-profile">
-            <div className="hero-stage-avatar">
-              <div className="hero-stage-avatar-inner">
-                <Image
-                  src={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
-                  alt={settings.siteTitle}
-                  fill
-                  priority
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
-            </div>
-            <div className="hero-stage-title-wrap">
-              <div className="hero-stage-title-row">
-                <h1 className="hero-stage-name">{settings.siteTitle}</h1>
-              </div>
-              <div className="hero-stage-subline">
-                {settings.profileTagline ?? defaultSiteSettings.profileTagline}
-              </div>
-            </div>
-          </div>
-        </div>
+        <PortfolioBanner
+          name={settings.siteTitle}
+          tagline={settings.profileTagline ?? defaultSiteSettings.profileTagline ?? ""}
+          avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
+          siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
+          headingAs="h1"
+          className="screen-line-bottom"
+          interactive
+        >
+          <p>{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
+        </PortfolioBanner>
 
         <div className="page-heading">
           <div className="hero-minimal">
