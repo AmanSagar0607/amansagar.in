@@ -15,6 +15,7 @@ type ComponentDetailsProps = {
   usage: string;
   code: string | null;
   explanation: string;
+  designPrompt?: string;
   sourceUrl: string;
   sourceFile: string;
 };
@@ -43,6 +44,7 @@ export function ComponentDetails({
   usage,
   code,
   explanation,
+  designPrompt,
   sourceUrl,
   sourceFile,
 }: ComponentDetailsProps) {
@@ -79,9 +81,10 @@ export function ComponentDetails({
           </Button>
         </section>
         <Tabs defaultValue="preview" className="min-w-0 gap-3 lg:col-start-1 lg:row-start-1">
-          <TabsList aria-label={`${title} view`} className="min-w-0 self-start rounded-full">
+          <TabsList aria-label={`${title} view`} className="h-auto min-w-0 max-w-full flex-wrap self-start rounded-xl">
             <TabsTrigger value="preview" className="rounded-full">Preview</TabsTrigger>
             <TabsTrigger value="code" className="rounded-full">Code</TabsTrigger>
+            {designPrompt && <TabsTrigger value="design" className="rounded-full">Design prompt</TabsTrigger>}
           </TabsList>
           <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
           <TabsContent value="code" className="min-w-0 space-y-2">
@@ -105,6 +108,11 @@ export function ComponentDetails({
               <p className="p-2 text-sm leading-relaxed text-muted-foreground">{explanation}</p>
             </CodeSection>
           </TabsContent>
+          {designPrompt && (
+            <TabsContent value="design" className="min-w-0">
+              <CodeBlock className="w-full whitespace-pre-wrap break-words text-xs leading-relaxed">{designPrompt}</CodeBlock>
+            </TabsContent>
+          )}
         </Tabs>
       </DialogContent>
     </Dialog>

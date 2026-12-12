@@ -9,12 +9,13 @@ import { RefreshCw } from "@/components/icons";
 import { ComponentDetails } from "@/components/component-details";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
+import { SiteBrandMark } from "@/components/site-brand-mark";
 import { Button } from "@/components/ui/button";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
 
-const categories = ["All", "Motion", "Controls", "Layout"] as const;
+const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
 
 const sponsorAds: SponsorAd[] = [
@@ -85,6 +86,7 @@ type Demo = {
   usage: string;
   install: string;
   explanation: string;
+  designPrompt?: string;
   preview: ReactNode;
   flushPreview?: boolean;
   fullWidth?: boolean;
@@ -110,6 +112,7 @@ function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
           usage={demo.usage}
           code={code}
           explanation={demo.explanation}
+          designPrompt={demo.designPrompt}
           sourceUrl={`${sourceRoot}/${demo.source}`}
           sourceFile={demo.source}
         />
@@ -188,6 +191,31 @@ export function ComponentGallery({
       explanation: "Each line reveals from left to right with a short delay, then the arrow draws. Replay restarts the sequence. Reduced-motion mode shows the finished note.",
       usage: 'import { AnimatedHandwriting } from "@/components/animated-handwriting";\n\n<AnimatedHandwriting lines={["A peek under", "the hood"]} />',
       preview: <ReplayDemo><AnimatedHandwriting lines={["A peek under", "the hood"]} /></ReplayDemo>,
+    },
+    {
+      id: "site-brand-mark",
+      title: "Ribbon Logo",
+      category: "Branding",
+      description: "The folded-metal A used in the navbar and mobile dock.",
+      source: "site-brand-mark.tsx",
+      install: "No extra packages. Copy the brand PNG and WebP assets from public/.",
+      explanation: "The auto theme switches between two preloaded navigation images using Tailwind’s dark variant. Set theme explicitly to display one finish, and use the 192 px assets for a larger preview.",
+      usage: 'import { SiteBrandMark } from "@/components/site-brand-mark";\n\n<SiteBrandMark />\n<SiteBrandMark theme="light" size={192} className="size-32" />',
+      designPrompt: [
+        "Design a square app icon for amansagar.in around a custom uppercase A made from folded satin metal. Build the silhouette with a tall rising ribbon, a shorter folded middle stroke and a low, rounded foot. Use precise bevels, curved fold undersides and soft highlights from the upper left. Center it on a rounded-square tile with a fine metallic rim.",
+        "Render two versions with identical geometry, framing and lighting. For light mode, pair a pearl-white ceramic tile with a graphite ribbon. For dark mode, pair a near-black graphite tile with a silver ribbon. Keep the finishes monochrome and the silhouette legible at favicon sizes.",
+        "Export each version as a square PNG with true transparency outside the tile. Show one icon per image, straight on, with even padding and no wordmark or background.",
+      ].join("\n\n"),
+      preview: (
+        <div className="grid w-full max-w-80 grid-cols-2 gap-2 px-2">
+          {(["light", "dark"] as const).map((theme) => (
+            <figure key={theme} className="grid min-w-0 justify-items-center gap-3 rounded-lg border bg-background p-3">
+              <SiteBrandMark theme={theme} size={192} className="size-auto aspect-square w-full max-w-28" />
+              <figcaption className="text-center text-xs text-muted-foreground">{theme === "light" ? "Light mode" : "Dark mode"}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ),
     },
     {
       id: "portfolio-banner",
