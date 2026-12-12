@@ -72,9 +72,12 @@ export async function generateMetadata(): Promise<Metadata> {
     publisher: siteTitle,
     alternates: { canonical: "/" },
     icons: {
-      icon: "/aman-favicon.ico",
-      shortcut: "/aman-favicon.ico",
-      apple: "/aman-avatar.webp",
+      icon: [
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { url: "/brand-light.png", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
+        { url: "/brand-dark.png", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      ],
+      apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
     },
     openGraph: {
       title,

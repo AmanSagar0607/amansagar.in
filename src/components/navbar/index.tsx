@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
@@ -78,9 +79,15 @@ export const Navbar = ({
         href={item.href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        className={className}
+        className={cn(className, item.href === "/" && "gap-2")}
         aria-current={active ? "page" : undefined}
       >
+        {item.href === "/" && (
+          <span className="size-6 shrink-0" aria-hidden="true">
+            <Image src="/brand-light.png" alt="" width={24} height={24} unoptimized className="block dark:hidden" />
+            <Image src="/brand-dark.png" alt="" width={24} height={24} unoptimized className="hidden dark:block" />
+          </span>
+        )}
         {item.label}
         {external ? <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" /> : null}
       </Link>
