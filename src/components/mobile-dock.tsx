@@ -7,6 +7,7 @@ import { IconBrandGithub, IconBrandX } from "@/components/icons"
 import { ArrowUpRight, ChevronDown, Menu, X } from "@/components/icons"
 import { SponsorPopover } from "@/components/sponsor-popover"
 import { CommandMenu } from "@/components/command-menu"
+import { SiteBrandMark } from "@/components/site-brand-mark"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -67,7 +68,7 @@ export function MobileDock({
     >
       <div className={cn(
         "pointer-events-auto relative mx-auto",
-        showSponsors ? "w-[min(17.5rem,calc(100vw-2rem))]" : "w-[min(15.5rem,calc(100vw-2rem))]",
+        showSponsors ? "w-[min(20rem,calc(100vw-2rem))]" : "w-[min(18rem,calc(100vw-2rem))]",
       )}>
         {open && (
           <Collapsible
@@ -147,7 +148,19 @@ export function MobileDock({
           </Collapsible>
         )}
 
-        <div className="bg-background/90 border-border flex w-full items-center justify-between gap-1 rounded-full border px-2 py-1.5 shadow-lg backdrop-blur-md">
+        <div className="bg-background/90 border-border flex w-full items-center justify-between rounded-full border px-2 py-1.5 shadow-lg backdrop-blur-md">
+          <Link
+            href="/"
+            aria-label="Home"
+            aria-current={pathname === "/" ? "page" : undefined}
+            onClick={() => {
+              setOpen(false)
+              setSponsorsOpen(false)
+            }}
+            className="relative flex size-9 shrink-0 items-center justify-center rounded-full after:pointer-events-none after:absolute after:inset-y-2 after:right-0 after:w-px after:bg-foreground/10"
+          >
+            <SiteBrandMark className="size-7" />
+          </Link>
           <a
             href={externalLinks.x}
             target="_blank"

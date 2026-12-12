@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { SiteBrandMark } from "@/components/site-brand-mark";
 import { IconArrowUpRight, IconBrandGithub } from "@/components/icons";
 import { ChevronDown } from "@/components/icons";
 import {
@@ -83,10 +83,10 @@ export const Navbar = ({
         aria-current={active ? "page" : undefined}
       >
         {item.href === "/" && (
-          <span className="size-6 shrink-0" aria-hidden="true">
-            <Image src="/brand-light.png" alt="" width={24} height={24} unoptimized className="block dark:hidden" />
-            <Image src="/brand-dark.png" alt="" width={24} height={24} unoptimized className="hidden dark:block" />
-          </span>
+          <>
+            <SiteBrandMark />
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-foreground/10" />
+          </>
         )}
         {item.label}
         {external ? <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" /> : null}
