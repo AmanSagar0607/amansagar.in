@@ -1,0 +1,105 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { ArrowUpRight, ChevronDown } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { CodeBlock } from "@/components/ui/code-block";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+type ComponentDetailsProps = {
+  title: string;
+  description: string;
+  preview: ReactNode;
+  install: string;
+  usage: string;
+  code: string | null;
+  explanation: string;
+  sourceUrl: string;
+  sourceFile: string;
+};
+
+function CodeSection({ title, children, expanded = false }: {
+  title: string;
+  children: ReactNode;
+  expanded?: boolean;
+}) {
+  return (
+    <details open={expanded} className="group/section min-w-0 rounded-xl border bg-background">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+        <ChevronDown aria-hidden="true" className="size-3.5 -rotate-90 text-muted-foreground motion-safe:transition-transform group-open/section:rotate-0" />
+        {title}
+      </summary>
+      <div className="min-w-0 px-2 pb-2">{children}</div>
+    </details>
+  );
+}
+
+export function ComponentDetails({
+  title,
+  description,
+  preview,
+  install,
+  usage,
+  code,
+  explanation,
+  sourceUrl,
+  sourceFile,
+}: ComponentDetailsProps) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={`Open ${title} details`}
+          title={`Open ${title} details`}
+          className="size-10 shrink-0 rounded-full bg-background opacity-100 motion-safe:transition-[opacity,transform] hover:scale-105 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
+        >
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl items-start gap-3 overflow-y-auto p-3 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
+        <section className="min-w-0 rounded-xl border bg-muted/35 p-4 pr-10 lg:col-start-2 lg:row-start-1">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription className="mt-2 leading-relaxed">{description}</DialogDescription>
+          <p className="mt-3 break-all font-mono text-xs text-muted-foreground">{sourceFile}</p>
+          <Button asChild size="sm" className="mt-4 rounded-full">
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+              View source <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
+          </Button>
+        </section>
+        <Tabs defaultValue="preview" className="min-w-0 gap-3 lg:col-start-1 lg:row-start-1">
+          <TabsList aria-label={`${title} view`} className="min-w-0 self-start rounded-full">
+            <TabsTrigger value="preview" className="rounded-full">Preview</TabsTrigger>
+            <TabsTrigger value="code" className="rounded-full">Code</TabsTrigger>
+          </TabsList>
+          <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
+          <TabsContent value="code" className="min-w-0 space-y-2">
+            <CodeSection title="Install">
+              <CodeBlock className="text-xs">{install}</CodeBlock>
+              <p className="px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
+                Run this in a Next.js and Tailwind project. Copy the component source, its local imports, and any referenced styles from globals.css.
+              </p>
+            </CodeSection>
+            <CodeSection title="Usage" expanded>
+              <CodeBlock className="text-xs">{usage}</CodeBlock>
+            </CodeSection>
+            <CodeSection title="Code">
+              {code ? (
+                <CodeBlock className="max-h-72 overflow-auto text-xs" tabIndex={0} aria-label={`Source for ${title}`}>{code}</CodeBlock>
+              ) : (
+                <p className="p-2 text-sm text-muted-foreground">Open View source to read the implementation on GitHub.</p>
+              )}
+            </CodeSection>
+            <CodeSection title="How it works">
+              <p className="p-2 text-sm leading-relaxed text-muted-foreground">{explanation}</p>
+            </CodeSection>
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+  );
+}

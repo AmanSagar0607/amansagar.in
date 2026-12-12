@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
       "./src/content/posts/*.mdx",
       "./src/content/journey/journey.json",
     ],
+    "/components": [
+      "./src/components/aman-signature.tsx",
+      "./src/components/advertisement.tsx",
+      "./src/components/profile-status.tsx",
+      "./src/components/portfolio-banner.tsx",
+    ],
   },
   experimental: {
     mdxRs: true,

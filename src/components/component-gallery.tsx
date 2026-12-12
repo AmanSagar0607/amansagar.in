@@ -4,12 +4,11 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
 import { Advertisement } from "@/components/advertisement";
-import { ArrowUpRight, RefreshCw } from "@/components/icons";
+import { RefreshCw } from "@/components/icons";
+import { ComponentDetails } from "@/components/component-details";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
 import { Button } from "@/components/ui/button";
-import { CodeBlock } from "@/components/ui/code-block";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
@@ -83,45 +82,51 @@ type Demo = {
   category: Exclude<Category, "All">;
   source: string;
   usage: string;
+  install: string;
+  explanation: string;
   preview: ReactNode;
   flushPreview?: boolean;
 };
 
-function ShowcaseCard({ demo }: { demo: Demo }) {
+function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
   return (
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
-      className="min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4"
+      className="group/card min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4"
     >
-      <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{demo.title}</h2>
-      <p className="mt-1 min-h-10 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
-      <Tabs defaultValue="preview" className="mt-2 gap-2">
-        <TabsList aria-label={`${demo.title} view`} className="min-w-0 rounded-full">
-          <TabsTrigger value="preview" className="min-h-8 rounded-full text-xs">Preview</TabsTrigger>
-          <TabsTrigger value="code" className="min-h-8 rounded-full text-xs">Code</TabsTrigger>
-        </TabsList>
-        <TabsContent value="preview">
-          <div className={cn(
-            "rounded-xl border bg-muted/30",
-            demo.flushPreview ? "overflow-hidden" : "grid min-h-64 place-items-center px-1.5 py-4",
-          )}>
-            {demo.preview}
-          </div>
-        </TabsContent>
-        <TabsContent value="code" className="min-w-0 space-y-2">
-          <CodeBlock className="max-w-full text-xs">{demo.usage}</CodeBlock>
-          <a
-            href={`${sourceRoot}/${demo.source}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            View source <ArrowUpRight aria-hidden="true" className="size-3" />
-          </a>
-        </TabsContent>
-      </Tabs>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{demo.title}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
+        </div>
+        <ComponentDetails
+          title={demo.title}
+          description={demo.description}
+          preview={<PreviewStage demo={demo} expanded />}
+          install={demo.install}
+          usage={demo.usage}
+          code={code}
+          explanation={demo.explanation}
+          sourceUrl={`${sourceRoot}/${demo.source}`}
+          sourceFile={demo.source}
+        />
+      </div>
+      <PreviewStage demo={demo} />
     </article>
+  );
+}
+
+function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boolean }) {
+  return (
+    <div className={cn(
+      "rounded-xl border bg-muted/30",
+      demo.flushPreview
+        ? "overflow-hidden"
+        : cn("grid min-h-64 place-items-center px-2 py-4", expanded && "sm:min-h-80"),
+    )}>
+      {demo.preview}
+    </div>
   );
 }
 
@@ -129,10 +134,12 @@ export function ComponentGallery({
   name,
   avatarSrc,
   tagline,
+  sources,
 }: {
   name: string;
   avatarSrc: string;
   tagline: string;
+  sources: Record<string, string | null>;
 }) {
   const [category, setCategory] = useState<Category>("All");
   const demos: Demo[] = [
@@ -142,6 +149,8 @@ export function ComponentGallery({
       category: "Motion",
       description: "Handwritten strokes drawn in sequence.",
       source: "aman-signature.tsx",
+      install: "npm install motion",
+      explanation: "Each SVG stroke animates its path length in writing order when the signature enters view. Replay remounts the drawing, and reduced-motion mode shows the finished signature.",
       usage: 'import { AmanSignature } from "@/components/aman-signature";\n\n<AmanSignature />',
       preview: <SignatureDemo />,
     },
@@ -151,8 +160,10 @@ export function ComponentGallery({
       category: "Controls",
       description: "Rotating announcements with a Step Player.",
       source: "advertisement.tsx",
+      install: "npm install motion @thesvg/ui-react",
+      explanation: "The active step fills over the rotation interval, then advances to the next sponsor. Hover, focus, and the pause button stop autoplay. Select a step to jump directly to its sponsor.",
       usage: 'import { Advertisement } from "@/components/advertisement";\n\n<Advertisement\n  ads={[\n    {\n      id: "zappa",\n      name: "Zappa",\n      href: "/projects/zappa",\n      logoUrl: "",\n      description: "Privacy-first web analytics.",\n    },\n  ]}\n  interval={9000}\n/>',
-      preview: <Advertisement ads={sponsorAds} label="Example sponsors" className="max-w-full" />,
+      preview: <Advertisement ads={sponsorAds} label="Example sponsors" />,
     },
     {
       id: "avatar-status",
@@ -160,6 +171,8 @@ export function ComponentGallery({
       category: "Controls",
       description: "A compact badge that reveals the current status.",
       source: "profile-status.tsx",
+      install: "npm install radix-ui @thesvg/ui-react",
+      explanation: "The status prop selects the badge icon and label. Opening the badge reveals that label in a keyboard-accessible popover, and the hidden status removes the badge.",
       usage: 'import Image from "next/image";\nimport { ProfileStatusBadge } from "@/components/profile-status";\n\n<div className="relative size-20">\n  <Image src="/aman-avatar.webp" alt="" fill sizes="80px"\n    className="rounded-full object-cover" />\n  <ProfileStatusBadge status="online" />\n</div>',
       preview: <StatusDemo avatarSrc={avatarSrc} />,
     },
@@ -169,6 +182,8 @@ export function ComponentGallery({
       category: "Layout",
       description: "A layered banner with an overlapping portrait and an expandable profile.",
       source: "portfolio-banner.tsx",
+      install: "npm install radix-ui @thesvg/ui-react",
+      explanation: "The artwork, portrait, and profile header are separate layers. Pointer movement shifts the artwork, and interactive mode lets visitors open a profile card from the banner or portrait.",
       usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  interactive\n/>',
       preview: <PortfolioBanner name={name} tagline={tagline} avatarSrc={avatarSrc} interactive headingAs="h3" />,
       flushPreview: true,
@@ -192,7 +207,7 @@ export function ComponentGallery({
       </div>
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
         {demos.filter((demo) => category === "All" || demo.category === category)
-          .map((demo) => <ShowcaseCard key={demo.id} demo={demo} />)}
+          .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />)}
       </div>
     </div>
   );

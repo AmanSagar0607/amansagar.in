@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComponentGallery } from "@/components/component-gallery";
@@ -6,6 +8,7 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
 
 const description = "Live previews and code examples for the micro-interactions and components built for this portfolio.";
+const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "portfolio-banner.tsx"] as const;
 
 export const metadata: Metadata = {
   title: "Components",
@@ -16,6 +19,11 @@ export const metadata: Metadata = {
 export default async function ComponentsPage() {
   const settings = await getPublicSiteSettings();
   if (!isPagePathVisible("/components", settings.hiddenPages)) notFound();
+
+  const sources = Object.fromEntries(await Promise.all(sourceFiles.map(async (file) => {
+    const source = await readFile(join(process.cwd(), "src", "components", file), "utf8").catch(() => null);
+    return [file, source] as const;
+  })));
 
   return (
     <main className="page-shell pb-12">
@@ -28,6 +36,7 @@ export default async function ComponentsPage() {
         name={settings.siteTitle}
         avatarSrc={settings.profileImageUrl ?? "/aman-avatar.webp"}
         tagline={settings.profileTagline ?? "Building software, shipping products."}
+        sources={sources}
       />
     </main>
   );
