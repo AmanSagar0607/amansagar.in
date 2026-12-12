@@ -167,8 +167,7 @@ export function CommandMenu({
         {hideLabel ? null : <span>Search</span>}
         {hideShortcut ? null : (
           <span aria-hidden className="site-kbd-group hidden xl:inline-flex">
-          <span className="site-kbd">Ctrl</span>
-          <span className="site-kbd">K</span>
+          <kbd className="site-kbd whitespace-nowrap">Ctrl+K</kbd>
           </span>
         )}
       </Button>

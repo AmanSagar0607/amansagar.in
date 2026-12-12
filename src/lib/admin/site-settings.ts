@@ -80,7 +80,12 @@ export function normalizeNavigationItems(items: readonly NavigationItem[]): Navi
   const isComponentsLink = (item: NavigationItem) =>
     item.id === componentsNavigationItem.id || item.href === componentsNavigationItem.href;
   const components = items.find(isComponentsLink);
-  const ordered = items.filter((item) => !homeNavigationLinks.has(item.href) && !isComponentsLink(item));
+  const isResume = (item: NavigationItem) => item.id === "resume" || item.href === "/resume";
+  const resume = items.find(isResume);
+  const ordered = items
+    .filter((item) => !homeNavigationLinks.has(item.href) && !isComponentsLink(item) && !isResume(item))
+    .map((item): NavigationItem => item.href === "/contact" ? { ...item, placement: "more" } : item);
+  if (resume) ordered.unshift({ ...resume, placement: "more" });
   const projectsIndex = ordered.findIndex((item) => item.href === "/projects");
   ordered.splice(projectsIndex + 1, 0, {
     ...componentsNavigationItem,
@@ -106,7 +111,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
     { id: "apps", label: "apps", href: "/apps", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "blog", label: "blog", href: "/blog", placement: "primary", desktop: true, tablet: true, mobile: true },
     { id: "journey", label: "journey", href: "/journey", placement: "primary", desktop: true, tablet: true, mobile: true },
-    { id: "contact", label: "contact", href: "/contact", placement: "primary", desktop: true, tablet: true, mobile: true },
+    { id: "contact", label: "contact", href: "/contact", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "about", label: "about", href: "/about", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "achievements", label: "achievements", href: "/achievements", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "resume", label: "resume", href: "/resume", placement: "more", desktop: true, tablet: true, mobile: true, external: true },
