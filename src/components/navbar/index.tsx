@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SiteBrandMark } from "@/components/site-brand-mark";
+import { NewBadge } from "@/components/navbar/new-badge";
 import { IconArrowUpRight, IconBrandGithub } from "@/components/icons";
 import { ChevronDown } from "@/components/icons";
 import {
@@ -79,16 +80,11 @@ export const Navbar = ({
         href={item.href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        className={cn(className, item.href === "/" && "gap-2")}
+        className={cn(className, item.href === "/components" && "gap-1.5")}
         aria-current={active ? "page" : undefined}
       >
-        {item.href === "/" && (
-          <>
-            <SiteBrandMark />
-            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-foreground/10" />
-          </>
-        )}
         {item.label}
+        {item.href === "/components" && <NewBadge />}
         {external ? <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" /> : null}
       </Link>
     );
@@ -101,6 +97,10 @@ export const Navbar = ({
     <header className="site-header animate-slide-in slide-in-from-top-10 sticky top-0 z-50 hidden xl:block">
       <div className="site-header-shell">
         <nav className="site-nav" aria-label="Primary navigation">
+          <Link href="/" aria-label="Home" aria-current={pathname === "/" ? "page" : undefined} className="site-nav-link shrink-0 gap-2">
+            <SiteBrandMark />
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-foreground/10" />
+          </Link>
           {primaryItems.map((item) => renderItem(item, cn("site-nav-link", isActive(item.href) ? "text-foreground" : "text-muted-foreground")))}
 
           {moreItems.length > 0 && <DropdownMenu>

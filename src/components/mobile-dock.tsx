@@ -8,6 +8,7 @@ import { ArrowUpRight, ChevronDown, Menu, X } from "@/components/icons"
 import { SponsorPopover } from "@/components/sponsor-popover"
 import { CommandMenu } from "@/components/command-menu"
 import { SiteBrandMark } from "@/components/site-brand-mark"
+import { NewBadge } from "@/components/navbar/new-badge"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -95,6 +96,7 @@ export function MobileDock({
                 const content = (
                   <>
                     <span className="min-w-0 truncate">{item.label}</span>
+                    {item.href === "/components" && <NewBadge />}
                     {external && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />}
                   </>
                 )

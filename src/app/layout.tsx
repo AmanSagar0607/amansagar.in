@@ -116,12 +116,24 @@ export default async function RootLayout({
     resume: "/resume",
   };
   const configuredNavigation = settings.navigationItems ?? defaultSiteSettings.navigationItems ?? [];
-  const showComponentsLink = !configuredNavigation.some(
+  const configuredComponentsLink = configuredNavigation.find(
     (item) => item.id === componentsNavigationItem.id || item.href === componentsNavigationItem.href,
   );
+  const homeSectionLinks = new Set(["/#stack", "/#experience", "/#socials"]);
+  const orderedNavigation = configuredNavigation.filter((item) =>
+    item.href !== "/" &&
+    !homeSectionLinks.has(item.href) &&
+    item.id !== componentsNavigationItem.id &&
+    item.href !== componentsNavigationItem.href,
+  );
+  const projectsIndex = orderedNavigation.findIndex((item) => item.href === "/projects");
+  orderedNavigation.splice(projectsIndex + 1, 0, {
+    ...componentsNavigationItem,
+    ...configuredComponentsLink,
+    placement: "primary",
+  });
   const navigationItems = [
-    ...configuredNavigation,
-    ...(showComponentsLink ? [componentsNavigationItem] : []),
+    ...orderedNavigation,
     ...(await getPublicPages())
       .filter((page) => page.showInNavigation && page.slug !== "components" && !configuredNavigation.some((item) => item.href === `/${page.slug}`))
       .map((page): NavigationItem => ({
