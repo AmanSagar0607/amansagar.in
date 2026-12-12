@@ -21,6 +21,46 @@ function subscribeToVisibility(onChange: () => void) {
 const isPageVisible = () => !document.hidden;
 const isPageVisibleOnServer = () => true;
 
+function sponsorFavicon(href: string) {
+  if (href.startsWith("/") && !href.startsWith("//")) return "/aman-favicon.ico";
+  if (!URL.canParse(href)) return undefined;
+  const destination = new URL(href);
+  if (destination.protocol !== "https:") return undefined;
+  return new URL("/favicon.ico", destination.origin).href;
+}
+
+function SponsorLogo({ ad }: { ad: SponsorAd }) {
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const src = [ad.logoUrl, sponsorFavicon(ad.href)].find(
+    (url): url is string => !!url && !failedSources.includes(url),
+  );
+  const shape = "size-8 shrink-0 rounded-md border";
+
+  if (!src) {
+    const initials = ad.name.trim().split(/\s+/).slice(0, 2)
+      .map((word) => Array.from(word)[0]).join("").toUpperCase();
+    return (
+      <span aria-hidden="true" data-slot="advertisement-logo" className={cn(shape, "grid place-items-center bg-muted text-[10px] font-semibold")}>
+        {initials}
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      data-slot="advertisement-logo"
+      src={src}
+      alt=""
+      width={32}
+      height={32}
+      unoptimized
+      referrerPolicy="no-referrer"
+      className={cn(shape, "object-contain grayscale")}
+      onError={() => setFailedSources((sources) => [...sources, src])}
+    />
+  );
+}
+
 export function Advertisement({
   ads,
   interval = 9000,
@@ -74,9 +114,7 @@ export function Advertisement({
           rel="sponsored"
           className="group flex min-w-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          {ad.logoUrl && (
-            <Image data-slot="advertisement-logo" src={ad.logoUrl} alt="" width={32} height={32} unoptimized referrerPolicy="no-referrer" className="size-8 shrink-0 rounded-md border object-contain grayscale" />
-          )}
+          <SponsorLogo key={ad.id + ":" + ad.logoUrl + ":" + ad.href} ad={ad} />
           <span className="min-w-0">
             <span className="flex items-center gap-1 text-sm font-semibold">
               <span className="truncate group-hover:underline">{ad.name}</span>

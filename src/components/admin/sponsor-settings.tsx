@@ -38,6 +38,7 @@ export function SponsorSettings({ value, onChange }: { value: Settings; onChange
           <label className="block space-y-1 text-sm">
             <span>Logo URL (optional)</span>
             <Input inputMode="url" maxLength={2048} value={ad.logoUrl} onChange={(event) => updateAd(ad.id, { logoUrl: event.target.value })} />
+            <span className="block text-xs text-muted-foreground">Leave blank to use the destination site’s favicon.</span>
           </label>
           <label className="block space-y-1 text-sm">
             <span>Description</span>
