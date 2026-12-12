@@ -2,9 +2,10 @@
 
 import { useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { MegaphoneGlassIcon } from "@thesvg/ui-react/megaphone";
+import { XIcon } from "@thesvg/ui-react/x";
 import { Advertisement } from "@/components/advertisement";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { SponsorAd, SponsorSettings } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
 
@@ -54,14 +55,32 @@ export function SponsorPopover({
         collisionPadding={16}
         aria-label="Homepage sponsors"
         tabIndex={-1}
-        className={cn("max-h-[var(--radix-popover-content-available-height)] w-56 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border-0 bg-transparent p-0 shadow-md motion-reduce:animate-none", contentClassName)}
+        className={cn(
+          "max-h-[var(--radix-popover-content-available-height)] w-56 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border-0 bg-transparent p-0 shadow-md",
+          "duration-200 ease-out data-[state=closed]:pointer-events-none data-[state=closed]:duration-150 data-[state=closed]:ease-in motion-reduce:animate-none",
+          contentClassName,
+        )}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           if (focusOnOpen.current) contentRef.current?.focus();
           focusOnOpen.current = false;
         }}
       >
-        <Advertisement ads={ads} />
+        <div className="relative">
+          <PopoverClose asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Close sponsors"
+              title="Close sponsors"
+              className="absolute top-2 right-2 z-10 rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <XIcon className="size-4" />
+            </Button>
+          </PopoverClose>
+          <Advertisement ads={ads} className="[&_[data-slot=advertisement-link]]:pr-8" />
+        </div>
       </PopoverContent>
     </Popover>
   );
