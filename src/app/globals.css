@@ -549,7 +549,7 @@ body {
   align-items: center;
   gap: 0.3rem;
   margin: 0.25rem 1rem -0.35rem;
-  color: #214b9b;
+  color: var(--muted-foreground);
   font-size: 1.3rem;
   line-height: 0.95;
   transform: rotate(-4deg);
@@ -559,10 +559,6 @@ body {
 .section-note svg {
   flex-shrink: 0;
   transform: rotate(-55deg);
-}
-
-.dark .section-note {
-  color: #91b7ff;
 }
 
 .site-colophon {
@@ -654,22 +650,12 @@ body {
   outline-offset: 4px;
 }
 
-.colophon-author {
-  font-family: var(--font-serif), serif;
-  font-size: 1.65rem;
-  font-style: italic;
-}
-
 .aman-signature {
   display: block;
   width: min(100%, 18rem);
   height: auto;
   margin: -0.3rem 0 0.4rem;
-  color: #214b9b;
-}
-
-.dark .aman-signature {
-  color: #91b7ff;
+  color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

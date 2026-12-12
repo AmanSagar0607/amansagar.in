@@ -51,7 +51,10 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
           <ul>{links.map((link) => <li key={`${link.label}-${link.href}`}><Link href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</Link></li>)}</ul>
         </Detail>
         <Detail label="A work in progress" wide><p>This site grows with the things I build and learn.</p></Detail>
-        <Detail label="Made by" wide><AmanSignature /><span className="colophon-author">Aman Sagar</span><p className="colophon-author-note">Software engineer · Delhi, India</p></Detail>
+        <Detail label="Made by" wide>
+          <AmanSignature />
+          <p className="colophon-author-note">Software engineer · Delhi, India</p>
+        </Detail>
       </dl>
     </section>
   );
