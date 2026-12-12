@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, type ComponentProps } from "react";
+import { useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { MegaphoneGlassIcon } from "@thesvg/ui-react/megaphone";
 import { Advertisement } from "@/components/advertisement";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import type { SponsorAd } from "@/lib/sponsors";
+import type { SponsorAd, SponsorSettings } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
 
 type SponsorPopoverProps = Pick<ComponentProps<typeof Popover>, "open" | "onOpenChange"> & {
@@ -14,8 +14,6 @@ type SponsorPopoverProps = Pick<ComponentProps<typeof Popover>, "open" | "onOpen
   className?: string;
   contentClassName?: string;
 };
-
-
 export function SponsorPopover({
   ads,
   side = "top",
@@ -24,6 +22,7 @@ export function SponsorPopover({
   ...state
 }: SponsorPopoverProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const focusOnOpen = useRef(false);
   if (!ads.length) return null;
 
   return (
@@ -36,6 +35,9 @@ export function SponsorPopover({
           aria-label="Sponsors"
           title="Sponsors"
           data-slot="sponsor-trigger"
+          onClick={(event) => {
+            focusOnOpen.current = event.currentTarget.getAttribute("aria-expanded") !== "true";
+          }}
           className={cn(
             "size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground",
             className,
@@ -55,11 +57,48 @@ export function SponsorPopover({
         className={cn("max-h-[var(--radix-popover-content-available-height)] w-56 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border-0 bg-transparent p-0 shadow-md motion-reduce:animate-none", contentClassName)}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          contentRef.current?.focus();
+          if (focusOnOpen.current) contentRef.current?.focus();
+          focusOnOpen.current = false;
         }}
       >
         <Advertisement ads={ads} />
       </PopoverContent>
     </Popover>
+  );
+}
+
+const desktopQuery = "(min-width: 80rem)";
+const isDesktop = () => window.matchMedia(desktopQuery).matches;
+const isDesktopOnServer = () => false;
+
+function subscribeToDesktop(onChange: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+export function DesktopSponsorPopover({
+  ads,
+  placement,
+}: {
+  ads: SponsorAd[];
+  placement?: SponsorSettings["placement"];
+}) {
+  const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, isDesktopOnServer);
+  const [open, setOpen] = useState(true);
+  const top = placement === "top-right";
+
+  return (
+    <SponsorPopover
+      ads={ads}
+      open={desktop && open}
+      onOpenChange={setOpen}
+      side={top ? "bottom" : "top"}
+      className={cn(
+        "hidden border bg-background shadow-sm xl:fixed xl:right-5 xl:z-20 xl:inline-flex",
+        top ? "xl:top-32" : "xl:bottom-20",
+      )}
+      contentClassName="hidden xl:block"
+    />
   );
 }

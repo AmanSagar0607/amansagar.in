@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PortfolioBanner } from "@/components/portfolio-banner";
-import { SponsorPopover } from "@/components/sponsor-popover";
+import { DesktopSponsorPopover } from "@/components/sponsor-popover";
 import Link from "next/link";
 import { TechnologyMark } from "@/components/technology-mark";
 import {
@@ -357,11 +357,9 @@ export default async function Home() {
 
       <div className="stripe-divider" />
 
-      <SponsorPopover
+      <DesktopSponsorPopover
         ads={settings.sponsors?.ads ?? []}
-        side={settings.sponsors?.placement === "top-right" ? "bottom" : "top"}
-        className={`hidden border bg-background shadow-sm xl:fixed xl:right-5 xl:z-20 xl:inline-flex ${settings.sponsors?.placement === "top-right" ? "xl:top-32" : "xl:bottom-20"}`}
-        contentClassName="hidden xl:block"
+        placement={settings.sponsors?.placement}
       />
 
       <section id="stack" className="page-section scroll-mt-24">

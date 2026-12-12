@@ -23,7 +23,7 @@ export function SponsorSettings({ value, onChange }: { value: Settings; onChange
           <option value="bottom-right">Bottom right</option>
         </select>
       </label>
-      <p className="text-sm text-muted-foreground">Visitors open the rotating sponsor card from the homepage’s Sponsors icon. On smaller screens, the icon appears in the bottom dock.</p>
+      <p className="text-sm text-muted-foreground">The rotating sponsor card opens by default on desktop. On smaller screens, visitors open it from the Sponsors icon in the bottom dock.</p>
       {value.ads.map((ad, index) => (
         <fieldset key={ad.id} className="space-y-3 rounded-lg border p-4">
           <legend className="px-1 text-sm font-medium">Sponsor {index + 1}</legend>

@@ -56,7 +56,7 @@ function SponsorLogo({ ad }: { ad: SponsorAd }) {
       height={32}
       unoptimized
       referrerPolicy="no-referrer"
-      className={cn(shape, "object-contain grayscale")}
+      className={cn(shape, "object-contain")}
       onError={() => setFailedSources((sources) => [...sources, src])}
     />
   );
