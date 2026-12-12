@@ -259,6 +259,7 @@ export default async function Home() {
           headingAs="h1"
           className="screen-line-bottom"
           interactive
+          profileTrigger="bio"
         >
           <p>{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
         </PortfolioBanner>
@@ -298,9 +299,6 @@ export default async function Home() {
                     defaultSiteSettings.featuredProjectDescription}
                 </span>
               </div>
-              <p className="text-muted-foreground max-w-2xl text-sm leading-6">
-                {settings.profileBio ?? defaultSiteSettings.profileBio}
-              </p>
             </div>
 
             <div className="profile-detail-grid">

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { BookOpen } from "@/components/icons";
 import { ProfileStatusBadge, ProfileStatusLabel } from "@/components/profile-status";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import type { ProfileStatus } from "@/lib/admin/site-settings";
@@ -15,6 +16,7 @@ export interface PortfolioBannerProps {
   bannerText?: string;
   showIllustration?: boolean;
   interactive?: boolean;
+  profileTrigger?: "banner" | "bio";
   className?: string;
   siteLabel?: string;
   headingAs?: "h1" | "h2" | "h3";
@@ -35,6 +37,7 @@ export function PortfolioBanner({
   bannerText = "Ideas, built into products.",
   showIllustration = true,
   interactive = false,
+  profileTrigger = "banner",
   className,
   siteLabel,
   headingAs: Heading = "h2",
@@ -45,6 +48,8 @@ export function PortfolioBanner({
   const headline = bannerText.trim();
   const lastSpace = headline.lastIndexOf(" ");
   const openProfile = () => dialog.current?.showModal();
+  const opensFromBanner = interactive && profileTrigger === "banner";
+  const opensFromBio = interactive && profileTrigger === "bio";
 
   function movePattern(event: PointerEvent<HTMLDivElement>) {
     if (
@@ -115,13 +120,13 @@ export function PortfolioBanner({
             <span className="rounded-full bg-neutral-950 px-3 py-1.5 text-white dark:bg-neutral-100 dark:text-neutral-950 sm:px-4">PRODUCTS</span>
           </div>
         </div>
-        {interactive && (
+        {opensFromBanner && (
           <button type="button" onClick={openProfile} aria-label={`Open profile for ${name}`} aria-haspopup="dialog" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4" />
         )}
       </div>
       <div className="px-4 pb-5 sm:pb-6">
         <div className="relative z-10 -mt-11 mb-2 w-fit sm:-mt-[4.5rem] sm:mb-3">
-          {interactive ? (
+          {opensFromBanner ? (
             <button type="button" onClick={openProfile} aria-label={`Open profile photo and details for ${name}`} aria-haspopup="dialog" className={cn(avatarClasses, "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2")}>
               {portrait}
             </button>
@@ -131,10 +136,24 @@ export function PortfolioBanner({
           <ProfileStatusBadge status={status} />
         </div>
         <Heading id={id} className="text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
-        <p className="mt-2 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="min-w-0 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
+          {opensFromBio && (
+            <button
+              type="button"
+              onClick={openProfile}
+              aria-haspopup="dialog"
+              aria-controls={`${id}-bio`}
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <BookOpen aria-hidden="true" className="size-4" />
+              Bio
+            </button>
+          )}
+        </div>
       </div>
       {interactive && (
-        <dialog ref={dialog} aria-labelledby={`${id}-profile`} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-border bg-background p-6 text-foreground backdrop:bg-black/55">
+        <dialog id={`${id}-bio`} ref={dialog} aria-labelledby={`${id}-profile`} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-border bg-background p-6 text-foreground backdrop:bg-black/55">
           <form method="dialog" className="mb-4 flex justify-end">
             <button type="submit" className="min-h-11 cursor-pointer rounded-full border border-border px-4 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2">Close</button>
           </form>
