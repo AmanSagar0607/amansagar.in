@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useId, useState, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BookOpen, X } from "@/components/icons";
+import { UserRound, X } from "@/components/icons";
 import { ProfileStatusBadge } from "@/components/profile-status";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import type { ProfileStatus } from "@/lib/admin/site-settings";
@@ -135,22 +135,24 @@ export function PortfolioBanner({
           )}
           <ProfileStatusBadge status={status} />
         </div>
-        <Heading id={id} className="text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="min-w-0 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <Heading id={id} className="min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
           {opensFromBio && (
             <button
               type="button"
               onClick={openProfile}
               aria-haspopup="dialog"
               aria-controls={`${id}-bio`}
-              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              <BookOpen aria-hidden="true" className="size-4" />
-              Bio
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-2.5 text-xs font-medium transition-colors hover:bg-accent sm:h-9 sm:px-3 sm:text-sm">
+                <UserRound aria-hidden="true" className="size-3.5 sm:size-4" />
+                Bio
+              </span>
             </button>
           )}
         </div>
+        <p className="mt-2 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
       </div>
       {interactive && (
         <dialog
