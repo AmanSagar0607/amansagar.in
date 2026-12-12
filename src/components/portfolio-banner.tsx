@@ -110,7 +110,7 @@ export function PortfolioBanner({
           <button type="button" onClick={openProfile} aria-label={`Open profile for ${name}`} aria-haspopup="dialog" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4" />
         )}
       </div>
-      <div className="px-4 pb-5 sm:px-5 sm:pb-6">
+      <div className="px-4 pb-5 sm:pb-6">
         <div className="relative z-10 -mt-11 mb-2 w-fit sm:-mt-[4.5rem] sm:mb-3">
           {interactive ? (
             <button type="button" onClick={openProfile} aria-label={`Open profile photo and details for ${name}`} aria-haspopup="dialog" className={cn(avatarClasses, "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2")}>

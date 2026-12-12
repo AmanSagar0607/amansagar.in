@@ -764,7 +764,7 @@ body {
 .page-heading {
   position: relative;
   z-index: 1;
-  padding: 1.25rem 1rem 1rem;
+  padding: 0 1rem 1rem;
 }
 
 .page-header {
@@ -849,7 +849,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: 1.25rem 0 0.4rem;
+  padding-bottom: 0.4rem;
 }
 
 .hero-minimal-head {
@@ -1622,7 +1622,6 @@ body {
 
   .hero-minimal {
     gap: 1.35rem;
-    padding-top: 0.8rem;
   }
 
   .hero-minimal-head {
