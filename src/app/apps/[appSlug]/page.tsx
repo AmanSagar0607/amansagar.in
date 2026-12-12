@@ -50,7 +50,7 @@ export default async function AppDetailPage({ params }: RouteProps) {
       <section className="page-section">
         <Link href="/apps" className="text-muted-foreground hover:text-foreground mb-6 inline-flex min-h-10 items-center gap-2 text-sm"><ArrowLeft className="size-4" />All apps</Link>
         {app.coverImage && <div className="border-border bg-muted relative mb-8 aspect-[2/1] overflow-hidden rounded-xl border"><Image src={app.coverImage} alt={`${app.title} cover`} fill priority unoptimized sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover" /></div>}
-        <PageHeader eyebrow={`${app.category} · ${app.platform}`} title={app.title} description={app.tagline || app.description} meta={app.featured ? "Featured app" : undefined} />
+        <PageHeader eyebrow={`${app.category} · ${app.platform}`} illustration="apps" title={app.title} description={app.tagline || app.description} meta={app.featured ? "Featured app" : undefined} />
         <div className="mx-auto grid max-w-6xl gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <article className="article-content prose prose-ncdai dark:prose-invert max-w-none"><p className="lead">{app.description}</p>{app.content && <ActivityMarkdown content={app.content} />}</article>
           <aside className="space-y-6">

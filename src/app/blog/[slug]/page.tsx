@@ -173,30 +173,34 @@ export default async function BlogPost({
           </div>
 
           <div>
-            <header className="relative isolate pb-8 pt-2">
-              <PortfolioIllustration className="-z-10 max-h-40" />
-              <p className="mb-5 text-[#6e6e6e] dark:text-[#7a7a7a]">Blog</p>
-              <h1 className="max-w-[620px] text-[24px] font-medium leading-8 text-black dark:text-white md:text-[28px] md:leading-9">
-                {frontmatter.title}
-              </h1>
-              {frontmatter.description ? (
-                <p className="mt-4 max-w-[620px] text-[#4a4a4a] dark:text-[#b0b0b0]">
-                  {frontmatter.description}
-                </p>
-              ) : null}
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[#6e6e6e] dark:text-[#7a7a7a]">
-                <span>{frontmatter.author || "Aman Sagar"}</span>
-                <span>
-                  {new Date(frontmatter.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                    year: "numeric",
-                  })}
-                </span>
-                <span>{readTime}</span>
-                <ShareMenu title={frontmatter.title} url={`/blog/${slug}`} />
-              </div>
+            <header className="border-b border-border pb-8 pt-2">
+              <div className="page-header-illustrated relative isolate grid gap-4">
+                <div className="min-w-0">
+                  <p className="mb-5 text-[#6e6e6e] dark:text-[#7a7a7a]">Blog</p>
+                  <h1 className="max-w-[620px] text-[24px] font-medium leading-8 text-black dark:text-white md:text-[28px] md:leading-9">
+                    {frontmatter.title}
+                  </h1>
+                  {frontmatter.description ? (
+                    <p className="mt-4 max-w-[620px] text-[#4a4a4a] dark:text-[#b0b0b0]">
+                      {frontmatter.description}
+                    </p>
+                  ) : null}
+                  <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[#6e6e6e] dark:text-[#7a7a7a]">
+                    <span>{frontmatter.author || "Aman Sagar"}</span>
+                    <span>
+                      {new Date(frontmatter.date).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        year: "numeric",
+                      })}
+                    </span>
+                    <span>{readTime}</span>
+                    <ShareMenu title={frontmatter.title} url={`/blog/${slug}`} />
+                  </div>
 
+                </div>
+                <PortfolioIllustration placement="header" variant="blog" />
+              </div>
               {frontmatter.image ? (
                 <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-lg border border-[#e7e7e7] bg-muted/30 dark:border-[#1c1c1c]">
                   <Image
@@ -210,7 +214,6 @@ export default async function BlogPost({
               ) : null}
             </header>
 
-            <div className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e7e7e7] dark:border-[#1c1c1c]" />
           </div>
 
           <div className="article-body pt-10">

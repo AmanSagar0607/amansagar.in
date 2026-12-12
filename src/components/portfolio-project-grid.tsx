@@ -62,7 +62,6 @@ export function PortfolioProjectGrid({
 
   return (
     <div className={cn(className)}>
-      <div className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e7e7e7] dark:border-[#1c1c1c]" />
       <div className="section-bar">
         <div className="mono-note">
           {description}
@@ -152,7 +151,7 @@ export function PortfolioProjectGrid({
                   fill
                   sizes="(min-width: 640px) 24rem, 100vw"
                   className="project-cover object-cover object-top"
-                /> : <PortfolioIllustration placement="cover" />}
+                /> : <PortfolioIllustration placement="cover" variant="projects" />}
               </Link>
 
               <div className="flex flex-col gap-2 px-1">

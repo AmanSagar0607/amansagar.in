@@ -57,6 +57,7 @@ export default async function LearningTrackPage({ params }: Props) {
     <main className="page-shell pb-12">
       <JourneyBreadcrumbs title={track.title} />
       <PageHeader
+        illustration="journey"
         eyebrow="Learning track"
         title={track.title}
         description={track.description}

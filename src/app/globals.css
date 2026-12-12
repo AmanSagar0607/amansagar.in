@@ -1535,6 +1535,11 @@ body {
     align-items: end;
   }
 
+  .page-header-illustrated {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 33%);
+    align-items: center;
+  }
+
   .hero-cta-actions {
     flex-wrap: nowrap;
   }

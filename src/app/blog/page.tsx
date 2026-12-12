@@ -43,12 +43,11 @@ export default async function BlogPage() {
       <section className="page-section">
         <PageHeader
           eyebrow="Blog"
+          illustration="blog"
           title="blog."
           description="Notes on AI systems, product engineering, and the practical lessons that come from building real software."
           meta={`${posts.length} posts`}
         />
-
-        <div className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e7e7e7] dark:border-[#1c1c1c]" />
 
         {Object.entries(grouped)
           .sort(([a], [b]) => Number(b) - Number(a))

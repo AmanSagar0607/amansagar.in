@@ -35,7 +35,7 @@ export default async function AppContentPage({ params }: RouteProps) {
     <main className="page-shell min-h-screen px-6 pb-16 pt-28 md:pt-32">
       <article className="mx-auto w-full max-w-[760px]">
         <Link href={`/apps/${app.slug}`} className="text-muted-foreground hover:text-foreground mb-6 inline-flex min-h-10 items-center gap-2 text-sm"><ArrowLeft className="size-4" />Back to {app.title}</Link>
-        <PageHeader eyebrow={app.title} title={page.title} description={page.description} meta={`Updated ${new Date(page.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`} />
+        <PageHeader eyebrow={app.title} illustration="apps" title={page.title} description={page.description} meta={`Updated ${new Date(page.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`} />
         <div className="article-content prose prose-ncdai dark:prose-invert mx-auto max-w-none px-1 py-8"><ActivityMarkdown content={page.content} /></div>
       </article>
     </main>

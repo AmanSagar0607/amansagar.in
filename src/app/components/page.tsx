@@ -27,10 +27,12 @@ export default async function ComponentsPage() {
 
   return (
     <main className="page-shell pb-12">
-      <header className="screen-line-bottom relative isolate overflow-hidden px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
-        <PortfolioIllustration className="-z-10 opacity-30 sm:opacity-45" />
-        <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-5xl">Components</h1>
-        <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
+      <header className="page-header-illustrated screen-line-bottom relative isolate grid gap-4 overflow-hidden px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
+        <div className="min-w-0">
+          <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-5xl">Components</h1>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
+        </div>
+        <PortfolioIllustration placement="header" variant="components" />
       </header>
       <ComponentGallery
         name={settings.siteTitle}

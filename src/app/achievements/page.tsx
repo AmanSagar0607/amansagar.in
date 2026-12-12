@@ -21,6 +21,7 @@ export default async function AchievementsPage() {
   return (
     <main className="page-shell pb-12">
       <PageHeader
+        illustration="achievements"
         eyebrow={journeyVisible ? "Journey" : undefined}
         title="achievements."
         description="Small markers of progress, earned through real work. Each badge shows the published activity or completed milestones needed to unlock it."

@@ -86,21 +86,21 @@ export default async function ProjectPage({ params }: Props) {
           </Link>
           </div>
 
-          <div className="relative isolate max-w-3xl">
-            <PortfolioIllustration className="-z-10" />
-            <p className="mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
-              Project
-            </p>
-            <Heading as="h1" className="mb-2 text-black dark:text-white">
-              {projectDetail(project)?.heading ?? project.title}
-            </Heading>
-            <p className="text-base leading-7 text-[#4a4a4a] dark:text-[#b0b0b0] md:text-lg">
-              {project.description}
-            </p>
+          <div className="page-header-illustrated relative isolate grid gap-4 border-b border-border pb-8">
+            <div className="min-w-0">
+              <p className="mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
+                Project
+              </p>
+              <Heading as="h1" className="mb-2 text-black dark:text-white">
+                {projectDetail(project)?.heading ?? project.title}
+              </Heading>
+              <p className="text-base leading-7 text-[#4a4a4a] dark:text-[#b0b0b0] md:text-lg">
+                {project.description}
+              </p>
+            </div>
+            <PortfolioIllustration placement="header" variant="projects" />
           </div>
         </div>
-
-        <div className="relative left-1/2 mt-8 w-screen -translate-x-1/2 border-t border-[#e7e7e7] dark:border-[#1c1c1c]" />
 
         {/*
         <div className="relative mb-8 mt-8 h-64 w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 md:h-96">

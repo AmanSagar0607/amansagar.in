@@ -77,6 +77,7 @@ export default async function ActivityPage({ params }: Props) {
       />
       <JourneyBreadcrumbs title={activity.title} />
       <PageHeader
+        illustration="journey"
         eyebrow={activity.type}
         title={activity.title}
         description={activity.description}

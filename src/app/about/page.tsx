@@ -23,12 +23,11 @@ export default async function AboutPage() {
       <section className="page-section">
         <PageHeader
           eyebrow="About"
+          illustration="about"
           title="about."
           description={settings.aboutDescription ?? defaultSiteSettings.aboutDescription ?? ""}
           meta="Product-minded engineering"
         />
-
-        <div className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e7e7e7] dark:border-[#1c1c1c]" />
 
         <div className="px-4 py-6">
           <div className="hero-copy mx-auto w-full max-w-[680px]">

@@ -25,7 +25,7 @@ export default async function AppsPage() {
   return (
     <main className="page-shell">
       <section className="page-section">
-        <PageHeader eyebrow="Apps" title="apps." description="Tools and products I build. Open an app or explore how it works." meta={`${apps.length} ${apps.length === 1 ? "app" : "apps"}`} />
+        <PageHeader eyebrow="Apps" illustration="apps" title="apps." description="Tools and products I build. Open an app or explore how it works." meta={`${apps.length} ${apps.length === 1 ? "app" : "apps"}`} />
         {apps.length === 0 ? (
           <p className="text-muted-foreground border-border mt-8 rounded-xl border border-dashed p-8 text-center text-sm">No apps are published yet. Check back soon.</p>
         ) : (

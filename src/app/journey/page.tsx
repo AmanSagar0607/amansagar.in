@@ -56,6 +56,7 @@ export default async function JourneyPage({
   return (
     <main className="page-shell pb-12">
       <PageHeader
+        illustration="journey"
         eyebrow="Build in public"
         title="journey."
         description="A working journal of what I’m learning, researching and building. Follow the questions, experiments and small steps behind the finished projects."

@@ -35,11 +35,12 @@ export default async function ProjectsPage() {
       <section className="page-section">
         <PageHeader
           eyebrow="Projects"
+          illustration="projects"
           title="projects."
           description="Product, interface, and engineering work arranged in the same bordered showcase system as the homepage, with both grid and list views."
           meta={`${projects.length} selected builds`}
         />
-        <PortfolioProjectGrid projects={projects} className="screen-line-top" featuredCount={projects.length} />
+        <PortfolioProjectGrid projects={projects} featuredCount={projects.length} />
       </section>
     </main>
   );
