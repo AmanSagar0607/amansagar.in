@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PortfolioBanner } from "@/components/portfolio-banner";
-import { Advertisement } from "@/components/advertisement";
+import { SponsorPopover } from "@/components/sponsor-popover";
 import Link from "next/link";
 import {
   Docker as DevDocker,
@@ -514,9 +514,11 @@ export default async function Home() {
 
       <div className="stripe-divider" />
 
-      <Advertisement
+      <SponsorPopover
         ads={settings.sponsors?.ads ?? []}
-        className={`mx-4 my-4 hidden xl:block min-[1440px]:fixed min-[1440px]:right-6 min-[1440px]:z-20 min-[1440px]:m-0 ${settings.sponsors?.placement === "top-right" ? "min-[1440px]:top-32" : "min-[1440px]:bottom-20"}`}
+        side={settings.sponsors?.placement === "top-right" ? "bottom" : "top"}
+        className={`hidden h-9 w-11 border bg-background shadow-sm xl:fixed xl:right-5 xl:z-20 xl:inline-flex ${settings.sponsors?.placement === "top-right" ? "xl:top-32" : "xl:bottom-20"}`}
+        contentClassName="hidden xl:block"
       />
 
       <section id="stack" className="page-section scroll-mt-24">
