@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ProfileStatusBadge } from "@/components/profile-status";
+import { ProfileStatusBadge, ProfileStatusLabel } from "@/components/profile-status";
 import type { ProfileStatus } from "@/lib/admin/site-settings";
 
 export interface PortfolioBannerProps {
@@ -133,7 +133,10 @@ export function PortfolioBanner({
           <form method="dialog" className="mb-4 flex justify-end">
             <button type="submit" className="min-h-11 cursor-pointer rounded-full border border-border px-4 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2">Close</button>
           </form>
-          <div className="relative mb-4 size-24 rounded-full bg-muted">{portrait}</div>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="relative size-24 shrink-0 rounded-full bg-muted">{portrait}</div>
+            <ProfileStatusLabel status={status} />
+          </div>
           <h2 id={`${id}-profile`} className="text-3xl font-bold tracking-tight">{name}</h2>
           <p className="mt-2 font-mono text-sm text-muted-foreground">{tagline}</p>
           {children && <div className="mt-4 text-sm leading-relaxed">{children}</div>}
