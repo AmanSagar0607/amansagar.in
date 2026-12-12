@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import {
   AppWindow, Award, BookOpen, Code, FileText, Focus, GitBranch, LayoutGrid,
-  Mail, MessageCircle, Route, Send, SlidersHorizontal,
+  Mail, MessageCircle, NotebookPen, Route, Send, SlidersHorizontal,
   Sparkles, Target, Trophy, UserRound, Zap,
 } from "@/components/icons";
 import { CircleCheckIcon } from "@thesvg/ui-react/circle-check";
@@ -11,6 +11,7 @@ import { LayersIcon } from "@thesvg/ui-react/layers";
 const motifs = {
   projects: [LayersIcon, Code, GitBranch],
   apps: [AppWindow, LayersIcon, Zap],
+  blog: [FileText, NotebookPen, BookOpen],
   components: [LayoutGrid, SlidersHorizontal, Sparkles],
   about: [UserRound, Focus, CompassIcon],
   contact: [Mail, MessageCircle, Send],
