@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTheme } from "next-themes";
 import {
   Tooltip,
@@ -9,24 +9,18 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ContrastIcon } from "@thesvg/ui-react/contrast";
+import { MoonIcon } from "@thesvg/ui-react/moon";
+import { SunIcon } from "@thesvg/ui-react/sun";
 
 type ThemeToggleProps = {
   className?: string;
   hideIcon?: boolean;
 };
-
-
 export function ThemeToggle({
   className = "",
   hideIcon = false,
 }: ThemeToggleProps) {
-  const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -57,10 +51,6 @@ export function ThemeToggle({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [resolvedTheme, setTheme]);
 
-  if (!mounted) {
-    return <div className={className} aria-hidden />;
-  }
-
   const isDark = resolvedTheme === "dark";
 
   return (
@@ -77,7 +67,12 @@ export function ThemeToggle({
           )}
           aria-label="Toggle theme"
         >
-          {hideIcon ? null : <ContrastIcon className="size-4" />}
+          {!hideIcon && (
+            <>
+              <MoonIcon className="size-4 dark:hidden" />
+              <SunIcon className="hidden size-4 dark:block" />
+            </>
+          )}
         </Button>
       </TooltipTrigger>
       <TooltipContent
