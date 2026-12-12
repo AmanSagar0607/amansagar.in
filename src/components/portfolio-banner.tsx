@@ -80,37 +80,35 @@ export function PortfolioBanner({
       `}</style>
       <div
         className="relative isolate overflow-hidden border-b border-border bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50"
-        onPointerMove={movePattern}
+        onPointerMove={showIllustration ? movePattern : undefined}
         onPointerLeave={({ currentTarget }) => {
           currentTarget.style.removeProperty("--banner-x");
           currentTarget.style.removeProperty("--banner-y");
         }}
       >
-        {showIllustration ? (
-          <PortfolioIllustration className="opacity-30 sm:opacity-45" />
-        ) : (
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-foreground/5" viewBox="0 0 960 300" preserveAspectRatio="none" fill="none">
-            <path d="M0 16 960 272M0 285 960 19" stroke="currentColor" vectorEffect="non-scaling-stroke" />
-          </svg>
+        {showIllustration && (
+          <>
+            <PortfolioIllustration className="opacity-30 sm:opacity-45" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-safe:translate-[var(--banner-x,0px)_var(--banner-y,0px)] motion-safe:transition-transform motion-safe:duration-300">
+              {panels.map((position) => (
+                <div
+                  key={position}
+                  className={cn("absolute border border-current text-foreground/5", position)}
+                  style={{ backgroundImage: "repeating-linear-gradient(135deg, transparent 0 9px, currentColor 9px 10px, transparent 10px 15px)" }}
+                />
+              ))}
+            </div>
+          </>
         )}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-safe:translate-[var(--banner-x,0px)_var(--banner-y,0px)] motion-safe:transition-transform motion-safe:duration-300">
-          {panels.map((position) => (
-            <div
-              key={position}
-              className={cn("absolute border border-current text-foreground/5", position)}
-              style={{ backgroundImage: "repeating-linear-gradient(135deg, transparent 0 9px, currentColor 9px 10px, transparent 10px 15px)" }}
-            />
-          ))}
-        </div>
-        <div className="relative flex min-h-52 flex-col items-center justify-center gap-4 px-4 pt-6 pb-14 text-center sm:min-h-72 sm:gap-5 sm:px-8 sm:pb-20">
+        <div className="relative flex min-h-40 flex-col items-center justify-center gap-2 px-4 pt-4 pb-10 text-center sm:min-h-48 sm:gap-3 sm:px-6 sm:pb-11">
           {siteLabel && <p className="font-mono text-xs font-semibold">{siteLabel}</p>}
-          <p className="max-w-full font-sans text-[clamp(1.65rem,6.3cqi,4.25rem)] leading-[1.05] font-bold tracking-[-0.055em] [overflow-wrap:anywhere]">
+          <p className="max-w-full font-sans text-[clamp(1.5rem,5.2cqi,3.5rem)] leading-[1.05] font-bold tracking-[-0.055em] [overflow-wrap:anywhere]">
             {headline.slice(0, lastSpace + 1)}
             <em className="font-serif font-normal">{headline.slice(lastSpace + 1)}</em>
           </p>
           <div aria-hidden="true" className="flex items-start gap-2 font-mono text-[10px] font-semibold tracking-wide sm:gap-3 sm:text-xs">
             <span className="rounded-full bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800 sm:px-4">IDEAS</span>
-            <svg className="mt-1.5 h-6 w-16 overflow-visible sm:h-8 sm:w-32" viewBox="0 0 128 32" preserveAspectRatio="none" fill="none" stroke="currentColor">
+            <svg className="mt-1.5 h-5 w-14 overflow-visible sm:h-6 sm:w-24" viewBox="0 0 128 32" preserveAspectRatio="none" fill="none" stroke="currentColor">
               <path d="M2 5C37 29 88 32 126 5" pathLength={1} vectorEffect="non-scaling-stroke" className="[stroke-dasharray:1] motion-safe:animate-[portfolio-banner-draw_850ms_ease-out_both]" />
               <path d="m117 4 9 1-2 9" pathLength={1} vectorEffect="non-scaling-stroke" className="[stroke-dasharray:1] motion-safe:animate-[portfolio-banner-draw_160ms_730ms_ease-out_both]" />
             </svg>
