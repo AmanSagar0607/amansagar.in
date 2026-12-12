@@ -47,6 +47,7 @@ export const manageablePages = [
   { path: "/about", label: "About" },
   { path: "/projects", label: "Projects (including project details)" },
   { path: "/apps", label: "Apps (including app pages)" },
+  { path: "/components", label: "Components" },
   { path: "/blog", label: "Blog (including articles)" },
   { path: "/journey", label: "Journey (including entries and tracks)" },
   { path: "/achievements", label: "Achievements" },
@@ -62,6 +63,16 @@ export const profileStatusLabels = {
 } as const;
 
 export type ProfileStatus = keyof typeof profileStatusLabels;
+
+export const componentsNavigationItem: NavigationItem = {
+  id: "components",
+  label: "components",
+  href: "/components",
+  placement: "more",
+  desktop: true,
+  tablet: true,
+  mobile: true,
+};
 
 export const defaultSiteSettings: Readonly<SiteSettings> = {
   siteTitle: "Aman Sagar",
@@ -81,6 +92,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
     { id: "journey", label: "journey", href: "/journey", placement: "primary", desktop: true, tablet: true, mobile: true },
     { id: "contact", label: "contact", href: "/contact", placement: "primary", desktop: true, tablet: true, mobile: true },
     { id: "about", label: "about", href: "/about", placement: "more", desktop: true, tablet: true, mobile: true },
+    componentsNavigationItem,
     { id: "achievements", label: "achievements", href: "/achievements", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "stack", label: "stack", href: "/#stack", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "experience", label: "experience", href: "/#experience", placement: "more", desktop: true, tablet: true, mobile: true },

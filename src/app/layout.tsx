@@ -10,7 +10,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
-import { defaultSiteSettings, type NavigationItem } from "@/lib/admin/site-settings";
+import { componentsNavigationItem, defaultSiteSettings, type NavigationItem } from "@/lib/admin/site-settings";
 import { isPublicLinkVisible } from "@/lib/public-page-visibility";
 import { Analytics } from "@aman-sagar06077/zappa-analytics/next";
 
@@ -112,10 +112,15 @@ export default async function RootLayout({
     x: settings.socialLinks?.find((link) => link.label.toLowerCase() === "x")?.href ?? "https://x.com/amansagar0607",
     resume: "/resume",
   };
+  const configuredNavigation = settings.navigationItems ?? defaultSiteSettings.navigationItems ?? [];
+  const showComponentsLink = !configuredNavigation.some(
+    (item) => item.id === componentsNavigationItem.id || item.href === componentsNavigationItem.href,
+  );
   const navigationItems = [
-    ...(settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []),
+    ...configuredNavigation,
+    ...(showComponentsLink ? [componentsNavigationItem] : []),
     ...(await getPublicPages())
-      .filter((page) => page.showInNavigation && !(settings.navigationItems ?? []).some((item) => item.href === `/${page.slug}`))
+      .filter((page) => page.showInNavigation && page.slug !== "components" && !configuredNavigation.some((item) => item.href === `/${page.slug}`))
       .map((page): NavigationItem => ({
         id: `page-${page.slug}`,
         label: page.navigationTitle?.trim() || page.title,

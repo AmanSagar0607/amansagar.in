@@ -30,6 +30,7 @@ export function affectedPublicPaths(
     targets.push(
       { path: "/", type: "layout" },
       { path: "/about" },
+      { path: "/components" },
       { path: "/projects" },
       { path: "/projects/[slug]", type: "page" },
       { path: "/apps" },
