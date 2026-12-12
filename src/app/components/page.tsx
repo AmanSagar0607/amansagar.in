@@ -6,6 +6,8 @@ import { ComponentGallery } from "@/components/component-gallery";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
+import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { SITE_URL } from "@/lib/site-url";
 
 const description = "Live previews and code examples for the micro-interactions and components built for this portfolio.";
 const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "animated-handwriting.tsx", "portfolio-banner.tsx", "site-brand-mark.tsx"] as const;
@@ -36,8 +38,11 @@ export default async function ComponentsPage() {
       </header>
       <ComponentGallery
         name={settings.siteTitle}
-        avatarSrc={settings.profileImageUrl ?? "/aman-avatar.webp"}
-        tagline={settings.profileTagline ?? "Building software, shipping products."}
+        avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
+        tagline={settings.profileTagline ?? defaultSiteSettings.profileTagline ?? ""}
+        status={settings.profileStatus}
+        siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
+        bio={settings.profileBio ?? defaultSiteSettings.profileBio}
         sources={sources}
       />
     </main>

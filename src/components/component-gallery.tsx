@@ -139,11 +139,17 @@ export function ComponentGallery({
   name,
   avatarSrc,
   tagline,
+  status,
+  siteLabel,
+  bio,
   sources,
 }: {
   name: string;
   avatarSrc: string;
   tagline: string;
+  status?: ProfileStatus;
+  siteLabel: string;
+  bio?: string;
   sources: Record<string, string | null>;
 }) {
   const [category, setCategory] = useState<Category>("All");
@@ -224,9 +230,22 @@ export function ComponentGallery({
       description: "A layered banner with an overlapping portrait and an expandable profile.",
       source: "portfolio-banner.tsx",
       install: "npm install radix-ui @thesvg/ui-react",
-      explanation: "The artwork, portrait, and profile header are separate layers. Pointer movement shifts the artwork, and interactive mode lets visitors open a profile card from the banner or portrait.",
-      usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  interactive\n/>',
-      preview: <PortfolioBanner name={name} tagline={tagline} avatarSrc={avatarSrc} interactive headingAs="h3" />,
+      explanation: "The compact banner uses the homepage profile settings. The avatar overlaps the banner edge, and interactive mode lets visitors open a profile card from the banner or portrait.",
+      usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  siteLabel="amansagar.in"\n  status="online"\n  showIllustration={false}\n  interactive\n/>',
+      preview: (
+        <PortfolioBanner
+          name={name}
+          tagline={tagline}
+          avatarSrc={avatarSrc}
+          siteLabel={siteLabel}
+          status={status}
+          showIllustration={false}
+          interactive
+          headingAs="h3"
+        >
+          {bio && <p>{bio}</p>}
+        </PortfolioBanner>
+      ),
       flushPreview: true,
       fullWidth: true,
     },
