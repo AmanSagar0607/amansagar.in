@@ -40,7 +40,7 @@ export function SponsorPopover({
             className,
           )}
         >
-          <Megaphone aria-hidden="true" className="size-4" />
+          <Megaphone aria-hidden="true" className="size-4" strokeWidth={1.75} />
         </Button>
       </PopoverTrigger>
       <PopoverContent

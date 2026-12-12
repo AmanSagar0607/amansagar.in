@@ -517,7 +517,7 @@ export default async function Home() {
       <SponsorPopover
         ads={settings.sponsors?.ads ?? []}
         side={settings.sponsors?.placement === "top-right" ? "bottom" : "top"}
-        className={`hidden h-9 w-11 border bg-background shadow-sm xl:fixed xl:right-5 xl:z-20 xl:inline-flex ${settings.sponsors?.placement === "top-right" ? "xl:top-32" : "xl:bottom-20"}`}
+        className={`hidden border bg-background shadow-sm xl:fixed xl:right-5 xl:z-20 xl:inline-flex ${settings.sponsors?.placement === "top-right" ? "xl:top-32" : "xl:bottom-20"}`}
         contentClassName="hidden xl:block"
       />
 
