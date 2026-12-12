@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { PortfolioIllustration } from "@/components/portfolio-illustration";
 
 type PortfolioProjectGridProps = {
   projects: Project[];
@@ -143,6 +144,7 @@ export function PortfolioProjectGrid({
                 href={project.slug ? `/projects/${project.slug}` : project.link}
                 target={project.slug ? undefined : "_blank"}
                 className="project-frame spotlight-veil"
+                aria-label={project.title}
               >
                 {project.src ? <Image
                   src={project.src}
@@ -150,7 +152,7 @@ export function PortfolioProjectGrid({
                   fill
                   sizes="(min-width: 640px) 24rem, 100vw"
                   className="project-cover object-cover object-top"
-                /> : null}
+                /> : <PortfolioIllustration placement="cover" />}
               </Link>
 
               <div className="flex flex-col gap-2 px-1">

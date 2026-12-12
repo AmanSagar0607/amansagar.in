@@ -15,6 +15,7 @@ export default function JourneyAdminPage() {
         <PageHeader
           eyebrow="Local publishing"
           title="journey editor."
+          illustrated={false}
           description="Write a short update, connect it to your work, and preview before publishing."
         />
         <div className="px-4 py-6 md:px-8">

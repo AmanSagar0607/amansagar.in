@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ProfileStatusBadge, ProfileStatusLabel } from "@/components/profile-status";
+import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import type { ProfileStatus } from "@/lib/admin/site-settings";
 
 export interface PortfolioBannerProps {
@@ -83,9 +84,7 @@ export function PortfolioBanner({
           currentTarget.style.removeProperty("--banner-y");
         }}
       >
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-foreground/5" viewBox="0 0 960 300" preserveAspectRatio="none" fill="none">
-          <path d="M0 16 960 272M0 285 960 19" stroke="currentColor" vectorEffect="non-scaling-stroke" />
-        </svg>
+        <PortfolioIllustration className="opacity-30 sm:opacity-45" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-safe:translate-[var(--banner-x,0px)_var(--banner-y,0px)] motion-safe:transition-transform motion-safe:duration-300">
           {panels.map((position) => (
             <div

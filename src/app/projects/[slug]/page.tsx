@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, Github, LayoutGrid, Zap, GitBranch, Lightbulb } from "lucide-react";
 import { getPublicProject, getPublicProjects } from "@/lib/public-projects";
 import { Heading } from "@/components/heading";
+import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import { TechStack } from "@/components/ui/tech-stack";
 import { getPublicActivities, getPublicTracks } from '@/lib/public-journey';
 import { activityHref } from '@/lib/journey/logic';
@@ -85,7 +86,8 @@ export default async function ProjectPage({ params }: Props) {
           </Link>
           </div>
 
-          <div className="max-w-3xl">
+          <div className="relative isolate max-w-3xl">
+            <PortfolioIllustration className="-z-10" />
             <p className="mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
               Project
             </p>

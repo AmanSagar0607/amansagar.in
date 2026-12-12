@@ -12,6 +12,7 @@ import { components as baseComponents, MdxLink } from "@/components/mdx-componen
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { ShareMenu } from "@/components/share-menu";
+import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import { TOCMinimap } from "@/components/toc-minimap";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { articleHeadings, articleText } from "@/lib/article-content";
@@ -172,7 +173,8 @@ export default async function BlogPost({
           </div>
 
           <div>
-            <header className="pb-8 pt-2">
+            <header className="relative isolate pb-8 pt-2">
+              <PortfolioIllustration className="-z-10 max-h-40" />
               <p className="mb-5 text-[#6e6e6e] dark:text-[#7a7a7a]">Blog</p>
               <h1 className="max-w-[620px] text-[24px] font-medium leading-8 text-black dark:text-white md:text-[28px] md:leading-9">
                 {frontmatter.title}
