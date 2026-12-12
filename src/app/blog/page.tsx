@@ -43,7 +43,7 @@ export default async function BlogPage() {
       <section className="page-section">
         <PageHeader
           eyebrow="Blog"
-          illustration="blog"
+          illustrated={false}
           title="blog."
           description="Notes on AI systems, product engineering, and the practical lessons that come from building real software."
           meta={`${posts.length} posts`}
