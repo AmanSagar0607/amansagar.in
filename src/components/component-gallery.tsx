@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
+import { AnimatedHandwriting } from "@/components/animated-handwriting";
 import { Advertisement } from "@/components/advertisement";
 import { RefreshCw } from "@/components/icons";
 import { ComponentDetails } from "@/components/component-details";
@@ -36,12 +37,12 @@ const sponsorAds: SponsorAd[] = [
 const previewStates = ["online", "focus", "do-not-disturb"] as const satisfies readonly ProfileStatus[];
 const sourceRoot = "https://github.com/AmanSagar0607/amansagar.in/blob/main/src/components";
 
-function SignatureDemo() {
+function ReplayDemo({ children }: { children: ReactNode }) {
   const [replay, setReplay] = useState(0);
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <div className="w-full max-w-44">
-        <AmanSignature key={replay} />
+      <div key={replay}>
+        {children}
       </div>
       <Button variant="outline" size="sm" className="rounded-full" onClick={() => setReplay((value) => value + 1)}>
         <RefreshCw /> Replay
@@ -86,6 +87,7 @@ type Demo = {
   explanation: string;
   preview: ReactNode;
   flushPreview?: boolean;
+  fullWidth?: boolean;
 };
 
 function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
@@ -93,7 +95,7 @@ function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
-      className="group/card min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4"
+      className={cn("group/card min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4", demo.fullWidth && "sm:col-span-2")}
     >
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -152,7 +154,7 @@ export function ComponentGallery({
       install: "npm install motion",
       explanation: "Each SVG stroke animates its path length in writing order when the signature enters view. Replay remounts the drawing, and reduced-motion mode shows the finished signature.",
       usage: 'import { AmanSignature } from "@/components/aman-signature";\n\n<AmanSignature />',
-      preview: <SignatureDemo />,
+      preview: <ReplayDemo><div className="w-44 max-w-full"><AmanSignature /></div></ReplayDemo>,
     },
     {
       id: "sponsor",
@@ -177,6 +179,17 @@ export function ComponentGallery({
       preview: <StatusDemo avatarSrc={avatarSrc} />,
     },
     {
+      id: "animated-handwriting",
+      title: "Animated Handwriting",
+      category: "Motion",
+      description: "The handwritten note and arrow reveal in sequence.",
+      source: "animated-handwriting.tsx",
+      install: "npm install motion",
+      explanation: "Each line reveals from left to right with a short delay, then the arrow draws. Replay restarts the sequence. Reduced-motion mode shows the finished note.",
+      usage: 'import { AnimatedHandwriting } from "@/components/animated-handwriting";\n\n<AnimatedHandwriting lines={["A peek under", "the hood"]} />',
+      preview: <ReplayDemo><AnimatedHandwriting lines={["A peek under", "the hood"]} /></ReplayDemo>,
+    },
+    {
       id: "portfolio-banner",
       title: "Portfolio Banner",
       category: "Layout",
@@ -187,6 +200,7 @@ export function ComponentGallery({
       usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  interactive\n/>',
       preview: <PortfolioBanner name={name} tagline={tagline} avatarSrc={avatarSrc} interactive headingAs="h3" />,
       flushPreview: true,
+      fullWidth: true,
     },
   ];
 

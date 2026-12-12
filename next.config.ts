@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
       "./src/components/aman-signature.tsx",
       "./src/components/advertisement.tsx",
       "./src/components/profile-status.tsx",
+      "./src/components/animated-handwriting.tsx",
       "./src/components/portfolio-banner.tsx",
     ],
   },

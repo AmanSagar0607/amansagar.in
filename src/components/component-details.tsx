@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowUpRight, ChevronDown } from "@/components/icons";
+import { ArrowUpRight, ChevronDown, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type ComponentDetailsProps = {
@@ -55,14 +55,21 @@ export function ComponentDetails({
           size="icon"
           aria-label={`Open ${title} details`}
           title={`Open ${title} details`}
-          className="size-10 shrink-0 rounded-full bg-background opacity-100 motion-safe:transition-[opacity,transform] hover:scale-105 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
+          className="size-10 shrink-0 rounded-full bg-background text-muted-foreground motion-safe:transition-[color,transform] group-hover/card:text-foreground group-focus-within/card:text-foreground motion-safe:hover:scale-105"
         >
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl items-start gap-3 overflow-y-auto p-3 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <section className="min-w-0 rounded-xl border bg-muted/35 p-4 pr-10 lg:col-start-2 lg:row-start-1">
-          <DialogTitle>{title}</DialogTitle>
+      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl items-start gap-3 overflow-y-auto p-3 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
+        <section className="min-w-0 rounded-xl border bg-muted/35 p-4 lg:col-start-2 lg:row-start-1">
+          <div className="flex items-center justify-between gap-2">
+            <DialogTitle>{title}</DialogTitle>
+            <DialogClose asChild>
+              <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label={`Close ${title} details`}>
+                <X aria-hidden="true" className="size-5" />
+              </Button>
+            </DialogClose>
+          </div>
           <DialogDescription className="mt-2 leading-relaxed">{description}</DialogDescription>
           <p className="mt-3 break-all font-mono text-xs text-muted-foreground">{sourceFile}</p>
           <Button asChild size="sm" className="mt-4 rounded-full">

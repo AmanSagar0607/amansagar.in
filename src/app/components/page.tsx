@@ -8,7 +8,7 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
 
 const description = "Live previews and code examples for the micro-interactions and components built for this portfolio.";
-const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "portfolio-banner.tsx"] as const;
+const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "animated-handwriting.tsx", "portfolio-banner.tsx"] as const;
 
 export const metadata: Metadata = {
   title: "Components",
