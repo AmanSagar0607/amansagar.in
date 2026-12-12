@@ -2,15 +2,16 @@ import Link from "next/link";
 import packageInfo from "../../package.json";
 import { SectionNote } from "@/components/section-note";
 import { AmanSignature } from "@/components/aman-signature";
+import { ColophonReveal } from "@/components/colophon-reveal";
 
 type SocialLink = { label: string; href: string };
 
 function Detail({ label, children, wide = false }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={`colophon-cell${wide ? " colophon-cell-wide" : ""}`}>
+    <ColophonReveal className={`colophon-cell${wide ? " colophon-cell-wide" : ""}`}>
       <dt>{label}</dt>
       <dd>{children}</dd>
-    </div>
+    </ColophonReveal>
   );
 }
 
@@ -19,10 +20,10 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
   return (
     <section id="colophon" className="site-colophon scroll-mt-24" aria-labelledby="colophon-title">
       <SectionNote>A peek under<br />the hood</SectionNote>
-      <div className="colophon-heading">
+      <ColophonReveal className="colophon-heading">
         <h2 id="colophon-title">amansagar.in</h2>
         <p>Software, AI systems, and tools by Aman Sagar.</p>
-      </div>
+      </ColophonReveal>
       <dl className="colophon-grid">
         <Detail label="Crafted by">
           <Link href="https://github.com/AmanSagar0607" target="_blank" rel="noopener noreferrer">@AmanSagar0607</Link>
