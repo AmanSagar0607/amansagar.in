@@ -17,7 +17,7 @@ import {
   List,
   LockKeyhole,
   Search,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   deleteMedia,
   listDocuments,

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 export function BackToTop() {

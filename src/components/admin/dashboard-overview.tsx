@@ -12,7 +12,7 @@ import {
   FolderKanban,
   Plus,
   Route,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { DashboardMetrics, DashboardUpdate } from "@/lib/admin/dashboard";
 import { DashboardPublishingChart } from "./dashboard-publishing-chart";

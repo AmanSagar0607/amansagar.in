@@ -9,7 +9,7 @@ import {
   LockKeyhole,
   NotebookPen,
   Trophy,
-} from "lucide-react";
+} from "@/components/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { activityHref, trackProgress } from "@/lib/journey/logic";
 import type { Activity, Track, AchievementView } from "@/lib/journey/types";

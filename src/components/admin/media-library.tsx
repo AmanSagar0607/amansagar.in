@@ -3,7 +3,7 @@ import { Input as FormInput } from "@/components/ui/input";
 
 import { useState } from "react";
 import Image from "next/image";
-import { Clipboard, ImagePlus, Pencil, Search, Trash2 } from "lucide-react";
+import { Clipboard, ImagePlus, Pencil, Search, Trash2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { MediaAsset, MediaPage } from "@/lib/admin/media-service";

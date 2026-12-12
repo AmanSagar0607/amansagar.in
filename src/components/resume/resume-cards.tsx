@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Download, FileText, Mail, ArrowRight } from "lucide-react";
+import { Download, FileText, Mail, ArrowRight } from "@/components/icons";
 
 interface ResumeCardsProps {
   resumeUrl: string;

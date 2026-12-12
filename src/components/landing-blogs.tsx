@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import Link from "next/link";
-import { Calendar, Dot } from "lucide-react";
+import { Calendar, Dot } from "@/components/icons";
 import { type MDXFile } from "@/lib/mdx-utils";
 import { getPublicPosts } from "@/lib/public-posts";
 import { MotionDiv } from "./motion-div";
@@ -86,7 +86,7 @@ export const LandingBlogs: React.FC<LandingBlogsProps> = async () => {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                   <div>
                     <h3 className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
-                      <Dot className="-ml-5.5 sm:hidden" />
+                      <Dot className="-ml-5.5 size-1.5 sm:hidden" />
                       <Link
                         href={`/blog/${post.slug}`}
                         className="hover:text-neutral-600 dark:hover:text-neutral-300"

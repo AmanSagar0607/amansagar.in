@@ -9,36 +9,13 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ContrastIcon } from "@thesvg/ui-react/contrast";
 
 type ThemeToggleProps = {
   className?: string;
   hideIcon?: boolean;
 };
 
-function ThemeGlyph() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden
-      className="h-4 w-4"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.25" />
-      <path
-        d="M8 1.75V14.25"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8 2.35C10.65 3.1 12.25 5.15 12.25 8C12.25 10.85 10.65 12.9 8 13.65"
-        fill="currentColor"
-        fillOpacity="0.95"
-      />
-    </svg>
-  );
-}
 
 export function ThemeToggle({
   className = "",
@@ -100,7 +77,7 @@ export function ThemeToggle({
           )}
           aria-label="Toggle theme"
         >
-          {hideIcon ? null : <ThemeGlyph />}
+          {hideIcon ? null : <ContrastIcon className="size-4" />}
         </Button>
       </TooltipTrigger>
       <TooltipContent

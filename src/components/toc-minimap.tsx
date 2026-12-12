@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
-import { Bookmark, BookmarkCheck, ListTree } from "lucide-react"
+import { Bookmark, BookmarkCheck, ListTree } from "@/components/icons"
 
 import { uMiniMapOpenSound } from "@/lib/u-mini-map-open"
 import { cn } from "@/lib/utils"

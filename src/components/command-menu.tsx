@@ -15,8 +15,8 @@ import {
   Wrench,
   BookOpen,
   Trophy,
-  type LucideIcon,
-} from "lucide-react";
+  type IconComponent,
+} from "@/components/icons";
 import {
   CommandDialog,
   CommandEmpty,
@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 type CommandMenuItem = {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   shortcut?: string;
 };
 

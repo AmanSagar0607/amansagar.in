@@ -2,20 +2,7 @@ import { Suspense } from "react";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { SponsorPopover } from "@/components/sponsor-popover";
 import Link from "next/link";
-import {
-  Docker as DevDocker,
-  FastAPI as DevFastAPI,
-  Figma as DevFigma,
-  Git as DevGit,
-  GitHubDark as DevGitHub,
-  NextJs as DevNextJs,
-  Playwright as DevPlaywright,
-  PostgreSQL as DevPostgreSQL,
-  Python as DevPython,
-  React as DevReact,
-  Supabase as DevSupabase,
-  TypeScript as DevTypeScript,
-} from "developer-icons";
+import { TechnologyMark } from "@/components/technology-mark";
 import {
   ArrowUpRight,
   Clock3,
@@ -25,40 +12,7 @@ import {
   MapPin,
   NotebookPen,
   Focus,
-} from "lucide-react";
-import {
-  IconBrandFramerMotion,
-  IconBrandOpenai,
-  type TablerIcon,
-} from "@tabler/icons-react";
-import {
-  siBaseui,
-  siBun,
-  siClaude,
-  siCursor,
-  siDocker,
-  siExpo,
-  siFigma,
-  siGit,
-  siGooglegemini,
-  siGithub,
-  siMobxstatetree,
-  siMongodb,
-  siNextdotjs,
-  siNodedotjs,
-  siNginx,
-  siPostgresql,
-  siPosthog,
-  siPython,
-  siReact,
-  siRadixui,
-  siRedis,
-  siShadcnui,
-  siTanstack,
-  siTailwindcss,
-  siVercel,
-  type SimpleIcon,
-} from "simple-icons";
+} from "@/components/icons";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import { SiteColophon } from "@/components/site-colophon";
 import { SectionNote } from "@/components/section-note";
@@ -90,95 +44,13 @@ type BlogPost = Omit<MDXFile, "frontmatter"> & {
   frontmatter: BlogPostFrontmatter;
 };
 
-type StackIcon =
-  | { type: "simple"; icon: SimpleIcon }
-  | { type: "tabler"; icon: TablerIcon }
-  | {
-      type: "developer";
-      icon: (props: {
-        className?: string;
-        size?: number;
-        "aria-hidden"?: boolean;
-      }) => React.ReactNode;
-    }
-  | { type: "badge"; label: string };
-
-type StackItem = {
-  label: string;
-  icon: StackIcon;
-};
-
-const simpleIcon = (icon: SimpleIcon): StackIcon => ({ type: "simple", icon });
-const tablerIcon = (icon: TablerIcon): StackIcon => ({ type: "tabler", icon });
-const developerIcon = (
-  icon: Extract<StackIcon, { type: "developer" }>["icon"],
-): StackIcon => ({ type: "developer", icon });
-const badgeIcon = (label: string): StackIcon => ({ type: "badge", label });
-
-const techStack: { label: string; items: StackItem[] }[] = [
-  {
-    label: "Language",
-    items: [
-      { label: "TypeScript", icon: badgeIcon("TS") },
-      { label: "JavaScript", icon: badgeIcon("JS") },
-      { label: "Python", icon: simpleIcon(siPython) },
-    ],
-  },
-  {
-    label: "Frontend",
-    items: [
-      { label: "React", icon: simpleIcon(siReact) },
-      { label: "Next.js", icon: simpleIcon(siNextdotjs) },
-      { label: "Tailwind CSS", icon: simpleIcon(siTailwindcss) },
-      { label: "shadcn/ui", icon: simpleIcon(siShadcnui) },
-      { label: "Radix UI", icon: simpleIcon(siRadixui) },
-      { label: "Base UI", icon: simpleIcon(siBaseui) },
-      { label: "Motion", icon: tablerIcon(IconBrandFramerMotion) },
-      { label: "Expo", icon: simpleIcon(siExpo) },
-      { label: "TanStack", icon: simpleIcon(siTanstack) },
-      { label: "MobX-State-Tree", icon: simpleIcon(siMobxstatetree) },
-    ],
-  },
-  {
-    label: "Backend & Database",
-    items: [
-      { label: "Node.js", icon: simpleIcon(siNodedotjs) },
-      { label: "Python", icon: simpleIcon(siPython) },
-      { label: "Bun", icon: simpleIcon(siBun) },
-      { label: "PostgreSQL", icon: simpleIcon(siPostgresql) },
-      { label: "MongoDB", icon: simpleIcon(siMongodb) },
-      { label: "Redis", icon: simpleIcon(siRedis) },
-      { label: "nginx", icon: simpleIcon(siNginx) },
-    ],
-  },
-  {
-    label: "Workflow & AI",
-    items: [
-      { label: "Cursor", icon: simpleIcon(siCursor) },
-      { label: "Claude", icon: simpleIcon(siClaude) },
-      { label: "Gemini", icon: simpleIcon(siGooglegemini) },
-      { label: "ChatGPT", icon: tablerIcon(IconBrandOpenai) },
-      { label: "Git", icon: simpleIcon(siGit) },
-      { label: "GitHub", icon: simpleIcon(siGithub) },
-      { label: "Docker", icon: simpleIcon(siDocker) },
-      { label: "Vercel", icon: simpleIcon(siVercel) },
-    ],
-  },
-  {
-    label: "Analytics",
-    items: [
-      { label: "OpenPanel", icon: badgeIcon("OI") },
-      { label: "PostHog", icon: simpleIcon(siPosthog) },
-    ],
-  },
-  {
-    label: "Design",
-    items: [
-      { label: "Figma", icon: simpleIcon(siFigma) },
-      { label: "Paper", icon: badgeIcon("P") },
-      { label: "Photoshop", icon: badgeIcon("Ps") },
-    ],
-  },
+const techStack = [
+  { label: "Language", items: ["TypeScript", "JavaScript", "Python"] },
+  { label: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "shadcn/ui", "Radix UI", "Base UI", "Motion", "Expo", "TanStack", "MobX-State-Tree"] },
+  { label: "Backend & Database", items: ["Node.js", "Python", "Bun", "PostgreSQL", "MongoDB", "Redis", "nginx"] },
+  { label: "Workflow & AI", items: ["Cursor", "Claude", "Gemini", "ChatGPT", "Git", "GitHub", "Docker", "Vercel"] },
+  { label: "Analytics", items: ["OpenPanel", "PostHog"] },
+  { label: "Design", items: ["Figma", "Paper", "Photoshop"] },
 ];
 
 const experiences: ExperienceItemType[] = [
@@ -352,36 +224,7 @@ export default async function Home() {
         };
       return item;
     });
-  const knownIcons = new Map(
-    techStack.flatMap((group) =>
-      group.items.map((item) => [item.label.toLowerCase(), item.icon] as const),
-    ),
-  );
-  const developerIcons = new Map<string, StackIcon>([
-    ["next.js", developerIcon(DevNextJs)],
-    ["react", developerIcon(DevReact)],
-    ["typescript", developerIcon(DevTypeScript)],
-    ["python", developerIcon(DevPython)],
-    ["fastapi", developerIcon(DevFastAPI)],
-    ["postgresql", developerIcon(DevPostgreSQL)],
-    ["supabase", developerIcon(DevSupabase)],
-    ["git", developerIcon(DevGit)],
-    ["github", developerIcon(DevGitHub)],
-    ["docker", developerIcon(DevDocker)],
-    ["playwright", developerIcon(DevPlaywright)],
-    ["figma", developerIcon(DevFigma)],
-  ]);
-  const displayedStack =
-    settings.technologyStack?.map((group) => ({
-      label: group.label,
-      items: group.items.map((label) => ({
-        label,
-        icon:
-          developerIcons.get(label.toLowerCase()) ??
-          knownIcons.get(label.toLowerCase()) ??
-          badgeIcon(label.slice(0, 2)),
-      })),
-    })) ?? techStack;
+  const displayedStack = settings.technologyStack ?? techStack;
   const contributions = githubUsername
     ? getCachedContributions(githubUsername)
     : null;
@@ -542,14 +385,16 @@ export default async function Home() {
                 <span className="text-lg">{group.label}</span>
               </div>
               <div className="stack-chip-grid">
-                {group.items.map((item: StackItem) => {
-                  return (
-                    <span key={item.label} className="stack-chip">
-                      <StackLogo icon={item.icon} className="stack-chip-icon" />
-                      <span>{item.label}</span>
-                    </span>
-                  );
-                })}
+                {group.items.map((label) => (
+                  <span key={label} className="stack-chip">
+                    <TechnologyMark
+                      name={label}
+                      className="stack-chip-icon"
+                      fallback={<span className="stack-chip-icon stack-chip-badge" aria-hidden>{label.slice(0, 2)}</span>}
+                    />
+                    <span>{label}</span>
+                  </span>
+                ))}
               </div>
             </div>
           ))}
@@ -669,43 +514,5 @@ export default async function Home() {
       <div className="stripe-divider" />
       <SiteColophon links={settings.socialLinks ?? socialLinks} />
     </main>
-  );
-}
-
-function StackLogo({
-  icon,
-  className,
-}: {
-  icon: StackIcon;
-  className?: string;
-}) {
-  if (icon.type === "badge") {
-    return (
-      <span className={`${className ?? ""} stack-chip-badge`} aria-hidden>
-        {icon.label}
-      </span>
-    );
-  }
-
-  if (icon.type === "tabler") {
-    const Icon = icon.icon;
-
-    return <Icon className={className} aria-hidden stroke={1.9} />;
-  }
-
-  if (icon.type === "developer") {
-    const Icon = icon.icon;
-    return <Icon className={className} size={20} aria-hidden />;
-  }
-
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      role="img"
-      aria-hidden="true"
-    >
-      <path d={icon.icon.path} fill="currentColor" />
-    </svg>
   );
 }

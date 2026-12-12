@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns";
 import type { DateRange } from "react-day-picker";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {

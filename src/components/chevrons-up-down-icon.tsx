@@ -1,7 +1,8 @@
 "use client"
 
 import { useImperativeHandle } from "react"
-import { motion, useAnimation } from "motion/react"
+import { motion, useAnimation, useReducedMotion } from "motion/react"
+import { ChevronsUpDownIcon as ChevronGlyph } from "@thesvg/ui-react/chevrons-up-down"
 
 export type ChevronsUpDownIconHandle = {
   startAnimation: () => void
@@ -19,10 +20,11 @@ export function ChevronsUpDownIcon({
   ...props
 }: ChevronsUpDownIconProps) {
   const controls = useAnimation()
+  const reducedMotion = useReducedMotion()
 
   useImperativeHandle(ref, () => {
     return {
-      startAnimation: () => controls.start("animate"),
+      startAnimation: () => controls.start(reducedMotion ? "normal" : "animate"),
       stopAnimation: () => controls.start("normal"),
     }
   })
@@ -41,38 +43,15 @@ export function ChevronsUpDownIcon({
       aria-hidden
       {...props}
     >
-      <motion.path
-        d="M7 15L12 20L17 15"
-        variants={{
-          normal: {
-            d: "M7 15L12 20L17 15",
-          },
-          animate: {
-            d: "M7 20L12 15L17 20",
-          },
-        }}
+      <motion.g
+        variants={{ normal: { scaleY: 1 }, animate: { scaleY: 0.7 } }}
         initial="normal"
         animate={controls}
-        transition={{
-          duration,
-        }}
-      />
-      <motion.path
-        d="M7 9L12 4L17 9"
-        variants={{
-          normal: {
-            d: "M7 9L12 4L17 9",
-          },
-          animate: {
-            d: "M7 4L12 9L17 4",
-          },
-        }}
-        initial="normal"
-        animate={controls}
-        transition={{
-          duration,
-        }}
-      />
+        transition={{ duration }}
+        style={{ transformOrigin: "12px 12px" }}
+      >
+        <ChevronGlyph />
+      </motion.g>
     </svg>
   )
 }

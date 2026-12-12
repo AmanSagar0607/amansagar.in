@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, Circle, ArrowUpRight } from "lucide-react";
+import { Check, Circle, ArrowUpRight } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import {
   ActivityCard,

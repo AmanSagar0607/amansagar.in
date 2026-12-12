@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Mail } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Mail } from "@/components/icons";
 
 import type { Activity } from "@/components/contribution-graph";
 import { GitHubContributions } from "@/components/github-contributions";

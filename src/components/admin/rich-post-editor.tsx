@@ -29,7 +29,7 @@ import {
   ImageIcon,
   Trash2,
   Plus,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import {

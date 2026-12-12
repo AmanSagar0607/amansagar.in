@@ -17,7 +17,7 @@ import {
   startOfWeek,
   subMonths,
 } from "date-fns";
-import { Bell, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Clock3 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AdminJob } from "@/lib/admin/notion-jobs";

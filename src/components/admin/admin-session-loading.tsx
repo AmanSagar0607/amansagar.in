@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Streamed while the protected layout verifies the server-side admin session. */

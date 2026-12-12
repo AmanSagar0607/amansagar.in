@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { PageHeader } from "@/components/page-header";
 import { getPublicApp, getPublicAppPage } from "@/lib/public-apps";

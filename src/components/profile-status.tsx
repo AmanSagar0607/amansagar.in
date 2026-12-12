@@ -1,6 +1,6 @@
 "use client";
 
-import { BellOff, EyeOff, MessageCircle, Target } from "lucide-react";
+import { BellOff, EyeOff, MessageCircle, Target } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { NotebookPen } from "lucide-react";
+import { NotebookPen } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { getPublicPosts } from "@/lib/public-posts";
 import { notFound } from "next/navigation";

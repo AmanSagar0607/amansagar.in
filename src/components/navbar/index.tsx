@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { IconArrowUpRight, IconBrandGithub } from "@tabler/icons-react";
-import { ChevronDown } from "lucide-react";
+import { IconArrowUpRight, IconBrandGithub } from "@/components/icons";
+import { ChevronDown } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,

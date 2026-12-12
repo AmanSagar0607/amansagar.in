@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { Pause, Play } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 type StepPlayerProps = {

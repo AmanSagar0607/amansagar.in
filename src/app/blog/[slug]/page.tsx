@@ -7,7 +7,7 @@ import { getPublicActivities, getPublicTracks } from "@/lib/public-journey";
 import { getPublicProjectsBySlug } from "@/lib/public-projects";
 import Image from "next/image";
 import Link from "next/link";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft } from "@/components/icons";
 import { components as baseComponents, MdxLink } from "@/components/mdx-components";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";

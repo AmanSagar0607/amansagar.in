@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Pin } from "lucide-react";
+import { ArrowDown, ArrowUp, Pin } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { reorderProjects } from "@/lib/admin/client";

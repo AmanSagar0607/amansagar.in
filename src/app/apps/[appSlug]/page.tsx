@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site-url";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "@/components/icons";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { PageHeader } from "@/components/page-header";
 import { getPublicApp } from "@/lib/public-apps";

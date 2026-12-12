@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { ChevronDown, ChevronUp } from "@/components/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"

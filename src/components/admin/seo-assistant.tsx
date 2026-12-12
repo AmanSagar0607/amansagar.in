@@ -3,7 +3,7 @@ import { FormSelect } from "@/components/ui/select";
 import { Textarea as FormTextarea } from "@/components/ui/textarea";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Check, CircleAlert } from "lucide-react";
+import { Sparkles, Check, CircleAlert } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Globe, Github, LayoutGrid, List } from "lucide-react";
+import { ExternalLink, Globe, Github, LayoutGrid, List } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
 import type { Project } from "@/types/project";
 import {

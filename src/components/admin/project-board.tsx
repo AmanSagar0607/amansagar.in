@@ -3,7 +3,7 @@ import { Input as FormInput } from "@/components/ui/input";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Github, Search } from "lucide-react";
+import { Github, Search } from "@/components/icons";
 import type { ManagedProject } from "@/lib/admin/content-types";
 import { GithubRepositoryCheck } from "./github-repository-check";
 

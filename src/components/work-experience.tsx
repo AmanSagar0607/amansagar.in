@@ -13,7 +13,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import type { ChevronsUpDownIconHandle } from "@/components/chevrons-up-down-icon"
 import { ChevronsUpDownIcon } from "@/components/chevrons-up-down-icon"
-import { BriefcaseBusinessIcon, InfinityIcon } from "lucide-react"
+import { BriefcaseBusinessIcon, InfinityIcon } from "@/components/icons"
 
 export type ExperiencePositionItemType = {
   /** Unique identifier for the position */

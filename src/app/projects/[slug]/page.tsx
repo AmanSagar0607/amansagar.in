@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Github, LayoutGrid, Zap, GitBranch, Lightbulb } from "lucide-react";
+import { ArrowLeft, ExternalLink, Github, LayoutGrid, Zap, GitBranch, Lightbulb } from "@/components/icons";
 import { getPublicProject, getPublicProjects } from "@/lib/public-projects";
 import { Heading } from "@/components/heading";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";

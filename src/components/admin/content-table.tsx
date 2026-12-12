@@ -4,7 +4,7 @@ import { FormSelect } from "@/components/ui/select";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownUp, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowDownUp, ChevronLeft, ChevronRight, Search } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 

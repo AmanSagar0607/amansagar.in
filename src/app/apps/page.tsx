@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { getPublicApps } from "@/lib/public-apps";
