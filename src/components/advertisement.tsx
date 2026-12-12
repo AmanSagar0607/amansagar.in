@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState, type ComponentPropsWithoutRef } from "react";
+import { useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,14 @@ type AdvertisementProps = ComponentPropsWithoutRef<"aside"> & {
   interval?: number;
   label?: string;
 };
+
+function subscribeToVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+const isPageVisible = () => !document.hidden;
+const isPageVisibleOnServer = () => true;
 
 export function Advertisement({
   ads,
@@ -29,19 +37,14 @@ export function Advertisement({
   const [focused, setFocused] = useState(false);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
+  const pageVisible = useSyncExternalStore(subscribeToVisibility, isPageVisible, isPageVisibleOnServer);
   const count = ads.length;
   const canRotate = count > 1 && reducedMotion === false && Number.isFinite(interval) && interval >= 5000;
 
-  useEffect(() => {
-    if (!canRotate || hovered || focused || paused) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((current) => (current + 1) % count);
-    }, interval);
-    return () => window.clearInterval(timer);
-  }, [canRotate, count, focused, hovered, interval, paused]);
-
   const ad = ads[index % count];
   if (!ad) return null;
+  const advance = () => setIndex((current) => (current + 1) % count);
+  const rotationRunning = pageVisible && !hovered && !focused && !paused;
 
   return (
     <aside
@@ -91,9 +94,28 @@ export function Advertisement({
               {paused ? <Play aria-hidden="true" className="size-3" /> : <Pause aria-hidden="true" className="size-3" />}
             </button>
           )}
-          <button type="button" onClick={() => setIndex((current) => (current + 1) % count)} aria-label="Show next sponsor" className="grid min-h-8 min-w-8 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2">
+          <button type="button" onClick={advance} aria-label="Show next sponsor" className="grid min-h-8 min-w-8 cursor-pointer place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2">
             <ArrowRight aria-hidden="true" className="size-3.5" />
           </button>
+        </div>
+      )}
+      {canRotate && (
+        <div aria-hidden="true" data-slot="advertisement-progress" className="mx-3 mb-2 h-px overflow-hidden bg-border">
+          <style>{`
+            @keyframes advertisement-countdown {
+              from { transform: scaleX(0); }
+              to { transform: scaleX(1); }
+            }
+          `}</style>
+          <div
+            key={ad.id + ":" + interval}
+            className="h-full origin-left bg-muted-foreground/70 motion-reduce:hidden"
+            style={{
+              animation: `advertisement-countdown ${interval}ms linear both`,
+              animationPlayState: rotationRunning ? "running" : "paused",
+            }}
+            onAnimationEnd={advance}
+          />
         </div>
       )}
     </aside>
