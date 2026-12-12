@@ -9,8 +9,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
-import type { SiteSettings } from "@/lib/admin/site-settings";
-import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { defaultSiteSettings, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
+import { ProfileStatusIcon } from "@/components/profile-status";
 import { WorkExperienceSettings } from "./work-experience-settings";
 import { NavigationManager } from "./navigation-manager";
 const inputClass =
@@ -155,6 +155,28 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             Profile tagline
             <FormInput required maxLength={500} className={inputClass} value={settings.profileTagline ?? defaultSiteSettings.profileTagline} onChange={(event) => change("profileTagline", event.target.value)} />
           </label>
+          <fieldset>
+            <legend className="text-sm font-medium">Avatar status</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(Object.keys(profileStatusLabels) as ProfileStatus[]).map((status) => (
+                <label key={status} className="relative cursor-pointer">
+                  <input
+                    type="radio"
+                    name="profile-status"
+                    value={status}
+                    checked={(settings.profileStatus ?? "hidden") === status}
+                    onChange={() => change("profileStatus", status)}
+                    className="peer sr-only"
+                  />
+                  <span className="flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+                    <ProfileStatusIcon status={status} />
+                    {profileStatusLabels[status]}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">Visitors see the selected status on your avatar after you save.</p>
+          </fieldset>
           <div className="space-y-2">
             <label htmlFor="profile-image-url" className="block text-sm font-medium">Profile image URL</label>
             <FormInput

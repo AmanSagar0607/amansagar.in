@@ -410,6 +410,7 @@ export default async function Home() {
           name={settings.siteTitle}
           tagline={settings.profileTagline ?? defaultSiteSettings.profileTagline ?? ""}
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
+          status={settings.profileStatus}
           siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
           headingAs="h1"
           className="screen-line-bottom"

@@ -4,6 +4,7 @@
   contactEmail: string;
   profileTagline?: string;
   profileImageUrl?: string;
+  profileStatus?: ProfileStatus;
   profileRole?: string;
   profileBio?: string;
   profileFocus?: string;
@@ -50,6 +51,15 @@ export const manageablePages = [
 ] as const;
 import { defaultWorkExperience, type WorkExperienceRecord, type WorkPosition } from "./work-experience";
 import { defaultTechnologyStack, type TechnologyGroup } from "./technology-stack";
+export const profileStatusLabels = {
+  hidden: "Hidden",
+  online: "Online",
+  focus: "Focus",
+  "do-not-disturb": "Do Not Disturb",
+} as const;
+
+export type ProfileStatus = keyof typeof profileStatusLabels;
+
 export const defaultSiteSettings: Readonly<SiteSettings> = {
   siteTitle: "Aman Sagar",
   siteDescription:
@@ -77,6 +87,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
   hiddenPages: [],
   profileTagline: "Building practical AI systems. Small details matter.",
   profileImageUrl: "/aman-avatar.webp",
+  profileStatus: "hidden",
   profileRole: "Software Engineer",
   profileBio: "I build full-stack software with a strong bias toward practical AI systems, retrieval workflows, and interfaces that feel clear and human.",
   profileFocus: "AI systems",
@@ -132,6 +143,10 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     if (data[key] !== undefined && (typeof data[key] !== "string" || !(data[key] as string).trim() || (data[key] as string).length > 500))
       throw new Error(`Invalid ${key}.`);
   }
+  const profileStatus = data.profileStatus === undefined ? "hidden" : data.profileStatus;
+  if (typeof profileStatus !== "string" || !Object.hasOwn(profileStatusLabels, profileStatus))
+    throw new Error("Invalid profile status.");
+
   let profileImageUrl = defaultSiteSettings.profileImageUrl;
   if (data.profileImageUrl !== undefined) {
     if (typeof data.profileImageUrl !== "string" || data.profileImageUrl.length > 2048)
@@ -273,6 +288,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     homepageBlogDescription: typeof data.homepageBlogDescription === "string" ? data.homepageBlogDescription.trim() : defaultSiteSettings.homepageBlogDescription,
     profileTagline: typeof data.profileTagline === "string" ? data.profileTagline.trim() : defaultSiteSettings.profileTagline,
     profileImageUrl,
+    profileStatus: profileStatus as ProfileStatus,
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,
     profileBio: typeof data.profileBio === "string" ? data.profileBio.trim() : defaultSiteSettings.profileBio,
     profileFocus: typeof data.profileFocus === "string" ? data.profileFocus.trim() : defaultSiteSettings.profileFocus,

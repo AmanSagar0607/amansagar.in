@@ -43,6 +43,8 @@ describe("public site settings", () => {
     const source = await createInitialContentSnapshot();
     expect(source.settings).toEqual(defaultSiteSettings);
     Object.assign(source.settings!, { internalSecret: "secret" });
+    delete source.settings!.profileStatus;
+    expect(projectPublicSnapshot(source).settings.profileStatus).toBe("hidden");
     expect(
       JSON.stringify(projectPublicSnapshot(source).settings),
     ).not.toContain("secret");
@@ -73,6 +75,7 @@ describe("public site settings", () => {
       siteDescription: "Updated description",
       contactEmail: "owner@example.com",
       profileTagline: "Building useful tools",
+      profileStatus: "focus",
       profileRole: "Developer",
       profileBio: "I make software.",
       resumeUrl: "https://example.com/resume.pdf",
@@ -82,6 +85,7 @@ describe("public site settings", () => {
     };
     expect((await routes.PUT(request("PUT", settings))).status).toBe(200);
     expect(projectPublicSnapshot(store.value).settings).toEqual(expect.objectContaining(settings));
+    expect((await routes.PUT(request("PUT", { ...settings, profileStatus: "toString" }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, socialLinks: [{ label: "Bad", handle: "", href: "javascript:alert(1)" }] }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, resumeUrl: "javascript:alert(1)" }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, workExperience: [{ ...settings.workExperience[0], positions: [{ ...settings.workExperience[0].positions[0], employmentPeriod: { start: "13.2024" } }] }] }))).status).toBe(400);

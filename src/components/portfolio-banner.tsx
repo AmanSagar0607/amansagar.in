@@ -3,11 +3,14 @@
 import Image from "next/image";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ProfileStatusBadge } from "@/components/profile-status";
+import type { ProfileStatus } from "@/lib/admin/site-settings";
 
 export interface PortfolioBannerProps {
   name: string;
   tagline: string;
   avatarSrc: string;
+  status?: ProfileStatus;
   bannerText?: string;
   interactive?: boolean;
   className?: string;
@@ -26,6 +29,7 @@ export function PortfolioBanner({
   name,
   tagline,
   avatarSrc,
+  status,
   bannerText = "Ideas, built into products.",
   interactive = false,
   className,
@@ -119,6 +123,7 @@ export function PortfolioBanner({
           ) : (
             <div className={avatarClasses}>{portrait}</div>
           )}
+          <ProfileStatusBadge status={status} />
         </div>
         <Heading id={id} className="text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
         <p className="mt-2 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
