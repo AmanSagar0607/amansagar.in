@@ -17,7 +17,6 @@ import { GitHubActivityCard } from "@/components/github-activity-card";
 import { SiteColophon } from "@/components/site-colophon";
 import { SectionNote } from "@/components/section-note";
 import { GitHubContributionsFallback } from "@/components/github-contributions";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
 import {
   WorkExperience,
@@ -318,7 +317,7 @@ export default async function Home() {
                   </>
                 );
 
-                const trigger = item.href ? (
+                return item.href ? (
                   <Link
                     key={item.label}
                     href={item.href}
@@ -329,17 +328,9 @@ export default async function Home() {
                     {content}
                   </Link>
                 ) : (
-                  <button type="button" className="profile-detail-row">
+                  <div key={item.label} className="profile-detail-row">
                     {content}
-                  </button>
-                );
-                return (
-                  <Tooltip key={item.label}>
-                    <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-                    <TooltipContent showArrow={false} sideOffset={6} className="max-w-72">
-                      {item.label}: {item.value}
-                    </TooltipContent>
-                  </Tooltip>
+                  </div>
                 );
               })}
             </div>

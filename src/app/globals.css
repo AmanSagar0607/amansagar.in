@@ -917,7 +917,7 @@ body {
   border-top: 1px solid var(--line);
 }
 
-.profile-detail-row:hover {
+a.profile-detail-row:hover {
   background: var(--accent-muted);
 }
 
@@ -947,9 +947,7 @@ body {
 
 .profile-detail-value {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: 0.875rem;
   font-weight: 650;
 }
