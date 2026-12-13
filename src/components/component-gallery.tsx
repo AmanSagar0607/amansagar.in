@@ -17,6 +17,7 @@ import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
+import { ViewToggle } from "@/components/view-toggle";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
@@ -270,7 +271,7 @@ export function ComponentGallery({
   sources: Record<string, string | null>;
 }) {
   const [category, setCategory] = useState<Category>("All");
-  const [view, setView] = useState<"List" | "Showcase">("Showcase");
+  const [view, setView] = useState<"grid" | "list">("grid");
   const demos: Demo[] = [
     {
       id: "allocation-chart",
@@ -571,7 +572,7 @@ export function ComponentGallery({
   const visibleDemos = demos.filter((demo) => category === "All" || demo.category === category);
 
   return (
-    <div className={cn("page-shell px-4 sm:px-6", view === "Showcase" && "[--shell-max:var(--components-shell-max)]")}>
+    <div className={cn("page-shell px-4 sm:px-6", view === "grid" && "[--shell-max:var(--components-shell-max)]")}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pt-5">
         <div role="group" aria-label="Filter components" className="inline-flex max-w-full flex-wrap gap-1 rounded-full border bg-muted/50 p-1">
           {categories.map((item) => (
@@ -586,15 +587,9 @@ export function ComponentGallery({
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Gallery view" className="inline-flex gap-1 rounded-full border bg-muted/50 p-1">
-          {(["List", "Showcase"] as const).map((mode) => (
-            <button key={mode} type="button" aria-pressed={view === mode} onClick={() => setView(mode)} className="min-h-9 cursor-pointer rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-2">
-              {mode}
-            </button>
-          ))}
-        </div>
+        <ViewToggle value={view} onChange={setView} label="Gallery view" gridLabel="Showcase view" />
       </div>
-      {view === "List" ? (
+      {view === "list" ? (
         <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {[...visibleDemos].sort((a, b) => a.title.localeCompare(b.title))
             .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} list />)}

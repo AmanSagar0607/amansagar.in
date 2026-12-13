@@ -2,16 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Globe, Github, LayoutGrid, List } from "@/components/icons";
+import { ExternalLink, Globe, Github } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
 import type { Project } from "@/types/project";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { ViewToggle } from "@/components/view-toggle";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
 
 type PortfolioProjectGridProps = {
@@ -66,66 +61,7 @@ export function PortfolioProjectGrid({
         <div className="mono-note">
           {description}
         </div>
-        <div className="view-toggle-group" aria-label="Project view mode">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Grid view"
-                onClick={() => setView("grid")}
-                className={cn(
-                  "view-toggle-button",
-                  view === "grid" && "is-active",
-                )}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent
-              side="bottom"
-              sideOffset={12}
-              className="bg-foreground text-background rounded-2xl px-3 py-2 shadow-none [&>svg]:hidden"
-            >
-              <div className="flex items-center gap-3 text-sm font-medium">
-                <span>Grid View</span>
-                <span className="border-background/15 bg-background/12 text-background inline-flex h-7 min-w-7 items-center justify-center rounded-xl border px-2 text-xs font-semibold">
-                  G
-                </span>
-              </div>
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="List view"
-                onClick={() => setView("list")}
-                className={cn(
-                  "view-toggle-button",
-                  view === "list" && "is-active",
-                )}
-              >
-                <List className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent
-              side="bottom"
-              sideOffset={12}
-              className="bg-foreground text-background rounded-2xl px-3 py-2 shadow-none [&>svg]:hidden"
-            >
-              <div className="flex items-center gap-3 text-sm font-medium">
-                <span>List View</span>
-                <span className="border-background/15 bg-background/12 text-background inline-flex h-7 min-w-7 items-center justify-center rounded-xl border px-2 text-xs font-semibold">
-                  L
-                </span>
-              </div>
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        <ViewToggle value={view} onChange={setView} label="Project view mode" shortcuts />
       </div>
 
       {view === "grid" ? (
