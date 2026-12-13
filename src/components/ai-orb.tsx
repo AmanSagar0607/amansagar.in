@@ -157,7 +157,7 @@ function drawOrb(context: CanvasRenderingContext2D, phase: number, energy: numbe
   }
 }
 
-export function AIOrb({ state = "idle", palette = "amber", paused = false, audioLevel, className }: {
+export function AIOrb({ state = "idle", palette = "graphite", paused = false, audioLevel, className }: {
   state?: AIOrbState;
   palette?: AIOrbPalette;
   paused?: boolean;

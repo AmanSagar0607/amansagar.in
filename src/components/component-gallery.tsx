@@ -32,7 +32,7 @@ type Category = (typeof categories)[number];
 
 function OrbDemo() {
   const [state, setState] = useState<AIOrbState>("idle");
-  const [palette, setPalette] = useState<AIOrbPalette>("amber");
+  const [palette, setPalette] = useState<AIOrbPalette>("graphite");
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
 
@@ -565,7 +565,7 @@ export function ComponentGallery({
       category: "Motion",
       description: "A breathing ribbon with six palettes and a speaking waveform.",
       source: "ai-orb.tsx",
-      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="speaking" palette="silver" />',
+      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="speaking" />',
       explanation: "Idle breathes slowly, Listening sends ripples around the ribbon, and Speaking drives the ribbon and waveform from the same envelope. The demo simulates speech. Pass audioLevel from your own audio source to synchronize it with real sound. The animation pauses off-screen and respects reduced motion.",
       preview: <OrbDemo />,
     },
