@@ -468,5 +468,37 @@
         "default": "—"
       }
     ]
+  },
+  "ai-orb": {
+    "name": "AIOrb",
+    "props": [
+      {
+        "name": "state?",
+        "type": "\"idle\" | \"listening\" | \"speaking\"",
+        "default": "\"idle\""
+      },
+      {
+        "name": "palette?",
+        "type": "AIOrbPalette",
+        "default": "\"graphite\"",
+        "detail": "Graphite, silver, amber, glacier, jade, or violet."
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "audioLevel?",
+        "type": "number",
+        "default": "Simulated",
+        "detail": "Pass a normalized level from 0 to 1 to drive the speaking waveform."
+      },
+      {
+        "name": "className?",
+        "type": "string",
+        "default": "—"
+      }
+    ]
   }
 }

@@ -13,11 +13,8 @@ type ComponentDetailsProps = {
   description: string;
   preview: ReactNode;
   designPrompt?: string;
-  sourceUrl: string;
-  sourceFile: string;
   trigger?: ReactNode;
   documentation: ReactNode;
-  topics?: readonly { id: string; label: string }[];
 };
 
 export function ComponentDetails({
@@ -25,11 +22,8 @@ export function ComponentDetails({
   description,
   preview,
   designPrompt,
-  sourceUrl,
-  sourceFile,
   trigger,
   documentation,
-  topics,
 }: ComponentDetailsProps) {
   return (
     <Dialog>
@@ -45,44 +39,37 @@ export function ComponentDetails({
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Button>}
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl gap-0 overflow-hidden p-0 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl">
+      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-4xl gap-0 overflow-hidden p-0 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-4xl">
         <ScrollArea type="scroll" className="min-w-0" viewportClassName="max-h-[calc(100dvh-1rem-2px)] sm:max-h-[calc(100dvh-3rem-2px)] [&>div]:!block">
-        <div className="grid min-w-0 items-start gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="relative min-w-0 lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1 lg:grid lg:gap-3">
-          <DialogClose asChild>
-            <Button type="button" variant="outline" size="icon" className="absolute top-3 right-3 size-11 rounded-full lg:static lg:justify-self-end" aria-label={`Close ${title} details`}>
-              <X aria-hidden="true" className="size-5" />
-            </Button>
-          </DialogClose>
-          <section className="rounded-xl border bg-muted/35 p-4">
-            <DialogTitle className="flex min-h-9 items-center pr-12 [overflow-wrap:anywhere] lg:min-h-0 lg:pr-0">{title}</DialogTitle>
-            <DialogDescription className="mt-2 leading-relaxed">{description}</DialogDescription>
-            <p className="mt-3 break-all font-mono text-xs text-muted-foreground">{sourceFile}</p>
-            <Button asChild size="sm" className="mt-4 rounded-full">
-              <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-                View source <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </a>
-            </Button>
-          </section>
-          {topics && <nav aria-label="On this page" className="hidden rounded-xl border p-3 text-xs lg:grid lg:gap-2">{topics.map(({ id, label }) => <button type="button" key={id} className="text-left text-muted-foreground hover:text-foreground" onClick={(event) => event.currentTarget.closest("[role=dialog]")?.querySelector(`[data-doc-section="${id}"]`)?.scrollIntoView({ block: "start" })}>{label}</button>)}</nav>}
-        </div>
-        <Tabs defaultValue="preview" className="min-w-0 gap-3 lg:col-start-1 lg:row-start-1">
-          <TabsList aria-label={`${title} view`} className="h-auto min-w-0 max-w-full flex-wrap self-start rounded-xl">
-            <TabsTrigger value="preview" className="rounded-full">Preview</TabsTrigger>
-            <TabsTrigger value="code" className="rounded-full">Code</TabsTrigger>
-            {designPrompt && <TabsTrigger value="design" className="rounded-full">Design prompt</TabsTrigger>}
-          </TabsList>
-          <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
-          <TabsContent value="code" className="min-w-0">
-            {documentation}
-          </TabsContent>
-          {designPrompt && (
-            <TabsContent value="design" className="min-w-0">
-              <CodeBlock heading="Design prompt" wrap className="text-xs leading-relaxed">{designPrompt}</CodeBlock>
-            </TabsContent>
-          )}
-        </Tabs>
-        </div>
+          <div className="mx-auto grid min-w-0 max-w-3xl gap-4 px-3 pb-5 sm:gap-5 sm:px-6 sm:pb-6">
+            <header className="sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b bg-background py-3 sm:py-4">
+              <div className="min-w-0">
+                <DialogTitle className="text-lg leading-tight font-semibold [overflow-wrap:anywhere] sm:text-xl">{title}</DialogTitle>
+                <DialogDescription className="mt-1 text-xs leading-relaxed sm:text-sm">{description}</DialogDescription>
+              </div>
+              <DialogClose asChild>
+                <Button type="button" variant="ghost" size="icon" className="size-10 shrink-0 rounded-full" aria-label={`Close ${title} details`}>
+                  <X aria-hidden="true" className="size-5" />
+                </Button>
+              </DialogClose>
+            </header>
+            <Tabs defaultValue="preview" className="min-w-0 gap-4">
+              <TabsList aria-label={`${title} view`} className="h-auto min-w-0 max-w-full flex-wrap self-start rounded-lg">
+                <TabsTrigger value="preview" className="rounded-full">Preview</TabsTrigger>
+                <TabsTrigger value="code" className="rounded-full">Code</TabsTrigger>
+                {designPrompt && <TabsTrigger value="design" className="rounded-full">Design prompt</TabsTrigger>}
+              </TabsList>
+              <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
+              <TabsContent value="code" className="min-w-0">
+                {documentation}
+              </TabsContent>
+              {designPrompt && (
+                <TabsContent value="design" className="min-w-0">
+                  <CodeBlock heading="Design prompt" wrap className="text-xs leading-relaxed">{designPrompt}</CodeBlock>
+                </TabsContent>
+              )}
+            </Tabs>
+          </div>
         </ScrollArea>
       </DialogContent>
     </Dialog>

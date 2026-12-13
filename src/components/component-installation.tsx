@@ -54,14 +54,14 @@ function ManualInstallation({ path }: { path: string }) {
   );
 }
 
-export function ComponentInstallation({ title, sourceFile, prompt }: { title: string; sourceFile: string; prompt?: string }) {
+export function ComponentInstallation({ title, sourceFile }: { title: string; sourceFile: string }) {
   const filename = sourceFile.split("/").at(-1)?.replace(/\.tsx$/, ".json");
   const path = `/r/${filename}`;
   const command = `shadcn@latest add ${SITE_URL}${path}`;
 
   return (
-    <Tabs defaultValue="command" className="min-w-0 gap-3 rounded-lg p-2">
-      <TabsList aria-label="Installation method" className="h-auto max-w-full flex-wrap self-start">
+    <Tabs defaultValue="command" className="min-w-0 gap-3">
+      <TabsList aria-label="Installation method" className="h-auto w-fit min-w-0 max-w-full flex-wrap self-start">
         <TabsTrigger value="command">Command</TabsTrigger>
         <TabsTrigger value="prompt">Prompt</TabsTrigger>
         <TabsTrigger value="manual">Manual</TabsTrigger>
@@ -76,12 +76,7 @@ export function ComponentInstallation({ title, sourceFile, prompt }: { title: st
         <p className="mt-2 text-xs text-muted-foreground">Run this from the root of a Next.js project set up with shadcn and Tailwind CSS.</p>
       </TabsContent>
       <TabsContent value="prompt" className="min-w-0">
-        <CodeBlock heading="Prompt" wrap className="text-xs leading-relaxed">{prompt ?? [
-          `Install ${title} in this Next.js project using the Aman Sagar shadcn registry.`,
-          "Check the Tailwind and shadcn setup and use the project’s package manager. Run:",
-          `npx ${command}`,
-          "Review any file conflicts before overwriting existing code. Verify the installed files and run the project’s type check.",
-        ].join("\n\n")}</CodeBlock>
+        <CodeBlock heading="Prompt" wrap className="text-xs leading-relaxed">{`Install ${title} from ${SITE_URL}${path} in this project using its package manager. Check for existing files before applying the registry item.`}</CodeBlock>
       </TabsContent>
       <TabsContent value="manual" className="min-w-0"><ManualInstallation path={path} /></TabsContent>
     </Tabs>

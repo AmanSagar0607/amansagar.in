@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
       "./src/content/posts/*.mdx",
       "./src/content/journey/journey.json",
     ],
-    "/components": ["./src/components/*.tsx", "./src/components/ui/code-block-command.tsx"],
   },
   experimental: {
     mdxRs: true,

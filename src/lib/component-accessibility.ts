@@ -1,6 +1,7 @@
 import type { ShowcaseComponentId } from "@/lib/component-showcase";
 
-export const componentAccessibility: Record<Exclude<ShowcaseComponentId, "ai-orb">, string> = {
+export const componentAccessibility: Record<ShowcaseComponentId, string> = {
+  "ai-orb": "The orb has a state-specific accessible name and respects the system reduced-motion preference.",
   "allocation-chart": "The category labels and percentages are visible text. The animated bar fills are decorative.",
   "score-gauge": "Focus the gauge to adjust it with the arrow keys, Page Up, Page Down, Home, or End.",
   signature: "The SVG has an accessible name, and reduced-motion mode shows the finished signature.",

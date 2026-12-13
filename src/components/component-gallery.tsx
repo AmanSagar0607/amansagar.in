@@ -21,8 +21,7 @@ import { AIOrb, defaultAIOrbPalette, type AIOrbPalette, type AIOrbState } from "
 import { OrbPalettePicker } from "@/components/orb-palette-picker";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
-import { AIOrbDocumentation, orbDescription } from "@/components/ai-orb-documentation";
-import { ComponentDocumentation, documentationTopics, type ComponentBuild } from "@/components/component-documentation";
+import { ComponentDocumentation } from "@/components/component-documentation";
 import { componentAccessibility } from "@/lib/component-accessibility";
 import componentApi from "@/lib/component-api.json";
 import { AnimationControls } from "@/components/animation-controls";
@@ -242,9 +241,6 @@ function ShowcaseCard({ demo, list = false, paired = false }: { demo: Documented
       preview={<PreviewStage demo={demo} expanded />}
       designPrompt={demo.designPrompt}
       documentation={demo.documentation}
-      topics={documentationTopics}
-      sourceUrl={`${sourceRoot}/${demo.source}`}
-      sourceFile={demo.source}
       trigger={list ? (
         <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 bg-background px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2">
           <span>{title}</span>
@@ -326,9 +322,7 @@ export function ComponentGallery({
   status,
   siteLabel,
   bio,
-  sources,
   showcaseSettings,
-  componentBuild,
 }: {
   name: string;
   avatarSrc: string;
@@ -336,9 +330,7 @@ export function ComponentGallery({
   status?: ProfileStatus;
   siteLabel: string;
   bio?: string;
-  sources: Record<string, string | null>;
   showcaseSettings?: ComponentShowcaseSettings;
-  componentBuild: ComponentBuild;
 }) {
   const [category, setCategory] = useState<Category>("All");
   const [view, setView] = useState<ShowcaseView>("list");
@@ -568,9 +560,9 @@ export function ComponentGallery({
     {
       id: "ai-orb",
       category: "Motion",
-      description: orbDescription,
+      description: "Animated canvas orb with idle, listening and speaking states.",
       source: "ai-orb.tsx",
-      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="speaking" />',
+      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" palette="violet" />\n<AIOrb state="speaking" audioLevel={0.6} />',
       explanation: "Idle breathes slowly, Listening sends ripples around the ribbon, and Speaking drives the ribbon and waveform from the same envelope. The demo simulates speech. Pass audioLevel from your own audio source to synchronize it with real sound. The animation pauses off-screen and respects reduced motion.",
       preview: <OrbDemo />,
     },
@@ -619,32 +611,18 @@ export function ComponentGallery({
       const demo = byId.get(id);
       return demo && !hidden.has(id) && (category === "All" || demo.category === category) ? [demo] : [];
     })
-    .map((demo, index, items) => {
-      const previous = items[index - 1]?.id;
-      const next = items[index + 1]?.id;
-      const neighbors = {
-        previous: previous ? { id: previous, title: componentTitles[previous] } : undefined,
-        next: next ? { id: next, title: componentTitles[next] } : undefined,
-      };
-      const code = sources[demo.source] ?? null;
-      const documentation = demo.id === "ai-orb"
-        ? <AIOrbDocumentation code={code} build={componentBuild} {...neighbors} />
-        : <ComponentDocumentation
-            id={demo.id}
-            title={componentTitles[demo.id]}
-            sourceFile={demo.source}
-            sourceUrl={`${sourceRoot}/${demo.source}`}
-            usage={demo.usage}
-            code={code}
-            explanation={demo.explanation}
-            accessibility={componentAccessibility[demo.id]}
-            example={demo.preview}
-            api={componentApi[demo.id]}
-            build={componentBuild}
-            {...neighbors}
-          />;
-      return { ...demo, documentation };
-    });
+    .map((demo) => ({
+      ...demo,
+      documentation: <ComponentDocumentation
+        title={componentTitles[demo.id]}
+        sourceFile={demo.source}
+        sourceUrl={`${sourceRoot}/${demo.source}`}
+        usage={demo.usage}
+        explanation={demo.explanation}
+        accessibility={componentAccessibility[demo.id]}
+        api={componentApi[demo.id]}
+      />,
+    }));
 
   return (
     <div className="components-gallery page-shell px-4 sm:px-6" data-view={view}>
