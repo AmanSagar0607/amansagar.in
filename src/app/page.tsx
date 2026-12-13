@@ -265,41 +265,28 @@ export default async function Home() {
 
         <div className="page-heading">
           <div className="hero-minimal">
-            <div className="hero-minimal-head">
-              <div className="hero-role-row">
-                <strong className="font-medium">
-                  {settings.profileRole ?? defaultSiteSettings.profileRole}
-                </strong>
-                {github && (
-                  <Link
-                    href={github.href}
-                    target="_blank"
-                    className="hero-role-link"
-                  >
-                    {github.handle || github.label}
-                  </Link>
-                )}
-              </div>
-              <div className="hero-role-row">
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-muted-foreground">Building</span>
-                  <Link
-                    href={
-                      settings.featuredProjectUrl ??
-                      defaultSiteSettings.featuredProjectUrl!
-                    }
-                    target="_blank"
-                    className="hero-role-link"
-                  >
-                    {settings.featuredProjectName ??
-                      defaultSiteSettings.featuredProjectName}
-                  </Link>
-                </p>
-                <p className="font-sans text-muted-foreground">
-                  {settings.featuredProjectDescription ??
-                    defaultSiteSettings.featuredProjectDescription}
-                </p>
-              </div>
+            <div className="hero-current-project">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-muted-foreground">Building</span>
+                <Link
+                  href={
+                    settings.featuredProjectUrl === "https://github.com/AmanSagar0607/Context-OS"
+                      ? defaultSiteSettings.featuredProjectUrl!
+                      : settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-current-project-link"
+                >
+                  {settings.featuredProjectName === "Context-OS"
+                    ? defaultSiteSettings.featuredProjectName
+                    : settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName}
+                </Link>
+              </p>
+              <p className="font-sans text-muted-foreground">
+                {settings.featuredProjectDescription ??
+                  defaultSiteSettings.featuredProjectDescription}
+              </p>
             </div>
 
             <div className="profile-detail-grid">

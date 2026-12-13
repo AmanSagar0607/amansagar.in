@@ -842,14 +842,9 @@ body {
   padding-bottom: 0.4rem;
 }
 
-.hero-minimal-head {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-}
-
-.hero-role-row {
+.hero-current-project {
   display: flex;
+  border-top: 1px solid var(--line);
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
@@ -861,11 +856,7 @@ body {
   line-height: 1.25rem;
 }
 
-.hero-role-row + .hero-role-row {
-  border-inline-start: 1px solid var(--line);
-}
-
-.hero-role-link {
+.hero-current-project-link {
   font-weight: 400;
   color: var(--foreground);
   text-decoration: underline;
@@ -877,7 +868,7 @@ body {
   text-underline-offset: 0.22em;
 }
 
-.hero-role-link:hover {
+.hero-current-project-link:hover {
   text-decoration-color: currentColor;
 }
 
@@ -1619,10 +1610,6 @@ a.profile-detail-row:hover {
     gap: 1.35rem;
   }
 
-  .hero-minimal-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .hero-stage-profile {
     grid-template-columns: 4.75rem minmax(0, 1fr);
   }
@@ -1641,16 +1628,9 @@ a.profile-detail-row:hover {
     line-height: 1.3rem;
   }
 
-  .hero-role-row {
-    padding-inline: 0;
+  .hero-current-project {
     font-size: 0.8rem;
     line-height: 1.35rem;
-  }
-
-  .hero-role-row + .hero-role-row {
-    margin-top: 0.75rem;
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
   }
 
   .section-copy,
