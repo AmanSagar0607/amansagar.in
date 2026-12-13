@@ -625,7 +625,7 @@ export function ComponentGallery({
     }));
 
   return (
-    <div className="components-gallery page-shell px-4 sm:px-6" data-view={view}>
+    <div className="components-gallery page-shell px-4 pb-12 sm:px-6" data-view={view}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pt-5">
         <div role="group" aria-label="Filter components" className="inline-flex max-w-full flex-wrap gap-1 rounded-full border bg-muted/50 p-1">
           {categories.map((item) => (

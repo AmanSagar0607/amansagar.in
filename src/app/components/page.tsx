@@ -20,7 +20,7 @@ export default async function ComponentsPage() {
   if (!isPagePathVisible("/components", settings.hiddenPages)) notFound();
 
   return (
-    <main className="components-page pb-12">
+    <main className="components-page">
       <div className="page-shell">
         <header className="page-header-illustrated screen-line-bottom relative isolate grid gap-4 overflow-hidden px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
           <div className="min-w-0">
