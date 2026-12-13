@@ -271,7 +271,7 @@ export function ComponentGallery({
   sources: Record<string, string | null>;
 }) {
   const [category, setCategory] = useState<Category>("All");
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list">("list");
   const demos: Demo[] = [
     {
       id: "allocation-chart",
@@ -572,7 +572,7 @@ export function ComponentGallery({
   const visibleDemos = demos.filter((demo) => category === "All" || demo.category === category);
 
   return (
-    <div className={cn("page-shell px-4 sm:px-6", view === "grid" && "[--shell-max:var(--components-shell-max)]")}>
+    <div className="components-gallery page-shell px-4 sm:px-6" data-view={view}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pt-5">
         <div role="group" aria-label="Filter components" className="inline-flex max-w-full flex-wrap gap-1 rounded-full border bg-muted/50 p-1">
           {categories.map((item) => (

@@ -337,6 +337,10 @@ body {
   overflow-x: clip;
 }
 
+.app-frame:has(.components-gallery[data-view="grid"]) :is(.site-header-shell, .components-page .page-shell) {
+  --shell-max: var(--components-shell-max);
+}
+
 .view-container {
   margin-inline: auto;
   width: 100%;
