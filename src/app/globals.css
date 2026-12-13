@@ -45,6 +45,7 @@
 
 :root {
   --shell-max: 50rem;
+  --components-shell-max: 76rem;
   --shell-half: 25rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);

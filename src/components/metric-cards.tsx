@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useRef, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type Metric = { label: string; value: number };
@@ -61,7 +61,20 @@ export function ScoreGauge({ value, title = "Risk Score", caption }: {
   const visible = useInView(gauge, { once: true, amount: 0.15 });
   const reduceMotion = useReducedMotion();
   const score = percent(value);
+  const progress = useMotionValue(reduceMotion ? score / 100 : 0);
+  const markerX = useTransform(progress, (fraction) => 60 - 48 * Math.cos(Math.PI * fraction));
+  const markerY = useTransform(progress, (fraction) => 58 - 48 * Math.sin(Math.PI * fraction));
   const arc = "M12 58 A48 48 0 0 1 108 58";
+
+  useEffect(() => {
+    if (reduceMotion) {
+      progress.set(score / 100);
+      return;
+    }
+    if (!visible) return;
+    const controls = animate(progress, score / 100, { duration: 0.55, ease: "easeOut" });
+    return () => controls.stop();
+  }, [progress, reduceMotion, score, visible]);
 
   return (
     <section ref={gauge} className={surface}>
@@ -77,20 +90,8 @@ export function ScoreGauge({ value, title = "Risk Score", caption }: {
         </defs>
         <path d={arc} fill="none" stroke="currentColor" strokeOpacity=".08" strokeWidth="12" />
         <path d={arc} fill="none" stroke={`url(#${hatch})`} strokeWidth="12" />
-        <motion.path d={arc} fill="none" stroke="currentColor" strokeOpacity=".66" strokeWidth="12" initial={false}
-          animate={{ pathLength: reduceMotion || visible ? score / 100 : 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
-        />
-        <g transform="translate(60 58)">
-          <motion.g
-            initial={false}
-            animate={{ rotate: reduceMotion || visible ? -180 + score * 1.8 : -180 }}
-            transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
-            style={{ transformOrigin: "0px 0px" }}
-          >
-            <circle cx="48" r="4" className="fill-background stroke-foreground" strokeWidth="2" />
-          </motion.g>
-        </g>
+        <motion.path d={arc} fill="none" stroke="currentColor" strokeOpacity=".66" strokeWidth="12" style={{ pathLength: progress }} />
+        <motion.circle cx={markerX} cy={markerY} r="4" className="fill-background stroke-foreground" strokeWidth="2" />
       </svg>
       {caption && <p className="text-center text-xs text-muted-foreground">{caption}</p>}
     </section>

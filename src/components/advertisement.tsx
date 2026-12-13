@@ -104,9 +104,9 @@ export function Advertisement({
       <motion.div
         key={ad.id}
         data-slot="advertisement-content"
-        initial={reducedMotion === false ? { opacity: 0 } : false}
-        animate={{ opacity: 1 }}
-        transition={{ duration: reducedMotion === false ? 0.22 : 0 }}
+        initial={reducedMotion === false ? { y: 3 } : false}
+        animate={{ y: 0 }}
+        transition={{ duration: reducedMotion === false ? 0.18 : 0 }}
         className="p-3"
       >
         <a
