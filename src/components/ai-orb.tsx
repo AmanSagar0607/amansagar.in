@@ -177,16 +177,31 @@ export function AIOrb({ state = "idle", palette = "graphite", paused = false, au
   useEffect(() => { level.current = audioLevel; }, [audioLevel]);
 
   useEffect(() => {
-    const context = canvas.current?.getContext("2d");
-    if (!context) return;
+    const element = canvas.current;
+    const context = element?.getContext("2d");
+    if (!element || !context) return;
+
+    const draw = () => {
+      const { clientWidth, clientHeight } = element;
+      if (!clientWidth || !clientHeight) return;
+      const density = Math.min(window.devicePixelRatio || 1, 3);
+      const width = Math.max(1, Math.round(clientWidth * density));
+      const height = Math.max(1, Math.round(clientHeight * density));
+      if (element.width !== width) element.width = width;
+      if (element.height !== height) element.height = height;
+      context.setTransform(width / (center * 2), 0, 0, height / (center * 2), 0, 0);
+      drawOrb(context, phase.current, energy.current, activity.current, palette);
+    };
 
     const target = activityByState[state];
     if (reducedMotion || paused) {
       activity.current = target;
       energy.current = state === "speaking" ? 0.68 : 0.4;
     }
-    drawOrb(context, phase.current, energy.current, activity.current, palette);
-    if (reducedMotion || paused || !visible) return;
+    draw();
+    const resize = new ResizeObserver(draw);
+    resize.observe(element);
+    if (reducedMotion || paused || !visible) return () => resize.disconnect();
 
     let frame = 0;
     let previous = performance.now();
@@ -204,13 +219,13 @@ export function AIOrb({ state = "idle", palette = "graphite", paused = false, au
           : 0.24 + 0.65 * (0.5 + 0.5 * Math.sin(phase.current * 8)) ** 2 * (0.6 + 0.4 * Math.cos(phase.current * 3));
         const desiredEnergy = state === "speaking" ? speech : 0.35;
         energy.current += (desiredEnergy - energy.current) * (1 - Math.exp(-seconds * 11));
-        drawOrb(context, phase.current, energy.current, activity.current, palette);
+        draw();
         previous = now;
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => { resize.disconnect(); cancelAnimationFrame(frame); };
   }, [palette, paused, reducedMotion, state, visible]);
 
   return (

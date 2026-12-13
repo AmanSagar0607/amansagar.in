@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Copy, Check, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 
 interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
@@ -62,9 +63,9 @@ export function CopyCodeButton({ getText, className }: { getText: () => string; 
         aria-label={copyState === "copied" ? "Code copied" : copyState === "error" ? "Copy failed" : "Copy code"}
       >
         {copyState === "copied" ? (
-          <Check aria-hidden="true" className="h-3.5 w-3.5" />
+          <Check aria-hidden="true" className="size-3.5 motion-safe:animate-in motion-safe:zoom-in-75" />
         ) : copyState === "error" ? (
-          <X aria-hidden="true" className="h-3.5 w-3.5" />
+          <X aria-hidden="true" className="size-3.5 motion-safe:animate-in motion-safe:zoom-in-75" />
         ) : (
           <Copy aria-hidden="true" className="h-3.5 w-3.5" />
         )}
@@ -76,7 +77,14 @@ export function CopyCodeButton({ getText, className }: { getText: () => string; 
   );
 }
 
-export function CodeBlock({ className, children, heading = "Code", ...props }: CodeBlockProps & { heading?: string }) {
+function highlightCode(source: string) {
+  const tokens = source.split(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:import|from|export|const|let|function|return|async|await|new|true|false|type)\b)/g);
+  return tokens.map((token, index) => index % 2 ? (
+    <span key={index} className={/^["']/.test(token) ? "text-teal-700 dark:text-teal-300" : "text-violet-700 dark:text-violet-300"}>{token}</span>
+  ) : token);
+}
+
+export function CodeBlock({ className, children, heading = "Code", highlight = false, wrap = false, ...props }: CodeBlockProps & { heading?: string; highlight?: boolean; wrap?: boolean }) {
   const preRef = useRef<HTMLPreElement>(null);
 
   return (
@@ -85,9 +93,11 @@ export function CodeBlock({ className, children, heading = "Code", ...props }: C
         <span className="min-w-0 break-all font-mono text-xs text-muted-foreground">{heading}</span>
         <CopyCodeButton getText={() => preRef.current?.textContent ?? ""} />
       </div>
-      <pre ref={preRef} className={cn("m-0 w-full min-w-0 max-w-full overflow-auto overscroll-x-contain p-3 text-sm", className)} {...props}>
-        <code className="font-mono">{children}</code>
-      </pre>
+      <ScrollArea type="scroll" horizontal={!wrap} className="w-full min-w-0" viewportClassName={cn("max-h-72 overscroll-contain", wrap && "[&>div]:!block")}>
+        <pre ref={preRef} className={cn("m-0 p-3 text-sm", wrap && "whitespace-pre-wrap [overflow-wrap:anywhere]", className)} {...props}>
+          <code className="font-mono">{highlight && typeof children === "string" ? highlightCode(children) : children}</code>
+        </pre>
+      </ScrollArea>
     </div>
   );
 }

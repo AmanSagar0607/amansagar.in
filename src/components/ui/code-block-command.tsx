@@ -25,10 +25,12 @@ SOFTWARE.
 */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { CopyCodeButton } from "@/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const storageKey = "portfolio-package-manager";
 const managers = ["pnpm", "yarn", "npm", "bun"] as const;
 type PackageManager = (typeof managers)[number];
 
@@ -37,14 +39,27 @@ export type PackageCommands = Record<PackageManager, string>;
 export function CodeBlockCommand({ commands }: { commands: PackageCommands }) {
   const [manager, setManager] = useState<PackageManager>("npm");
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      const preference = managers.find((name) => name === saved);
+      if (preference) setManager(preference);
+    } catch { /* Storage is optional. */ }
+  }, []);
+
+  function selectManager(value: string) {
+    setManager(value as PackageManager);
+    try { localStorage.setItem(storageKey, value); } catch { /* Storage is optional. */ }
+  }
+
   return (
-    <Tabs value={manager} onValueChange={(value) => setManager(value as PackageManager)} className="w-full min-w-0 max-w-full gap-0 overflow-hidden rounded-xl border bg-muted/40">
+    <Tabs value={manager} onValueChange={selectManager} className="w-full min-w-0 max-w-full gap-0 overflow-hidden rounded-xl border bg-muted/40">
       <div className="flex min-w-0 items-center justify-between gap-1 border-b px-1.5 sm:px-2.5">
-        <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+        <div className="flex min-w-0 items-center gap-2">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="hidden size-4 shrink-0 fill-current text-muted-foreground sm:block">
             <path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z" />
           </svg>
-          <TabsList aria-label="Package manager" className="h-10 shrink-0 justify-start gap-0 rounded-none bg-transparent p-0 font-mono">
+          <TabsList aria-label="Package manager" className="h-auto min-h-10 w-auto min-w-0 flex-wrap justify-start gap-0 rounded-none bg-transparent p-0 font-mono">
             {managers.map((name) => (
               <TabsTrigger
                 key={name}
@@ -61,9 +76,11 @@ export function CodeBlockCommand({ commands }: { commands: PackageCommands }) {
 
       {managers.map((name) => (
         <TabsContent key={name} value={name} className="min-w-0 bg-background/50">
-          <pre tabIndex={0} aria-label={`${name} command`} className="m-0 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain p-3 text-xs leading-relaxed sm:p-4">
-            <code className="font-mono">{commands[name]}</code>
-          </pre>
+          <ScrollArea type="scroll" horizontal className="w-full min-w-0" viewportClassName="overscroll-x-contain">
+            <pre tabIndex={0} aria-label={`${name} command`} className="m-0 p-3 text-xs leading-relaxed sm:p-4">
+              <code className="font-mono">{commands[name]}</code>
+            </pre>
+          </ScrollArea>
         </TabsContent>
       ))}
     </Tabs>

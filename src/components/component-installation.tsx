@@ -46,15 +46,15 @@ function ManualInstallation({ path }: { path: string }) {
           }} />
         </div>
       )}
-      <p className="text-muted-foreground">Copy these files into your components directory in a Next.js project with shadcn and Tailwind CSS. Use your own image paths for avatar and logo props in the usage example.</p>
+      <p className="text-muted-foreground">Copy these files into your components directory in a Next.js project with shadcn and Tailwind CSS.</p>
       {item.files.map(({ path, content }) => (
-        <CodeBlock key={path} heading={path} className="max-h-72 text-xs" tabIndex={0} aria-label={path}>{content}</CodeBlock>
+        <CodeBlock key={path} heading={path} highlight className="text-xs" tabIndex={0} aria-label={path}>{content}</CodeBlock>
       ))}
     </div>
   );
 }
 
-export function ComponentInstallation({ title, sourceFile }: { title: string; sourceFile: string }) {
+export function ComponentInstallation({ title, sourceFile, prompt }: { title: string; sourceFile: string; prompt?: string }) {
   const filename = sourceFile.split("/").at(-1)?.replace(/\.tsx$/, ".json");
   const path = `/r/${filename}`;
   const command = `shadcn@latest add ${SITE_URL}${path}`;
@@ -76,7 +76,7 @@ export function ComponentInstallation({ title, sourceFile }: { title: string; so
         <p className="mt-2 text-xs text-muted-foreground">Run this from the root of a Next.js project set up with shadcn and Tailwind CSS.</p>
       </TabsContent>
       <TabsContent value="prompt" className="min-w-0">
-        <CodeBlock heading="Prompt" className="whitespace-pre-wrap break-words text-xs leading-relaxed">{[
+        <CodeBlock heading="Prompt" wrap className="text-xs leading-relaxed">{prompt ?? [
           `Install ${title} in this Next.js project using the Aman Sagar shadcn registry.`,
           "Check the Tailwind and shadcn setup and use the project’s package manager. Run:",
           `npx ${command}`,

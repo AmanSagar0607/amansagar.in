@@ -20,6 +20,7 @@ import { RouteCard } from "@/components/route-card";
 import { AIOrb, aiOrbPalettes, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
+import { AIOrbDocumentation, orbDescription, orbTopics, type OrbBuild } from "@/components/ai-orb-documentation";
 import { AnimationControls } from "@/components/animation-controls";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
@@ -47,17 +48,13 @@ function OrbDemo() {
         ))}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-1">
-        <Select value={palette} onValueChange={(value) => setPalette(value as AIOrbPalette)}>
-          <SelectTrigger aria-label="Orb palette" className="rounded-full text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent position="popper" className="rounded-xl motion-reduce:animate-none">
-            {Object.entries(aiOrbPalettes).map(([id, color]) => (
-              <SelectItem key={id} value={id}>
-                <span aria-hidden="true" className="size-3 rounded-full border" style={{ backgroundColor: `hsl(${color.hue} ${color.saturation}% ${55 + color.brightness}%)` }} />
-                {color.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div role="group" aria-label="Orb palette" className="flex flex-wrap justify-center gap-0.5">
+          {Object.entries(aiOrbPalettes).map(([id, color]) => (
+            <button key={id} type="button" aria-label={color.label} title={color.label} aria-pressed={id === palette} onClick={() => setPalette(id as AIOrbPalette)} className="grid size-8 place-items-center rounded-full border border-transparent aria-pressed:border-foreground">
+              <span aria-hidden="true" className="size-3.5 rounded-full border" style={{ backgroundColor: `hsl(${color.hue} ${color.saturation}% ${55 + color.brightness}%)` }} />
+            </button>
+          ))}
+        </div>
         <AnimationControls
           label="AI orb animation"
           playback={{ paused, onToggle: () => setPaused((value) => !value) }}
@@ -231,6 +228,7 @@ type Demo = {
   usage: string;
   explanation: string;
   designPrompt?: string;
+  documentation?: ReactNode;
   preview: ReactNode;
   flushPreview?: boolean;
   size?: "compact" | "wide" | "full";
@@ -247,6 +245,8 @@ function ShowcaseCard({ demo, code, list = false, paired = false }: { demo: Demo
       code={code}
       explanation={demo.explanation}
       designPrompt={demo.designPrompt}
+      documentation={demo.documentation}
+      topics={demo.documentation ? orbTopics : undefined}
       sourceUrl={`${sourceRoot}/${demo.source}`}
       sourceFile={demo.source}
       trigger={list ? (
@@ -332,6 +332,7 @@ export function ComponentGallery({
   bio,
   sources,
   showcaseSettings,
+  orbBuild,
 }: {
   name: string;
   avatarSrc: string;
@@ -341,6 +342,7 @@ export function ComponentGallery({
   bio?: string;
   sources: Record<string, string | null>;
   showcaseSettings?: ComponentShowcaseSettings;
+  orbBuild: OrbBuild;
 }) {
   const [category, setCategory] = useState<Category>("All");
   const [view, setView] = useState<ShowcaseView>("list");
@@ -570,7 +572,7 @@ export function ComponentGallery({
     {
       id: "ai-orb",
       category: "Motion",
-      description: "A breathing ribbon with six palettes and a speaking waveform.",
+      description: orbDescription,
       source: "ai-orb.tsx",
       usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="speaking" />',
       explanation: "Idle breathes slowly, Listening sends ripples around the ribbon, and Speaking drives the ribbon and waveform from the same envelope. The demo simulates speech. Pass audioLevel from your own audio source to synchronize it with real sound. The animation pauses off-screen and respects reduced motion.",
@@ -620,6 +622,15 @@ export function ComponentGallery({
     .flatMap((id) => {
       const demo = byId.get(id);
       return demo && !hidden.has(id) && (category === "All" || demo.category === category) ? [demo] : [];
+    })
+    .map((demo, index, items) => {
+      if (demo.id !== "ai-orb") return demo;
+      const previous = items[index - 1]?.id;
+      const next = items[index + 1]?.id;
+      return { ...demo, documentation: <AIOrbDocumentation code={sources[demo.source] ?? null} build={orbBuild}
+        previous={previous ? { id: previous, title: componentTitles[previous] } : undefined}
+        next={next ? { id: next, title: componentTitles[next] } : undefined}
+      /> };
     });
 
   return (

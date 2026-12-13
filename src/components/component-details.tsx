@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ComponentInstallation } from "@/components/component-installation";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type ComponentDetailsProps = {
@@ -20,6 +21,8 @@ type ComponentDetailsProps = {
   sourceUrl: string;
   sourceFile: string;
   trigger?: ReactNode;
+  documentation?: ReactNode;
+  topics?: readonly { id: string; label: string }[];
 };
 
 function CodeSection({ title, children }: {
@@ -50,6 +53,8 @@ export function ComponentDetails({
   sourceUrl,
   sourceFile,
   trigger,
+  documentation,
+  topics,
 }: ComponentDetailsProps) {
   return (
     <Dialog>
@@ -65,7 +70,9 @@ export function ComponentDetails({
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Button>}
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl items-start gap-3 overflow-y-auto p-3 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
+      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl gap-0 overflow-hidden p-0 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl">
+        <ScrollArea type="scroll" className="min-w-0" viewportClassName="max-h-[calc(100dvh-1rem-2px)] sm:max-h-[calc(100dvh-3rem-2px)] [&>div]:!block">
+        <div className="grid min-w-0 items-start gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="relative min-w-0 lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1 lg:grid lg:gap-3">
           <DialogClose asChild>
             <Button type="button" variant="outline" size="icon" className="absolute top-3 right-3 size-11 rounded-full lg:static lg:justify-self-end" aria-label={`Close ${title} details`}>
@@ -82,6 +89,7 @@ export function ComponentDetails({
               </a>
             </Button>
           </section>
+          {topics && <nav aria-label="On this page" className="hidden rounded-xl border p-3 text-xs lg:grid lg:gap-2">{topics.map(({ id, label }) => <button type="button" key={id} className="text-left text-muted-foreground hover:text-foreground" onClick={(event) => event.currentTarget.closest("[role=dialog]")?.querySelector(`[data-doc-section="${id}"]`)?.scrollIntoView({ block: "start" })}>{label}</button>)}</nav>}
         </div>
         <Tabs defaultValue="preview" className="min-w-0 gap-3 lg:col-start-1 lg:row-start-1">
           <TabsList aria-label={`${title} view`} className="h-auto min-w-0 max-w-full flex-wrap self-start rounded-xl">
@@ -91,16 +99,16 @@ export function ComponentDetails({
           </TabsList>
           <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
           <TabsContent value="code" className="min-w-0">
-            <Accordion.Root type="single" collapsible defaultValue="Installation" className="space-y-2">
+            {documentation ?? <Accordion.Root type="single" collapsible defaultValue="Installation" className="space-y-2">
               <CodeSection title="Installation">
                 <ComponentInstallation title={title} sourceFile={sourceFile} />
               </CodeSection>
               <CodeSection title="Usage">
-                <CodeBlock heading="Usage" className="text-xs">{usage}</CodeBlock>
+                <CodeBlock heading="Usage" highlight className="text-xs">{usage}</CodeBlock>
               </CodeSection>
               <CodeSection title="Code">
                 {code ? (
-                  <CodeBlock heading={sourceFile} className="max-h-72 text-xs" tabIndex={0} aria-label={`Source for ${title}`}>{code}</CodeBlock>
+                  <CodeBlock heading={sourceFile} highlight className="text-xs" tabIndex={0} aria-label={`Source for ${title}`}>{code}</CodeBlock>
                 ) : (
                   <p className="p-2 text-sm text-muted-foreground">Open View source to read the implementation on GitHub.</p>
                 )}
@@ -108,14 +116,16 @@ export function ComponentDetails({
               <CodeSection title="How it works">
                 <p className="p-2 text-sm leading-relaxed text-muted-foreground">{explanation}</p>
               </CodeSection>
-            </Accordion.Root>
+            </Accordion.Root>}
           </TabsContent>
           {designPrompt && (
             <TabsContent value="design" className="min-w-0">
-              <CodeBlock heading="Design prompt" className="whitespace-pre-wrap break-words text-xs leading-relaxed">{designPrompt}</CodeBlock>
+              <CodeBlock heading="Design prompt" wrap className="text-xs leading-relaxed">{designPrompt}</CodeBlock>
             </TabsContent>
           )}
         </Tabs>
+        </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

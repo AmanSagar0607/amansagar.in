@@ -61,6 +61,12 @@ export async function getRegistryItem(filename: string) {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: filename.slice(0, -5),
     type: "registry:component",
+    ...(entry === "ai-orb.tsx" ? {
+      title: "AI Orb",
+      description: "Animated canvas orb with idle, listening and speaking states.",
+      author: "Aman Sagar",
+      docs: `See ${SITE_URL}/components#ai-orb. The component uses Tailwind CSS v4 and the shadcn cn helper from @/lib/utils.`,
+    } : {}),
     dependencies: [...dependencies].sort(),
     files: [...files.values()],
   };
