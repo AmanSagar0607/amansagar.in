@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AIOrb, aiOrbPalettes, type AIOrbPalette } from "@/components/ai-orb";
+import { AIOrb, defaultAIOrbPalette, type AIOrbPalette } from "@/components/ai-orb";
+import { OrbPalettePicker } from "@/components/orb-palette-picker";
 import { ComponentInstallation } from "@/components/component-installation";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
@@ -11,7 +12,6 @@ import { SITE_URL } from "@/lib/site-url";
 export const orbDescription = "Animated canvas orb with idle, listening and speaking states.";
 const repository = "https://github.com/AmanSagar0607/amansagar.in";
 const usageImport = 'import { AIOrb } from "@/components/ai-orb";';
-const palettes = Object.entries(aiOrbPalettes) as [AIOrbPalette, (typeof aiOrbPalettes)[AIOrbPalette]][];
 const api = [
   ["state?", '"idle" | "listening" | "speaking"', '"idle"', "Controls the ribbon motion and waveform."],
   ["palette?", "AIOrbPalette", '"graphite"', "Accepts graphite, silver, amber, glacier, jade, or violet."],
@@ -78,17 +78,11 @@ function OrbVoiceExample() {
 }
 
 function OrbPaletteExample() {
-  const [palette, setPalette] = useState<AIOrbPalette>("graphite");
+  const [palette, setPalette] = useState<AIOrbPalette>(defaultAIOrbPalette);
   return (
     <>
       <AIOrb state="listening" palette={palette} />
-      <div role="group" aria-label="Orb palette" className="flex flex-wrap gap-1">
-        {palettes.map(([id, color]) => (
-          <button key={id} type="button" aria-label={color.label} title={color.label} aria-pressed={id === palette} onClick={() => setPalette(id)} className="grid size-9 place-items-center rounded-full border border-transparent aria-pressed:border-foreground">
-            <span className="size-4 rounded-full border" style={{ backgroundColor: `hsl(${color.hue} ${color.saturation}% ${55 + color.brightness}%)` }} />
-          </button>
-        ))}
-      </div>
+      <OrbPalettePicker value={palette} onChange={setPalette} />
     </>
   );
 }

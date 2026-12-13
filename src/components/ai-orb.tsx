@@ -16,6 +16,7 @@ export const aiOrbPalettes = {
 } as const;
 
 export type AIOrbPalette = keyof typeof aiOrbPalettes;
+export const defaultAIOrbPalette: AIOrbPalette = "graphite";
 
 const tempo = { idle: 0.48, listening: 0.82, speaking: 1.24 };
 const activityByState = { idle: 0, listening: 1, speaking: 2 };
@@ -157,7 +158,7 @@ function drawOrb(context: CanvasRenderingContext2D, phase: number, energy: numbe
   }
 }
 
-export function AIOrb({ state = "idle", palette = "graphite", paused = false, audioLevel, className }: {
+export function AIOrb({ state = "idle", palette = defaultAIOrbPalette, paused = false, audioLevel, className }: {
   state?: AIOrbState;
   palette?: AIOrbPalette;
   paused?: boolean;

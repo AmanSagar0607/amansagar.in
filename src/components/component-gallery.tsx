@@ -17,7 +17,8 @@ import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
-import { AIOrb, aiOrbPalettes, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
+import { AIOrb, defaultAIOrbPalette, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
+import { OrbPalettePicker } from "@/components/orb-palette-picker";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
 import { AIOrbDocumentation, orbDescription } from "@/components/ai-orb-documentation";
@@ -36,7 +37,7 @@ type Category = (typeof categories)[number];
 
 function OrbDemo() {
   const [state, setState] = useState<AIOrbState>("idle");
-  const [palette, setPalette] = useState<AIOrbPalette>("graphite");
+  const [palette, setPalette] = useState<AIOrbPalette>(defaultAIOrbPalette);
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
 
@@ -50,14 +51,8 @@ function OrbDemo() {
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-1">
-        <div role="group" aria-label="Orb palette" className="flex flex-wrap justify-center gap-0.5">
-          {Object.entries(aiOrbPalettes).map(([id, color]) => (
-            <button key={id} type="button" aria-label={color.label} title={color.label} aria-pressed={id === palette} onClick={() => setPalette(id as AIOrbPalette)} className="grid size-8 place-items-center rounded-full border border-transparent aria-pressed:border-foreground">
-              <span aria-hidden="true" className="size-3.5 rounded-full border" style={{ backgroundColor: `hsl(${color.hue} ${color.saturation}% ${55 + color.brightness}%)` }} />
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-wrap items-start justify-center gap-2">
+        <OrbPalettePicker value={palette} onChange={setPalette} />
         <AnimationControls
           label="AI orb animation"
           playback={{ paused, onToggle: () => setPaused((value) => !value) }}
