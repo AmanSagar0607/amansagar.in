@@ -266,10 +266,10 @@ export default async function Home() {
         <div className="page-heading">
           <div className="hero-minimal">
             <div className="hero-minimal-head">
-              <div className="hero-role-row hero-role-row-inline">
-                <span className="hero-role-label">
+              <div className="hero-role-row">
+                <strong className="font-medium">
                   {settings.profileRole ?? defaultSiteSettings.profileRole}
-                </span>
+                </strong>
                 {github && (
                   <Link
                     href={github.href}
@@ -280,23 +280,25 @@ export default async function Home() {
                   </Link>
                 )}
               </div>
-              <div className="hero-role-row hero-role-row-build">
-                <span className="hero-role-label">Building</span>
-                <Link
-                  href={
-                    settings.featuredProjectUrl ??
-                    defaultSiteSettings.featuredProjectUrl!
-                  }
-                  target="_blank"
-                  className="hero-role-link"
-                >
-                  {settings.featuredProjectName ??
-                    defaultSiteSettings.featuredProjectName}
-                </Link>
-                <span className="text-muted-foreground text-sm leading-6">
+              <div className="hero-role-row">
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-muted-foreground">Building</span>
+                  <Link
+                    href={
+                      settings.featuredProjectUrl ??
+                      defaultSiteSettings.featuredProjectUrl!
+                    }
+                    target="_blank"
+                    className="hero-role-link"
+                  >
+                    {settings.featuredProjectName ??
+                      defaultSiteSettings.featuredProjectName}
+                  </Link>
+                </p>
+                <p className="font-sans text-muted-foreground">
                   {settings.featuredProjectDescription ??
                     defaultSiteSettings.featuredProjectDescription}
-                </span>
+                </p>
               </div>
             </div>
 

@@ -843,29 +843,29 @@ body {
 }
 
 .hero-minimal-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.95rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid var(--line);
-  padding-top: 0.85rem;
 }
 
 .hero-role-row {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.85rem 0.75rem 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
 
-.hero-role-label {
-  color: var(--foreground);
+.hero-role-row + .hero-role-row {
+  border-inline-start: 1px solid var(--line);
 }
 
 .hero-role-link {
-  margin-left: 0.125rem;
   font-weight: 400;
   color: var(--foreground);
   text-decoration: underline;
@@ -1620,9 +1620,7 @@ a.profile-detail-row:hover {
   }
 
   .hero-minimal-head {
-    width: 100%;
-    align-items: flex-start;
-    gap: 0.7rem;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-stage-profile {
@@ -1644,38 +1642,17 @@ a.profile-detail-row:hover {
   }
 
   .hero-role-row {
-    width: 100%;
-    align-items: start;
+    padding-inline: 0;
     font-size: 0.8rem;
     line-height: 1.35rem;
   }
 
-  .hero-role-row-inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  .hero-role-row + .hero-role-row {
+    margin-top: 0.75rem;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
   }
 
-  .hero-role-row-build {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: 0.25rem 0.75rem;
-  }
-
-  .hero-role-row-build .hero-role-link {
-    margin-left: 0;
-  }
-
-  .hero-role-row-build > .text-muted-foreground {
-    grid-column: 1 / -1;
-    max-width: 100%;
-    margin-top: 0.3rem;
-    font-family: var(--font-sans);
-    font-size: 0.92rem;
-    line-height: 1.7;
-  }
-
-  .hero-minimal-head > p,
   .section-copy,
   .page-header-copy,
   .hero-cta-footer p {
