@@ -46,6 +46,7 @@ export default async function ComponentsPage() {
         siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
         bio={settings.profileBio ?? defaultSiteSettings.profileBio}
         sources={sources}
+        showcaseSettings={settings.componentShowcase}
       />
     </main>
   );

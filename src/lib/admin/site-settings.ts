@@ -1,5 +1,7 @@
 ﻿import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
 
+import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
+
 export interface SiteSettings {
   siteTitle: string;
   siteDescription: string;
@@ -31,6 +33,7 @@ export interface SiteSettings {
   homepageBlogDescription?: string;
   navigationItems?: NavigationItem[];
   hiddenPages?: string[];
+  componentShowcase?: ComponentShowcaseSettings;
 }
 export interface NavigationItem {
   id: string;
@@ -341,5 +344,6 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     aboutParagraphs: Array.isArray(data.aboutParagraphs) ? (data.aboutParagraphs as string[]).map((item) => item.trim()) : defaultSiteSettings.aboutParagraphs,
     navigationItems,
     hiddenPages,
+    componentShowcase: validateComponentShowcase(data.componentShowcase),
   };
 }

@@ -12,6 +12,7 @@ import {
   AdminUnauthorizedError,
 } from "../content-http";
 import { defaultSiteSettings } from "../site-settings";
+import { componentOrder } from "@/lib/component-showcase";
 import { projectPublicSnapshot } from "../public-snapshot";
 function repo(
   initial: InitialContentSnapshot,
@@ -84,9 +85,14 @@ describe("public site settings", () => {
       socialLinks: [{ label: "Code", handle: "@owner", href: "https://github.com/owner" }],
       workExperience: [{ id: "company-1", companyName: "Example company", isCurrentEmployer: true, positions: [{ id: "role-1", title: "Engineer", employmentPeriod: { start: "01.2024" }, description: "Builds products", skills: ["TypeScript"] }] }],
       technologyStack: [{ label: "Languages", items: ["TypeScript", "Rust"] }],
+      componentShowcase: { hidden: ["score-gauge"], list: ["bio-button"], grid: ["route-card", "allocation-chart"] },
     };
     expect((await routes.PUT(request("PUT", settings))).status).toBe(200);
     expect(projectPublicSnapshot(store.value).settings).toEqual(expect.objectContaining(settings));
+    const showcase = projectPublicSnapshot(store.value).settings.componentShowcase;
+    expect(componentOrder("list", showcase).slice(0, 2)).toEqual(["bio-button", "allocation-chart"]);
+    expect(componentOrder("grid", showcase).slice(0, 2)).toEqual(["route-card", "allocation-chart"]);
+    expect((await routes.PUT(request("PUT", { ...settings, componentShowcase: { hidden: [123] } }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, profileStatus: "toString" }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, socialLinks: [{ label: "Bad", handle: "", href: "javascript:alert(1)" }] }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, resumeUrl: "javascript:alert(1)" }))).status).toBe(400);
@@ -95,6 +101,7 @@ describe("public site settings", () => {
       expect.arrayContaining([
         { path: "/", type: "layout" },
         { path: "/contact" },
+        { path: "/components" },
       ]),
     );
     expect(

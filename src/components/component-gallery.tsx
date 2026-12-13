@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
+import { componentOrder, componentTitles, type ComponentShowcaseSettings, type ShowcaseComponentId, type ShowcaseView } from "@/lib/component-showcase";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
@@ -169,8 +170,7 @@ function StatusDemo({ avatarSrc }: { avatarSrc: string }) {
 }
 
 type Demo = {
-  id: string;
-  title: string;
+  id: ShowcaseComponentId;
   description: string;
   category: Exclude<Category, "All">;
   source: string;
@@ -185,9 +185,10 @@ type Demo = {
 };
 
 function ShowcaseCard({ demo, code, list = false }: { demo: Demo; code: string | null; list?: boolean }) {
+  const title = componentTitles[demo.id];
   const details = (
     <ComponentDetails
-      title={demo.title}
+      title={title}
       description={demo.description}
       preview={<PreviewStage demo={demo} expanded />}
       install={demo.install}
@@ -199,7 +200,7 @@ function ShowcaseCard({ demo, code, list = false }: { demo: Demo; code: string |
       sourceFile={demo.source}
       trigger={list ? (
         <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 bg-background px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2">
-          <span>{demo.title}</span>
+          <span>{title}</span>
           <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
       ) : undefined}
@@ -219,7 +220,7 @@ function ShowcaseCard({ demo, code, list = false }: { demo: Demo; code: string |
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{demo.title}</h2>
+          <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{title}</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
         </div>
         {details}
@@ -261,6 +262,7 @@ export function ComponentGallery({
   siteLabel,
   bio,
   sources,
+  showcaseSettings,
 }: {
   name: string;
   avatarSrc: string;
@@ -269,15 +271,15 @@ export function ComponentGallery({
   siteLabel: string;
   bio?: string;
   sources: Record<string, string | null>;
+  showcaseSettings?: ComponentShowcaseSettings;
 }) {
   const [category, setCategory] = useState<Category>("All");
-  const [view, setView] = useState<"grid" | "list">("list");
+  const [view, setView] = useState<ShowcaseView>("list");
   const demos: Demo[] = [
     {
       id: "allocation-chart",
       barePreview: true,
       size: "wide",
-      title: "Allocation Chart",
       category: "Controls",
       description: "Compare sample percentage values across categories.",
       source: "metric-cards.tsx",
@@ -289,7 +291,6 @@ export function ComponentGallery({
     {
       id: "score-gauge",
       barePreview: true,
-      title: "Score Gauge",
       category: "Controls",
       description: "Read a score out of 100 on a semicircular scale.",
       source: "metric-cards.tsx",
@@ -301,7 +302,6 @@ export function ComponentGallery({
     {
       id: "signature",
       size: "compact",
-      title: "Animated Signature",
       category: "Motion",
       description: "Handwritten strokes drawn in sequence.",
       source: "aman-signature.tsx",
@@ -313,7 +313,6 @@ export function ComponentGallery({
     {
       id: "sponsor",
       barePreview: true,
-      title: "Sponsor Card",
       category: "Controls",
       description: "Rotating announcements with a Step Player.",
       source: "advertisement.tsx",
@@ -325,7 +324,6 @@ export function ComponentGallery({
     {
       id: "avatar-status",
       size: "compact",
-      title: "Avatar Status",
       category: "Controls",
       description: "A compact badge that reveals the current status.",
       source: "profile-status.tsx",
@@ -338,7 +336,6 @@ export function ComponentGallery({
       id: "trend-card",
       barePreview: true,
       size: "wide",
-      title: "Trend Card",
       category: "Controls",
       description: "Drag the chart marker or select a day to see its value.",
       source: "dashboard-cards.tsx",
@@ -350,7 +347,6 @@ export function ComponentGallery({
     {
       id: "revenue-summary",
       size: "compact",
-      title: "Revenue Summary",
       category: "Layout",
       description: "A headline amount and a directional change badge.",
       source: "dashboard-cards.tsx",
@@ -362,7 +358,6 @@ export function ComponentGallery({
     {
       id: "animated-handwriting",
       size: "compact",
-      title: "Animated Handwriting",
       category: "Motion",
       description: "The handwritten note and arrow reveal in sequence.",
       source: "animated-handwriting.tsx",
@@ -373,7 +368,6 @@ export function ComponentGallery({
     },
     {
       id: "site-brand-mark",
-      title: "Ribbon Logo",
       category: "Branding",
       description: "The folded-metal A used in the navbar and mobile dock.",
       source: "site-brand-mark.tsx",
@@ -399,7 +393,6 @@ export function ComponentGallery({
     {
       id: "bio-button",
       size: "compact",
-      title: "Bio Button",
       category: "Controls",
       description: "Opens a compact profile card with a portrait and an About section.",
       source: "bio-button.tsx",
@@ -410,7 +403,6 @@ export function ComponentGallery({
     },
     {
       id: "insights-card",
-      title: "Insights Card",
       category: "Controls",
       description: "Select a logo or monogram to read its insight.",
       source: "insights-card.tsx",
@@ -421,7 +413,6 @@ export function ComponentGallery({
     },
     {
       id: "partner-rewards",
-      title: "Partner Rewards",
       category: "Layout",
       description: "A compact grid of partners and their rewards.",
       source: "dashboard-cards.tsx",
@@ -433,7 +424,6 @@ export function ComponentGallery({
     {
       id: "balance-card",
       size: "compact",
-      title: "Balance Card",
       category: "Layout",
       description: "A balance with a masked card number and expiry.",
       source: "dashboard-cards.tsx",
@@ -445,7 +435,6 @@ export function ComponentGallery({
     {
       id: "quick-links",
       size: "compact",
-      title: "Quick Links",
       category: "Controls",
       description: "Icon tiles for common destinations.",
       source: "dashboard-cards.tsx",
@@ -460,7 +449,6 @@ export function ComponentGallery({
     },
     {
       id: "payment-template",
-      title: "Payment Template",
       category: "Layout",
       description: "A recurring payment summary with a compact member list.",
       source: "dashboard-cards.tsx",
@@ -471,7 +459,6 @@ export function ComponentGallery({
     },
     {
       id: "skill-spotlight",
-      title: "Skill Spotlight",
       category: "Controls",
       description: "Highlight a discipline and reveal its tools.",
       source: "feature-cards.tsx",
@@ -486,7 +473,6 @@ export function ComponentGallery({
     },
     {
       id: "connection-hub",
-      title: "Connection Hub",
       category: "Controls",
       description: "Select a node to highlight its connection and read its role.",
       source: "feature-cards.tsx",
@@ -502,7 +488,6 @@ export function ComponentGallery({
     },
     {
       id: "workflow-stepper",
-      title: "Workflow Stepper",
       category: "Controls",
       description: "Explore the stages of a workflow.",
       source: "feature-cards.tsx",
@@ -518,7 +503,6 @@ export function ComponentGallery({
     {
       id: "halo-link",
       size: "compact",
-      title: "Halo Link",
       category: "Layout",
       description: "A call to action with concentric rings and an arrow.",
       source: "feature-cards.tsx",
@@ -529,7 +513,6 @@ export function ComponentGallery({
     },
     {
       id: "route-card",
-      title: "Route Card",
       category: "Motion",
       description: "Replay a sample trip and watch the car follow the route.",
       source: "route-card.tsx",
@@ -542,7 +525,6 @@ export function ComponentGallery({
     },
     {
       id: "portfolio-banner",
-      title: "Portfolio Banner",
       category: "Layout",
       description: "A layered banner with an overlapping portrait and an expandable profile.",
       source: "portfolio-banner.tsx",
@@ -569,7 +551,13 @@ export function ComponentGallery({
     },
   ];
 
-  const visibleDemos = demos.filter((demo) => category === "All" || demo.category === category);
+  const byId = new Map(demos.map((demo) => [demo.id, demo]));
+  const hidden = new Set(showcaseSettings?.hidden);
+  const visibleDemos = componentOrder(view, showcaseSettings)
+    .flatMap((id) => {
+      const demo = byId.get(id);
+      return demo && !hidden.has(id) && (category === "All" || demo.category === category) ? [demo] : [];
+    });
 
   return (
     <div className="components-gallery page-shell px-4 sm:px-6" data-view={view}>
@@ -589,10 +577,11 @@ export function ComponentGallery({
         </div>
         <ViewToggle value={view} onChange={setView} label="Gallery view" gridLabel="Showcase view" />
       </div>
-      {view === "list" ? (
+      {!visibleDemos.length ? (
+        <p className="py-8 text-sm text-muted-foreground">No components to show.</p>
+      ) : view === "list" ? (
         <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {[...visibleDemos].sort((a, b) => a.title.localeCompare(b.title))
-            .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} list />)}
+          {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} list />)}
         </ul>
       ) : (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
