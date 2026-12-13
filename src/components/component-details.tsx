@@ -96,11 +96,11 @@ export function ComponentDetails({
                 <ComponentInstallation title={title} sourceFile={sourceFile} />
               </CodeSection>
               <CodeSection title="Usage">
-                <CodeBlock className="text-xs">{usage}</CodeBlock>
+                <CodeBlock heading="Usage" className="text-xs">{usage}</CodeBlock>
               </CodeSection>
               <CodeSection title="Code">
                 {code ? (
-                  <CodeBlock className="max-h-72 overflow-auto text-xs" tabIndex={0} aria-label={`Source for ${title}`}>{code}</CodeBlock>
+                  <CodeBlock heading={sourceFile} className="max-h-72 text-xs" tabIndex={0} aria-label={`Source for ${title}`}>{code}</CodeBlock>
                 ) : (
                   <p className="p-2 text-sm text-muted-foreground">Open View source to read the implementation on GitHub.</p>
                 )}
@@ -112,7 +112,7 @@ export function ComponentDetails({
           </TabsContent>
           {designPrompt && (
             <TabsContent value="design" className="min-w-0">
-              <CodeBlock className="w-full whitespace-pre-wrap break-words text-xs leading-relaxed">{designPrompt}</CodeBlock>
+              <CodeBlock heading="Design prompt" className="whitespace-pre-wrap break-words text-xs leading-relaxed">{designPrompt}</CodeBlock>
             </TabsContent>
           )}
         </Tabs>

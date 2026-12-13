@@ -34,9 +34,9 @@ function ManualInstallation({ path }: { path: string }) {
 
   const packages = item.dependencies.join(" ");
   return (
-    <div className="grid min-w-0 gap-4 text-sm">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-sm">
       {packages && (
-        <div className="grid min-w-0 gap-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
           <h4 className="font-medium">Install dependencies</h4>
           <CodeBlockCommand commands={{
             npm: `npm install ${packages}`,
@@ -48,10 +48,7 @@ function ManualInstallation({ path }: { path: string }) {
       )}
       <p className="text-muted-foreground">Copy these files into your components directory in a Next.js project with shadcn and Tailwind CSS. Use your own image paths for avatar and logo props in the usage example.</p>
       {item.files.map(({ path, content }) => (
-        <div key={path} className="grid min-w-0 gap-2">
-          <h4 className="break-all font-mono text-xs">{path}</h4>
-          <CodeBlock className="max-h-72 overflow-auto text-xs" tabIndex={0} aria-label={path}>{content}</CodeBlock>
-        </div>
+        <CodeBlock key={path} heading={path} className="max-h-72 text-xs" tabIndex={0} aria-label={path}>{content}</CodeBlock>
       ))}
     </div>
   );
@@ -79,7 +76,7 @@ export function ComponentInstallation({ title, sourceFile }: { title: string; so
         <p className="mt-2 text-xs text-muted-foreground">Run this from the root of a Next.js project set up with shadcn and Tailwind CSS.</p>
       </TabsContent>
       <TabsContent value="prompt" className="min-w-0">
-        <CodeBlock className="w-full whitespace-pre-wrap break-words text-xs leading-relaxed">{[
+        <CodeBlock heading="Prompt" className="whitespace-pre-wrap break-words text-xs leading-relaxed">{[
           `Install ${title} in this Next.js project using the Aman Sagar shadcn registry.`,
           "Check the Tailwind and shadcn setup and use the project’s package manager. Run:",
           `npx ${command}`,

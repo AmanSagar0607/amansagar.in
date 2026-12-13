@@ -1,30 +1,69 @@
+/*
+Adapted from @ncdai/code-block-command (https://chanhdai.com/components/code-block-command).
+
+MIT License
+
+Copyright (c) 2026 Chánh Đại
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 "use client";
 
-import { CodeBlock } from "@/components/ui/code-block";
+import { useState } from "react";
+import { CopyCodeButton } from "@/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const managers = ["npm", "pnpm", "yarn", "bun"] as const;
+const managers = ["pnpm", "yarn", "npm", "bun"] as const;
 type PackageManager = (typeof managers)[number];
 
 export type PackageCommands = Record<PackageManager, string>;
 
 export function CodeBlockCommand({ commands }: { commands: PackageCommands }) {
+  const [manager, setManager] = useState<PackageManager>("npm");
+
   return (
-    <Tabs defaultValue="npm" className="min-w-0 rounded-xl border bg-muted/20 p-1">
-      <TabsList aria-label="Package manager" className="h-auto flex-wrap justify-start rounded-none bg-transparent font-mono">
-        {managers.map((name) => (
-          <TabsTrigger
-            key={name}
-            value={name}
-            className="min-h-9 rounded-none border-b-2 border-transparent px-2.5 text-xs data-[state=active]:border-b-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-          >
-            {name}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+    <Tabs value={manager} onValueChange={(value) => setManager(value as PackageManager)} className="w-full min-w-0 max-w-full gap-0 overflow-hidden rounded-xl border bg-muted/40">
+      <div className="flex min-w-0 items-center justify-between gap-1 border-b px-1.5 sm:px-2.5">
+        <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="hidden size-4 shrink-0 fill-current text-muted-foreground sm:block">
+            <path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z" />
+          </svg>
+          <TabsList aria-label="Package manager" className="h-10 shrink-0 justify-start gap-0 rounded-none bg-transparent p-0 font-mono">
+            {managers.map((name) => (
+              <TabsTrigger
+                key={name}
+                value={name}
+                className="h-full rounded-none border-0 border-b-2 border-b-transparent px-2 text-xs shadow-none data-[state=active]:border-b-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+              >
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        <CopyCodeButton getText={() => commands[manager]} />
+      </div>
+
       {managers.map((name) => (
-        <TabsContent key={name} value={name} className="min-w-0">
-          <CodeBlock className="bg-background text-xs">{commands[name]}</CodeBlock>
+        <TabsContent key={name} value={name} className="min-w-0 bg-background/50">
+          <pre tabIndex={0} aria-label={`${name} command`} className="m-0 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain p-3 text-xs leading-relaxed sm:p-4">
+            <code className="font-mono">{commands[name]}</code>
+          </pre>
         </TabsContent>
       ))}
     </Tabs>
