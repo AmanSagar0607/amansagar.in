@@ -10,7 +10,7 @@ import { defaultSiteSettings } from "@/lib/admin/site-settings";
 import { SITE_URL } from "@/lib/site-url";
 
 const description = "Live previews and code examples for the micro-interactions and components built for this portfolio.";
-const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "animated-handwriting.tsx", "portfolio-banner.tsx", "site-brand-mark.tsx", "insights-card.tsx", "bio-button.tsx", "metric-cards.tsx", "dashboard-cards.tsx", "feature-cards.tsx", "route-card.tsx"] as const;
+const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "animated-handwriting.tsx", "portfolio-banner.tsx", "site-brand-mark.tsx", "insights-card.tsx", "bio-button.tsx", "metric-cards.tsx", "dashboard-cards.tsx", "feature-cards.tsx", "route-card.tsx", "ai-orb.tsx"] as const;
 
 export const metadata: Metadata = {
   title: "Components",

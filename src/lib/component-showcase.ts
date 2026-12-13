@@ -19,6 +19,7 @@ export const componentTitles = {
   "workflow-stepper": "Workflow Stepper",
   "halo-link": "Halo Link",
   "route-card": "Route Card",
+  "ai-orb": "AI Orb",
   "portfolio-banner": "Portfolio Banner"
 } as const;
 

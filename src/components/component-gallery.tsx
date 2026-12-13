@@ -17,6 +17,7 @@ import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
+import { AIOrb, type AIOrbState } from "@/components/ai-orb";
 import { ViewToggle } from "@/components/view-toggle";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,6 +28,25 @@ import { componentOrder, componentTitles, type ComponentShowcaseSettings, type S
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
+
+function OrbDemo() {
+  const [state, setState] = useState<AIOrbState>("idle");
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <AIOrb state={state} paused={paused} />
+      <div role="group" aria-label="AI orb state" className="flex flex-wrap justify-center gap-1 rounded-2xl border bg-muted/40 p-1">
+        {(["idle", "listening", "speaking"] as const).map((mode) => (
+          <button key={mode} type="button" aria-pressed={state === mode} onClick={() => setState(mode)} className="min-h-9 cursor-pointer rounded-full px-2.5 text-xs text-muted-foreground capitalize hover:text-foreground focus-visible:outline-2 aria-pressed:bg-foreground aria-pressed:text-background">
+            {mode}
+          </button>
+        ))}
+      </div>
+      <Button type="button" variant="ghost" size="sm" onClick={() => setPaused((value) => !value)}>{paused ? "Resume" : "Pause"}</Button>
+    </div>
+  );
+}
 
 const sampleRewards = [
   { name: "Atlas", mark: "A", reward: "1.5% cashback" },
@@ -534,6 +554,16 @@ export function ComponentGallery({
       explanation: "The illustrated street map is a sample, not live navigation. Motion advances the top-down car along the route and turns it with the road. Reduced motion shows the car at the destination.",
       preview: <RouteCard {...sampleRoute} />,
       size: "full",
+    },
+    {
+      id: "ai-orb",
+      category: "Motion",
+      description: "A silver ribbon folds and turns inside a frosted orb.",
+      source: "ai-orb.tsx",
+      install: "npm install motion",
+      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" />',
+      explanation: "A projected ribbon mesh is shaded and redrawn in Canvas. The animation responds to Idle, Listening, and Speaking states, pauses off-screen, and respects reduced motion.",
+      preview: <OrbDemo />,
     },
     {
       id: "portfolio-banner",
