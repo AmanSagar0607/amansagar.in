@@ -238,7 +238,6 @@ function ShowcaseCard({ demo, list = false, paired = false }: { demo: Documented
     <ComponentDetails
       title={title}
       description={demo.description}
-      sourceFile={demo.source}
       sourceUrl={`${sourceRoot}/${demo.source}`}
       preview={<PreviewStage demo={demo} expanded />}
       designPrompt={demo.designPrompt}

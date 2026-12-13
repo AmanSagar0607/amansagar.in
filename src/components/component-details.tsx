@@ -11,7 +11,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 type ComponentDetailsProps = {
   title: string;
   description: string;
-  sourceFile: string;
   sourceUrl: string;
   preview: ReactNode;
   designPrompt?: string;
@@ -22,7 +21,6 @@ type ComponentDetailsProps = {
 export function ComponentDetails({
   title,
   description,
-  sourceFile,
   sourceUrl,
   preview,
   designPrompt,
@@ -63,19 +61,16 @@ export function ComponentDetails({
                 </Button>
               </DialogClose>
             </header>
-            <section className="grid min-w-0 gap-3 rounded-xl border bg-muted/25 p-3 sm:p-4">
+            <section className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border bg-muted/25 p-3 sm:gap-4 sm:p-4">
               <div className="min-w-0">
                 <DialogTitle className="text-lg leading-tight font-semibold [overflow-wrap:anywhere] sm:text-xl">{title}</DialogTitle>
                 <DialogDescription className="mt-1 text-xs leading-relaxed sm:text-sm">{description}</DialogDescription>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <code className="break-all text-xs text-muted-foreground">{sourceFile}</code>
-                <Button asChild size="sm" variant="outline" className="rounded-full">
-                  <a href={sourceUrl} target="_blank" rel="noreferrer">
-                    View source <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </a>
-                </Button>
-              </div>
+              <Button asChild size="sm" variant="outline" className="rounded-full px-2 text-xs sm:px-3 sm:text-sm">
+                <a href={sourceUrl} target="_blank" rel="noreferrer">
+                  View source <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </a>
+              </Button>
             </section>
             <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
             <TabsContent value="code" className="min-w-0">{documentation}</TabsContent>
