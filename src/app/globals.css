@@ -337,7 +337,7 @@ body {
   overflow-x: clip;
 }
 
-.app-frame:has(.components-gallery[data-view="grid"]) :is(.site-header-shell, .components-page .page-shell) {
+.app-frame:has(.components-gallery[data-view="grid"]) :is(.site-header-shell, .components-page .page-shell, .site-footer) {
   --shell-max: var(--components-shell-max);
 }
 
@@ -712,6 +712,22 @@ body {
 
   .site-colophon {
     padding-top: 0;
+  }
+}
+
+@media (min-width: 1160px) and (max-width: 95rem) {
+  .app-frame:has(.components-gallery[data-view="grid"]) .site-footer .section-note {
+    position: static;
+    width: auto;
+    margin: 0 1rem;
+    padding-top: 1rem;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+
+  .app-frame:has(.components-gallery[data-view="grid"]) .site-footer .section-note svg {
+    transform: rotate(-55deg);
   }
 }
 

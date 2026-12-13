@@ -19,7 +19,7 @@ export const Footer = async ({ links }: { links: { label: string; href: string }
     ]);
   })();
   return (
-    <footer className="view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
+    <footer className="site-footer view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
       <div className="page-shell">
         <div aria-hidden="true" className="stripe-divider" />
         <SiteColophon links={links} />
