@@ -180,7 +180,6 @@ type Demo = {
   designPrompt?: string;
   preview: ReactNode;
   flushPreview?: boolean;
-  barePreview?: boolean;
   size?: "compact" | "wide" | "full";
 };
 
@@ -213,19 +212,16 @@ function ShowcaseCard({ demo, code, list = false, paired = false }: { demo: Demo
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
       className={cn(
-        "group/card flex min-w-0 scroll-mt-24 flex-col rounded-xl border bg-background p-3",
+        "group/card flex min-w-0 scroll-mt-24 flex-col rounded-xl border border-border/70 bg-background",
         demo.size === "wide" && "sm:col-span-2",
         demo.size === "full" && !paired && "col-span-full",
       )}
     >
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{title}</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
-        </div>
+      <PreviewStage demo={demo} />
+      <div className="flex min-h-14 items-center justify-between gap-3 border-t border-border/60 px-3 py-1.5 sm:px-4">
+        <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{title}</h2>
         {details}
       </div>
-      <PreviewStage demo={demo} />
     </article>
   );
 }
@@ -234,19 +230,19 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0.72, y: 6 }}
+      initial={reduceMotion ? false : { opacity: 0.9, y: 4 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}
       className={cn(
-        demo.barePreview
-          ? "grid min-w-0 flex-1 place-items-center"
-          : "rounded-lg border bg-muted/30",
-        demo.flushPreview && "overflow-hidden",
-        !demo.barePreview && !demo.flushPreview && cn(
-          "grid flex-1 place-items-center px-2 py-3",
-          expanded ? "min-h-64 sm:min-h-80" : demo.size === "compact" ? "min-h-28" : "min-h-40",
-        ),
+        "min-w-0 flex-1",
+        expanded && "rounded-xl border bg-muted/25",
+        demo.flushPreview
+          ? "overflow-hidden rounded-t-xl"
+          : cn(
+            "grid place-items-center px-4 py-6 sm:px-5 sm:py-8 lg:px-7",
+            expanded ? "min-h-64 sm:min-h-80" : demo.size === "compact" ? "min-h-36" : "min-h-52",
+          ),
       )}
     >
       {demo.preview}
@@ -299,7 +295,6 @@ export function ComponentGallery({
   const demos: Demo[] = [
     {
       id: "allocation-chart",
-      barePreview: true,
       size: "wide",
       category: "Controls",
       description: "Compare sample percentage values across categories.",
@@ -311,7 +306,6 @@ export function ComponentGallery({
     },
     {
       id: "score-gauge",
-      barePreview: true,
       category: "Controls",
       description: "Read a score out of 100 on a semicircular scale.",
       source: "metric-cards.tsx",
@@ -333,7 +327,6 @@ export function ComponentGallery({
     },
     {
       id: "sponsor",
-      barePreview: true,
       category: "Controls",
       description: "Rotating announcements with a Step Player.",
       source: "advertisement.tsx",
@@ -355,7 +348,6 @@ export function ComponentGallery({
     },
     {
       id: "trend-card",
-      barePreview: true,
       size: "wide",
       category: "Controls",
       description: "Drag the chart marker or select a day to see its value.",
@@ -541,7 +533,6 @@ export function ComponentGallery({
       usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
       explanation: "Motion advances the car along the route by distance. Its heading follows the path tangent through each turn. Reduced motion shows the car at the destination.",
       preview: <RouteCard {...sampleRoute} />,
-      barePreview: true,
       size: "full",
     },
     {
