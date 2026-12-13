@@ -14,6 +14,7 @@ import { InsightsCard, type Insight } from "@/components/insights-card";
 import { BioButton } from "@/components/bio-button";
 import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
+import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { Button } from "@/components/ui/button";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
@@ -420,6 +421,63 @@ export function ComponentGallery({
       usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
       explanation: "Each day selects a point, moves the marker, and updates the numeric readout. The preview uses sample traffic data.",
       preview: <TrendCard title="Daily visits" points={sampleTrend} />,
+    },
+    {
+      id: "skill-spotlight",
+      title: "Skill Spotlight",
+      category: "Controls",
+      description: "Highlight a discipline and reveal its tools.",
+      source: "feature-cards.tsx",
+      install: "npm install @thesvg/ui-react",
+      usage: 'import { SkillSpotlight } from "@/components/feature-cards";\n\n<SkillSpotlight skills={[{ name: "Frontend", tools: ["React", "TypeScript"] }]} />',
+      explanation: "Selecting a discipline changes the outlined tile and replaces the tool tags below it.",
+      preview: <SkillSpotlight skills={[
+        { name: "Frontend", tools: ["React", "TypeScript", "Tailwind CSS"] },
+        { name: "Backend", tools: ["Node.js", "PostgreSQL", "Redis"] },
+        { name: "AI", tools: ["Python", "Retrieval", "Evaluation"] },
+      ]} />,
+    },
+    {
+      id: "connection-hub",
+      title: "Connection Hub",
+      category: "Controls",
+      description: "Select a node to highlight its connection and read its role.",
+      source: "feature-cards.tsx",
+      install: "npm install @thesvg/ui-react",
+      usage: 'import { ConnectionHub } from "@/components/feature-cards";\n\n<ConnectionHub hub="Product team" nodes={[{ label: "Design", initials: "DE", detail: "Prototypes the workflow." }]} />',
+      explanation: "Nodes are split across two branches. Selecting one highlights its connector and updates the description.",
+      preview: <ConnectionHub hub="Product team" nodes={[
+        { label: "Design", initials: "DE", detail: "Prototypes the workflow." },
+        { label: "Engineering", initials: "EN", detail: "Builds and integrates the product." },
+        { label: "Research", initials: "RE", detail: "Tests assumptions with users." },
+        { label: "Quality", initials: "QA", detail: "Checks releases against acceptance criteria." },
+      ]} />,
+    },
+    {
+      id: "workflow-stepper",
+      title: "Workflow Stepper",
+      category: "Controls",
+      description: "Explore the stages of a workflow.",
+      source: "feature-cards.tsx",
+      install: "npm install @thesvg/ui-react",
+      usage: 'import { WorkflowStepper } from "@/components/feature-cards";\n\n<WorkflowStepper steps={[{ label: "Review", detail: "Confirm the requirements." }]} />',
+      explanation: "Each step selects a stage, updates the description, and announces the current step to assistive technology.",
+      preview: <WorkflowStepper steps={[
+        { label: "Share the brief", detail: "Describe the project and the role you’re hiring for." },
+        { label: "Review the shortlist", detail: "Compare relevant experience and work samples." },
+        { label: "Meet the candidates", detail: "Discuss the project and agree on next steps." },
+      ]} />,
+    },
+    {
+      id: "halo-link",
+      title: "Halo Link",
+      category: "Layout",
+      description: "A call to action with concentric rings and an arrow.",
+      source: "feature-cards.tsx",
+      install: "npm install @thesvg/ui-react",
+      usage: 'import { HaloLink } from "@/components/feature-cards";\n\n<HaloLink href="/contact" label="Get in touch" />',
+      explanation: "This is a regular link. Its shadow ring responds to hover, and the focus outline makes it easy to find with the keyboard.",
+      preview: <HaloLink href="/contact" label="Get in touch" description="Have a project in mind? Tell me what you’re building." />,
     },
     {
       id: "portfolio-banner",
