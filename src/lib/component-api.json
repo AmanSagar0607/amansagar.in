@@ -1,0 +1,472 @@
+{
+  "allocation-chart": {
+    "name": "AllocationChart",
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly Metric[]",
+        "default": "—"
+      },
+      {
+        "name": "title?",
+        "type": "string",
+        "default": "\"Allocation Performance\""
+      },
+      {
+        "name": "controls?",
+        "type": "ReactNode",
+        "default": "—"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "className?",
+        "type": "string",
+        "default": "—"
+      }
+    ]
+  },
+  "score-gauge": {
+    "name": "ScoreGauge",
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "default": "—"
+      },
+      {
+        "name": "title?",
+        "type": "string",
+        "default": "\"Risk Score\""
+      },
+      {
+        "name": "caption?",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "onValueChange?",
+        "type": "(value: number) => void",
+        "default": "—"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      }
+    ]
+  },
+  "signature": {
+    "name": "AmanSignature",
+    "props": [
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      }
+    ]
+  },
+  "sponsor": {
+    "name": "Advertisement",
+    "props": [
+      {
+        "name": "ads",
+        "type": "SponsorAd[]",
+        "default": "—"
+      },
+      {
+        "name": "interval?",
+        "type": "number",
+        "default": "9000"
+      },
+      {
+        "name": "label?",
+        "type": "string",
+        "default": "\"Sponsored\""
+      }
+    ]
+  },
+  "avatar-status": {
+    "name": "ProfileStatusBadge",
+    "props": [
+      {
+        "name": "status?",
+        "type": "ProfileStatus",
+        "default": "—"
+      }
+    ]
+  },
+  "trend-card": {
+    "name": "TrendCard",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "points",
+        "type": "readonly { label: string; value: number }[]",
+        "default": "—"
+      },
+      {
+        "name": "formatValue?",
+        "type": "(value: number) => string",
+        "default": "String"
+      },
+      {
+        "name": "className?",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      }
+    ]
+  },
+  "revenue-summary": {
+    "name": "RevenueSummary",
+    "props": [
+      {
+        "name": "label?",
+        "type": "string",
+        "default": "\"Weekly revenue\""
+      },
+      {
+        "name": "amount",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "change",
+        "type": "number",
+        "default": "—"
+      }
+    ]
+  },
+  "animated-handwriting": {
+    "name": "AnimatedHandwriting",
+    "props": [
+      {
+        "name": "lines",
+        "type": "readonly string[]",
+        "default": "—"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      }
+    ]
+  },
+  "site-brand-mark": {
+    "name": "SiteBrandMark",
+    "props": [
+      {
+        "name": "className?",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "theme?",
+        "type": "\"auto\" | \"light\" | \"dark\"",
+        "default": "\"auto\""
+      },
+      {
+        "name": "size?",
+        "type": "48 | 192",
+        "default": "48"
+      }
+    ]
+  },
+  "bio-button": {
+    "name": "BioButton",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "tagline",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "avatarSrc",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "default": "—"
+      }
+    ]
+  },
+  "insights-card": {
+    "name": "InsightsCard",
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly Insight[]",
+        "default": "—"
+      },
+      {
+        "name": "title?",
+        "type": "string",
+        "default": "\"Industry Insights\""
+      }
+    ]
+  },
+  "partner-rewards": {
+    "name": "PartnerRewards",
+    "props": [
+      {
+        "name": "partners",
+        "type": "readonly { name: string; mark: string; reward: string }[]",
+        "default": "—"
+      }
+    ]
+  },
+  "balance-card": {
+    "name": "BalanceCard",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "amount",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "lastFour",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "expires",
+        "type": "string",
+        "default": "—"
+      }
+    ]
+  },
+  "quick-links": {
+    "name": "QuickLinks",
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly { label: string; href: string; icon: ReactNode }[]",
+        "default": "—"
+      }
+    ]
+  },
+  "payment-template": {
+    "name": "PaymentTemplate",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "amount",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "members",
+        "type": "readonly string[]",
+        "default": "—"
+      },
+      {
+        "name": "href?",
+        "type": "string",
+        "default": "—"
+      }
+    ]
+  },
+  "skill-spotlight": {
+    "name": "SkillSpotlight",
+    "props": [
+      {
+        "name": "skills",
+        "type": "readonly { name: string; tools: readonly string[] }[]",
+        "default": "—"
+      }
+    ]
+  },
+  "connection-hub": {
+    "name": "ConnectionHub",
+    "props": [
+      {
+        "name": "hub",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "nodes",
+        "type": "readonly { label: string; initials: string; detail: string }[]",
+        "default": "—"
+      }
+    ]
+  },
+  "workflow-stepper": {
+    "name": "WorkflowStepper",
+    "props": [
+      {
+        "name": "steps",
+        "type": "readonly { label: string; detail: string }[]",
+        "default": "—"
+      }
+    ]
+  },
+  "halo-link": {
+    "name": "HaloLink",
+    "props": [
+      {
+        "name": "href",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "description?",
+        "type": "string",
+        "default": "—"
+      }
+    ]
+  },
+  "route-card": {
+    "name": "RouteCard",
+    "props": [
+      {
+        "name": "origin",
+        "type": "{ address: string; time: string }",
+        "default": "—"
+      },
+      {
+        "name": "destination",
+        "type": "{ address: string; time: string }",
+        "default": "—"
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "stats",
+        "type": "readonly { label: string; value: string }[]",
+        "default": "—"
+      },
+      {
+        "name": "defaultMarker?",
+        "type": "RouteMarker",
+        "default": "\"car\""
+      },
+      {
+        "name": "customMarker?",
+        "type": "ReactNode",
+        "default": "—"
+      }
+    ]
+  },
+  "code-block-command": {
+    "name": "CodeBlockCommand",
+    "props": [
+      {
+        "name": "commands",
+        "type": "PackageCommands",
+        "default": "—"
+      }
+    ]
+  },
+  "portfolio-banner": {
+    "name": "PortfolioBanner",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "tagline",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "avatarSrc",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "status?",
+        "type": "ProfileStatus",
+        "default": "—"
+      },
+      {
+        "name": "bannerText?",
+        "type": "string",
+        "default": "\"Ideas, built into products.\""
+      },
+      {
+        "name": "showIllustration?",
+        "type": "boolean",
+        "default": "true"
+      },
+      {
+        "name": "paused?",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "interactive?",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "profileTrigger?",
+        "type": "\"banner\" | \"bio\"",
+        "default": "\"banner\""
+      },
+      {
+        "name": "className?",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "siteLabel?",
+        "type": "string",
+        "default": "—"
+      },
+      {
+        "name": "headingAs?",
+        "type": "\"h1\" | \"h2\" | \"h3\"",
+        "default": "\"h2\""
+      },
+      {
+        "name": "children?",
+        "type": "ReactNode",
+        "default": "—"
+      }
+    ]
+  }
+}

@@ -1,10 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Accordion } from "radix-ui";
-import { ArrowUpRight, ChevronDown, X } from "@/components/icons";
+import { ArrowUpRight, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { ComponentInstallation } from "@/components/component-installation";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -14,41 +12,18 @@ type ComponentDetailsProps = {
   title: string;
   description: string;
   preview: ReactNode;
-  usage: string;
-  code: string | null;
-  explanation: string;
   designPrompt?: string;
   sourceUrl: string;
   sourceFile: string;
   trigger?: ReactNode;
-  documentation?: ReactNode;
+  documentation: ReactNode;
   topics?: readonly { id: string; label: string }[];
 };
-
-function CodeSection({ title, children }: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <Accordion.Item value={title} className="min-w-0 rounded-xl border bg-background">
-      <Accordion.Header>
-        <Accordion.Trigger className="group/section flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2">
-          <ChevronDown aria-hidden="true" className="size-3.5 -rotate-90 text-muted-foreground motion-safe:transition-transform group-data-[state=open]/section:rotate-0" />
-          {title}
-        </Accordion.Trigger>
-      </Accordion.Header>
-      <Accordion.Content className="min-w-0 px-2 pb-2">{children}</Accordion.Content>
-    </Accordion.Item>
-  );
-}
 
 export function ComponentDetails({
   title,
   description,
   preview,
-  usage,
-  code,
-  explanation,
   designPrompt,
   sourceUrl,
   sourceFile,
@@ -99,24 +74,7 @@ export function ComponentDetails({
           </TabsList>
           <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
           <TabsContent value="code" className="min-w-0">
-            {documentation ?? <Accordion.Root type="single" collapsible defaultValue="Installation" className="space-y-2">
-              <CodeSection title="Installation">
-                <ComponentInstallation title={title} sourceFile={sourceFile} />
-              </CodeSection>
-              <CodeSection title="Usage">
-                <CodeBlock heading="Usage" highlight className="text-xs">{usage}</CodeBlock>
-              </CodeSection>
-              <CodeSection title="Code">
-                {code ? (
-                  <CodeBlock heading={sourceFile} highlight className="text-xs" tabIndex={0} aria-label={`Source for ${title}`}>{code}</CodeBlock>
-                ) : (
-                  <p className="p-2 text-sm text-muted-foreground">Open View source to read the implementation on GitHub.</p>
-                )}
-              </CodeSection>
-              <CodeSection title="How it works">
-                <p className="p-2 text-sm leading-relaxed text-muted-foreground">{explanation}</p>
-              </CodeSection>
-            </Accordion.Root>}
+            {documentation}
           </TabsContent>
           {designPrompt && (
             <TabsContent value="design" className="min-w-0">

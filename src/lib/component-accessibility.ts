@@ -1,0 +1,26 @@
+import type { ShowcaseComponentId } from "@/lib/component-showcase";
+
+export const componentAccessibility: Record<Exclude<ShowcaseComponentId, "ai-orb">, string> = {
+  "allocation-chart": "The category labels and percentages are visible text. The animated bar fills are decorative.",
+  "score-gauge": "Focus the gauge to adjust it with the arrow keys, Page Up, Page Down, Home, or End.",
+  signature: "The SVG has an accessible name, and reduced-motion mode shows the finished signature.",
+  sponsor: "Autoplay pauses on hover and focus. The step buttons have sponsor names and mark the current step.",
+  "avatar-status": "The status button exposes a text label through its accessible name and popover.",
+  "trend-card": "Select a point with the keyboard or its day button. The value updates in a polite live region.",
+  "revenue-summary": "The change badge spells out the direction, so the arrow and color are supplementary.",
+  "animated-handwriting": "The note stays as text. Reduced-motion mode displays the full note and arrow immediately.",
+  "site-brand-mark": "The mark is decorative. Give the surrounding link or button an accessible name when using it as a control.",
+  "bio-button": "The native dialog has a title and can be dismissed with Escape or its close button.",
+  "insights-card": "The selected insight button exposes its pressed state. Updated content is announced politely.",
+  "partner-rewards": "Each partner name and reward is visible text. Decorative marks are hidden from assistive technology.",
+  "balance-card": "The account label, amount, masked digits, and expiry are text. The card artwork is decorative.",
+  "quick-links": "The tiles are ordinary links inside a named navigation region, with visible labels and decorative icons.",
+  "payment-template": "The members form a named list. Names are available to assistive technology even when the visual badges use initials.",
+  "skill-spotlight": "Discipline buttons expose their pressed state, and the list of tools updates in a polite live region.",
+  "connection-hub": "Each node has a full accessible name and a pressed state. Connector lines are decorative.",
+  "workflow-stepper": "The active stage uses aria-current. Updated stage details are announced politely.",
+  "halo-link": "The call to action uses a regular link and has a visible keyboard focus style.",
+  "route-card": "The route illustration is decorative. Stops, times, and trip statistics are available as text.",
+  "code-block-command": "Package managers are keyboard-accessible tabs. Copy success or failure is announced in a live region.",
+  "portfolio-banner": "Choose a heading level with headingAs. The optional profile trigger opens a titled dialog.",
+};

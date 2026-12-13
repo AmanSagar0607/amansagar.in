@@ -1,26 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { AIOrb, aiOrbPalettes, type AIOrbPalette } from "@/components/ai-orb";
 import { ComponentInstallation } from "@/components/component-installation";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
-import { DialogClose } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DocumentationExample as Example, DocumentationSection as Section, DocumentationFooter, DocumentationHeader, type ComponentBuild, type DocumentationNeighbor } from "@/components/component-documentation";
 import { SITE_URL } from "@/lib/site-url";
 
 export const orbDescription = "Animated canvas orb with idle, listening and speaking states.";
-export const orbTopics = [
-  { id: "features", label: "Features" },
-  { id: "installation", label: "Installation" },
-  { id: "usage", label: "Usage" },
-  { id: "api", label: "API reference" },
-  { id: "examples", label: "Examples" },
-  { id: "accessibility", label: "Accessibility" },
-  { id: "license", label: "License and usage" },
-];
-
 const repository = "https://github.com/AmanSagar0607/amansagar.in";
 const usageImport = 'import { AIOrb } from "@/components/ai-orb";';
 const palettes = Object.entries(aiOrbPalettes) as [AIOrbPalette, (typeof aiOrbPalettes)[AIOrbPalette]][];
@@ -115,56 +103,15 @@ function OrbPauseExample() {
   );
 }
 
-function Example({ title, code, children }: { title: string; code: string; children: ReactNode }) {
-  return (
-    <div className="grid min-w-0 gap-2">
-      <h4 className="text-sm font-medium">{title}</h4>
-      <Tabs defaultValue="preview" className="min-w-0 gap-0 overflow-hidden rounded-xl border">
-        <TabsList aria-label={title} className="min-w-0 rounded-none">
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-          <TabsTrigger value="code">Code</TabsTrigger>
-        </TabsList>
-        <TabsContent value="preview" className="flex min-w-0 flex-col items-center gap-2 p-4">{children}</TabsContent>
-        <TabsContent value="code" className="min-w-0 p-2"><CodeBlock highlight>{code}</CodeBlock></TabsContent>
-      </Tabs>
-    </div>
-  );
-}
-
-function Section({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <section data-doc-section={id} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 border-t py-4">
-      <h3 className="font-semibold">{orbTopics.find((topic) => topic.id === id)?.label ?? "Source"}</h3>
-      {children}
-    </section>
-  );
-}
-
-export type OrbBuild = { hash?: string; date?: string; stack: string };
-
 export function AIOrbDocumentation({ code, build, previous, next }: {
   code: string | null;
-  build: OrbBuild;
-  previous?: { id: string; title: string };
-  next?: { id: string; title: string };
+  build: ComponentBuild;
+  previous?: DocumentationNeighbor;
+  next?: DocumentationNeighbor;
 }) {
-  const [vote, setVote] = useState<"Yes" | "No">();
-
-  useEffect(() => {
-    try {
-      const value = localStorage.getItem("ai-orb-docs-feedback");
-      if (value === "Yes" || value === "No") setVote(value);
-    } catch { /* Storage is optional. */ }
-  }, []);
-
   return (
     <article className="grid min-w-0 grid-cols-[minmax(0,1fr)] text-sm">
-      <DialogClose asChild><Link href="/components" className="mb-3 w-fit text-xs text-muted-foreground hover:text-foreground">← Components</Link></DialogClose>
-      <dl className="mb-4 grid grid-cols-3 divide-x overflow-hidden rounded-lg border text-xs">
-        <div className="min-w-0 space-y-1 p-2"><dt className="font-mono text-muted-foreground">Dependencies</dt><dd><code>motion</code></dd></div>
-        <div className="min-w-0 space-y-1 p-2"><dt className="font-mono text-muted-foreground">Registry</dt><dd><a className="underline" href={`${SITE_URL}/r/ai-orb.json`} target="_blank" rel="noreferrer">AI Orb JSON</a></dd></div>
-        <div className="min-w-0 space-y-1 p-2"><dt className="font-mono text-muted-foreground">Used by</dt><dd>Component showcase</dd></div>
-      </dl>
+      <DocumentationHeader sourceFile="ai-orb.tsx" />
       <Section id="features">
         <ul className="list-disc space-y-1 pl-4 text-muted-foreground">
           <li>Three states with eased transitions</li>
@@ -206,18 +153,7 @@ export function AIOrbDocumentation({ code, build, previous, next }: {
       <Section id="accessibility"><p className="text-muted-foreground">The wrapper uses <code>{'role="img"'}</code> and a state-specific <code>aria-label</code>. The canvas is hidden from assistive technology.</p></Section>
       <Section id="license"><p className="text-muted-foreground">Free to use and modify under the <a className="underline" href={`${repository}/blob/main/LICENSE`}>MIT License</a>. Attribution is appreciated.</p></Section>
       {code && <Section id="source"><CodeBlock heading="components/ai-orb.tsx" highlight tabIndex={0}>{code}</CodeBlock></Section>}
-      <div className="flex flex-wrap items-center gap-2 border-t py-3">
-        <span>Was this helpful?</span>
-        {(["Yes", "No"] as const).map((answer) => <Button key={answer} size="sm" variant="outline" aria-pressed={vote === answer} onClick={() => { setVote(answer); try { localStorage.setItem("ai-orb-docs-feedback", answer); } catch { /* Storage is optional. */ } }}>{answer}</Button>)}
-        {vote && <span role="status" className="text-xs text-muted-foreground">Saved on this device.</span>}
-      </div>
-      <nav aria-label="Adjacent components" className="flex flex-wrap justify-between gap-2 border-t py-3">
-        {[previous, next].map((item, index) => item && <DialogClose asChild key={item.id}><a className="underline" href={`#${item.id}`}>{index === 0 ? `← ${item.title}` : `${item.title} →`}</a></DialogClose>)}
-      </nav>
-      <footer className="space-y-1 border-t pt-3 font-mono text-xs text-muted-foreground">
-        <p>{[build.hash, build.date, "MIT"].filter(Boolean).join(" · ")} · <a className="underline" href={`${repository}/blob/main/src/components/ai-orb.tsx`}>Source</a></p>
-        <p>{build.stack}</p>
-      </footer>
+      <DocumentationFooter id="ai-orb" build={build} sourceUrl={`${repository}/blob/main/src/components/ai-orb.tsx`} previous={previous} next={next} />
     </article>
   );
 }

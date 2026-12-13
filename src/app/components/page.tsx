@@ -48,7 +48,7 @@ export default async function ComponentsPage() {
         bio={settings.profileBio ?? defaultSiteSettings.profileBio}
         sources={sources}
         showcaseSettings={settings.componentShowcase}
-        orbBuild={{
+        componentBuild={{
           hash: (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.CF_PAGES_COMMIT_SHA)?.slice(0, 7),
           date: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()),
           stack: `Next.js ${packageInfo.dependencies.next} · React ${packageInfo.dependencies.react} · Tailwind ${packageInfo.devDependencies.tailwindcss} · Motion ${packageInfo.dependencies.motion}`,

@@ -20,7 +20,10 @@ import { RouteCard } from "@/components/route-card";
 import { AIOrb, aiOrbPalettes, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
-import { AIOrbDocumentation, orbDescription, orbTopics, type OrbBuild } from "@/components/ai-orb-documentation";
+import { AIOrbDocumentation, orbDescription } from "@/components/ai-orb-documentation";
+import { ComponentDocumentation, documentationTopics, type ComponentBuild } from "@/components/component-documentation";
+import { componentAccessibility } from "@/lib/component-accessibility";
+import componentApi from "@/lib/component-api.json";
 import { AnimationControls } from "@/components/animation-controls";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
@@ -228,25 +231,23 @@ type Demo = {
   usage: string;
   explanation: string;
   designPrompt?: string;
-  documentation?: ReactNode;
   preview: ReactNode;
   flushPreview?: boolean;
   size?: "compact" | "wide" | "full";
 };
 
-function ShowcaseCard({ demo, code, list = false, paired = false }: { demo: Demo; code: string | null; list?: boolean; paired?: boolean }) {
+type DocumentedDemo = Demo & { documentation: ReactNode };
+
+function ShowcaseCard({ demo, list = false, paired = false }: { demo: DocumentedDemo; list?: boolean; paired?: boolean }) {
   const title = componentTitles[demo.id];
   const details = (
     <ComponentDetails
       title={title}
       description={demo.description}
       preview={<PreviewStage demo={demo} expanded />}
-      usage={demo.usage}
-      code={code}
-      explanation={demo.explanation}
       designPrompt={demo.designPrompt}
       documentation={demo.documentation}
-      topics={demo.documentation ? orbTopics : undefined}
+      topics={documentationTopics}
       sourceUrl={`${sourceRoot}/${demo.source}`}
       sourceFile={demo.source}
       trigger={list ? (
@@ -302,7 +303,7 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
   );
 }
 
-function ShowcaseGrid({ demos, sources }: { demos: Demo[]; sources: Record<string, string | null> }) {
+function ShowcaseGrid({ demos }: { demos: DocumentedDemo[] }) {
   const tiles: ReactNode[] = [];
   for (let index = 0; index < demos.length; index++) {
     const demo = demos[index];
@@ -310,13 +311,13 @@ function ShowcaseGrid({ demos, sources }: { demos: Demo[]; sources: Record<strin
     if (demo.size === "full" && next?.size === "full") {
       tiles.push(
         <div key={demo.id} className="col-span-full grid min-w-0 gap-2 sm:grid-cols-2">
-          <ShowcaseCard demo={demo} code={sources[demo.source] ?? null} paired />
-          <ShowcaseCard demo={next} code={sources[next.source] ?? null} paired />
+          <ShowcaseCard demo={demo} paired />
+          <ShowcaseCard demo={next} paired />
         </div>,
       );
       index++;
     } else {
-      tiles.push(<ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />);
+      tiles.push(<ShowcaseCard key={demo.id} demo={demo} />);
     }
   }
 
@@ -332,7 +333,7 @@ export function ComponentGallery({
   bio,
   sources,
   showcaseSettings,
-  orbBuild,
+  componentBuild,
 }: {
   name: string;
   avatarSrc: string;
@@ -342,7 +343,7 @@ export function ComponentGallery({
   bio?: string;
   sources: Record<string, string | null>;
   showcaseSettings?: ComponentShowcaseSettings;
-  orbBuild: OrbBuild;
+  componentBuild: ComponentBuild;
 }) {
   const [category, setCategory] = useState<Category>("All");
   const [view, setView] = useState<ShowcaseView>("list");
@@ -624,13 +625,30 @@ export function ComponentGallery({
       return demo && !hidden.has(id) && (category === "All" || demo.category === category) ? [demo] : [];
     })
     .map((demo, index, items) => {
-      if (demo.id !== "ai-orb") return demo;
       const previous = items[index - 1]?.id;
       const next = items[index + 1]?.id;
-      return { ...demo, documentation: <AIOrbDocumentation code={sources[demo.source] ?? null} build={orbBuild}
-        previous={previous ? { id: previous, title: componentTitles[previous] } : undefined}
-        next={next ? { id: next, title: componentTitles[next] } : undefined}
-      /> };
+      const neighbors = {
+        previous: previous ? { id: previous, title: componentTitles[previous] } : undefined,
+        next: next ? { id: next, title: componentTitles[next] } : undefined,
+      };
+      const code = sources[demo.source] ?? null;
+      const documentation = demo.id === "ai-orb"
+        ? <AIOrbDocumentation code={code} build={componentBuild} {...neighbors} />
+        : <ComponentDocumentation
+            id={demo.id}
+            title={componentTitles[demo.id]}
+            sourceFile={demo.source}
+            sourceUrl={`${sourceRoot}/${demo.source}`}
+            usage={demo.usage}
+            code={code}
+            explanation={demo.explanation}
+            accessibility={componentAccessibility[demo.id]}
+            example={demo.preview}
+            api={componentApi[demo.id]}
+            build={componentBuild}
+            {...neighbors}
+          />;
+      return { ...demo, documentation };
     });
 
   return (
@@ -655,10 +673,10 @@ export function ComponentGallery({
         <p className="py-8 text-sm text-muted-foreground">No components to show.</p>
       ) : view === "list" ? (
         <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} list />)}
+          {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} list />)}
         </ul>
       ) : (
-        <ShowcaseGrid demos={visibleDemos} sources={sources} />
+        <ShowcaseGrid demos={visibleDemos} />
       )}
     </div>
   );
