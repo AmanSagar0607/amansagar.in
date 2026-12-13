@@ -1,0 +1,154 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const surface = "w-full max-w-sm min-w-0 rounded-2xl border border-foreground/15 bg-background p-4 text-foreground";
+const heading = "text-sm font-medium text-muted-foreground";
+const figure = "text-2xl font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]";
+
+export function PartnerRewards({ partners }: {
+  partners: readonly { name: string; mark: string; reward: string }[];
+}) {
+  return (
+    <section className={surface}>
+      <h3 className={heading}>Partner rewards</h3>
+      <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2">
+        {partners.map(({ name, mark, reward }) => (
+          <li key={name} className="flex min-w-0 items-center gap-2 rounded-xl border bg-muted/25 p-2">
+            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground font-mono text-xs font-semibold text-background">{mark}</span>
+            <span className="min-w-0 text-xs [overflow-wrap:anywhere]">{name}<span className="block text-muted-foreground">{reward}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function BalanceCard({ title, amount, lastFour, expires }: {
+  title: string;
+  amount: string;
+  lastFour: string;
+  expires: string;
+}) {
+  return (
+    <section className={cn(surface, "relative isolate overflow-hidden bg-neutral-900 text-neutral-100 dark:bg-neutral-100 dark:text-neutral-900")}>
+      <div aria-hidden="true" className="pointer-events-none absolute -top-12 -right-8 -z-10 size-40 rounded-full border border-current opacity-20 ring-16 ring-current/20" />
+      <h3 className="text-sm font-medium">{title}</h3>
+      <p className={`${figure} my-5`}>{amount}</p>
+      <p className="flex flex-wrap justify-between gap-2 font-mono text-xs">
+        <span>•••• {lastFour}</span>
+        <span>Expires {expires}</span>
+      </p>
+    </section>
+  );
+}
+
+export function QuickLinks({ items }: {
+  items: readonly { label: string; href: string; icon: ReactNode }[];
+}) {
+  return (
+    <nav aria-label="Quick links" className={surface}>
+      <h3 className={heading}>Quick links</h3>
+      <ul className="mt-4 grid grid-cols-3 gap-2">
+        {items.map(({ label, href, icon }) => (
+          <li key={label} className="min-w-0">
+            <a href={href} className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border bg-muted/25 p-1.5 text-center text-xs transition-colors [overflow-wrap:anywhere] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
+              <span aria-hidden="true">{icon}</span>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function RevenueSummary({ label = "Weekly revenue", amount, change }: {
+  label?: string;
+  amount: string;
+  change: number;
+}) {
+  const trend = change > 0 ? "Up" : change < 0 ? "Down" : "No change";
+  return (
+    <section className={`${surface} flex flex-wrap items-center justify-between gap-3`}>
+      <div className="min-w-0">
+        <h3 className={heading}>{label}</h3>
+        <p className={`${figure} mt-1`}>{amount}</p>
+      </div>
+      <span className="rounded-full border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums">
+        {trend} {Math.abs(change)}%
+      </span>
+    </section>
+  );
+}
+
+export function PaymentTemplate({ name, description, amount, members, href }: {
+  name: string;
+  description: string;
+  amount: string;
+  members: readonly string[];
+  href?: string;
+}) {
+  return (
+    <section className={surface}>
+      <h3 className={heading}>Payment template</h3>
+      <p className={`${figure} mt-2`}>{amount}</p>
+      <div className="mt-3 rounded-xl border bg-muted/25 p-3">
+        <p className="text-sm font-medium">{name}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        <ul aria-label="Template members" className="mt-3 flex flex-wrap items-center gap-1">
+          {members.slice(0, 3).map((member) => (
+            <li key={member} className="grid size-8 place-items-center rounded-full border bg-background font-mono text-xs">
+              <span className="sr-only">{member}</span>
+              <span aria-hidden="true">{member.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>
+            </li>
+          ))}
+          {members.length > 3 && <li className="rounded-full border bg-background px-2 py-1 text-xs">+{members.length - 3} more</li>}
+        </ul>
+        {href && <a className="mt-3 inline-block text-xs underline underline-offset-4" href={href}>View template</a>}
+      </div>
+    </section>
+  );
+}
+
+export function TrendCard({ title, points, formatValue = String }: {
+  title: string;
+  points: readonly { label: string; value: number }[];
+  formatValue?: (value: number) => string;
+}) {
+  const titleId = useId();
+  const [selected, setSelected] = useState<string>();
+  const values = points.filter(({ value }) => Number.isFinite(value));
+  if (!values.length) return null;
+
+  const active = values.find(({ label }) => label === selected) ?? values[values.length - 1];
+  const min = Math.min(...values.map(({ value }) => value));
+  const range = Math.max(...values.map(({ value }) => value)) - min || 1;
+  const marks = values.map(({ value }, index) => ({
+    x: values.length === 1 ? 50 : 4 + (index / (values.length - 1)) * 92,
+    y: 38 - ((value - min) / range) * 32,
+  }));
+  const marker = marks[values.indexOf(active)];
+
+  return (
+    <section aria-labelledby={titleId} className={surface}>
+      <h3 id={titleId} className={heading}>{title}</h3>
+      <p className={`${figure} mt-2`} aria-live="polite">
+        {formatValue(active.value)} <span className="text-xs font-normal text-muted-foreground">{active.label}</span>
+      </p>
+      <svg aria-hidden="true" viewBox="0 0 100 44" className="mt-2 w-full">
+        <path d={`M${marker.x} 3V42`} stroke="currentColor" strokeOpacity=".2" strokeWidth="4" strokeLinecap="round" />
+        <polyline points={marks.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+        <circle cx={marker.x} cy={marker.y} r="2" className="fill-background stroke-foreground" />
+      </svg>
+      <div role="group" aria-label="Select a data point" className="flex flex-wrap gap-1">
+        {values.map(({ label, value }) => (
+          <button key={label} type="button" aria-pressed={active.label === label} aria-label={`${label}, ${formatValue(value)}`} onClick={() => setSelected(label)} className="min-h-9 flex-1 cursor-pointer rounded-md px-1 text-xs text-muted-foreground hover:bg-accent aria-pressed:bg-muted aria-pressed:text-foreground focus-visible:outline-2">
+            {label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

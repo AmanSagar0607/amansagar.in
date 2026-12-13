@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
 import { AnimatedHandwriting } from "@/components/animated-handwriting";
 import { Advertisement } from "@/components/advertisement";
-import { RefreshCw } from "@/components/icons";
+import { BookOpen, FileText, LayoutGrid, RefreshCw } from "@/components/icons";
 import { ComponentDetails } from "@/components/component-details";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
@@ -13,6 +13,7 @@ import { SiteBrandMark } from "@/components/site-brand-mark";
 import { InsightsCard, type Insight } from "@/components/insights-card";
 import { BioButton } from "@/components/bio-button";
 import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
+import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
 import { Button } from "@/components/ui/button";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
@@ -20,6 +21,22 @@ import { cn } from "@/lib/utils";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
+
+const sampleRewards = [
+  { name: "Atlas", mark: "A", reward: "1.5% cashback" },
+  { name: "Orbit", mark: "O", reward: "1.1% cashback" },
+  { name: "Relay", mark: "R", reward: "3.2% cashback" },
+  { name: "Forma", mark: "F", reward: "2.8% cashback" },
+];
+const sampleTrend = [
+  { label: "Mon", value: 420 },
+  { label: "Tue", value: 560 },
+  { label: "Wed", value: 470 },
+  { label: "Thu", value: 510 },
+  { label: "Fri", value: 727 },
+  { label: "Sat", value: 640 },
+  { label: "Sun", value: 535 },
+];
 
 const assetMetrics = [
   { label: "Bonds", value: 45 },
@@ -333,6 +350,76 @@ export function ComponentGallery({
       usage: 'import { ScoreGauge } from "@/components/metric-cards";\n\n<ScoreGauge value={72} caption="Sample risk score" />',
       explanation: "The value sets the filled arc and marker position. The displayed number conveys the score without relying on the graphic.",
       preview: <GaugeDemo />,
+    },
+    {
+      id: "partner-rewards",
+      title: "Partner Rewards",
+      category: "Layout",
+      description: "A compact grid of partners and their rewards.",
+      source: "dashboard-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { PartnerRewards } from "@/components/dashboard-cards";\n\n<PartnerRewards partners={[{ name: "Atlas", mark: "A", reward: "1.5% cashback" }]} />',
+      explanation: "The grid adds columns as the card gets wider. Each partner has a mark, display name, and reward label.",
+      preview: <PartnerRewards partners={sampleRewards} />,
+    },
+    {
+      id: "balance-card",
+      title: "Balance Card",
+      category: "Layout",
+      description: "A balance with a masked card number and expiry.",
+      source: "dashboard-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { BalanceCard } from "@/components/dashboard-cards";\n\n<BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />',
+      explanation: "The caller supplies a formatted balance and the last four digits. The high-contrast surface switches with the site theme.",
+      preview: <BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />,
+    },
+    {
+      id: "quick-links",
+      title: "Quick Links",
+      category: "Controls",
+      description: "Icon tiles for common destinations.",
+      source: "dashboard-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { QuickLinks } from "@/components/dashboard-cards";\n\n<QuickLinks items={[{ label: "Projects", href: "/projects", icon: "↗" }]} />',
+      explanation: "Each tile is a regular link with visible text and a decorative icon. The preview links to pages on this portfolio.",
+      preview: <QuickLinks items={[
+        { label: "Projects", href: "/projects", icon: <LayoutGrid className="size-5" /> },
+        { label: "Blog", href: "/blog", icon: <BookOpen className="size-5" /> },
+        { label: "Contact", href: "/contact", icon: <FileText className="size-5" /> },
+      ]} />,
+    },
+    {
+      id: "revenue-summary",
+      title: "Revenue Summary",
+      category: "Layout",
+      description: "A headline amount and a directional change badge.",
+      source: "dashboard-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { RevenueSummary } from "@/components/dashboard-cards";\n\n<RevenueSummary amount="$2,332" change={12} />',
+      explanation: "The sign determines the badge label. The badge spells out the direction so the meaning is clear in grayscale.",
+      preview: <div className="grid w-full max-w-sm gap-2"><RevenueSummary amount="$2,332" change={12} /><RevenueSummary amount="$1,772" change={-24} /></div>,
+    },
+    {
+      id: "payment-template",
+      title: "Payment Template",
+      category: "Layout",
+      description: "A recurring payment summary with a compact member list.",
+      source: "dashboard-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { PaymentTemplate } from "@/components/dashboard-cards";\n\n<PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed"]} />',
+      explanation: "The first three members appear as initials with accessible names. An overflow count indicates additional members. An optional link opens the template.",
+      preview: <PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed", "Sam Rivera", "Robin Lee", "Jordan Park"]} />,
+    },
+    {
+      id: "trend-card",
+      title: "Trend Card",
+      category: "Controls",
+      description: "Select a day to highlight its value on a line chart.",
+      source: "dashboard-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
+      explanation: "Each day selects a point, moves the marker, and updates the numeric readout. The preview uses sample traffic data.",
+      preview: <TrendCard title="Daily visits" points={sampleTrend} />,
     },
     {
       id: "portfolio-banner",
