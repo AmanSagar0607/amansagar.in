@@ -149,7 +149,7 @@ export default async function RootLayout({
             <SiteChrome
               header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
               dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
-              footer={<Footer />}
+              footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} />}
             >
               {children}
             </SiteChrome>

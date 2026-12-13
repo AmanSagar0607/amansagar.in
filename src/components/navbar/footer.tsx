@@ -1,5 +1,6 @@
 import { FluidGradientText } from "@/components/fluid-gradient-text";
 import { FooterUpdatedDate } from "@/components/footer-updated-date";
+import { SiteColophon } from "@/components/site-colophon";
 import { getPublicPosts } from "@/lib/public-posts";
 import { contentModifiedDate } from "@/lib/content-dates";
 import { latestContentDate } from "@/lib/content-dates";
@@ -7,7 +8,7 @@ import { getCmsPublicContent } from "@/lib/cms-public-content";
 import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicActivities } from "@/lib/public-journey";
 
-export const Footer = async () => {
+export const Footer = async ({ links }: { links: { label: string; href: string }[] }) => {
   const cms = await getCmsPublicContent();
   const date = cms ? await cms.lastUpdatedAt() : await (async () => {
     const [posts, projects, activities] = await Promise.all([getPublicPosts(), getPublicProjects(), getPublicActivities()]);
@@ -18,20 +19,24 @@ export const Footer = async () => {
     ]);
   })();
   return (
-  <footer className="view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
-    <div className="site-wordmark-section" aria-hidden>
-      <div className="site-wordmark-wrap">
-        <FluidGradientText
-          text="Aman Sagar"
-          svgViewBoxWidth={1400}
-          svgViewBoxHeight={340}
-        />
+    <footer className="view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
+      <div className="page-shell">
+        <div aria-hidden="true" className="stripe-divider" />
+        <SiteColophon links={links} />
       </div>
-    </div>
-    <div className="screen-line-top footer-meta">
-      <FooterUpdatedDate date={date} />
-      <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
-    </div>
-  </footer>
+      <div className="site-wordmark-section" aria-hidden>
+        <div className="site-wordmark-wrap">
+          <FluidGradientText
+            text="Aman Sagar"
+            svgViewBoxWidth={1400}
+            svgViewBoxHeight={340}
+          />
+        </div>
+      </div>
+      <div className="screen-line-top footer-meta">
+        <FooterUpdatedDate date={date} />
+        <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
+      </div>
+    </footer>
   );
 };

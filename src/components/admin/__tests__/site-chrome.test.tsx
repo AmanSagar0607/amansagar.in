@@ -5,6 +5,7 @@ import "@testing-library/jest-dom";
 import { SiteChrome } from "@/components/site-chrome";
 const location = { pathname: "/" };
 jest.mock("next/navigation", () => ({ usePathname: () => location.pathname }));
+jest.mock("@/components/back-to-top", () => ({ BackToTop: () => null }));
 function page() {
   return (
     <SiteChrome
@@ -17,8 +18,8 @@ function page() {
   );
 }
 describe("portfolio and admin layout isolation", () => {
-  it("preserves the public chrome", () => {
-    location.pathname = "/projects";
+  it.each(["/", "/projects", "/blog", "/blog/example-post"])("preserves the public chrome on %s", (pathname) => {
+    location.pathname = pathname;
     render(page());
     expect(screen.getByText("Portfolio header")).toBeInTheDocument();
     expect(screen.getByText("Mobile dock")).toBeInTheDocument();

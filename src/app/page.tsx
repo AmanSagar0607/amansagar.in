@@ -14,7 +14,6 @@ import {
   Focus,
 } from "@/components/icons";
 import { GitHubActivityCard } from "@/components/github-activity-card";
-import { SiteColophon } from "@/components/site-colophon";
 import { SectionNote } from "@/components/section-note";
 import { GitHubContributionsFallback } from "@/components/github-contributions";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
@@ -487,8 +486,6 @@ export default async function Home() {
           ))}
         </div>
       </section>
-      <div className="stripe-divider" />
-      <SiteColophon links={settings.socialLinks ?? socialLinks} />
     </main>
   );
 }
