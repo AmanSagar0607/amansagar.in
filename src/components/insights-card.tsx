@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { ArrowUpRight, Sparkles } from "@/components/icons";
 
@@ -19,6 +20,7 @@ export function InsightsCard({ items, title = "Industry Insights" }: {
   title?: string;
 }) {
   const [selectedId, setSelectedId] = useState<string>();
+  const reduceMotion = useReducedMotion();
   const active = items.find((item) => item.id === selectedId) ?? items[0];
   if (!active) return null;
 
@@ -34,11 +36,17 @@ export function InsightsCard({ items, title = "Industry Insights" }: {
         </a>
       </div>
       <div aria-live="polite" aria-atomic="true" className="grid min-h-36 content-center gap-1 py-4">
-        <p className="text-xs text-muted-foreground">{active.name}</p>
-        <p className="text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-          <strong className="font-semibold text-foreground">{active.headline}</strong>{" "}
-          {active.description}
-        </p>
+        <motion.div key={active.id}
+          initial={reduceMotion ? false : { opacity: 0.7, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
+        >
+          <p className="text-xs text-muted-foreground">{active.name}</p>
+          <p className="mt-1 text-base leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+            <strong className="font-semibold text-foreground">{active.headline}</strong>{" "}
+            {active.description}
+          </p>
+        </motion.div>
       </div>
       <div role="group" aria-label="Choose an insight" className="flex flex-wrap justify-center gap-1 rounded-2xl border bg-muted/50 p-1.5">
         {items.map((item) => (

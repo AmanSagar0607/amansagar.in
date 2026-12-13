@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const surface = "w-full max-w-sm min-w-0 rounded-2xl border border-foreground/15 bg-background p-4 text-foreground";
@@ -118,6 +119,7 @@ export function TrendCard({ title, points, formatValue = String }: {
   formatValue?: (value: number) => string;
 }) {
   const titleId = useId();
+  const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState<string>();
   const values = points.filter(({ value }) => Number.isFinite(value));
   if (!values.length) return null;
@@ -138,9 +140,18 @@ export function TrendCard({ title, points, formatValue = String }: {
         {formatValue(active.value)} <span className="text-xs font-normal text-muted-foreground">{active.label}</span>
       </p>
       <svg aria-hidden="true" viewBox="0 0 100 44" className="mt-2 w-full">
-        <path d={`M${marker.x} 3V42`} stroke="currentColor" strokeOpacity=".2" strokeWidth="4" strokeLinecap="round" />
-        <polyline points={marks.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
-        <circle cx={marker.x} cy={marker.y} r="2" className="fill-background stroke-foreground" />
+        <motion.line y1="3" y2="42" stroke="currentColor" strokeOpacity=".2" strokeWidth="4" strokeLinecap="round"
+          initial={false} animate={{ x1: marker.x, x2: marker.x }}
+          transition={{ duration: reduceMotion ? 0 : 0.2 }}
+        />
+        <motion.polyline points={marks.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round"
+          initial={reduceMotion ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }}
+          viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.65, ease: "easeOut" }}
+        />
+        <motion.circle r="2" className="fill-background stroke-foreground"
+          initial={false} animate={{ cx: marker.x, cy: marker.y }}
+          transition={{ duration: reduceMotion ? 0 : 0.2 }}
+        />
       </svg>
       <div role="group" aria-label="Select a data point" className="flex flex-wrap gap-1">
         {values.map(({ label, value }) => (

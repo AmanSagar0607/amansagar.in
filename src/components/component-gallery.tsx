@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
 import { AnimatedHandwriting } from "@/components/animated-handwriting";
@@ -208,15 +209,21 @@ function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
 }
 
 function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boolean }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <div className={cn(
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0.72, y: 6 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}
+      className={cn(
       "rounded-xl border bg-muted/30",
       demo.flushPreview
         ? "overflow-hidden"
         : cn("grid min-h-64 place-items-center px-2 py-4", expanded && "sm:min-h-80"),
     )}>
       {demo.preview}
-    </div>
+    </motion.div>
   );
 }
 
@@ -314,7 +321,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Select a logo or monogram to read its insight.",
       source: "insights-card.tsx",
-      install: "npm install @thesvg/ui-react",
+      install: "npm install motion @thesvg/ui-react",
       explanation: "Each button updates the active insight and the link in the top corner. The selected button is announced to assistive technology, and the content update is read politely.",
       usage: `import { InsightsCard } from "@/components/insights-card";\n\n<InsightsCard title="Portfolio Insights" items={${JSON.stringify(portfolioInsights, null, 2)}} />`,
       preview: <InsightsCard title="Portfolio Insights" items={portfolioInsights} />,
@@ -336,7 +343,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Compare sample percentage values across categories.",
       source: "metric-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { AllocationChart } from "@/components/metric-cards";\n\n<AllocationChart items={[{ label: "Bonds", value: 45 }, { label: "Stocks", value: 85 }]} />',
       explanation: "Each bar fills from the bottom. The grid switches to two columns when the card is narrow. Change the demo grouping to compare another set of sample values.",
       preview: <AllocationDemo />,
@@ -347,7 +354,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Read a score out of 100 on a semicircular scale.",
       source: "metric-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { ScoreGauge } from "@/components/metric-cards";\n\n<ScoreGauge value={72} caption="Sample risk score" />',
       explanation: "The value sets the filled arc and marker position. The displayed number conveys the score without relying on the graphic.",
       preview: <GaugeDemo />,
@@ -358,7 +365,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A compact grid of partners and their rewards.",
       source: "dashboard-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { PartnerRewards } from "@/components/dashboard-cards";\n\n<PartnerRewards partners={[{ name: "Atlas", mark: "A", reward: "1.5% cashback" }]} />',
       explanation: "The grid adds columns as the card gets wider. Each partner has a mark, display name, and reward label.",
       preview: <PartnerRewards partners={sampleRewards} />,
@@ -369,7 +376,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A balance with a masked card number and expiry.",
       source: "dashboard-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { BalanceCard } from "@/components/dashboard-cards";\n\n<BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />',
       explanation: "The caller supplies a formatted balance and the last four digits. The high-contrast surface switches with the site theme.",
       preview: <BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />,
@@ -380,7 +387,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Icon tiles for common destinations.",
       source: "dashboard-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { QuickLinks } from "@/components/dashboard-cards";\n\n<QuickLinks items={[{ label: "Projects", href: "/projects", icon: "↗" }]} />',
       explanation: "Each tile is a regular link with visible text and a decorative icon. The preview links to pages on this portfolio.",
       preview: <QuickLinks items={[
@@ -395,7 +402,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A headline amount and a directional change badge.",
       source: "dashboard-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { RevenueSummary } from "@/components/dashboard-cards";\n\n<RevenueSummary amount="$2,332" change={12} />',
       explanation: "The sign determines the badge label. The badge spells out the direction so the meaning is clear in grayscale.",
       preview: <div className="grid w-full max-w-sm gap-2"><RevenueSummary amount="$2,332" change={12} /><RevenueSummary amount="$1,772" change={-24} /></div>,
@@ -406,7 +413,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A recurring payment summary with a compact member list.",
       source: "dashboard-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { PaymentTemplate } from "@/components/dashboard-cards";\n\n<PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed"]} />',
       explanation: "The first three members appear as initials with accessible names. An overflow count indicates additional members. An optional link opens the template.",
       preview: <PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed", "Sam Rivera", "Robin Lee", "Jordan Park"]} />,
@@ -417,7 +424,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Select a day to highlight its value on a line chart.",
       source: "dashboard-cards.tsx",
-      install: "No extra dependencies.",
+      install: "npm install motion",
       usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
       explanation: "Each day selects a point, moves the marker, and updates the numeric readout. The preview uses sample traffic data.",
       preview: <TrendCard title="Daily visits" points={sampleTrend} />,
