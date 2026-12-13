@@ -15,6 +15,8 @@ import { ShareMenu } from "@/components/share-menu";
 import { TOCMinimap } from "@/components/toc-minimap";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { articleHeadings, articleText } from "@/lib/article-content";
+import { BlogRssLink } from "@/components/blog-rss-link";
+import { blogFeedAlternates } from "@/lib/blog-feed";
 import { isPublicLinkVisible, isPublicPageVisible } from "@/lib/public-page-visibility";
 import type { AnchorHTMLAttributes } from "react";
 
@@ -79,6 +81,7 @@ export async function generateMetadata({
       description: seoDescription,
       alternates: {
         canonical: `/blog/${slug}`,
+        types: blogFeedAlternates,
       },
       openGraph: {
         title: seoTitle,
@@ -161,7 +164,7 @@ export default async function BlogPost({
 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
         <article className="mx-auto w-full max-w-[680px]">
-          <div className="pt-4 pb-8">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 pb-8">
             <Link
               href="/blog"
               className="group inline-flex items-center text-[13px] text-[#6e6e6e] transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/70 dark:text-[#7a7a7a] dark:hover:text-white dark:focus-visible:ring-white/70"
@@ -169,6 +172,7 @@ export default async function BlogPost({
               <IconArrowLeft className="mr-2 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
               Back to Blog
             </Link>
+            <BlogRssLink />
           </div>
 
           <div>

@@ -1,6 +1,7 @@
 import { getPublicPosts } from "@/lib/public-posts";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { SITE_URL } from "@/lib/site-url";
+import { blogFeedPath } from "@/lib/blog-feed";
 
 // Read published CMS content for each request, including scheduled posts.
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export async function GET() {
     <link>${SITE_URL}/blog</link>
     <description>Notes on AI systems, product engineering, and building software.</description>
     <language>en</language>
-    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${SITE_URL}${blogFeedPath}" rel="self" type="application/rss+xml" />
 ${items.join("\n")}
   </channel>
 </rss>`;

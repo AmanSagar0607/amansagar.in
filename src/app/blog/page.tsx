@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { NotebookPen } from "@/components/icons";
-import { RssIcon } from "@thesvg/ui-react/rss";
+import { BlogRssLink } from "@/components/blog-rss-link";
+import { blogFeedAlternates } from "@/lib/blog-feed";
 import { PageHeader } from "@/components/page-header";
 import { getPublicPosts } from "@/lib/public-posts";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   description: "A blog on AI agents, context engineering, product thinking, and building useful software.",
   alternates: {
     canonical: "/blog",
-    types: { "application/rss+xml": [{ url: "/rss.xml", title: "Aman Sagar’s Blog" }] },
+    types: blogFeedAlternates,
   },
   openGraph: {
     title: "Blog | Aman Sagar",
@@ -49,12 +50,7 @@ export default async function BlogPage() {
           eyebrow="Blog"
           illustration="blog"
           title="blog."
-          titleAction={
-            <a href="/rss.xml" type="application/rss+xml" aria-label="Subscribe to the blog with RSS" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
-              <RssIcon aria-hidden="true" className="size-3.5" />
-              RSS
-            </a>
-          }
+          titleAction={<BlogRssLink />}
           description="Notes on AI systems, product engineering, and the practical lessons that come from building real software."
           meta={`${posts.length} posts`}
         />
