@@ -58,7 +58,7 @@ export function ComponentDetails({
                 {designPrompt && <TabsTrigger value="design" className="rounded-full">Design prompt</TabsTrigger>}
               </TabsList>
               <DialogClose asChild>
-                <Button type="button" variant="ghost" size="icon" className="size-10 shrink-0 rounded-full" aria-label={`Close ${title} details`}>
+                <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 rounded-full border-border/70 bg-muted/50 hover:bg-muted" aria-label={`Close ${title} details`}>
                   <X aria-hidden="true" className="size-5" />
                 </Button>
               </DialogClose>
