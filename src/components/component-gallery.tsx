@@ -184,7 +184,7 @@ type Demo = {
   size?: "compact" | "wide" | "full";
 };
 
-function ShowcaseCard({ demo, code, list = false }: { demo: Demo; code: string | null; list?: boolean }) {
+function ShowcaseCard({ demo, code, list = false, paired = false }: { demo: Demo; code: string | null; list?: boolean; paired?: boolean }) {
   const title = componentTitles[demo.id];
   const details = (
     <ComponentDetails
@@ -215,7 +215,7 @@ function ShowcaseCard({ demo, code, list = false }: { demo: Demo; code: string |
       className={cn(
         "group/card flex min-w-0 scroll-mt-24 flex-col rounded-xl border bg-background p-3",
         demo.size === "wide" && "sm:col-span-2",
-        demo.size === "full" && "col-span-full",
+        demo.size === "full" && !paired && "col-span-full",
       )}
     >
       <div className="mb-2 flex items-start justify-between gap-2">
@@ -252,6 +252,27 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
       {demo.preview}
     </motion.div>
   );
+}
+
+function ShowcaseGrid({ demos, sources }: { demos: Demo[]; sources: Record<string, string | null> }) {
+  const tiles: ReactNode[] = [];
+  for (let index = 0; index < demos.length; index++) {
+    const demo = demos[index];
+    const next = demos[index + 1];
+    if (demo.size === "full" && next?.size === "full") {
+      tiles.push(
+        <div key={demo.id} className="col-span-full grid min-w-0 gap-2 sm:grid-cols-2">
+          <ShowcaseCard demo={demo} code={sources[demo.source] ?? null} paired />
+          <ShowcaseCard demo={next} code={sources[next.source] ?? null} paired />
+        </div>,
+      );
+      index++;
+    } else {
+      tiles.push(<ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />);
+    }
+  }
+
+  return <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{tiles}</div>;
 }
 
 export function ComponentGallery({
@@ -584,9 +605,7 @@ export function ComponentGallery({
           {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} list />)}
         </ul>
       ) : (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />)}
-        </div>
+        <ShowcaseGrid demos={visibleDemos} sources={sources} />
       )}
     </div>
   );
