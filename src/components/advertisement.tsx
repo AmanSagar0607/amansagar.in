@@ -76,6 +76,7 @@ export function Advertisement({
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [run, setRun] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
   const pageVisible = useSyncExternalStore(subscribeToVisibility, isPageVisible, isPageVisibleOnServer);
@@ -138,6 +139,12 @@ export function Advertisement({
               running: rotationRunning,
               paused,
               onComplete: advance,
+              run,
+              onReplay: () => {
+                setIndex(0);
+                setPaused(false);
+                setRun((value) => value + 1);
+              },
               onToggle: () => setPaused((value) => !value),
             } : undefined}
           />

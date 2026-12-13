@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play, RefreshCw } from "@/components/icons";
+import { Pause, Play } from "@/components/icons";
 
 type AnimationControlsProps = {
   label: string;
@@ -21,7 +21,9 @@ export function AnimationControls({ label, onReplay, playback }: AnimationContro
     <div role="group" aria-label={label} className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border/70 bg-muted/70 p-0.5">
       {onReplay && (
         <button type="button" onClick={onReplay} aria-label="Replay" title="Replay" className={buttonClass}>
-          <RefreshCw aria-hidden="true" className="size-4" />
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+            <path d="M20 4v5h-5m5 0a8 8 0 1 0 .4 5" />
+          </svg>
         </button>
       )}
       {playback && (

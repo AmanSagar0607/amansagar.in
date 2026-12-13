@@ -1,47 +1,48 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import { useInView } from "motion/react";
 import { Caveat } from "next/font/google";
 
 const handwriting = Caveat({ subsets: ["latin"], weight: "500" });
 
-export function AnimatedHandwriting({ lines }: { lines: readonly string[] }) {
-  const reducedMotion = useReducedMotion();
+export function AnimatedHandwriting({ lines, paused = false }: { lines: readonly string[]; paused?: boolean }) {
+  const drawing = useRef<HTMLDivElement>(null);
+  const visible = useInView(drawing, { once: true, amount: 0.6 });
+  const animationPlayState = visible && !paused ? "running" : "paused";
 
   return (
-    <motion.div
+    <div
+      ref={drawing}
       className={`flex items-end gap-2 text-foreground ${handwriting.className}`}
-      initial={reducedMotion ? false : "hidden"}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.6 }}
     >
+      <style>{`
+        @keyframes handwriting-reveal { to { clip-path: inset(0 0% 0 0) } }
+        @keyframes handwriting-arrow { to { stroke-dashoffset: 0 } }
+      `}</style>
       <div className="text-[clamp(1.7rem,6vw,2.5rem)] leading-none">
         {lines.map((line, index) => (
-          <motion.span
+          <span
             key={index}
-            className="block motion-reduce:[clip-path:none]!"
-            variants={{
-              hidden: { clipPath: "inset(0 100% 0 0)" },
-              visible: { clipPath: "inset(0 0% 0 0)" },
-            }}
-            transition={reducedMotion ? { duration: 0 } : { duration: 0.45, delay: index * 0.4, ease: "easeOut" }}
+            className="block motion-safe:[clip-path:inset(0_100%_0_0)] motion-safe:animate-[handwriting-reveal_450ms_ease-out_forwards]"
+            style={{ animationDelay: `${index * 400}ms`, animationPlayState }}
           >
             {line}
-          </motion.span>
+          </span>
         ))}
       </div>
       <svg viewBox="0 0 42 35" fill="none" aria-hidden="true" className="size-8 shrink-0 text-muted-foreground">
-        <motion.path
+        <path
           d="M30 2C35 18 23 24 8 27M8 27L17 19M8 27L21 30"
           stroke="currentColor"
           strokeWidth="1.3"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="motion-reduce:[stroke-dasharray:none]!"
-          variants={{ hidden: { pathLength: 0 }, visible: { pathLength: 1 } }}
-          transition={reducedMotion ? { duration: 0 } : { duration: 0.3, delay: lines.length * 0.4, ease: "easeOut" }}
+          pathLength={1}
+          className="motion-safe:[stroke-dasharray:1] motion-safe:[stroke-dashoffset:1] motion-safe:animate-[handwriting-arrow_300ms_ease-out_forwards]"
+          style={{ animationDelay: `${lines.length * 400}ms`, animationPlayState }}
         />
       </svg>
-    </motion.div>
+    </div>
   );
 }

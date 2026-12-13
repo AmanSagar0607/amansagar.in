@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "@/components/icons";
 
@@ -124,14 +124,17 @@ export function PaymentTemplate({ name, description, amount, members, href }: {
   );
 }
 
-export function TrendCard({ title, points, formatValue = String, className }: {
+export function TrendCard({ title, points, formatValue = String, className, paused = false }: {
   title: string;
   points: readonly { label: string; value: number }[];
   formatValue?: (value: number) => string;
   className?: string;
+  paused?: boolean;
 }) {
   const titleId = useId();
   const reduceMotion = useReducedMotion();
+  const plot = useRef<SVGSVGElement>(null);
+  const visible = useInView(plot, { once: true });
   const [selected, setSelected] = useState<string>();
   const [dragging, setDragging] = useState(false);
   const values = points.filter(({ value }) => Number.isFinite(value));
@@ -181,7 +184,9 @@ export function TrendCard({ title, points, formatValue = String, className }: {
       <p className={`${figure} mt-2`} aria-live="polite">
         {formatValue(active.value)} <span className="text-xs font-normal text-muted-foreground">{active.label}</span>
       </p>
+      <style>{`@keyframes trend-card-draw { to { stroke-dashoffset: 0 } }`}</style>
       <svg
+        ref={plot}
         viewBox="0 0 100 44"
         className={cn("mt-2 w-full", interactive && "touch-pan-y cursor-grab rounded-lg outline-offset-2 active:cursor-grabbing focus-visible:outline-2")}
         aria-hidden={interactive ? undefined : true}
@@ -210,9 +215,10 @@ export function TrendCard({ title, points, formatValue = String, className }: {
           initial={false} animate={{ x1: marker.x, x2: marker.x }}
           transition={markerTransition}
         />
-        <motion.polyline points={marks.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round"
-          initial={reduceMotion ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }}
-          viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.65, ease: "easeOut" }}
+        <polyline points={marks.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round"
+          pathLength={1}
+          className="motion-safe:[stroke-dasharray:1] motion-safe:[stroke-dashoffset:1] motion-safe:animate-[trend-card-draw_650ms_ease-out_forwards]"
+          style={{ animationPlayState: visible && !paused ? "running" : "paused" }}
         />
         <motion.circle r="2" className="fill-background stroke-foreground"
           initial={false} animate={{ cx: marker.x, cy: marker.y }}

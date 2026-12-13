@@ -14,6 +14,8 @@ type StepPlayerProps = {
     paused: boolean;
     onComplete: () => void;
     onToggle: () => void;
+    onReplay: () => void;
+    run: number;
   };
 };
 
@@ -55,7 +57,7 @@ export function StepPlayer({
                 <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-muted-foreground/30">
                   {autoplay ? (
                     <span
-                      key={autoplay.duration}
+                      key={`${autoplay.duration}:${autoplay.run}`}
                       className="block h-full origin-left rounded-full bg-foreground motion-reduce:hidden"
                       style={{
                         animation: `step-player-progress ${autoplay.duration}ms linear both`,
@@ -72,7 +74,7 @@ export function StepPlayer({
           );
         })}
       </div>
-      {autoplay && <AnimationControls label="Autoplay" playback={{ paused: autoplay.paused, onToggle: autoplay.onToggle }} />}
+      {autoplay && <AnimationControls label="Autoplay" onReplay={autoplay.onReplay} playback={{ paused: autoplay.paused, onToggle: autoplay.onToggle }} />}
     </div>
   );
 }

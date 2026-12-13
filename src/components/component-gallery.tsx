@@ -109,7 +109,7 @@ const sampleRoute = {
 
 function AllocationDemo() {
   const [group, setGroup] = useState("Asset class");
-  return <AllocationChart className="max-w-none" items={group === "Region" ? regionMetrics : assetMetrics} controls={
+  return <ReplayDemo>{(paused) => <AllocationChart paused={paused} className="max-w-none" items={group === "Region" ? regionMetrics : assetMetrics} controls={
     <Select value={group} onValueChange={setGroup}>
       <SelectTrigger aria-label="Group allocation by" className="min-h-10 rounded-full bg-background text-xs"><SelectValue /></SelectTrigger>
       <SelectContent position="popper" align="end" className="rounded-xl motion-reduce:animate-none">
@@ -117,12 +117,12 @@ function AllocationDemo() {
         <SelectItem value="Region">Region</SelectItem>
       </SelectContent>
     </Select>
-  } />;
+  } />}</ReplayDemo>;
 }
 
 function GaugeDemo() {
   const [score, setScore] = useState(72);
-  return <ScoreGauge value={score} onValueChange={setScore} caption="Drag the ball to adjust the score" />;
+  return <ReplayDemo>{(paused) => <ScoreGauge paused={paused} value={score} onValueChange={setScore} caption="Drag the ball to adjust the score" />}</ReplayDemo>;
 }
 
 const portfolioInsights: Insight[] = [
@@ -180,14 +180,20 @@ const commandDemo: PackageCommands = {
 
 const sourceRoot = "https://github.com/AmanSagar0607/amansagar.in/blob/main/src/components";
 
-function ReplayDemo({ children }: { children: ReactNode }) {
+function ReplayDemo({ children }: { children: (paused: boolean) => ReactNode }) {
   const [replay, setReplay] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <div key={replay}>
-        {children}
+      <div key={replay} className="flex w-full min-w-0 justify-center">
+        {children(paused)}
       </div>
-      <AnimationControls label="Drawing animation" onReplay={() => setReplay((value) => value + 1)} />
+      {!reduceMotion && <AnimationControls
+        label="Preview animation"
+        onReplay={() => { setPaused(false); setReplay((value) => value + 1); }}
+        playback={{ paused, onToggle: () => setPaused((value) => !value) }}
+      />}
     </div>
   );
 }
@@ -366,7 +372,7 @@ export function ComponentGallery({
       source: "aman-signature.tsx",
       explanation: "Each SVG stroke animates its path length in writing order when the signature enters view. Replay remounts the drawing, and reduced-motion mode shows the finished signature.",
       usage: 'import { AmanSignature } from "@/components/aman-signature";\n\n<AmanSignature />',
-      preview: <ReplayDemo><div className="w-44 max-w-full"><AmanSignature /></div></ReplayDemo>,
+      preview: <ReplayDemo>{(paused) => <div className="w-44 max-w-full"><AmanSignature paused={paused} /></div>}</ReplayDemo>,
     },
     {
       id: "sponsor",
@@ -395,7 +401,7 @@ export function ComponentGallery({
       source: "dashboard-cards.tsx",
       usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
       explanation: "Drag the marker horizontally, tap the plot, or choose a day to update the readout. With the plot focused, use the arrow keys, Home, or End.",
-      preview: <TrendCard className="max-w-lg" title="Daily visits" points={sampleTrend} />,
+      preview: <ReplayDemo>{(paused) => <TrendCard paused={paused} className="max-w-lg" title="Daily visits" points={sampleTrend} />}</ReplayDemo>,
     },
     {
       id: "revenue-summary",
@@ -415,7 +421,7 @@ export function ComponentGallery({
       source: "animated-handwriting.tsx",
       explanation: "Each line reveals from left to right with a short delay, then the arrow draws. Replay restarts the sequence. Reduced-motion mode shows the finished note.",
       usage: 'import { AnimatedHandwriting } from "@/components/animated-handwriting";\n\n<AnimatedHandwriting lines={["A peek under", "the hood"]} />',
-      preview: <ReplayDemo><AnimatedHandwriting lines={["A peek under", "the hood"]} /></ReplayDemo>,
+      preview: <ReplayDemo>{(paused) => <AnimatedHandwriting paused={paused} lines={["A peek under", "the hood"]} />}</ReplayDemo>,
     },
     {
       id: "site-brand-mark",
@@ -588,7 +594,8 @@ export function ComponentGallery({
       explanation: "The compact banner uses the homepage profile settings. The avatar overlaps the banner edge, and the Bio button opens the profile card.",
       usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  siteLabel="amansagar.in"\n  status="online"\n  showIllustration={false}\n  interactive\n  profileTrigger="bio"\n>\n  <p>I build software for AI systems and developer tools.</p>\n</PortfolioBanner>',
       preview: (
-        <PortfolioBanner
+        <ReplayDemo>{(paused) => <PortfolioBanner
+          paused={paused}
           name={name}
           tagline={tagline}
           avatarSrc={avatarSrc}
@@ -600,7 +607,7 @@ export function ComponentGallery({
           headingAs="h3"
         >
           {bio && <p>{bio}</p>}
-        </PortfolioBanner>
+        </PortfolioBanner>}</ReplayDemo>
       ),
       flushPreview: true,
       size: "full",

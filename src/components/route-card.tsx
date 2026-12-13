@@ -61,6 +61,12 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
   const destinationMark = useId();
   const card = useRef<HTMLElement>(null);
   const visible = useInView(card, { once: true, amount: 0.25 });
+  const player = useRef<ReturnType<typeof animate> | null>(null);
+  const [paused, setPaused] = useState(false);
+  const replay = () => {
+    setPaused(false);
+    setRun((value) => value + 1);
+  };
   const [run, setRun] = useState(0);
   const [pose, setPose] = useState<{ x: number; y: number; heading: number }>();
   const [marker, setMarker] = useState<RouteMarker | "custom">(defaultMarker);
@@ -89,8 +95,17 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
     update(0);
     if (!visible) return;
     const playback = animate(0, 1, { duration: 3.8, ease: "easeInOut", onUpdate: update });
-    return () => playback.stop();
+    player.current = playback;
+    return () => {
+      playback.stop();
+      player.current = null;
+    };
   }, [path, reduceMotion, run, visible]);
+
+  useEffect(() => {
+    if (paused) player.current?.pause();
+    else player.current?.play();
+  }, [paused, path, reduceMotion, run, visible]);
 
   return (
     <section ref={card} className="w-full max-w-xl min-w-0 rounded-2xl border bg-background p-4 shadow-sm">
@@ -102,7 +117,7 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
             if (preset) setMarker(preset.id);
             else if (value === "custom" && customMarker) setMarker("custom");
             else return;
-            setRun((current) => current + 1);
+            replay();
           }}>
             <SelectTrigger aria-label="Route marker" className="rounded-full text-xs"><SelectValue /></SelectTrigger>
             <SelectContent position="popper" align="end" className="rounded-xl motion-reduce:animate-none">
@@ -112,7 +127,7 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
               {customMarker && <SelectItem value="custom">Custom marker</SelectItem>}
             </SelectContent>
           </Select>
-          <AnimationControls label="Trip animation" onReplay={() => setRun((value) => value + 1)} />
+          <AnimationControls label="Trip animation" onReplay={replay} playback={reduceMotion ? undefined : { paused, onToggle: () => setPaused((value) => !value) }} />
         </div>
       </header>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">

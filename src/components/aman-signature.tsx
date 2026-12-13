@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import { useInView } from "motion/react";
 
 // Centerline pen strokes, drawn in reading order: A-m-a-n, S-a-g-a-r.
 const strokes = [
@@ -17,12 +18,14 @@ const strokes = [
   { d: "M178 89C220 84 279 83 346 75", duration: 0.55 },
 ];
 
-export function AmanSignature() {
-  const reducedMotion = useReducedMotion();
+export function AmanSignature({ paused = false }: { paused?: boolean } = {}) {
+  const drawing = useRef<SVGSVGElement>(null);
+  const visible = useInView(drawing, { once: true, amount: 0.6 });
   let delay = 0;
 
   return (
-    <motion.svg
+    <svg
+      ref={drawing}
       viewBox="0 0 360 112"
       role="img"
       aria-label="Aman Sagar handwritten signature"
@@ -32,27 +35,27 @@ export function AmanSignature() {
       strokeWidth="1.65"
       strokeLinecap="round"
       strokeLinejoin="round"
-      initial={reducedMotion ? false : "hidden"}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.6 }}
     >
+      <style>{`@keyframes aman-signature-draw { to { stroke-dashoffset: 0 } }`}</style>
       {strokes.map(({ d, duration }) => {
         const strokeDelay = delay;
         delay += duration;
         return (
-          <motion.path
+          <path
             key={d}
             d={d}
-            variants={{
-              hidden: { pathLength: 0, opacity: 0 },
-              visible: { pathLength: 1, opacity: 1 },
+            pathLength={1}
+            className="[stroke-dasharray:1] [stroke-dashoffset:1] motion-safe:[animation-name:aman-signature-draw] motion-reduce:[stroke-dashoffset:0]"
+            style={{
+              animationDuration: `${duration}s`,
+              animationDelay: `${strokeDelay}s`,
+              animationTimingFunction: "ease-in-out",
+              animationFillMode: "forwards",
+              animationPlayState: visible && !paused ? "running" : "paused",
             }}
-            transition={reducedMotion
-              ? { duration: 0, delay: 0 }
-              : { pathLength: { duration, delay: strokeDelay, ease: "easeInOut" }, opacity: { duration: 0, delay: strokeDelay } }}
           />
         );
       })}
-    </motion.svg>
+    </svg>
   );
 }

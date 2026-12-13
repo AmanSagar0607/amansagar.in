@@ -11,21 +11,22 @@ function percent(value: number) {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
 }
 
-export function AllocationChart({ items, title = "Allocation Performance", controls, className }: {
+export function AllocationChart({ items, title = "Allocation Performance", controls, className, paused = false }: {
   items: readonly Metric[];
   title?: string;
   controls?: ReactNode;
+  paused?: boolean;
   className?: string;
 }) {
   const chart = useRef<HTMLElement>(null);
   const visible = useInView(chart, { once: true, amount: 0.15 });
-  const reduceMotion = useReducedMotion();
   return (
     <section ref={chart} className={cn("@container", surface, className)}>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
         {controls}
       </header>
+      <style>{`@keyframes allocation-chart-grow { from { scale: 1 0 } }`}</style>
       <ul className="grid grid-cols-2 gap-x-2 gap-y-3 @min-[18rem]:grid-cols-4">
         {items.map(({ label, value }, index) => {
           const amount = percent(value);
@@ -33,12 +34,10 @@ export function AllocationChart({ items, title = "Allocation Performance", contr
             <li key={label} className="min-w-0 text-center">
               <div className="relative flex h-28 items-end overflow-hidden rounded-xl bg-muted sm:h-36">
                 <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(145deg,transparent_0_4px,currentColor_4px_5px)] text-foreground/10" />
-                <motion.div
+                <div
                   aria-hidden="true"
-                  className="relative w-full rounded-xl bg-foreground/75"
-                  initial={false}
-                  animate={{ height: reduceMotion || visible ? `${amount}%` : "0%" }}
-                  transition={{ duration: reduceMotion ? 0 : 0.48, delay: reduceMotion ? 0 : Math.min(index * 0.045, 0.18), ease: "easeOut" }}
+                  className="relative w-full origin-bottom rounded-xl bg-foreground/75 motion-safe:animate-[allocation-chart-grow_480ms_ease-out_both] motion-safe:transition-[height]"
+                  style={{ height: `${amount}%`, animationDelay: `${Math.min(index * 45, 180)}ms`, animationPlayState: visible && !paused ? "running" : "paused" }}
                 />
                 <span className="absolute top-2 left-2 rounded-md bg-background/95 px-1.5 py-0.5 font-mono text-xs tabular-nums">{amount}%</span>
               </div>
@@ -51,15 +50,17 @@ export function AllocationChart({ items, title = "Allocation Performance", contr
   );
 }
 
-export function ScoreGauge({ value, title = "Risk Score", caption, onValueChange }: {
+export function ScoreGauge({ value, title = "Risk Score", caption, onValueChange, paused = false }: {
   value: number;
   title?: string;
   caption?: string;
   onValueChange?: (value: number) => void;
+  paused?: boolean;
 }) {
   const hatch = useId();
   const gauge = useRef<HTMLElement>(null);
   const dragging = useRef(false);
+  const player = useRef<ReturnType<typeof animate> | null>(null);
   const visible = useInView(gauge, { once: true, amount: 0.15 });
   const reduceMotion = useReducedMotion();
   const score = percent(value);
@@ -75,8 +76,17 @@ export function ScoreGauge({ value, title = "Risk Score", caption, onValueChange
     }
     if (!visible) return;
     const controls = animate(progress, score / 100, { duration: 0.55, ease: "easeOut" });
-    return () => controls.stop();
+    player.current = controls;
+    return () => {
+      controls.stop();
+      player.current = null;
+    };
   }, [progress, reduceMotion, score, visible]);
+
+  useEffect(() => {
+    if (paused) player.current?.pause();
+    else player.current?.play();
+  }, [paused, reduceMotion, score, visible]);
 
   function adjustFromPointer(event: PointerEvent<SVGSVGElement>) {
     const matrix = event.currentTarget.getScreenCTM();
