@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "@/components/icons";
+import { AnimationControls } from "@/components/animation-controls";
 import { cn } from "@/lib/utils";
 
 type StepPlayerProps = {
@@ -72,19 +72,7 @@ export function StepPlayer({
           );
         })}
       </div>
-      {autoplay && (
-        <button
-          type="button"
-          data-slot="step-player-playback"
-          aria-label={autoplay.paused ? "Resume autoplay" : "Pause autoplay"}
-          onClick={autoplay.onToggle}
-          className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-border/70 bg-muted/70 text-muted-foreground hover:text-foreground focus-visible:outline-2"
-        >
-          {autoplay.paused
-            ? <Play aria-hidden="true" className="size-3.5" />
-            : <Pause aria-hidden="true" className="size-3.5" />}
-        </button>
-      )}
+      {autoplay && <AnimationControls label="Autoplay" playback={{ paused: autoplay.paused, onToggle: autoplay.onToggle }} />}
     </div>
   );
 }

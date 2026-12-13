@@ -11,7 +11,7 @@ export const registrySources = [
 
 const publicSources = [
   ...registrySources.map((file) => `components/${file}`),
-  "components/step-player.tsx", "components/portfolio-illustration.tsx",
+  "components/animation-controls.tsx", "components/step-player.tsx", "components/portfolio-illustration.tsx",
   "components/icons.ts", "components/brand-icons.tsx", "components/ui/select.tsx",
   "components/ui/popover.tsx", "components/ui/portal-theme.tsx", "components/ui/tabs.tsx",
   "components/ui/code-block.tsx", "components/ui/button.tsx", "components/ui/scroll-area.tsx",

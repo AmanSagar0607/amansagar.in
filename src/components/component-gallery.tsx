@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
 import { AnimatedHandwriting } from "@/components/animated-handwriting";
 import { Advertisement } from "@/components/advertisement";
-import { ArrowUpRight, BookOpen, FileText, LayoutGrid, RefreshCw } from "@/components/icons";
+import { ArrowUpRight, BookOpen, FileText, LayoutGrid } from "@/components/icons";
 import { ComponentDetails } from "@/components/component-details";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
@@ -20,7 +20,7 @@ import { RouteCard } from "@/components/route-card";
 import { AIOrb, aiOrbPalettes, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
-import { Button } from "@/components/ui/button";
+import { AnimationControls } from "@/components/animation-controls";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
@@ -58,11 +58,14 @@ function OrbDemo() {
             ))}
           </SelectContent>
         </Select>
-        <Button type="button" variant="ghost" size="sm" onClick={() => setPaused((value) => !value)}>{paused ? "Resume" : "Pause"}</Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => {
-          setPaused(false);
-          setReplay((value) => value + 1);
-        }}><RefreshCw aria-hidden="true" className="size-3.5" /> Replay</Button>
+        <AnimationControls
+          label="AI orb animation"
+          playback={{ paused, onToggle: () => setPaused((value) => !value) }}
+          onReplay={() => {
+            setPaused(false);
+            setReplay((value) => value + 1);
+          }}
+        />
       </div>
     </div>
   );
@@ -184,9 +187,7 @@ function ReplayDemo({ children }: { children: ReactNode }) {
       <div key={replay}>
         {children}
       </div>
-      <Button variant="outline" size="sm" className="rounded-full" onClick={() => setReplay((value) => value + 1)}>
-        <RefreshCw /> Replay
-      </Button>
+      <AnimationControls label="Drawing animation" onReplay={() => setReplay((value) => value + 1)} />
     </div>
   );
 }

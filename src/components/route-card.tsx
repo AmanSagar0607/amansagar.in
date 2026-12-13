@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { animate, useInView, useReducedMotion } from "motion/react";
-import { RefreshCw } from "@/components/icons";
+import { AnimationControls } from "@/components/animation-controls";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const localStreets = "M-8 32 L81 131 M7 8 L108 126 M22-9 L138 126 M54-10 L170 128 M94-9 L188 99 M128-12 L188 57 M-8 76 L91-7 M-8 105 L126-8 M18 130 L168-7 M65 130 L189 22 M110 130 L188 64 M139 126 L191 84";
@@ -112,9 +112,7 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
               {customMarker && <SelectItem value="custom">Custom marker</SelectItem>}
             </SelectContent>
           </Select>
-          <button type="button" onClick={() => setRun((value) => value + 1)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs hover:bg-muted focus-visible:outline-2">
-            <RefreshCw aria-hidden="true" className="size-3.5" /> Replay
-          </button>
+          <AnimationControls label="Trip animation" onReplay={() => setRun((value) => value + 1)} />
         </div>
       </header>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
