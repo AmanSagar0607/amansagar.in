@@ -531,7 +531,7 @@ export function ComponentGallery({
       source: "route-card.tsx",
       install: "npm install motion @thesvg/ui-react",
       usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
-      explanation: "Motion advances the car along the route by distance. Its heading follows the path tangent through each turn. Reduced motion shows the car at the destination.",
+      explanation: "The illustrated street map is a sample, not live navigation. Motion advances the top-down car along the route and turns it with the road. Reduced motion shows the car at the destination.",
       preview: <RouteCard {...sampleRoute} />,
       size: "full",
     },
