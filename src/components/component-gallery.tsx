@@ -17,7 +17,7 @@ import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
-import { AIOrb, type AIOrbState } from "@/components/ai-orb";
+import { AIOrb, aiOrbPalettes, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
 import { ViewToggle } from "@/components/view-toggle";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,11 +31,13 @@ type Category = (typeof categories)[number];
 
 function OrbDemo() {
   const [state, setState] = useState<AIOrbState>("idle");
+  const [palette, setPalette] = useState<AIOrbPalette>("amber");
   const [paused, setPaused] = useState(false);
+  const [replay, setReplay] = useState(0);
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <AIOrb state={state} paused={paused} />
+      <AIOrb key={replay} state={state} palette={palette} paused={paused} />
       <div role="group" aria-label="AI orb state" className="flex flex-wrap justify-center gap-1 rounded-2xl border bg-muted/40 p-1">
         {(["idle", "listening", "speaking"] as const).map((mode) => (
           <button key={mode} type="button" aria-pressed={state === mode} onClick={() => setState(mode)} className="min-h-9 cursor-pointer rounded-full px-2.5 text-xs text-muted-foreground capitalize hover:text-foreground focus-visible:outline-2 aria-pressed:bg-foreground aria-pressed:text-background">
@@ -43,7 +45,24 @@ function OrbDemo() {
           </button>
         ))}
       </div>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setPaused((value) => !value)}>{paused ? "Resume" : "Pause"}</Button>
+      <div className="flex flex-wrap items-center justify-center gap-1">
+        <Select value={palette} onValueChange={(value) => setPalette(value as AIOrbPalette)}>
+          <SelectTrigger aria-label="Orb palette" className="rounded-full text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent position="popper" className="rounded-xl motion-reduce:animate-none">
+            {Object.entries(aiOrbPalettes).map(([id, color]) => (
+              <SelectItem key={id} value={id}>
+                <span aria-hidden="true" className="size-3 rounded-full border" style={{ backgroundColor: `hsl(${color.hue} ${color.saturation}% ${55 + color.brightness}%)` }} />
+                {color.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setPaused((value) => !value)}>{paused ? "Resume" : "Pause"}</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => {
+          setPaused(false);
+          setReplay((value) => value + 1);
+        }}><RefreshCw aria-hidden="true" className="size-3.5" /> Replay</Button>
+      </div>
     </div>
   );
 }
@@ -558,11 +577,11 @@ export function ComponentGallery({
     {
       id: "ai-orb",
       category: "Motion",
-      description: "A warm ribbon opens and folds inside a breathing glass orb.",
+      description: "A breathing ribbon with six palettes and a speaking waveform.",
       source: "ai-orb.tsx",
       install: "npm install motion",
-      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" />',
-      explanation: "A translucent ribbon is projected and depth-sorted inside a slowly changing glass shell. Idle, Listening, and Speaking change its pace and how far it opens. The animation pauses off-screen and respects reduced motion.",
+      usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="speaking" palette="silver" />',
+      explanation: "Idle breathes slowly, Listening sends ripples around the ribbon, and Speaking drives the ribbon and waveform from the same envelope. The demo simulates speech. Pass audioLevel from your own audio source to synchronize it with real sound. The animation pauses off-screen and respects reduced motion.",
       preview: <OrbDemo />,
     },
     {
