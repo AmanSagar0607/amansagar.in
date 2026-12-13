@@ -327,11 +327,11 @@ export function ComponentGallery({
       size: "wide",
       title: "Trend Card",
       category: "Controls",
-      description: "Select a day to highlight its value on a line chart.",
+      description: "Drag the chart marker or select a day to see its value.",
       source: "dashboard-cards.tsx",
       install: "npm install motion",
       usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
-      explanation: "Each day selects a point, moves the marker, and updates the numeric readout. The preview uses sample traffic data.",
+      explanation: "Drag the marker horizontally, tap the plot, or choose a day to update the readout. With the plot focused, use the arrow keys, Home, or End.",
       preview: <TrendCard className="max-w-lg" title="Daily visits" points={sampleTrend} />,
     },
     {

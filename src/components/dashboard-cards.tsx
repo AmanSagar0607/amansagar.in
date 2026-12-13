@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -122,6 +122,7 @@ export function TrendCard({ title, points, formatValue = String, className }: {
   const titleId = useId();
   const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState<string>();
+  const [dragging, setDragging] = useState(false);
   const values = points.filter(({ value }) => Number.isFinite(value));
   if (!values.length) return null;
 
@@ -132,7 +133,36 @@ export function TrendCard({ title, points, formatValue = String, className }: {
     x: values.length === 1 ? 50 : 4 + (index / (values.length - 1)) * 92,
     y: 38 - ((value - min) / range) * 32,
   }));
-  const marker = marks[values.indexOf(active)];
+  const activeIndex = values.indexOf(active);
+  const marker = marks[activeIndex];
+  const interactive = values.length > 1;
+  const markerTransition = { duration: reduceMotion || dragging ? 0 : 0.2 };
+
+  function selectAt(index: number) {
+    setSelected(values[Math.max(0, Math.min(values.length - 1, index))].label);
+  }
+
+  function selectFromPointer(event: PointerEvent<SVGSVGElement>) {
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!matrix) return;
+    const { x } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    selectAt(Math.round(((x - 4) / 92) * (values.length - 1)));
+  }
+
+  function selectFromKeyboard(event: KeyboardEvent<SVGSVGElement>) {
+    const steps: Record<string, number> = {
+      ArrowLeft: activeIndex - 1,
+      ArrowDown: activeIndex - 1,
+      ArrowRight: activeIndex + 1,
+      ArrowUp: activeIndex + 1,
+      Home: 0,
+      End: values.length - 1,
+    };
+    const next = steps[event.key];
+    if (typeof next !== "number") return;
+    event.preventDefault();
+    selectAt(next);
+  }
 
   return (
     <section aria-labelledby={titleId} className={cn(surface, className)}>
@@ -140,10 +170,34 @@ export function TrendCard({ title, points, formatValue = String, className }: {
       <p className={`${figure} mt-2`} aria-live="polite">
         {formatValue(active.value)} <span className="text-xs font-normal text-muted-foreground">{active.label}</span>
       </p>
-      <svg aria-hidden="true" viewBox="0 0 100 44" className="mt-2 w-full">
+      <svg
+        viewBox="0 0 100 44"
+        className={cn("mt-2 w-full", interactive && "touch-pan-y cursor-grab rounded-lg outline-offset-2 active:cursor-grabbing focus-visible:outline-2")}
+        aria-hidden={interactive ? undefined : true}
+        role={interactive ? "slider" : undefined}
+        aria-label={interactive ? `Select a point on ${title}` : undefined}
+        aria-valuemin={interactive ? 1 : undefined}
+        aria-valuemax={interactive ? values.length : undefined}
+        aria-valuenow={interactive ? activeIndex + 1 : undefined}
+        aria-valuetext={interactive ? `${active.label}, ${formatValue(active.value)}` : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        onKeyDown={interactive ? selectFromKeyboard : undefined}
+        onPointerDown={interactive ? (event) => {
+          if (event.button !== 0 || !event.isPrimary) return;
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+          setDragging(true);
+          selectFromPointer(event);
+        } : undefined}
+        onPointerMove={interactive ? (event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) selectFromPointer(event);
+        } : undefined}
+        onLostPointerCapture={interactive ? () => setDragging(false) : undefined}
+      >
+        {interactive && <rect width="100" height="44" fill="transparent" />}
         <motion.line y1="3" y2="42" stroke="currentColor" strokeOpacity=".2" strokeWidth="4" strokeLinecap="round"
           initial={false} animate={{ x1: marker.x, x2: marker.x }}
-          transition={{ duration: reduceMotion ? 0 : 0.2 }}
+          transition={markerTransition}
         />
         <motion.polyline points={marks.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round"
           initial={reduceMotion ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }}
@@ -151,7 +205,7 @@ export function TrendCard({ title, points, formatValue = String, className }: {
         />
         <motion.circle r="2" className="fill-background stroke-foreground"
           initial={false} animate={{ cx: marker.x, cy: marker.y }}
-          transition={{ duration: reduceMotion ? 0 : 0.2 }}
+          transition={markerTransition}
         />
       </svg>
       <div role="group" aria-label="Select a data point" className="flex flex-wrap gap-1">
