@@ -46,7 +46,7 @@ function ManualInstallation({ path }: { path: string }) {
           }} />
         </div>
       )}
-      <p className="text-muted-foreground">Copy these files into your components directory in a Next.js project with shadcn and Tailwind CSS.</p>
+      <p className="text-muted-foreground">Copy the listed files into your components directory.</p>
       {item.files.map(({ path, content }) => (
         <CodeBlock key={path} heading={path} highlight className="text-xs" tabIndex={0} aria-label={path}>{content}</CodeBlock>
       ))}
@@ -76,7 +76,7 @@ export function ComponentInstallation({ title, sourceFile }: { title: string; so
         <p className="mt-2 text-xs text-muted-foreground">Run this from the root of a Next.js project set up with shadcn and Tailwind CSS.</p>
       </TabsContent>
       <TabsContent value="prompt" className="min-w-0">
-        <CodeBlock heading="Prompt" wrap className="text-xs leading-relaxed">{`Install ${title} from ${SITE_URL}${path} in this project using its package manager. Check for existing files before applying the registry item.`}</CodeBlock>
+        <CodeBlock heading="Prompt" wrap className="text-xs leading-relaxed">{`Install ${title} from ${SITE_URL}${path} in this project using its package manager. Review any file conflicts before overwriting.`}</CodeBlock>
       </TabsContent>
       <TabsContent value="manual" className="min-w-0"><ManualInstallation path={path} /></TabsContent>
     </Tabs>

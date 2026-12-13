@@ -238,6 +238,8 @@ function ShowcaseCard({ demo, list = false, paired = false }: { demo: Documented
     <ComponentDetails
       title={title}
       description={demo.description}
+      sourceFile={demo.source}
+      sourceUrl={`${sourceRoot}/${demo.source}`}
       preview={<PreviewStage demo={demo} expanded />}
       designPrompt={demo.designPrompt}
       documentation={demo.documentation}
@@ -563,7 +565,7 @@ export function ComponentGallery({
       description: "Animated canvas orb with idle, listening and speaking states.",
       source: "ai-orb.tsx",
       usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" palette="violet" />\n<AIOrb state="speaking" audioLevel={0.6} />',
-      explanation: "Idle breathes slowly, Listening sends ripples around the ribbon, and Speaking drives the ribbon and waveform from the same envelope. The demo simulates speech. Pass audioLevel from your own audio source to synchronize it with real sound. The animation pauses off-screen and respects reduced motion.",
+      explanation: "Pass audioLevel from 0 to 1 to sync the speaking waveform with your audio. Without it, Speaking simulates a signal.",
       preview: <OrbDemo />,
     },
     {
@@ -616,7 +618,6 @@ export function ComponentGallery({
       documentation: <ComponentDocumentation
         title={componentTitles[demo.id]}
         sourceFile={demo.source}
-        sourceUrl={`${sourceRoot}/${demo.source}`}
         usage={demo.usage}
         explanation={demo.explanation}
         accessibility={componentAccessibility[demo.id]}

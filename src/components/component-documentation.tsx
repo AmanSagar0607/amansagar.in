@@ -6,10 +6,9 @@ import { CodeBlock } from "@/components/ui/code-block";
 
 const licenseUrl = "https://github.com/AmanSagar0607/amansagar.in/blob/main/LICENSE";
 
-export function ComponentDocumentation({ title, sourceFile, sourceUrl, usage, explanation, accessibility, api }: {
+export function ComponentDocumentation({ title, sourceFile, usage, explanation, accessibility, api }: {
   title: string;
   sourceFile: string;
-  sourceUrl: string;
   usage: string;
   explanation: string;
   accessibility: string;
@@ -54,10 +53,7 @@ export function ComponentDocumentation({ title, sourceFile, sourceUrl, usage, ex
       </section>
       <footer className="grid gap-2 border-t pt-3 text-xs leading-relaxed text-muted-foreground">
         <p>{accessibility}</p>
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
-          <a href={licenseUrl} className="underline underline-offset-2">MIT License</a>
-          <a href={sourceUrl} className="underline underline-offset-2">Source on GitHub</a>
-        </div>
+        <a href={licenseUrl} className="underline underline-offset-2">MIT License</a>
       </footer>
     </article>
   );
