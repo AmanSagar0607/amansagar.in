@@ -551,7 +551,7 @@ export function ComponentGallery({
       source: "route-card.tsx",
       install: "npm install motion radix-ui @thesvg/ui-react",
       usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
-      explanation: "Select one of twelve markers or pass custom SVG artwork with customMarker. The marker follows the illustrated route, and the top-down car turns with the road. Reduced motion shows the marker at the destination.",
+      explanation: "Choose one of twelve matching SVG markers or pass custom artwork with customMarker. Changing the marker replays the trip. Every marker turns with the road, and reduced motion places it at the destination.",
       preview: <RouteCard {...sampleRoute} />,
       size: "full",
     },

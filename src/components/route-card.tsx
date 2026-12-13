@@ -2,37 +2,51 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { animate, useInView, useReducedMotion } from "motion/react";
-import { MapPin, MessageCircle, RefreshCw, UserRound } from "@/components/icons";
+import { RefreshCw } from "@/components/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BikeIcon } from "@thesvg/ui-react/bike";
-import { BusIcon } from "@thesvg/ui-react/bus";
-import { CarIcon } from "@thesvg/ui-react/car";
-import { FootprintsIcon } from "@thesvg/ui-react/footprints";
-import { NavigationIcon } from "@thesvg/ui-react/navigation";
-import { PackageIcon } from "@thesvg/ui-react/package";
-import { RocketIcon } from "@thesvg/ui-react/rocket";
-import { ShipIcon } from "@thesvg/ui-react/ship";
-import { TruckIcon } from "@thesvg/ui-react/truck";
 
 const localStreets = "M-8 32 L81 131 M7 8 L108 126 M22-9 L138 126 M54-10 L170 128 M94-9 L188 99 M128-12 L188 57 M-8 76 L91-7 M-8 105 L126-8 M18 130 L168-7 M65 130 L189 22 M110 130 L188 64 M139 126 L191 84";
 const arterialStreets = "M-12 113 C20 111 32 88 47 69 S89 32 125 21 S157 8 190-4 M-10 7 C26 18 46 31 76 39 S127 56 150 77 S177 95 192 98";
 
 const markers = [
-  { id: "car", label: "Car", icon: CarIcon },
-  { id: "bike", label: "Bike", icon: BikeIcon },
-  { id: "truck", label: "Truck", icon: TruckIcon },
-  { id: "bus", label: "Bus", icon: BusIcon },
-  { id: "rider", label: "Rider", icon: UserRound },
-  { id: "walking", label: "Walking", icon: FootprintsIcon },
-  { id: "ship", label: "Boat", icon: ShipIcon },
-  { id: "rocket", label: "Rocket", icon: RocketIcon },
-  { id: "message", label: "Message", icon: MessageCircle },
-  { id: "package", label: "Package", icon: PackageIcon },
-  { id: "pin", label: "Map pin", icon: MapPin },
-  { id: "navigation", label: "Navigation", icon: NavigationIcon },
+  { id: "car", label: "Car", body: "M-8.6-2.4Q-8.4-3.8-6.3-4.1L5.5-4.2Q8.4-4 8.9-2.1V2.1Q8.3 4 5.5 4.2L-6.3 4.1Q-8.4 3.8-8.6 2.4Z", trim: "M2.4-2.8l2.3.7v4.2l-2.3.7zM-4.4-2.2l1.5-.5v5.4l-1.5-.5z", detail: "M6.7-2.7l1.1.6m-1.1 4.8 1.1-.6" },
+  { id: "bike", label: "Bike", body: "M-9-1.3a1.3 1.3 0 0 0 0 2.6h4.1L-.4 3.4l4-2.1H9a1.3 1.3 0 0 0 0-2.6H3.6L-.4-3.4l-4.5 2.1Z", trim: "M-4-1h4v2h-4zm5-1 2.6 2L1 2z", detail: "M3.2-3.2v6.4" },
+  { id: "truck", label: "Truck", body: "M-10-4.5H3v1h4.6L10-1.9v3.8L7.6 3.5H3v1h-13Z", trim: "M3.8-2.4H6l1.1.7v3.4L6 2.4H3.8z", detail: "M-8-3H1m-9 6h9M8-1.8v3.6" },
+  { id: "bus", label: "Bus", body: "M-9.5-3Q-9.5-4.7-7.8-4.7H7.4Q9.5-4.7 9.5-2.9v5.8q0 1.8-2.1 1.8H-7.8Q-9.5 4.7-9.5 3Z", trim: "M6.3-3h1.5v6H6.3zM-8-3h12v1.1H-8zm0 4.9h12V3H-8z", detail: "M-7.5 0H4m4.8-2v4" },
+  { id: "rider", label: "Rider", body: "M-9-1.6h3.1l2.2-2.4H1l3.1 2.4H9v3.2H4.1L1 4h-4.7l-2.2-2.4H-9Z", trim: "M-5-1.7h3.4v3.4H-5zM2.5 0a2.2 2.2 0 1 0-4.4 0 2.2 2.2 0 1 0 4.4 0", detail: "M3.5-3.1v6.2m3.4-3.1h1.4" },
+  { id: "walking", label: "Walking", body: "M-8-3.4q0-1.6 3-1.6l4 .4q2 .3 2 1.7 0 1.3-2 1.5L-5-1q-3 0-3-2.4Zm7 6.3q0-1.4 2-1.7l4-.4q3 0 3 1.6 0 2.4-3 2.4l-4-.4q-2-.2-2-1.5Z", detail: "M-3.5-4v2M3.6 1.7v2" },
+  { id: "ship", label: "Boat", body: "M-8-4.1H2Q6-3.8 10 0 6 3.8 2 4.1H-8L-9 0Z", trim: "M-2.5-2h4.8L5 0 2.3 2h-4.8z", detail: "M-6.7-2.5v5m9.4-2.5H7" },
+  { id: "rocket", label: "Rocket", body: "M-3-2.8L-7-5l.6 3.1L-9 0l2.6 1.9L-7 5l4-2.2H0Q5 2.8 10 0 5-2.8 0-2.8Z", trim: "M3.7 0a1.7 1.7 0 1 0-3.4 0 1.7 1.7 0 1 0 3.4 0", detail: "M-7.9 0h2" },
+  { id: "message", label: "Message", body: "M-8-3Q-8-5-6-5H6Q8-5 8-3v5q0 2-2 2H1L-4 6V4h-2q-2 0-2-2Z", trim: "M-5-2.5H5v1H-5zm0 2H3v1h-8z", detail: "M-5 2h4" },
+  { id: "package", label: "Package", body: "M-7-4.5 2-6l6 3v6L-1 5.5-7 3Z", trim: "M-3-5.1 3-2.5v2l-1.8.5v-1.7L-5-4.5Z", detail: "M-6.4-3.9-1-1.5 7.3-3M-1-1.5v6.3" },
+  { id: "pin", label: "Map pin", body: "M9 0Q2 6-2 6a6 6 0 1 1 0-12Q2-6 9 0Z", trim: "M.8 0a2.8 2.8 0 1 0-5.6 0 2.8 2.8 0 1 0 5.6 0" },
+  { id: "navigation", label: "Navigation", body: "M9.5 0-7-5.4-4.2 0-7 5.4Z", trim: "M-3.6 0 7.4 0-5.6 4.1Z", detail: "M-3.7-.9 6.3 0" },
 ] as const;
 
 export type RouteMarker = (typeof markers)[number]["id"];
+
+function MarkerArtwork({ marker, onMap = false }: { marker: RouteMarker; onMap?: boolean }) {
+  const paint = useId();
+  const shape = markers.find(({ id }) => id === marker) ?? markers[0];
+
+  return (
+    <svg aria-hidden="true" viewBox="-11 -7 22 14" x={onMap ? -11 : undefined} y={onMap ? -7 : undefined}
+      width={onMap ? 22 : 18} height="14" className="shrink-0 overflow-visible">
+      <defs>
+        <linearGradient id={paint} x2="0" y2="1">
+          <stop stopColor="#f5f5f5" />
+          <stop offset=".55" stopColor="#a3a3a3" />
+          <stop offset="1" stopColor="#525252" />
+        </linearGradient>
+      </defs>
+      {onMap && <ellipse cx="-.5" cy="1" rx="10.4" ry="5.8" fill="#000" opacity=".22" />}
+      {marker === "car" && <path d="M-5.7-4.3v8.6M5.3-4.3v8.6" stroke="#171717" strokeWidth="2.7" strokeLinecap="round" />}
+      <path d={shape.body} fill={`url(#${paint})`} stroke="#262626" strokeWidth=".65" strokeLinejoin="round" />
+      {"trim" in shape && <path d={shape.trim} fill="#262626" />}
+      {"detail" in shape && <path d={shape.detail} fill="none" stroke="#fafafa" strokeWidth=".85" strokeLinecap="round" />}
+    </svg>
+  );
+}
 
 export function RouteCard({ origin, destination, path, stats, defaultMarker = "car", customMarker }: {
   origin: { address: string; time: string };
@@ -40,19 +54,17 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
   path: string;
   stats: readonly { label: string; value: string }[];
   defaultMarker?: RouteMarker;
-  /** Optional SVG artwork, centered at (0, 0) and sized to fit a 16 × 16 area. */
+  /** Optional right-facing SVG artwork, centered at (0, 0) within a 16 × 16 area. */
   customMarker?: ReactNode;
 }) {
   const route = useRef<SVGPathElement>(null);
   const destinationMark = useId();
-  const paint = useId();
   const card = useRef<HTMLElement>(null);
   const visible = useInView(card, { once: true, amount: 0.25 });
   const [run, setRun] = useState(0);
   const [pose, setPose] = useState<{ x: number; y: number; heading: number }>();
   const [marker, setMarker] = useState<RouteMarker | "custom">(defaultMarker);
   const activeMarker = marker === "custom" && !customMarker ? defaultMarker : marker;
-  const MarkerIcon = markers.find(({ id }) => id === activeMarker)?.icon ?? CarIcon;
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -89,11 +101,13 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
             const preset = markers.find(({ id }) => id === value);
             if (preset) setMarker(preset.id);
             else if (value === "custom" && customMarker) setMarker("custom");
+            else return;
+            setRun((current) => current + 1);
           }}>
             <SelectTrigger aria-label="Route marker" className="rounded-full text-xs"><SelectValue /></SelectTrigger>
             <SelectContent position="popper" align="end" className="rounded-xl motion-reduce:animate-none">
-              {markers.map(({ id, label, icon: Icon }) => (
-                <SelectItem key={id} value={id}><Icon aria-hidden="true" className="size-4" />{label}</SelectItem>
+              {markers.map(({ id, label }) => (
+                <SelectItem key={id} value={id}><MarkerArtwork marker={id} />{label}</SelectItem>
               ))}
               {customMarker && <SelectItem value="custom">Custom marker</SelectItem>}
             </SelectContent>
@@ -118,11 +132,6 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
             <marker id={destinationMark} markerWidth="12" markerHeight="12" refX="6" refY="6" markerUnits="userSpaceOnUse">
               <circle cx="6" cy="6" r="4" className="fill-background stroke-foreground" strokeWidth="1.5" />
             </marker>
-            <linearGradient id={paint} x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-              <stop stopColor="#f5f5f5" />
-              <stop offset=".55" stopColor="#a3a3a3" />
-              <stop offset="1" stopColor="#525252" />
-            </linearGradient>
           </defs>
           <g fill="currentColor" opacity=".09">
             <path d="M0 0H38L22 13L0 7Z M117 0H153L142 13L119 18L109 10Z M180 83V122H144L154 107Z" />
@@ -136,25 +145,11 @@ export function RouteCard({ origin, destination, path, stats, defaultMarker = "c
             <path d={path} className="stroke-white dark:stroke-neutral-700" strokeWidth="4.8" />
             <path ref={route} d={path} className="stroke-neutral-800 dark:stroke-neutral-100" strokeWidth="1.8" markerEnd={`url(#${destinationMark})`} />
           </g>
-          {pose && (activeMarker === "car" ? (
+          {pose && (
             <g transform={`translate(${pose.x} ${pose.y}) rotate(${pose.heading})`}>
-              <ellipse cx="-.7" cy="1" rx="10.4" ry="6" fill="#000" opacity=".2" />
-              <path d="M-5.7-4.3v8.6M5.3-4.3v8.6" stroke="#171717" strokeWidth="2.7" strokeLinecap="round" />
-              <path d="M2-3.7v-1.1m0 8.5v1.1" stroke="#737373" strokeWidth="1.25" strokeLinecap="round" />
-              <path d="M-8.6-2.4Q-8.4-3.8-6.3-4.1L5.5-4.2Q8.4-4 8.9-2.1V2.1Q8.3 4 5.5 4.2L-6.3 4.1Q-8.4 3.8-8.6 2.4Z" fill={`url(#${paint})`} stroke="#262626" strokeWidth=".65" />
-              <path d="M2.5-2.7L4.7-2.1V2.1L2.5 2.7ZM-4.4-2.25L-3-2.7V2.7L-4.4 2.25Z" fill="#262626" />
-              <rect x="-2.7" y="-2.25" width="4.8" height="4.5" rx=".6" fill="#a3a3a3" stroke="#525252" strokeWidth=".45" />
-              <path d="M6.6-2.8l1.1.6m-1.1 5 1.1-.6" stroke="#fafafa" strokeWidth=".85" strokeLinecap="round" />
-              <path d="M-7.5-2.5v.8m0 3.4v.8" stroke="#404040" strokeWidth=".75" strokeLinecap="round" />
+              {activeMarker === "custom" ? customMarker : <MarkerArtwork marker={activeMarker} onMap />}
             </g>
-          ) : (
-            <g transform={`translate(${pose.x} ${pose.y})`}>
-              <circle r="9" className="fill-background stroke-foreground" strokeWidth="1" />
-              {activeMarker === "custom" && customMarker
-                ? customMarker
-                : <MarkerIcon x="-5.75" y="-5.75" width="11.5" height="11.5" className="text-foreground" />}
-            </g>
-          ))}
+          )}
         </svg>
       </div>
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t pt-3">
