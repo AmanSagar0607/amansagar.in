@@ -10,6 +10,7 @@ import { ComponentDetails } from "@/components/component-details";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
 import { SiteBrandMark } from "@/components/site-brand-mark";
+import { InsightsCard, type Insight } from "@/components/insights-card";
 import { Button } from "@/components/ui/button";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
@@ -17,6 +18,34 @@ import { cn } from "@/lib/utils";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
+
+const portfolioInsights: Insight[] = [
+  {
+    id: "zappa",
+    name: "Zappa",
+    mark: "Z",
+    headline: "Browser analytics and crawler analytics see different traffic.",
+    description: "Server-side collection can record requests from AI crawlers that skip browser JavaScript.",
+    href: "/projects/zappa",
+  },
+  {
+    id: "true-memory",
+    name: "True Memory",
+    mark: "TM",
+    headline: "Persistent memory helps agents resume work across sessions.",
+    description: "Retrieval uses relevance and recency to decide which prior context to bring forward.",
+    href: "/projects/truememory",
+  },
+  {
+    id: "portfolio",
+    name: "Portfolio",
+    mark: "A",
+    logoSrc: "/brand-dark.png",
+    headline: "One ribbon mark, two finishes.",
+    description: "The same folded A uses pearl and graphite artwork to stay legible in both themes.",
+    href: "/components#site-brand-mark",
+  },
+];
 
 const sponsorAds: SponsorAd[] = [
   {
@@ -222,6 +251,17 @@ export function ComponentGallery({
           ))}
         </div>
       ),
+    },
+    {
+      id: "insights-card",
+      title: "Insights Card",
+      category: "Controls",
+      description: "Select a logo or monogram to read its insight.",
+      source: "insights-card.tsx",
+      install: "npm install @thesvg/ui-react",
+      explanation: "Each button updates the active insight and the link in the top corner. The selected button is announced to assistive technology, and the content update is read politely.",
+      usage: `import { InsightsCard } from "@/components/insights-card";\n\n<InsightsCard title="Portfolio Insights" items={${JSON.stringify(portfolioInsights, null, 2)}} />`,
+      preview: <InsightsCard title="Portfolio Insights" items={portfolioInsights} />,
     },
     {
       id: "portfolio-banner",
