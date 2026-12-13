@@ -585,8 +585,8 @@ export function ComponentGallery({
       explanation: "The compact banner uses the homepage profile settings. The avatar overlaps the banner edge, and the Bio button opens the profile card.",
       usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  siteLabel="amansagar.in"\n  status="online"\n  showIllustration={false}\n  interactive\n  profileTrigger="bio"\n>\n  <p>I build software for AI systems and developer tools.</p>\n</PortfolioBanner>',
       preview: (
-        <ReplayDemo>{(paused) => <PortfolioBanner
-          paused={paused}
+        <PortfolioBanner
+          className="w-full"
           name={name}
           tagline={tagline}
           avatarSrc={avatarSrc}
@@ -598,7 +598,7 @@ export function ComponentGallery({
           headingAs="h3"
         >
           {bio && <p>{bio}</p>}
-        </PortfolioBanner>}</ReplayDemo>
+        </PortfolioBanner>
       ),
       flushPreview: true,
       size: "full",
