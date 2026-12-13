@@ -248,7 +248,7 @@ export default async function Home() {
             .map((link) => link.href),
         ])),
       }) }} />
-      <section id="about" className="page-section">
+      <section id="about" className="page-section home-profile-section">
         <PortfolioBanner
           name={settings.siteTitle}
           showIllustration={false}
@@ -257,7 +257,6 @@ export default async function Home() {
           status={settings.profileStatus}
           siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
           headingAs="h1"
-          className="screen-line-bottom"
           interactive
           profileTrigger="bio"
         >
