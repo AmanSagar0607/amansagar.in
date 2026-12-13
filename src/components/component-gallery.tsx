@@ -12,6 +12,7 @@ import { ProfileStatusBadge } from "@/components/profile-status";
 import { SiteBrandMark } from "@/components/site-brand-mark";
 import { InsightsCard, type Insight } from "@/components/insights-card";
 import { BioButton } from "@/components/bio-button";
+import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { Button } from "@/components/ui/button";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
@@ -19,6 +20,42 @@ import { cn } from "@/lib/utils";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
+
+const assetMetrics = [
+  { label: "Bonds", value: 45 },
+  { label: "Stocks", value: 85 },
+  { label: "ETFs", value: 48 },
+  { label: "Crypto", value: 14 },
+];
+const regionMetrics = [
+  { label: "Americas", value: 74 },
+  { label: "Europe", value: 56 },
+  { label: "Asia", value: 62 },
+  { label: "Global", value: 32 },
+];
+
+function AllocationDemo() {
+  const [group, setGroup] = useState("Asset class");
+  return <AllocationChart items={group === "Region" ? regionMetrics : assetMetrics} controls={
+    <select aria-label="Group allocation by" value={group} onChange={(event) => setGroup(event.target.value)} className="min-h-10 rounded-full border bg-background px-3 text-xs">
+      <option>Asset class</option>
+      <option>Region</option>
+    </select>
+  } />;
+}
+
+function GaugeDemo() {
+  const [score, setScore] = useState(72);
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <ScoreGauge value={score} caption="Sample risk score" />
+      <label className="flex items-center gap-3 px-2 text-xs text-muted-foreground">
+        Adjust score
+        <input className="min-w-0 flex-1 accent-foreground" type="range" min="0" max="100" value={score} onChange={(event) => setScore(event.target.valueAsNumber)} />
+      </label>
+    </div>
+  );
+}
 
 const portfolioInsights: Insight[] = [
   {
@@ -274,6 +311,28 @@ export function ComponentGallery({
       usage: 'import { BioButton } from "@/components/bio-button";\n\n<BioButton name="Aman Sagar" tagline="Building software, shipping products." avatarSrc="/aman-avatar.webp">\n  <p>I build software for AI systems and developer tools.</p>\n</BioButton>',
       explanation: "The button opens a native dialog. Visitors can dismiss it with the close icon, Escape, or a click outside the card.",
       preview: <BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>{bio && <p>{bio}</p>}</BioButton>,
+    },
+    {
+      id: "allocation-chart",
+      title: "Allocation Chart",
+      category: "Controls",
+      description: "Compare sample percentage values across categories.",
+      source: "metric-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { AllocationChart } from "@/components/metric-cards";\n\n<AllocationChart items={[{ label: "Bonds", value: 45 }, { label: "Stocks", value: 85 }]} />',
+      explanation: "Each bar fills from the bottom. The grid switches to two columns when the card is narrow. Change the demo grouping to compare another set of sample values.",
+      preview: <AllocationDemo />,
+    },
+    {
+      id: "score-gauge",
+      title: "Score Gauge",
+      category: "Controls",
+      description: "Read a score out of 100 on a semicircular scale.",
+      source: "metric-cards.tsx",
+      install: "No extra dependencies.",
+      usage: 'import { ScoreGauge } from "@/components/metric-cards";\n\n<ScoreGauge value={72} caption="Sample risk score" />',
+      explanation: "The value sets the filled arc and marker position. The displayed number conveys the score without relying on the graphic.",
+      preview: <GaugeDemo />,
     },
     {
       id: "portfolio-banner",
