@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "@/components/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, useSyncExternalStore, type ComponentPropsWithoutRef } from "react";
-import type { SponsorAd } from "@/lib/sponsors";
+import type { SponsorAd } from "@/lib/sponsor-ad";
 import { cn } from "@/lib/utils";
 import { StepPlayer } from "@/components/step-player";
 

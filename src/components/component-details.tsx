@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Accordion } from "radix-ui";
 import { ArrowUpRight, ChevronDown, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { ComponentInstallation } from "@/components/component-installation";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,7 +13,6 @@ type ComponentDetailsProps = {
   title: string;
   description: string;
   preview: ReactNode;
-  install: string;
   usage: string;
   code: string | null;
   explanation: string;
@@ -43,7 +43,6 @@ export function ComponentDetails({
   title,
   description,
   preview,
-  install,
   usage,
   code,
   explanation,
@@ -92,12 +91,9 @@ export function ComponentDetails({
           </TabsList>
           <TabsContent value="preview" className="min-w-0">{preview}</TabsContent>
           <TabsContent value="code" className="min-w-0">
-            <Accordion.Root type="single" collapsible defaultValue="Usage" className="space-y-2">
-              <CodeSection title="Install">
-                <CodeBlock className="text-xs">{install}</CodeBlock>
-                <p className="px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
-                  Run this in a Next.js and Tailwind project. Copy the component source, its local imports, and any referenced styles from globals.css.
-                </p>
+            <Accordion.Root type="single" collapsible defaultValue="Installation" className="space-y-2">
+              <CodeSection title="Installation">
+                <ComponentInstallation title={title} sourceFile={sourceFile} />
               </CodeSection>
               <CodeSection title="Usage">
                 <CodeBlock className="text-xs">{usage}</CodeBlock>

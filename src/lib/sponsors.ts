@@ -1,10 +1,6 @@
-export type SponsorAd = {
-  id: string;
-  name: string;
-  href: string;
-  logoUrl: string;
-  description: string;
-};
+import type { SponsorAd } from "@/lib/sponsor-ad";
+
+export type { SponsorAd } from "@/lib/sponsor-ad";
 
 export type SponsorSettings = {
   placement: "top-right" | "bottom-right";

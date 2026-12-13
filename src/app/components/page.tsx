@@ -7,10 +7,10 @@ import { PortfolioIllustration } from "@/components/portfolio-illustration";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { registrySources } from "@/lib/component-registry";
 import { SITE_URL } from "@/lib/site-url";
 
 const description = "Live previews and code examples for the micro-interactions and components built for this portfolio.";
-const sourceFiles = ["aman-signature.tsx", "advertisement.tsx", "profile-status.tsx", "animated-handwriting.tsx", "portfolio-banner.tsx", "site-brand-mark.tsx", "insights-card.tsx", "bio-button.tsx", "metric-cards.tsx", "dashboard-cards.tsx", "feature-cards.tsx", "route-card.tsx", "ai-orb.tsx"] as const;
 
 export const metadata: Metadata = {
   title: "Components",
@@ -22,7 +22,7 @@ export default async function ComponentsPage() {
   const settings = await getPublicSiteSettings();
   if (!isPagePathVisible("/components", settings.hiddenPages)) notFound();
 
-  const sources = Object.fromEntries(await Promise.all(sourceFiles.map(async (file) => {
+  const sources = Object.fromEntries(await Promise.all(registrySources.map(async (file) => {
     const source = await readFile(join(process.cwd(), "src", "components", file), "utf8").catch(() => null);
     return [file, source] as const;
   })));

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { BioButton, BioCard } from "@/components/bio-button";
 import { ProfileStatusBadge } from "@/components/profile-status";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
-import type { ProfileStatus } from "@/lib/admin/site-settings";
+import type { ProfileStatus } from "@/lib/profile-status";
 
 export interface PortfolioBannerProps {
   name: string;

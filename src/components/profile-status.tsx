@@ -2,7 +2,7 @@
 
 import { BellOff, EyeOff, MessageCircle, Target } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
+import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 
 const icons = {
   hidden: EyeOff,

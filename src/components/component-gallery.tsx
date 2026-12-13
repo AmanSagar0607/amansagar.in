@@ -19,6 +19,7 @@ import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/comp
 import { RouteCard } from "@/components/route-card";
 import { AIOrb, aiOrbPalettes, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
 import { ViewToggle } from "@/components/view-toggle";
+import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
@@ -167,6 +168,13 @@ const sponsorAds: SponsorAd[] = [
 ];
 
 const previewStates = ["online", "focus", "do-not-disturb"] as const satisfies readonly ProfileStatus[];
+const commandDemo: PackageCommands = {
+  npm: "npx shadcn@latest add https://www.amansagar.in/r/ai-orb.json",
+  pnpm: "pnpm dlx shadcn@latest add https://www.amansagar.in/r/ai-orb.json",
+  yarn: "yarn dlx shadcn@latest add https://www.amansagar.in/r/ai-orb.json",
+  bun: "bunx --bun shadcn@latest add https://www.amansagar.in/r/ai-orb.json",
+};
+
 const sourceRoot = "https://github.com/AmanSagar0607/amansagar.in/blob/main/src/components";
 
 function ReplayDemo({ children }: { children: ReactNode }) {
@@ -214,7 +222,6 @@ type Demo = {
   category: Exclude<Category, "All">;
   source: string;
   usage: string;
-  install: string;
   explanation: string;
   designPrompt?: string;
   preview: ReactNode;
@@ -229,7 +236,6 @@ function ShowcaseCard({ demo, code, list = false, paired = false }: { demo: Demo
       title={title}
       description={demo.description}
       preview={<PreviewStage demo={demo} expanded />}
-      install={demo.install}
       usage={demo.usage}
       code={code}
       explanation={demo.explanation}
@@ -338,7 +344,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Compare sample percentage values across categories.",
       source: "metric-cards.tsx",
-      install: "npm install motion",
       usage: 'import { AllocationChart } from "@/components/metric-cards";\n\n<AllocationChart items={[{ label: "Bonds", value: 45 }, { label: "Stocks", value: 85 }]} />',
       explanation: "Each bar fills from the bottom. The grid switches to two columns when the card is narrow. Change the demo grouping to compare another set of sample values.",
       preview: <AllocationDemo />,
@@ -348,7 +353,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Read a score out of 100 on a semicircular scale.",
       source: "metric-cards.tsx",
-      install: "npm install motion",
       usage: 'import { useState } from "react";\nimport { ScoreGauge } from "@/components/metric-cards";\n\nfunction Example() {\n  const [score, setScore] = useState(72);\n  return <ScoreGauge value={score} onValueChange={setScore} />;\n}',
       explanation: "Drag the ball or tap the arc to set the score. With the gauge focused, use the arrow keys, Page Up or Down, Home, or End.",
       preview: <GaugeDemo />,
@@ -359,7 +363,6 @@ export function ComponentGallery({
       category: "Motion",
       description: "Handwritten strokes drawn in sequence.",
       source: "aman-signature.tsx",
-      install: "npm install motion",
       explanation: "Each SVG stroke animates its path length in writing order when the signature enters view. Replay remounts the drawing, and reduced-motion mode shows the finished signature.",
       usage: 'import { AmanSignature } from "@/components/aman-signature";\n\n<AmanSignature />',
       preview: <ReplayDemo><div className="w-44 max-w-full"><AmanSignature /></div></ReplayDemo>,
@@ -369,7 +372,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Rotating announcements with a Step Player.",
       source: "advertisement.tsx",
-      install: "npm install motion @thesvg/ui-react",
       explanation: "The active step fills over the rotation interval, then advances to the next sponsor. Hover, focus, and the pause button stop autoplay. Select a step to jump directly to its sponsor.",
       usage: 'import { Advertisement } from "@/components/advertisement";\n\n<Advertisement\n  ads={[\n    {\n      id: "zappa",\n      name: "Zappa",\n      href: "/projects/zappa",\n      logoUrl: "",\n      description: "Privacy-first web analytics.",\n    },\n  ]}\n  interval={9000}\n/>',
       preview: <Advertisement ads={sponsorAds} label="Example sponsors" className="max-w-sm" />,
@@ -380,7 +382,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "A compact badge that reveals the current status.",
       source: "profile-status.tsx",
-      install: "npm install radix-ui @thesvg/ui-react",
       explanation: "The status prop selects the badge icon and label. Opening the badge reveals that label in a keyboard-accessible popover, and the hidden status removes the badge.",
       usage: 'import Image from "next/image";\nimport { ProfileStatusBadge } from "@/components/profile-status";\n\n<div className="relative size-20">\n  <Image src="/aman-avatar.webp" alt="" fill sizes="80px"\n    className="rounded-full object-cover" />\n  <ProfileStatusBadge status="online" />\n</div>',
       preview: <StatusDemo avatarSrc={avatarSrc} />,
@@ -391,7 +392,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Drag the chart marker or select a day to see its value.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion @thesvg/ui-react",
       usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
       explanation: "Drag the marker horizontally, tap the plot, or choose a day to update the readout. With the plot focused, use the arrow keys, Home, or End.",
       preview: <TrendCard className="max-w-lg" title="Daily visits" points={sampleTrend} />,
@@ -402,7 +402,6 @@ export function ComponentGallery({
       category: "Layout",
       description: "A headline amount and a directional change badge.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion @thesvg/ui-react",
       usage: 'import { RevenueSummary } from "@/components/dashboard-cards";\n\n<RevenueSummary amount="$2,332" change={12} />',
       explanation: "The sign determines the badge label. The badge spells out the direction so the meaning is clear in grayscale.",
       preview: <div className="grid w-full max-w-sm gap-2"><RevenueSummary amount="$2,332" change={12} /><RevenueSummary amount="$1,772" change={-24} /></div>,
@@ -413,7 +412,6 @@ export function ComponentGallery({
       category: "Motion",
       description: "The handwritten note and arrow reveal in sequence.",
       source: "animated-handwriting.tsx",
-      install: "npm install motion",
       explanation: "Each line reveals from left to right with a short delay, then the arrow draws. Replay restarts the sequence. Reduced-motion mode shows the finished note.",
       usage: 'import { AnimatedHandwriting } from "@/components/animated-handwriting";\n\n<AnimatedHandwriting lines={["A peek under", "the hood"]} />',
       preview: <ReplayDemo><AnimatedHandwriting lines={["A peek under", "the hood"]} /></ReplayDemo>,
@@ -423,7 +421,6 @@ export function ComponentGallery({
       category: "Branding",
       description: "The folded-metal A used in the navbar and mobile dock.",
       source: "site-brand-mark.tsx",
-      install: "No extra packages. Copy the brand PNG and WebP assets from public/.",
       explanation: "The auto theme switches between two preloaded navigation images using Tailwind’s dark variant. Set theme explicitly to display one finish, and use the 192 px assets for a larger preview.",
       usage: 'import { SiteBrandMark } from "@/components/site-brand-mark";\n\n<SiteBrandMark />\n<SiteBrandMark theme="light" size={192} className="size-32" />',
       designPrompt: [
@@ -448,7 +445,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Opens a compact profile card with a portrait and an About section.",
       source: "bio-button.tsx",
-      install: "npm install @thesvg/ui-react",
       usage: 'import { BioButton } from "@/components/bio-button";\n\n<BioButton name="Aman Sagar" tagline="Building software, shipping products." avatarSrc="/aman-avatar.webp">\n  <p>I build software for AI systems and developer tools.</p>\n</BioButton>',
       explanation: "The button opens a native dialog. Visitors can dismiss it with the close icon, Escape, or a click outside the card.",
       preview: <BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>{bio && <p>{bio}</p>}</BioButton>,
@@ -458,7 +454,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Select a logo or monogram to read its insight.",
       source: "insights-card.tsx",
-      install: "npm install motion @thesvg/ui-react",
       explanation: "Each button updates the active insight and the link in the top corner. The selected button is announced to assistive technology, and the content update is read politely.",
       usage: `import { InsightsCard } from "@/components/insights-card";\n\n<InsightsCard title="Portfolio Insights" items={${JSON.stringify(portfolioInsights, null, 2)}} />`,
       preview: <InsightsCard title="Portfolio Insights" items={portfolioInsights} />,
@@ -468,7 +463,6 @@ export function ComponentGallery({
       category: "Layout",
       description: "A compact grid of partners and their rewards.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion @thesvg/ui-react",
       usage: 'import { PartnerRewards } from "@/components/dashboard-cards";\n\n<PartnerRewards partners={[{ name: "Atlas", mark: "A", reward: "1.5% cashback" }]} />',
       explanation: "The grid adds columns as the card gets wider. Each partner has a mark, display name, and reward label.",
       preview: <PartnerRewards partners={sampleRewards} />,
@@ -479,7 +473,6 @@ export function ComponentGallery({
       category: "Layout",
       description: "A balance with a masked card number and expiry.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion @thesvg/ui-react",
       usage: 'import { BalanceCard } from "@/components/dashboard-cards";\n\n<BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />',
       explanation: "The caller supplies a formatted balance and the last four digits. The high-contrast surface switches with the site theme.",
       preview: <BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />,
@@ -490,7 +483,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Icon tiles for common destinations.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion @thesvg/ui-react",
       usage: 'import { QuickLinks } from "@/components/dashboard-cards";\n\n<QuickLinks items={[{ label: "Projects", href: "/projects", icon: "↗" }]} />',
       explanation: "Each tile is a regular link with visible text and a decorative icon. The preview links to pages on this portfolio.",
       preview: <QuickLinks items={[
@@ -504,7 +496,6 @@ export function ComponentGallery({
       category: "Layout",
       description: "A recurring payment summary with a compact member list.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion @thesvg/ui-react",
       usage: 'import { PaymentTemplate } from "@/components/dashboard-cards";\n\n<PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed"]} />',
       explanation: "The first three members appear as initials with accessible names. An overflow count indicates additional members. An optional link opens the template.",
       preview: <PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed", "Sam Rivera", "Robin Lee", "Jordan Park"]} />,
@@ -514,7 +505,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Highlight a discipline and reveal its tools.",
       source: "feature-cards.tsx",
-      install: "npm install @thesvg/ui-react",
       usage: 'import { SkillSpotlight } from "@/components/feature-cards";\n\n<SkillSpotlight skills={[{ name: "Frontend", tools: ["React", "TypeScript"] }]} />',
       explanation: "Selecting a discipline highlights it and reveals the associated tool tags.",
       preview: <SkillSpotlight skills={[
@@ -528,7 +518,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Select a node to highlight its connection and read its role.",
       source: "feature-cards.tsx",
-      install: "npm install @thesvg/ui-react",
       usage: 'import { ConnectionHub } from "@/components/feature-cards";\n\n<ConnectionHub hub="Product team" nodes={[{ label: "Design", initials: "DE", detail: "Prototypes the workflow." }]} />',
       explanation: "Nodes are split across two branches. Selecting one highlights its connector and updates the description.",
       preview: <ConnectionHub hub="Product team" nodes={[
@@ -543,7 +532,6 @@ export function ComponentGallery({
       category: "Controls",
       description: "Explore the stages of a workflow.",
       source: "feature-cards.tsx",
-      install: "npm install @thesvg/ui-react",
       usage: 'import { WorkflowStepper } from "@/components/feature-cards";\n\n<WorkflowStepper steps={[{ label: "Review", detail: "Confirm the requirements." }]} />',
       explanation: "Each step selects a stage, updates the description, and announces the current step to assistive technology.",
       preview: <WorkflowStepper steps={[
@@ -558,7 +546,6 @@ export function ComponentGallery({
       category: "Layout",
       description: "A call to action with concentric rings and an arrow.",
       source: "feature-cards.tsx",
-      install: "npm install @thesvg/ui-react",
       usage: 'import { HaloLink } from "@/components/feature-cards";\n\n<HaloLink href="/contact" label="Get in touch" />',
       explanation: "This is a regular link. Its shadow ring responds to hover, and the focus outline makes it easy to find with the keyboard.",
       preview: <HaloLink href="/contact" label="Get in touch" description="Have a project in mind? Tell me what you’re building." />,
@@ -568,7 +555,6 @@ export function ComponentGallery({
       category: "Motion",
       description: "Choose a marker and replay a sample trip.",
       source: "route-card.tsx",
-      install: "npm install motion radix-ui @thesvg/ui-react",
       usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
       explanation: "Choose one of twelve matching SVG markers or pass custom artwork with customMarker. Changing the marker replays the trip. Every marker turns with the road, and reduced motion places it at the destination.",
       preview: <RouteCard {...sampleRoute} />,
@@ -579,17 +565,25 @@ export function ComponentGallery({
       category: "Motion",
       description: "A breathing ribbon with six palettes and a speaking waveform.",
       source: "ai-orb.tsx",
-      install: "npm install motion",
       usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="speaking" palette="silver" />',
       explanation: "Idle breathes slowly, Listening sends ripples around the ribbon, and Speaking drives the ribbon and waveform from the same envelope. The demo simulates speech. Pass audioLevel from your own audio source to synchronize it with real sound. The animation pauses off-screen and respects reduced motion.",
       preview: <OrbDemo />,
+    },
+    {
+      id: "code-block-command",
+      category: "Controls",
+      description: "Switch package managers and copy the selected command.",
+      source: "ui/code-block-command.tsx",
+      usage: `import { CodeBlockCommand } from "@/components/code-block-command";\n\n<CodeBlockCommand commands={${JSON.stringify(commandDemo, null, 2)}} />`,
+      explanation: "Pass one command per package manager. The tabs support keyboard navigation and the copy button copies the active command.",
+      preview: <div className="w-full max-w-xl"><CodeBlockCommand commands={commandDemo} /></div>,
+      size: "wide",
     },
     {
       id: "portfolio-banner",
       category: "Layout",
       description: "A layered banner with an overlapping portrait and an expandable profile.",
       source: "portfolio-banner.tsx",
-      install: "npm install radix-ui @thesvg/ui-react",
       explanation: "The compact banner uses the homepage profile settings. The avatar overlaps the banner edge, and the Bio button opens the profile card.",
       usage: 'import { PortfolioBanner } from "@/components/portfolio-banner";\n\n<PortfolioBanner\n  name="Aman Sagar"\n  tagline="Building software, shipping products."\n  avatarSrc="/aman-avatar.webp"\n  siteLabel="amansagar.in"\n  status="online"\n  showIllustration={false}\n  interactive\n  profileTrigger="bio"\n>\n  <p>I build software for AI systems and developer tools.</p>\n</PortfolioBanner>',
       preview: (

@@ -1,4 +1,5 @@
-﻿import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
+﻿import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
+import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
 
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
 
@@ -58,14 +59,7 @@ export const manageablePages = [
 ] as const;
 import { defaultWorkExperience, type WorkExperienceRecord, type WorkPosition } from "./work-experience";
 import { defaultTechnologyStack, type TechnologyGroup } from "./technology-stack";
-export const profileStatusLabels = {
-  hidden: "Hidden",
-  online: "Online",
-  focus: "Focus",
-  "do-not-disturb": "Do Not Disturb",
-} as const;
-
-export type ProfileStatus = keyof typeof profileStatusLabels;
+export { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 
 export const componentsNavigationItem: NavigationItem = {
   id: "components",
