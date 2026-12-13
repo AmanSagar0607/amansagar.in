@@ -558,11 +558,11 @@ export function ComponentGallery({
     {
       id: "ai-orb",
       category: "Motion",
-      description: "A silver ribbon folds and turns inside a frosted orb.",
+      description: "A warm ribbon opens and folds inside a breathing glass orb.",
       source: "ai-orb.tsx",
       install: "npm install motion",
       usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" />',
-      explanation: "A projected ribbon mesh is shaded and redrawn in Canvas. The animation responds to Idle, Listening, and Speaking states, pauses off-screen, and respects reduced motion.",
+      explanation: "A translucent ribbon is projected and depth-sorted inside a slowly changing glass shell. Idle, Listening, and Speaking change its pace and how far it opens. The animation pauses off-screen and respects reduced motion.",
       preview: <OrbDemo />,
     },
     {

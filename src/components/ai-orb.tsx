@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export type AIOrbState = "idle" | "listening" | "speaking";
 
-const tempo = { idle: 0.34, listening: 0.68, speaking: 1.15 };
+const tempo = { idle: 0.48, listening: 0.82, speaking: 1.24 };
 const labels = { idle: "Idle", listening: "Listening", speaking: "Speaking" };
 const steps = 144;
 const center = 240;
@@ -15,33 +15,54 @@ const radius = 213;
 type Point = { x: number; y: number; z: number };
 
 function ribbonPoint(position: number, edge: number, phase: number, energy: number): Point {
-  const angle = position * Math.PI * 4.3 + phase;
-  const height = (position - 0.5) * 1.16;
-  const curl = 0.57 + Math.sin(position * 12 - phase * 1.6) * 0.09 * energy;
-  const twist = angle * 0.78 + phase * 0.6;
-  const width = edge * 0.17 * Math.sin(Math.PI * position) ** 0.45;
-  const distance = curl + width * Math.sin(twist);
-  const rise = height + width * Math.cos(twist) + Math.sin(angle + phase) * 0.09 * energy;
-  const x = Math.cos(angle) * distance;
-  const depth = Math.sin(angle) * distance;
-  const y = rise * 0.9 - depth * 0.43;
-  const z = rise * 0.43 + depth * 0.9;
-  const perspective = radius / (1 - z * 0.23);
+  const around = position * Math.PI * 2;
+  const angle = around + 0.48 * Math.sin(phase * 0.7) + phase * 0.23;
+  const fold = 0.5 + 0.5 * Math.cos(around * 7 + 0.88 * Math.sin(phase + around * 2));
+  const breath = 0.72 + 0.12 * energy * Math.sin(phase * 2.8 + around * 2);
+  const distance = 0.12 + breath * fold ** 1.65 * 0.76;
+  const twist = around * 3 + phase + fold * 2;
+  const width = edge * (0.1 + 0.075 * fold);
+  const side = width * Math.cos(twist);
+  const x = Math.cos(angle) * distance - Math.sin(angle) * side;
+  const rise = Math.sin(angle) * distance + Math.cos(angle) * side;
+  const depth = width * Math.sin(twist) + 0.25 * fold * Math.sin(around * 2 - phase);
+  const tilt = 0.3 + 0.19 * Math.sin(phase * 0.8);
+  const y = rise * Math.cos(tilt) - depth * Math.sin(tilt);
+  const z = rise * Math.sin(tilt) + depth * Math.cos(tilt);
+  const perspective = radius / (1 - z * 0.28);
   return { x: center + x * perspective, y: center + y * perspective, z };
+}
+
+function traceShell(context: CanvasRenderingContext2D, phase: number, energy: number) {
+  context.beginPath();
+  for (let index = 0; index <= 96; index++) {
+    const angle = index / 96 * Math.PI * 2;
+    const edge = radius * (0.96 + 0.018 * energy * Math.sin(angle * 3 + phase) + 0.012 * Math.cos(angle * 5 - phase * 1.4));
+    const x = center + Math.cos(angle) * edge;
+    const y = center + Math.sin(angle) * edge;
+    if (index === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  }
+  context.closePath();
 }
 
 function drawOrb(context: CanvasRenderingContext2D, phase: number, energy: number) {
   context.clearRect(0, 0, center * 2, center * 2);
+  traceShell(context, phase, energy);
   context.save();
-  context.beginPath();
-  context.arc(center, center, radius, 0, Math.PI * 2);
+  context.shadowColor = "rgba(255,123,43,.46)";
+  context.shadowBlur = 20;
+  context.fillStyle = "#392018";
+  context.fill();
+  context.restore();
+  context.save();
   context.clip();
 
-  const glass = context.createRadialGradient(155, 112, 12, 258, 263, 240);
-  glass.addColorStop(0, "#eeeeee");
-  glass.addColorStop(0.45, "#a9aaaf");
-  glass.addColorStop(0.82, "#34353b");
-  glass.addColorStop(1, "#16171c");
+  const glass = context.createRadialGradient(240, 220, 22, 240, 240, 224);
+  glass.addColorStop(0, "#5c2910");
+  glass.addColorStop(0.49, "#291510");
+  glass.addColorStop(0.84, "#26120b");
+  glass.addColorStop(1, "#a84516");
   context.fillStyle = glass;
   context.fillRect(0, 0, 480, 480);
 
@@ -58,11 +79,12 @@ function drawOrb(context: CanvasRenderingContext2D, phase: number, energy: numbe
 
   for (const { points, depth, facing } of strips) {
     const [edgeA, , , edgeB] = points;
-    const light = 48 + (depth + 0.65) * 37 + Math.min(15, Math.abs(facing) / 9);
+    const light = 44 + depth * 45 + Math.min(16, Math.abs(facing) / 10);
+    const hue = 19 + depth * 34;
     const shade = context.createLinearGradient(edgeA.x, edgeA.y, edgeB.x, edgeB.y);
-    shade.addColorStop(0, `hsl(225 8% ${light + 10}%)`);
-    shade.addColorStop(0.34, `hsl(225 9% ${Math.min(light + 26, 100)}%)`);
-    shade.addColorStop(1, `hsl(230 10% ${Math.max(light - 29, 10)}%)`);
+    shade.addColorStop(0, `hsla(${hue} 90% ${light + 12}% / .88)`);
+    shade.addColorStop(0.43, `hsla(${hue + 9} 98% ${Math.min(light + 27, 94)}% / .96)`);
+    shade.addColorStop(1, `hsla(${hue - 5} 88% ${Math.max(light - 14, 16)}% / .66)`);
     context.beginPath();
     context.moveTo(edgeA.x, edgeA.y);
     for (const point of points.slice(1)) context.lineTo(point.x, point.y);
@@ -70,22 +92,32 @@ function drawOrb(context: CanvasRenderingContext2D, phase: number, energy: numbe
     context.fillStyle = shade;
     context.fill();
     context.strokeStyle = shade;
-    context.lineWidth = 0.8;
+    context.lineWidth = 0.5;
     context.stroke();
   }
 
-  const glare = context.createRadialGradient(152, 104, 6, 197, 161, 216);
-  glare.addColorStop(0, "rgba(255,255,255,.52)");
-  glare.addColorStop(0.42, "rgba(255,255,255,.12)");
-  glare.addColorStop(1, "rgba(255,255,255,0)");
+  const core = context.createRadialGradient(235, 236, 4, 240, 240, 92 + 18 * Math.sin(phase * 2.8));
+  core.addColorStop(0, "rgba(255,218,161,.64)");
+  core.addColorStop(0.38, "rgba(255,121,27,.18)");
+  core.addColorStop(1, "rgba(255,121,27,0)");
+  context.fillStyle = core;
+  context.fillRect(0, 0, 480, 480);
+
+  const glare = context.createRadialGradient(127, 103, 4, 158, 128, 138);
+  glare.addColorStop(0, "rgba(255,237,213,.52)");
+  glare.addColorStop(0.34, "rgba(255,185,108,.13)");
+  glare.addColorStop(1, "rgba(255,185,108,0)");
   context.fillStyle = glare;
   context.fillRect(0, 0, 480, 480);
   context.restore();
 
-  context.beginPath();
-  context.arc(center, center, radius - 1, 0, Math.PI * 2);
-  context.lineWidth = 2;
-  context.strokeStyle = "rgba(245,245,255,.48)";
+  const rim = context.createLinearGradient(80, 74, 375, 405);
+  rim.addColorStop(0, "rgba(255,223,183,.9)");
+  rim.addColorStop(0.37, "rgba(255,151,67,.32)");
+  rim.addColorStop(0.74, "rgba(255,124,44,.22)");
+  rim.addColorStop(1, "rgba(255,158,75,.84)");
+  context.lineWidth = 1.7;
+  context.strokeStyle = rim;
   context.stroke();
 }
 
@@ -128,7 +160,6 @@ export function AIOrb({ state = "idle", paused = false, className }: {
 
   return (
     <div role="img" aria-label={`AI orb: ${labels[state]}`} className={cn("relative aspect-square w-full max-w-56", className)}>
-      <div aria-hidden="true" className="absolute inset-[6%] rounded-full bg-[radial-gradient(circle_at_32%_24%,#eaeaea,#85858a_46%,#232428_85%)] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.55)]" />
       <canvas ref={canvas} aria-hidden="true" width={480} height={480} className="relative block size-full" />
     </div>
   );
