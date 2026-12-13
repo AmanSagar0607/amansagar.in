@@ -11,6 +11,7 @@ import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
 import { SiteBrandMark } from "@/components/site-brand-mark";
 import { InsightsCard, type Insight } from "@/components/insights-card";
+import { BioButton } from "@/components/bio-button";
 import { Button } from "@/components/ui/button";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
@@ -262,6 +263,17 @@ export function ComponentGallery({
       explanation: "Each button updates the active insight and the link in the top corner. The selected button is announced to assistive technology, and the content update is read politely.",
       usage: `import { InsightsCard } from "@/components/insights-card";\n\n<InsightsCard title="Portfolio Insights" items={${JSON.stringify(portfolioInsights, null, 2)}} />`,
       preview: <InsightsCard title="Portfolio Insights" items={portfolioInsights} />,
+    },
+    {
+      id: "bio-button",
+      title: "Bio Button",
+      category: "Controls",
+      description: "Opens a compact profile card with a portrait and an About section.",
+      source: "bio-button.tsx",
+      install: "npm install @thesvg/ui-react",
+      usage: 'import { BioButton } from "@/components/bio-button";\n\n<BioButton name="Aman Sagar" tagline="Building software, shipping products." avatarSrc="/aman-avatar.webp">\n  <p>I build software for AI systems and developer tools.</p>\n</BioButton>',
+      explanation: "The button opens a native dialog. Visitors can dismiss it with the close icon, Escape, or a click outside the card.",
+      preview: <BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>{bio && <p>{bio}</p>}</BioButton>,
     },
     {
       id: "portfolio-banner",
