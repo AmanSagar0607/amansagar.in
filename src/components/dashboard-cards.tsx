@@ -3,6 +3,7 @@
 import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { ArrowUpRight } from "@/components/icons";
 
 const surface = "w-full max-w-sm min-w-0 rounded-2xl border border-foreground/15 bg-background p-4 text-foreground";
 const heading = "text-sm font-medium text-muted-foreground";
@@ -18,7 +19,10 @@ export function PartnerRewards({ partners }: {
         {partners.map(({ name, mark, reward }) => (
           <li key={name} className="flex min-w-0 items-center gap-2 rounded-xl border bg-muted/25 p-2">
             <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground font-mono text-xs font-semibold text-background">{mark}</span>
-            <span className="min-w-0 text-xs [overflow-wrap:anywhere]">{name}<span className="block text-muted-foreground">{reward}</span></span>
+            <span className="grid min-w-0 gap-1 text-xs [overflow-wrap:anywhere]">
+              <span className="font-medium">{name}</span>
+              <span className="w-fit rounded-md border bg-background px-1 py-0.5 font-mono text-[10px] text-muted-foreground">{reward}</span>
+            </span>
           </li>
         ))}
       </ul>
@@ -35,7 +39,12 @@ export function BalanceCard({ title, amount, lastFour, expires }: {
   return (
     <section className={cn(surface, "relative isolate overflow-hidden bg-neutral-900 text-neutral-100 dark:bg-neutral-100 dark:text-neutral-900")}>
       <div aria-hidden="true" className="pointer-events-none absolute -top-12 -right-8 -z-10 size-40 rounded-full border border-current opacity-20 ring-16 ring-current/20" />
-      <h3 className="text-sm font-medium">{title}</h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-sm font-medium">{title}</h3>
+        <span aria-hidden="true" className="grid h-5 w-7 shrink-0 grid-cols-3 items-center rounded-md border border-current/40 bg-current/10 px-0.5">
+          <span className="h-full border-r border-current/40" /><span className="border-t border-current/40" /><span className="h-full border-l border-current/40" />
+        </span>
+      </div>
       <p className={`${figure} my-5`}>{amount}</p>
       <p className="flex flex-wrap justify-between gap-2 font-mono text-xs">
         <span>•••• {lastFour}</span>
@@ -54,8 +63,9 @@ export function QuickLinks({ items }: {
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {items.map(({ label, href, icon }) => (
           <li key={label} className="min-w-0">
-            <a href={href} className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border bg-muted/25 p-1.5 text-center text-xs transition-colors [overflow-wrap:anywhere] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
-              <span aria-hidden="true">{icon}</span>
+            <a href={href} className="group relative flex h-full min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border bg-muted/25 p-1.5 text-center text-xs transition-colors [overflow-wrap:anywhere] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
+              <ArrowUpRight aria-hidden="true" className="absolute top-1.5 right-1.5 size-3 text-muted-foreground" />
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg border bg-background motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">{icon}</span>
               {label}
             </a>
           </li>
@@ -77,7 +87,8 @@ export function RevenueSummary({ label = "Weekly revenue", amount, change }: {
         <h3 className={heading}>{label}</h3>
         <p className={`${figure} mt-1`}>{amount}</p>
       </div>
-      <span className="rounded-full border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums">
+      <span className="inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums">
+        {change !== 0 && <ArrowUpRight aria-hidden="true" className={cn("size-3", change < 0 && "rotate-90")} />}
         {trend} {Math.abs(change)}%
       </span>
     </section>
@@ -98,14 +109,14 @@ export function PaymentTemplate({ name, description, amount, members, href }: {
       <div className="mt-3 rounded-xl border bg-muted/25 p-3">
         <p className="text-sm font-medium">{name}</p>
         <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-        <ul aria-label="Template members" className="mt-3 flex flex-wrap items-center gap-1">
+        <ul aria-label="Template members" className="mt-3 flex flex-wrap items-center gap-y-1">
           {members.slice(0, 3).map((member) => (
-            <li key={member} className="grid size-8 place-items-center rounded-full border bg-background font-mono text-xs">
+            <li key={member} className="grid size-9 place-items-center rounded-full border-2 border-background bg-muted font-mono text-xs [&+&]:-ml-1">
               <span className="sr-only">{member}</span>
               <span aria-hidden="true">{member.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>
             </li>
           ))}
-          {members.length > 3 && <li className="rounded-full border bg-background px-2 py-1 text-xs">+{members.length - 3} more</li>}
+          {members.length > 3 && <li className="ml-1 rounded-full border bg-background px-2 py-1 text-xs">+{members.length - 3} more</li>}
         </ul>
         {href && <a className="mt-3 inline-block text-xs underline underline-offset-4" href={href}>View template</a>}
       </div>

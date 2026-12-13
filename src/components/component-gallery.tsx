@@ -16,7 +16,9 @@ import { BioButton } from "@/components/bio-button";
 import { AllocationChart, ScoreGauge } from "@/components/metric-cards";
 import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummary, TrendCard } from "@/components/dashboard-cards";
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
+import { RouteCard } from "@/components/route-card";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
@@ -53,13 +55,23 @@ const regionMetrics = [
   { label: "Global", value: 32 },
 ];
 
+const sampleRoute = {
+  origin: { address: "Hollywood Boulevard", time: "7:56 PM" },
+  destination: { address: "Sunset Strip", time: "8:05 PM" },
+  path: "M28 104 L49 72 Q52 68 56 71 L69 80 Q73 82 76 77 L91 52 Q94 48 98 51 L111 61 Q115 64 119 60 L151 25",
+  stats: [{ label: "Distance", value: "0.8 mi" }, { label: "Duration", value: "9 min" }, { label: "Max speed", value: "28 mph" }],
+};
+
 function AllocationDemo() {
   const [group, setGroup] = useState("Asset class");
   return <AllocationChart className="max-w-none" items={group === "Region" ? regionMetrics : assetMetrics} controls={
-    <select aria-label="Group allocation by" value={group} onChange={(event) => setGroup(event.target.value)} className="min-h-10 rounded-full border bg-background px-3 text-xs">
-      <option>Asset class</option>
-      <option>Region</option>
-    </select>
+    <Select value={group} onValueChange={setGroup}>
+      <SelectTrigger aria-label="Group allocation by" className="min-h-10 rounded-full bg-background text-xs"><SelectValue /></SelectTrigger>
+      <SelectContent position="popper" align="end" className="rounded-xl motion-reduce:animate-none">
+        <SelectItem value="Asset class">Asset class</SelectItem>
+        <SelectItem value="Region">Region</SelectItem>
+      </SelectContent>
+    </Select>
   } />;
 }
 
@@ -329,7 +341,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Drag the chart marker or select a day to see its value.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion",
+      install: "npm install motion @thesvg/ui-react",
       usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
       explanation: "Drag the marker horizontally, tap the plot, or choose a day to update the readout. With the plot focused, use the arrow keys, Home, or End.",
       preview: <TrendCard className="max-w-lg" title="Daily visits" points={sampleTrend} />,
@@ -341,7 +353,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A headline amount and a directional change badge.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion",
+      install: "npm install motion @thesvg/ui-react",
       usage: 'import { RevenueSummary } from "@/components/dashboard-cards";\n\n<RevenueSummary amount="$2,332" change={12} />',
       explanation: "The sign determines the badge label. The badge spells out the direction so the meaning is clear in grayscale.",
       preview: <div className="grid w-full max-w-sm gap-2"><RevenueSummary amount="$2,332" change={12} /><RevenueSummary amount="$1,772" change={-24} /></div>,
@@ -412,7 +424,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A compact grid of partners and their rewards.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion",
+      install: "npm install motion @thesvg/ui-react",
       usage: 'import { PartnerRewards } from "@/components/dashboard-cards";\n\n<PartnerRewards partners={[{ name: "Atlas", mark: "A", reward: "1.5% cashback" }]} />',
       explanation: "The grid adds columns as the card gets wider. Each partner has a mark, display name, and reward label.",
       preview: <PartnerRewards partners={sampleRewards} />,
@@ -424,7 +436,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A balance with a masked card number and expiry.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion",
+      install: "npm install motion @thesvg/ui-react",
       usage: 'import { BalanceCard } from "@/components/dashboard-cards";\n\n<BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />',
       explanation: "The caller supplies a formatted balance and the last four digits. The high-contrast surface switches with the site theme.",
       preview: <BalanceCard title="Sample debit card" amount="$22,428.26" lastFour="9090" expires="04/29" />,
@@ -436,7 +448,7 @@ export function ComponentGallery({
       category: "Controls",
       description: "Icon tiles for common destinations.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion",
+      install: "npm install motion @thesvg/ui-react",
       usage: 'import { QuickLinks } from "@/components/dashboard-cards";\n\n<QuickLinks items={[{ label: "Projects", href: "/projects", icon: "↗" }]} />',
       explanation: "Each tile is a regular link with visible text and a decorative icon. The preview links to pages on this portfolio.",
       preview: <QuickLinks items={[
@@ -451,7 +463,7 @@ export function ComponentGallery({
       category: "Layout",
       description: "A recurring payment summary with a compact member list.",
       source: "dashboard-cards.tsx",
-      install: "npm install motion",
+      install: "npm install motion @thesvg/ui-react",
       usage: 'import { PaymentTemplate } from "@/components/dashboard-cards";\n\n<PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed"]} />',
       explanation: "The first three members appear as initials with accessible names. An overflow count indicates additional members. An optional link opens the template.",
       preview: <PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed", "Sam Rivera", "Robin Lee", "Jordan Park"]} />,
@@ -464,7 +476,7 @@ export function ComponentGallery({
       source: "feature-cards.tsx",
       install: "npm install @thesvg/ui-react",
       usage: 'import { SkillSpotlight } from "@/components/feature-cards";\n\n<SkillSpotlight skills={[{ name: "Frontend", tools: ["React", "TypeScript"] }]} />',
-      explanation: "Selecting a discipline changes the outlined tile and replaces the tool tags below it.",
+      explanation: "Selecting a discipline highlights it and reveals the associated tool tags.",
       preview: <SkillSpotlight skills={[
         { name: "Frontend", tools: ["React", "TypeScript", "Tailwind CSS"] },
         { name: "Backend", tools: ["Node.js", "PostgreSQL", "Redis"] },
@@ -513,6 +525,19 @@ export function ComponentGallery({
       usage: 'import { HaloLink } from "@/components/feature-cards";\n\n<HaloLink href="/contact" label="Get in touch" />',
       explanation: "This is a regular link. Its shadow ring responds to hover, and the focus outline makes it easy to find with the keyboard.",
       preview: <HaloLink href="/contact" label="Get in touch" description="Have a project in mind? Tell me what you’re building." />,
+    },
+    {
+      id: "route-card",
+      title: "Route Card",
+      category: "Motion",
+      description: "Replay a sample trip and watch the car follow the route.",
+      source: "route-card.tsx",
+      install: "npm install motion @thesvg/ui-react",
+      usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
+      explanation: "Motion advances the car along the route by distance. Its heading follows the path tangent through each turn. Reduced motion shows the car at the destination.",
+      preview: <RouteCard {...sampleRoute} />,
+      barePreview: true,
+      size: "full",
     },
     {
       id: "portfolio-banner",
