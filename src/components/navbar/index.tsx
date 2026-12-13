@@ -95,7 +95,7 @@ export const Navbar = ({
 
   return (
     <header className="site-header animate-slide-in slide-in-from-top-10 sticky top-0 z-50 hidden xl:block">
-      <div className={cn("site-header-shell", pathname === "/components" && "[--shell-max:var(--components-shell-max)]")}>
+      <div className="site-header-shell">
         <nav className="site-nav" aria-label="Primary navigation">
           <Link href="/" aria-label="Home" aria-current={pathname === "/" ? "page" : undefined} className="site-nav-link shrink-0 gap-2">
             <SiteBrandMark />

@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
 import { AnimatedHandwriting } from "@/components/animated-handwriting";
 import { Advertisement } from "@/components/advertisement";
-import { BookOpen, FileText, LayoutGrid, RefreshCw } from "@/components/icons";
+import { ArrowUpRight, BookOpen, FileText, LayoutGrid, RefreshCw } from "@/components/icons";
 import { ComponentDetails } from "@/components/component-details";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { ProfileStatusBadge } from "@/components/profile-status";
@@ -179,7 +179,29 @@ type Demo = {
   size?: "compact" | "wide" | "full";
 };
 
-function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
+function ShowcaseCard({ demo, code, list = false }: { demo: Demo; code: string | null; list?: boolean }) {
+  const details = (
+    <ComponentDetails
+      title={demo.title}
+      description={demo.description}
+      preview={<PreviewStage demo={demo} expanded />}
+      install={demo.install}
+      usage={demo.usage}
+      code={code}
+      explanation={demo.explanation}
+      designPrompt={demo.designPrompt}
+      sourceUrl={`${sourceRoot}/${demo.source}`}
+      sourceFile={demo.source}
+      trigger={list ? (
+        <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 bg-background px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2">
+          <span>{demo.title}</span>
+          <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        </button>
+      ) : undefined}
+    />
+  );
+  if (list) return <li id={demo.id} className="flex min-w-0 scroll-mt-24">{details}</li>;
+
   return (
     <article
       id={demo.id}
@@ -195,18 +217,7 @@ function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
           <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{demo.title}</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
         </div>
-        <ComponentDetails
-          title={demo.title}
-          description={demo.description}
-          preview={<PreviewStage demo={demo} expanded />}
-          install={demo.install}
-          usage={demo.usage}
-          code={code}
-          explanation={demo.explanation}
-          designPrompt={demo.designPrompt}
-          sourceUrl={`${sourceRoot}/${demo.source}`}
-          sourceFile={demo.source}
-        />
+        {details}
       </div>
       <PreviewStage demo={demo} />
     </article>
@@ -255,6 +266,7 @@ export function ComponentGallery({
   sources: Record<string, string | null>;
 }) {
   const [category, setCategory] = useState<Category>("All");
+  const [view, setView] = useState<"List" | "Showcase">("Showcase");
   const demos: Demo[] = [
     {
       id: "allocation-chart",
@@ -539,25 +551,42 @@ export function ComponentGallery({
     },
   ];
 
+  const visibleDemos = demos.filter((demo) => category === "All" || demo.category === category);
+
   return (
-    <div className="px-4 pt-6 sm:px-6">
-      <div role="group" aria-label="Filter components" className="mb-5 inline-flex max-w-full flex-wrap gap-1 rounded-full border bg-muted/50 p-1">
-        {categories.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
-            className="min-h-9 cursor-pointer rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
-          >
-            {item}
-          </button>
-        ))}
+    <div className={cn("page-shell px-4 sm:px-6", view === "Showcase" && "[--shell-max:var(--components-shell-max)]")}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pt-5">
+        <div role="group" aria-label="Filter components" className="inline-flex max-w-full flex-wrap gap-1 rounded-full border bg-muted/50 p-1">
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={category === item}
+              onClick={() => setCategory(item)}
+              className="min-h-9 cursor-pointer rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="Gallery view" className="inline-flex gap-1 rounded-full border bg-muted/50 p-1">
+          {(["List", "Showcase"] as const).map((mode) => (
+            <button key={mode} type="button" aria-pressed={view === mode} onClick={() => setView(mode)} className="min-h-9 cursor-pointer rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-2">
+              {mode}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {demos.filter((demo) => category === "All" || demo.category === category)
-          .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />)}
-      </div>
+      {view === "List" ? (
+        <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {[...visibleDemos].sort((a, b) => a.title.localeCompare(b.title))
+            .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} list />)}
+        </ul>
+      ) : (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />)}
+        </div>
+      )}
     </div>
   );
 }

@@ -28,14 +28,16 @@ export default async function ComponentsPage() {
   })));
 
   return (
-    <main className="page-shell pb-12 [--shell-max:var(--components-shell-max)]">
-      <header className="page-header-illustrated screen-line-bottom relative isolate grid gap-4 overflow-hidden px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
-        <div className="min-w-0">
-          <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-5xl">Components</h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
-        </div>
-        <PortfolioIllustration placement="header" variant="components" />
-      </header>
+    <main className="pb-12">
+      <div className="page-shell">
+        <header className="page-header-illustrated screen-line-bottom relative isolate grid gap-4 overflow-hidden px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
+          <div className="min-w-0">
+            <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-5xl">Components</h1>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
+          </div>
+          <PortfolioIllustration placement="header" variant="components" />
+        </header>
+      </div>
       <ComponentGallery
         name={settings.siteTitle}
         avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}

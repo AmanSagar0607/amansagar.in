@@ -18,6 +18,7 @@ type ComponentDetailsProps = {
   designPrompt?: string;
   sourceUrl: string;
   sourceFile: string;
+  trigger?: ReactNode;
 };
 
 function CodeSection({ title, children, expanded = false }: {
@@ -47,11 +48,12 @@ export function ComponentDetails({
   designPrompt,
   sourceUrl,
   sourceFile,
+  trigger,
 }: ComponentDetailsProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
+        {trigger ?? <Button
           type="button"
           variant="outline"
           size="icon"
@@ -60,7 +62,7 @@ export function ComponentDetails({
           className="size-10 shrink-0 rounded-full bg-background text-muted-foreground motion-safe:transition-[color,transform] group-hover/card:text-foreground group-focus-within/card:text-foreground motion-safe:hover:scale-105"
         >
           <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Button>
+        </Button>}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl items-start gap-3 overflow-y-auto p-3 motion-reduce:animate-none sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-3rem)] sm:max-w-5xl sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <section className="min-w-0 rounded-xl border bg-muted/35 p-4 lg:col-start-2 lg:row-start-1">
