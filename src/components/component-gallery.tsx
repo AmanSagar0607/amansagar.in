@@ -55,7 +55,7 @@ const regionMetrics = [
 
 function AllocationDemo() {
   const [group, setGroup] = useState("Asset class");
-  return <AllocationChart className="max-w-lg" items={group === "Region" ? regionMetrics : assetMetrics} controls={
+  return <AllocationChart className="max-w-none" items={group === "Region" ? regionMetrics : assetMetrics} controls={
     <select aria-label="Group allocation by" value={group} onChange={(event) => setGroup(event.target.value)} className="min-h-10 rounded-full border bg-background px-3 text-xs">
       <option>Asset class</option>
       <option>Region</option>
@@ -175,6 +175,7 @@ type Demo = {
   designPrompt?: string;
   preview: ReactNode;
   flushPreview?: boolean;
+  barePreview?: boolean;
   size?: "compact" | "wide" | "full";
 };
 
@@ -184,12 +185,12 @@ function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
       className={cn(
-        "group/card flex min-w-0 scroll-mt-24 flex-col rounded-2xl border bg-background p-3 sm:p-4",
+        "group/card flex min-w-0 scroll-mt-24 flex-col rounded-xl border bg-background p-3",
         demo.size === "wide" && "sm:col-span-2",
         demo.size === "full" && "col-span-full",
       )}
     >
-      <div className="mb-3 flex items-start justify-between gap-2">
+      <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 id={`${demo.id}-heading`} className="text-sm font-semibold">{demo.title}</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{demo.description}</p>
@@ -221,15 +222,16 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}
       className={cn(
-      "rounded-xl border bg-muted/30",
-      demo.flushPreview
-        ? "overflow-hidden"
-        : cn(
-          "grid flex-1 place-items-center px-3 py-4",
-          expanded ? "min-h-64 sm:min-h-80" : demo.size === "compact" ? "min-h-32" : "min-h-48",
-          demo.size === "wide" && "sm:px-5",
+        demo.barePreview
+          ? "grid min-w-0 flex-1 place-items-center"
+          : "rounded-lg border bg-muted/30",
+        demo.flushPreview && "overflow-hidden",
+        !demo.barePreview && !demo.flushPreview && cn(
+          "grid flex-1 place-items-center px-2 py-3",
+          expanded ? "min-h-64 sm:min-h-80" : demo.size === "compact" ? "min-h-28" : "min-h-40",
         ),
-    )}>
+      )}
+    >
       {demo.preview}
     </motion.div>
   );
@@ -256,6 +258,7 @@ export function ComponentGallery({
   const demos: Demo[] = [
     {
       id: "allocation-chart",
+      barePreview: true,
       size: "wide",
       title: "Allocation Chart",
       category: "Controls",
@@ -268,6 +271,7 @@ export function ComponentGallery({
     },
     {
       id: "score-gauge",
+      barePreview: true,
       title: "Score Gauge",
       category: "Controls",
       description: "Read a score out of 100 on a semicircular scale.",
@@ -291,6 +295,7 @@ export function ComponentGallery({
     },
     {
       id: "sponsor",
+      barePreview: true,
       title: "Sponsor Card",
       category: "Controls",
       description: "Rotating announcements with a Step Player.",
@@ -298,7 +303,7 @@ export function ComponentGallery({
       install: "npm install motion @thesvg/ui-react",
       explanation: "The active step fills over the rotation interval, then advances to the next sponsor. Hover, focus, and the pause button stop autoplay. Select a step to jump directly to its sponsor.",
       usage: 'import { Advertisement } from "@/components/advertisement";\n\n<Advertisement\n  ads={[\n    {\n      id: "zappa",\n      name: "Zappa",\n      href: "/projects/zappa",\n      logoUrl: "",\n      description: "Privacy-first web analytics.",\n    },\n  ]}\n  interval={9000}\n/>',
-      preview: <Advertisement ads={sponsorAds} label="Example sponsors" />,
+      preview: <Advertisement ads={sponsorAds} label="Example sponsors" className="max-w-sm" />,
     },
     {
       id: "avatar-status",
@@ -314,6 +319,7 @@ export function ComponentGallery({
     },
     {
       id: "trend-card",
+      barePreview: true,
       size: "wide",
       title: "Trend Card",
       category: "Controls",
@@ -548,7 +554,7 @@ export function ComponentGallery({
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {demos.filter((demo) => category === "All" || demo.category === category)
           .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />)}
       </div>
