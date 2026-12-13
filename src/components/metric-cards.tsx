@@ -2,6 +2,7 @@
 
 import { useId, useRef, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import { cn } from "@/lib/utils";
 
 type Metric = { label: string; value: number };
 const surface = "w-full max-w-md min-w-0 rounded-3xl border border-foreground/15 bg-background p-4 text-foreground sm:p-5";
@@ -10,16 +11,17 @@ function percent(value: number) {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
 }
 
-export function AllocationChart({ items, title = "Allocation Performance", controls }: {
+export function AllocationChart({ items, title = "Allocation Performance", controls, className }: {
   items: readonly Metric[];
   title?: string;
   controls?: ReactNode;
+  className?: string;
 }) {
   const chart = useRef<HTMLElement>(null);
   const visible = useInView(chart, { once: true, amount: 0.15 });
   const reduceMotion = useReducedMotion();
   return (
-    <section ref={chart} className={`@container ${surface}`}>
+    <section ref={chart} className={cn("@container", surface, className)}>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
         {controls}

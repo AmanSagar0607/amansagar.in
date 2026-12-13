@@ -113,10 +113,11 @@ export function PaymentTemplate({ name, description, amount, members, href }: {
   );
 }
 
-export function TrendCard({ title, points, formatValue = String }: {
+export function TrendCard({ title, points, formatValue = String, className }: {
   title: string;
   points: readonly { label: string; value: number }[];
   formatValue?: (value: number) => string;
+  className?: string;
 }) {
   const titleId = useId();
   const reduceMotion = useReducedMotion();
@@ -134,7 +135,7 @@ export function TrendCard({ title, points, formatValue = String }: {
   const marker = marks[values.indexOf(active)];
 
   return (
-    <section aria-labelledby={titleId} className={surface}>
+    <section aria-labelledby={titleId} className={cn(surface, className)}>
       <h3 id={titleId} className={heading}>{title}</h3>
       <p className={`${figure} mt-2`} aria-live="polite">
         {formatValue(active.value)} <span className="text-xs font-normal text-muted-foreground">{active.label}</span>

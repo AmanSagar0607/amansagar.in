@@ -55,7 +55,7 @@ const regionMetrics = [
 
 function AllocationDemo() {
   const [group, setGroup] = useState("Asset class");
-  return <AllocationChart items={group === "Region" ? regionMetrics : assetMetrics} controls={
+  return <AllocationChart className="max-w-lg" items={group === "Region" ? regionMetrics : assetMetrics} controls={
     <select aria-label="Group allocation by" value={group} onChange={(event) => setGroup(event.target.value)} className="min-h-10 rounded-full border bg-background px-3 text-xs">
       <option>Asset class</option>
       <option>Region</option>
@@ -175,7 +175,7 @@ type Demo = {
   designPrompt?: string;
   preview: ReactNode;
   flushPreview?: boolean;
-  fullWidth?: boolean;
+  size?: "compact" | "wide" | "full";
 };
 
 function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
@@ -183,7 +183,11 @@ function ShowcaseCard({ demo, code }: { demo: Demo; code: string | null }) {
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
-      className={cn("group/card min-w-0 scroll-mt-24 rounded-2xl border bg-background p-3 sm:p-4", demo.fullWidth && "sm:col-span-2")}
+      className={cn(
+        "group/card flex min-w-0 scroll-mt-24 flex-col rounded-2xl border bg-background p-3 sm:p-4",
+        demo.size === "wide" && "sm:col-span-2",
+        demo.size === "full" && "col-span-full",
+      )}
     >
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -220,7 +224,11 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
       "rounded-xl border bg-muted/30",
       demo.flushPreview
         ? "overflow-hidden"
-        : cn("grid min-h-64 place-items-center px-2 py-4", expanded && "sm:min-h-80"),
+        : cn(
+          "grid flex-1 place-items-center px-3 py-4",
+          expanded ? "min-h-64 sm:min-h-80" : demo.size === "compact" ? "min-h-32" : "min-h-48",
+          demo.size === "wide" && "sm:px-5",
+        ),
     )}>
       {demo.preview}
     </motion.div>
@@ -247,7 +255,31 @@ export function ComponentGallery({
   const [category, setCategory] = useState<Category>("All");
   const demos: Demo[] = [
     {
+      id: "allocation-chart",
+      size: "wide",
+      title: "Allocation Chart",
+      category: "Controls",
+      description: "Compare sample percentage values across categories.",
+      source: "metric-cards.tsx",
+      install: "npm install motion",
+      usage: 'import { AllocationChart } from "@/components/metric-cards";\n\n<AllocationChart items={[{ label: "Bonds", value: 45 }, { label: "Stocks", value: 85 }]} />',
+      explanation: "Each bar fills from the bottom. The grid switches to two columns when the card is narrow. Change the demo grouping to compare another set of sample values.",
+      preview: <AllocationDemo />,
+    },
+    {
+      id: "score-gauge",
+      title: "Score Gauge",
+      category: "Controls",
+      description: "Read a score out of 100 on a semicircular scale.",
+      source: "metric-cards.tsx",
+      install: "npm install motion",
+      usage: 'import { ScoreGauge } from "@/components/metric-cards";\n\n<ScoreGauge value={72} caption="Sample risk score" />',
+      explanation: "The value sets the filled arc and marker position. The displayed number conveys the score without relying on the graphic.",
+      preview: <GaugeDemo />,
+    },
+    {
       id: "signature",
+      size: "compact",
       title: "Animated Signature",
       category: "Motion",
       description: "Handwritten strokes drawn in sequence.",
@@ -270,6 +302,7 @@ export function ComponentGallery({
     },
     {
       id: "avatar-status",
+      size: "compact",
       title: "Avatar Status",
       category: "Controls",
       description: "A compact badge that reveals the current status.",
@@ -280,7 +313,32 @@ export function ComponentGallery({
       preview: <StatusDemo avatarSrc={avatarSrc} />,
     },
     {
+      id: "trend-card",
+      size: "wide",
+      title: "Trend Card",
+      category: "Controls",
+      description: "Select a day to highlight its value on a line chart.",
+      source: "dashboard-cards.tsx",
+      install: "npm install motion",
+      usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
+      explanation: "Each day selects a point, moves the marker, and updates the numeric readout. The preview uses sample traffic data.",
+      preview: <TrendCard className="max-w-lg" title="Daily visits" points={sampleTrend} />,
+    },
+    {
+      id: "revenue-summary",
+      size: "compact",
+      title: "Revenue Summary",
+      category: "Layout",
+      description: "A headline amount and a directional change badge.",
+      source: "dashboard-cards.tsx",
+      install: "npm install motion",
+      usage: 'import { RevenueSummary } from "@/components/dashboard-cards";\n\n<RevenueSummary amount="$2,332" change={12} />',
+      explanation: "The sign determines the badge label. The badge spells out the direction so the meaning is clear in grayscale.",
+      preview: <div className="grid w-full max-w-sm gap-2"><RevenueSummary amount="$2,332" change={12} /><RevenueSummary amount="$1,772" change={-24} /></div>,
+    },
+    {
       id: "animated-handwriting",
+      size: "compact",
       title: "Animated Handwriting",
       category: "Motion",
       description: "The handwritten note and arrow reveal in sequence.",
@@ -316,18 +374,8 @@ export function ComponentGallery({
       ),
     },
     {
-      id: "insights-card",
-      title: "Insights Card",
-      category: "Controls",
-      description: "Select a logo or monogram to read its insight.",
-      source: "insights-card.tsx",
-      install: "npm install motion @thesvg/ui-react",
-      explanation: "Each button updates the active insight and the link in the top corner. The selected button is announced to assistive technology, and the content update is read politely.",
-      usage: `import { InsightsCard } from "@/components/insights-card";\n\n<InsightsCard title="Portfolio Insights" items={${JSON.stringify(portfolioInsights, null, 2)}} />`,
-      preview: <InsightsCard title="Portfolio Insights" items={portfolioInsights} />,
-    },
-    {
       id: "bio-button",
+      size: "compact",
       title: "Bio Button",
       category: "Controls",
       description: "Opens a compact profile card with a portrait and an About section.",
@@ -338,26 +386,15 @@ export function ComponentGallery({
       preview: <BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>{bio && <p>{bio}</p>}</BioButton>,
     },
     {
-      id: "allocation-chart",
-      title: "Allocation Chart",
+      id: "insights-card",
+      title: "Insights Card",
       category: "Controls",
-      description: "Compare sample percentage values across categories.",
-      source: "metric-cards.tsx",
-      install: "npm install motion",
-      usage: 'import { AllocationChart } from "@/components/metric-cards";\n\n<AllocationChart items={[{ label: "Bonds", value: 45 }, { label: "Stocks", value: 85 }]} />',
-      explanation: "Each bar fills from the bottom. The grid switches to two columns when the card is narrow. Change the demo grouping to compare another set of sample values.",
-      preview: <AllocationDemo />,
-    },
-    {
-      id: "score-gauge",
-      title: "Score Gauge",
-      category: "Controls",
-      description: "Read a score out of 100 on a semicircular scale.",
-      source: "metric-cards.tsx",
-      install: "npm install motion",
-      usage: 'import { ScoreGauge } from "@/components/metric-cards";\n\n<ScoreGauge value={72} caption="Sample risk score" />',
-      explanation: "The value sets the filled arc and marker position. The displayed number conveys the score without relying on the graphic.",
-      preview: <GaugeDemo />,
+      description: "Select a logo or monogram to read its insight.",
+      source: "insights-card.tsx",
+      install: "npm install motion @thesvg/ui-react",
+      explanation: "Each button updates the active insight and the link in the top corner. The selected button is announced to assistive technology, and the content update is read politely.",
+      usage: `import { InsightsCard } from "@/components/insights-card";\n\n<InsightsCard title="Portfolio Insights" items={${JSON.stringify(portfolioInsights, null, 2)}} />`,
+      preview: <InsightsCard title="Portfolio Insights" items={portfolioInsights} />,
     },
     {
       id: "partner-rewards",
@@ -372,6 +409,7 @@ export function ComponentGallery({
     },
     {
       id: "balance-card",
+      size: "compact",
       title: "Balance Card",
       category: "Layout",
       description: "A balance with a masked card number and expiry.",
@@ -383,6 +421,7 @@ export function ComponentGallery({
     },
     {
       id: "quick-links",
+      size: "compact",
       title: "Quick Links",
       category: "Controls",
       description: "Icon tiles for common destinations.",
@@ -397,17 +436,6 @@ export function ComponentGallery({
       ]} />,
     },
     {
-      id: "revenue-summary",
-      title: "Revenue Summary",
-      category: "Layout",
-      description: "A headline amount and a directional change badge.",
-      source: "dashboard-cards.tsx",
-      install: "npm install motion",
-      usage: 'import { RevenueSummary } from "@/components/dashboard-cards";\n\n<RevenueSummary amount="$2,332" change={12} />',
-      explanation: "The sign determines the badge label. The badge spells out the direction so the meaning is clear in grayscale.",
-      preview: <div className="grid w-full max-w-sm gap-2"><RevenueSummary amount="$2,332" change={12} /><RevenueSummary amount="$1,772" change={-24} /></div>,
-    },
-    {
       id: "payment-template",
       title: "Payment Template",
       category: "Layout",
@@ -417,17 +445,6 @@ export function ComponentGallery({
       usage: 'import { PaymentTemplate } from "@/components/dashboard-cards";\n\n<PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed"]} />',
       explanation: "The first three members appear as initials with accessible names. An overflow count indicates additional members. An optional link opens the template.",
       preview: <PaymentTemplate name="Team subscriptions" description="Monthly software renewals" amount="$486.32" members={["Maya Chen", "Alex Reed", "Sam Rivera", "Robin Lee", "Jordan Park"]} />,
-    },
-    {
-      id: "trend-card",
-      title: "Trend Card",
-      category: "Controls",
-      description: "Select a day to highlight its value on a line chart.",
-      source: "dashboard-cards.tsx",
-      install: "npm install motion",
-      usage: 'import { TrendCard } from "@/components/dashboard-cards";\n\n<TrendCard title="Daily visits" points={[{ label: "Mon", value: 420 }, { label: "Tue", value: 560 }]} />',
-      explanation: "Each day selects a point, moves the marker, and updates the numeric readout. The preview uses sample traffic data.",
-      preview: <TrendCard title="Daily visits" points={sampleTrend} />,
     },
     {
       id: "skill-spotlight",
@@ -477,6 +494,7 @@ export function ComponentGallery({
     },
     {
       id: "halo-link",
+      size: "compact",
       title: "Halo Link",
       category: "Layout",
       description: "A call to action with concentric rings and an arrow.",
@@ -511,7 +529,7 @@ export function ComponentGallery({
         </PortfolioBanner>
       ),
       flushPreview: true,
-      fullWidth: true,
+      size: "full",
     },
   ];
 
@@ -530,7 +548,7 @@ export function ComponentGallery({
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {demos.filter((demo) => category === "All" || demo.category === category)
           .map((demo) => <ShowcaseCard key={demo.id} demo={demo} code={sources[demo.source] ?? null} />)}
       </div>
