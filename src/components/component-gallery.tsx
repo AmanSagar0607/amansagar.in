@@ -65,15 +65,7 @@ function AllocationDemo() {
 
 function GaugeDemo() {
   const [score, setScore] = useState(72);
-  return (
-    <div className="grid w-full max-w-md gap-3">
-      <ScoreGauge value={score} caption="Sample risk score" />
-      <label className="flex items-center gap-3 px-2 text-xs text-muted-foreground">
-        Adjust score
-        <input className="min-w-0 flex-1 accent-foreground" type="range" min="0" max="100" value={score} onChange={(event) => setScore(event.target.valueAsNumber)} />
-      </label>
-    </div>
-  );
+  return <ScoreGauge value={score} onValueChange={setScore} caption="Drag the ball to adjust the score" />;
 }
 
 const portfolioInsights: Insight[] = [
@@ -289,8 +281,8 @@ export function ComponentGallery({
       description: "Read a score out of 100 on a semicircular scale.",
       source: "metric-cards.tsx",
       install: "npm install motion",
-      usage: 'import { ScoreGauge } from "@/components/metric-cards";\n\n<ScoreGauge value={72} caption="Sample risk score" />',
-      explanation: "The value sets the filled arc and marker position. The displayed number conveys the score without relying on the graphic.",
+      usage: 'import { useState } from "react";\nimport { ScoreGauge } from "@/components/metric-cards";\n\nfunction Example() {\n  const [score, setScore] = useState(72);\n  return <ScoreGauge value={score} onValueChange={setScore} />;\n}',
+      explanation: "Drag the ball or tap the arc to set the score. With the gauge focused, use the arrow keys, Page Up or Down, Home, or End.",
       preview: <GaugeDemo />,
     },
     {

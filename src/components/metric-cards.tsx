@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -51,13 +51,15 @@ export function AllocationChart({ items, title = "Allocation Performance", contr
   );
 }
 
-export function ScoreGauge({ value, title = "Risk Score", caption }: {
+export function ScoreGauge({ value, title = "Risk Score", caption, onValueChange }: {
   value: number;
   title?: string;
   caption?: string;
+  onValueChange?: (value: number) => void;
 }) {
   const hatch = useId();
   const gauge = useRef<HTMLElement>(null);
+  const dragging = useRef(false);
   const visible = useInView(gauge, { once: true, amount: 0.15 });
   const reduceMotion = useReducedMotion();
   const score = percent(value);
@@ -67,7 +69,7 @@ export function ScoreGauge({ value, title = "Risk Score", caption }: {
   const arc = "M12 58 A48 48 0 0 1 108 58";
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || dragging.current) {
       progress.set(score / 100);
       return;
     }
@@ -76,13 +78,61 @@ export function ScoreGauge({ value, title = "Risk Score", caption }: {
     return () => controls.stop();
   }, [progress, reduceMotion, score, visible]);
 
+  function adjustFromPointer(event: PointerEvent<SVGSVGElement>) {
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!matrix) return;
+
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const angle = Math.atan2(Math.max(0, 58 - point.y), point.x - 60);
+    onValueChange?.(Math.round(100 * (1 - angle / Math.PI)));
+  }
+
+  function adjustFromKeyboard(event: KeyboardEvent<SVGSVGElement>) {
+    const values: Record<string, number> = {
+      ArrowLeft: score - 1,
+      ArrowDown: score - 1,
+      ArrowRight: score + 1,
+      ArrowUp: score + 1,
+      PageDown: score - 10,
+      PageUp: score + 10,
+      Home: 0,
+      End: 100,
+    };
+    const next = values[event.key];
+    if (typeof next !== "number") return;
+    event.preventDefault();
+    onValueChange?.(percent(next));
+  }
+
   return (
     <section ref={gauge} className={surface}>
       <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
       <p className="mt-2 text-4xl leading-none font-semibold tracking-tight tabular-nums">
         {score}<span className="ml-2 text-xl font-normal text-muted-foreground">/ 100</span>
       </p>
-      <svg aria-hidden="true" viewBox="0 0 120 66" className="mx-auto mt-2 block w-full max-w-64 overflow-visible">
+      <svg
+        viewBox="0 0 120 66"
+        className={cn("mx-auto mt-2 block w-full max-w-64 overflow-visible", onValueChange && "touch-none cursor-grab rounded-xl outline-offset-4 active:cursor-grabbing focus-visible:outline-2")}
+        aria-hidden={onValueChange ? undefined : true}
+        role={onValueChange ? "slider" : undefined}
+        aria-label={onValueChange ? `Adjust ${title.toLowerCase()}` : undefined}
+        aria-valuemin={onValueChange ? 0 : undefined}
+        aria-valuemax={onValueChange ? 100 : undefined}
+        aria-valuenow={onValueChange ? score : undefined}
+        tabIndex={onValueChange ? 0 : undefined}
+        onKeyDown={onValueChange ? adjustFromKeyboard : undefined}
+        onPointerDown={onValueChange ? (event) => {
+          if (event.button !== 0 || !event.isPrimary) return;
+          event.currentTarget.focus();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          dragging.current = true;
+          adjustFromPointer(event);
+        } : undefined}
+        onPointerMove={onValueChange ? (event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) adjustFromPointer(event);
+        } : undefined}
+        onLostPointerCapture={onValueChange ? () => { dragging.current = false; } : undefined}
+      >
         <defs>
           <pattern id={hatch} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <path d="M0 0V3" stroke="currentColor" strokeOpacity=".23" />
