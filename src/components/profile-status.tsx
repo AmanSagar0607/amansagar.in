@@ -29,10 +29,7 @@ export function ProfileStatusLabel({ status }: { status?: ProfileStatus }) {
   );
 }
 
-export function ProfileStatusBadge({ status, container }: {
-  status?: ProfileStatus;
-  container?: HTMLElement | null;
-}) {
+export function ProfileStatusBadge({ status }: { status?: ProfileStatus }) {
   if (!status || status === "hidden") return null;
   const label = profileStatusLabels[status];
 
@@ -50,7 +47,6 @@ export function ProfileStatusBadge({ status, container }: {
         </button>
       </PopoverTrigger>
       <PopoverContent
-        container={container}
         side="top"
         sideOffset={4}
         aria-label="Current profile status"

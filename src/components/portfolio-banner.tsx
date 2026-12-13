@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type PointerEvent, type ReactNode } from "react";
+import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { UserRound, X } from "@/components/icons";
 import { ProfileStatusBadge } from "@/components/profile-status";
@@ -44,10 +44,10 @@ export function PortfolioBanner({
   children,
 }: PortfolioBannerProps) {
   const id = useId();
-  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const headline = bannerText.trim();
   const lastSpace = headline.lastIndexOf(" ");
-  const openProfile = () => dialog?.showModal();
+  const openProfile = () => dialog.current?.showModal();
   const opensFromBanner = interactive && profileTrigger === "banner";
   const opensFromBio = interactive && profileTrigger === "bio";
 
@@ -157,9 +157,9 @@ export function PortfolioBanner({
       {interactive && (
         <dialog
           id={`${id}-bio`}
-          ref={setDialog}
+          ref={dialog}
           aria-labelledby={`${id}-profile`}
-          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-xl border border-border bg-background p-6 text-foreground backdrop:bg-black/55"
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl border border-border bg-background px-0 pt-0 pb-4 text-foreground backdrop:bg-black/55 sm:pb-6"
           onClick={(event) => {
             if (event.target !== event.currentTarget) return;
             const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
@@ -168,18 +168,25 @@ export function PortfolioBanner({
             }
           }}
         >
-          <form method="dialog" className="mb-4 flex justify-end">
-            <button type="submit" aria-label="Close profile" className="grid size-11 cursor-pointer place-items-center rounded-full border border-border hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
-              <X className="size-5" aria-hidden="true" />
-            </button>
-          </form>
-          <div className="relative mb-4 size-24 rounded-full bg-muted">
-            {portrait}
-            <ProfileStatusBadge status={status} container={dialog} />
-          </div>
-          <h2 id={`${id}-profile`} className="text-3xl font-bold tracking-tight">{name}</h2>
-          <p className="mt-2 font-mono text-sm text-muted-foreground">{tagline}</p>
-          {children && <div className="mt-4 text-sm leading-relaxed">{children}</div>}
+          <header className="relative px-4 pt-16 sm:px-6 sm:pt-20">
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-16 border-b border-border bg-linear-to-br from-neutral-300 via-neutral-100 to-neutral-200 dark:from-neutral-600 dark:via-neutral-800 dark:to-neutral-900 sm:h-20" />
+            <form method="dialog" className="absolute top-2 right-2 sm:top-3 sm:right-3">
+              <button type="submit" aria-label="Close profile" className="grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-background/90 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </form>
+            <div className="relative -mt-6 mb-2 size-12 rounded-full border-2 border-background bg-muted sm:-mt-8 sm:size-16">
+              {portrait}
+            </div>
+            <h2 id={`${id}-profile`} className="text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">{name}</h2>
+            <p className="mt-1 font-mono text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere] sm:text-sm">{tagline}</p>
+          </header>
+          {children && (
+            <section aria-labelledby={`${id}-about`} className="mx-4 mt-4 border-t border-border pt-3 text-sm leading-relaxed sm:mx-6">
+              <h3 id={`${id}-about`} className="mb-1.5 font-semibold">About</h3>
+              <div className="text-muted-foreground [overflow-wrap:anywhere]">{children}</div>
+            </section>
+          )}
         </dialog>
       )}
     </section>
