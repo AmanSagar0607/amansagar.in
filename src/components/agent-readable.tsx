@@ -84,7 +84,6 @@ export function AgentViewSwitch({ className }: { className?: string }) {
           {...agentAction("set-view", `${view === "human" ? "Human" : "Machine"} view`, { view })}
           className="min-h-7 rounded-full px-2 capitalize text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-1"
           onClick={() => context.setView(view)}>
-          {view === "machine" && <span aria-hidden="true" className="mr-1">&gt;_</span>}
           {view}
         </button>
       ))}
@@ -198,19 +197,16 @@ function MachinePanel({ data, schema, structured }: { data: AgentReadableData; s
     catch { setStatus("Copy unavailable"); }
   }
   return (
-    <div className="w-full min-w-0 overflow-hidden border border-neutral-700 bg-neutral-950 font-mono text-xs text-neutral-100 [color-scheme:dark] dark:border-neutral-600">
-      <header className="relative grid gap-2 border-b border-neutral-800 bg-neutral-900 px-3 py-3 sm:px-4">
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 h-full w-8 border-l border-neutral-800 bg-[repeating-linear-gradient(135deg,transparent_0_5px,#404040_5px_6px)] opacity-70 sm:w-12" />
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pr-9 text-neutral-300 sm:pr-12">
-          <span className="border border-neutral-600 px-1.5 py-0.5 font-semibold text-neutral-100">{schema}</span>
+    <div className="w-full min-w-0 overflow-hidden rounded-md border border-border bg-background text-xs text-foreground">
+      <header className="relative grid gap-2 border-b border-border bg-muted/30 px-3 py-3 sm:px-4">
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 h-full w-8 border-l border-border bg-[repeating-linear-gradient(135deg,transparent_0_5px,var(--border)_5px_6px)] opacity-60 sm:w-12" />
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pr-9 font-mono text-muted-foreground sm:pr-12">
+          <span className="rounded-sm border border-border bg-background px-1.5 py-0.5 font-medium text-foreground">{schema}</span>
           <code className="min-w-0 [overflow-wrap:anywhere]">#{data.id}</code>
         </div>
-        <h2 className="flex min-w-0 gap-2 pr-9 text-sm leading-tight font-semibold sm:pr-12 sm:text-base">
-          <span aria-hidden="true" className="shrink-0 text-neutral-400">&gt;_</span>
-          <span className="[overflow-wrap:anywhere]">{data.title}</span>
-        </h2>
+        <h2 className="min-w-0 pr-9 font-sans text-base leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] sm:pr-12">{data.title}</h2>
       </header>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 px-3 py-2 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 font-mono sm:px-4">
         <div role="tablist" aria-label="Machine formats" className="inline-flex flex-wrap gap-1">
           {formats.map((item, index) => (
             <button key={item} type="button" role="tab" id={`${id}-${item}`} aria-selected={format === item}
@@ -224,23 +220,23 @@ function MachinePanel({ data, schema, structured }: { data: AgentReadableData; s
                 setStatus("");
                 document.getElementById(`${id}-${formats[next]}`)?.focus();
               }}
-              className="min-h-8 border border-neutral-700 px-2 text-neutral-300 hover:border-neutral-400 hover:text-white aria-selected:border-neutral-100 aria-selected:bg-neutral-100 aria-selected:font-semibold aria-selected:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="min-h-8 rounded-sm border border-border px-2 text-muted-foreground hover:bg-muted hover:text-foreground aria-selected:border-foreground aria-selected:bg-foreground aria-selected:font-semibold aria-selected:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               onClick={() => { setFormat(item); setStatus(""); }}>{item}</button>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-neutral-400" aria-label="Estimated tokens">~{Math.ceil(new TextEncoder().encode(output).length / 4)} tokens</span>
+          <span className="text-muted-foreground" aria-label="Estimated tokens">~{Math.ceil(new TextEncoder().encode(output).length / 4)} tokens</span>
           <button type="button" {...agentAction("copy", `Copy ${format}`, { format })}
-            className="min-h-8 border border-neutral-600 px-2 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={copy}>Copy</button>
+            className="min-h-8 rounded-sm border border-border px-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={copy}>Copy</button>
         </div>
       </div>
       <pre id={`${id}-panel`} tabIndex={0} role="tabpanel" aria-labelledby={`${id}-${format}`}
-        className="m-0 max-h-96 overflow-auto border-l-2 border-neutral-700 bg-neutral-950 px-3 py-4 whitespace-pre-wrap leading-relaxed text-neutral-200 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white sm:px-4">{output}</pre>
-      <footer className="flex flex-wrap items-center justify-between gap-x-4 border-t border-neutral-800 bg-neutral-900 px-3 py-1 text-neutral-300 sm:px-4">
+        className="m-0 max-h-96 overflow-auto px-3 py-4 font-mono whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-4">{output}</pre>
+      <footer className="flex flex-wrap items-center justify-between gap-x-4 border-t border-border bg-muted/30 px-3 py-1 font-mono text-muted-foreground sm:px-4">
         <nav aria-label="Machine downloads" className="flex flex-wrap gap-x-4">
-          <AgentLink href={`${path}.md`} label="Markdown export" action="open-markdown" className="inline-flex min-h-8 items-center underline decoration-neutral-500 underline-offset-4 hover:text-white focus-visible:outline-2">.md</AgentLink>
-          <AgentLink href={`${path}.json`} label="JSON export" action="open-json" className="inline-flex min-h-8 items-center underline decoration-neutral-500 underline-offset-4 hover:text-white focus-visible:outline-2">.json</AgentLink>
-          <AgentLink href="/llms.txt" label="Agent content index" action="open-index" className="inline-flex min-h-8 items-center underline decoration-neutral-500 underline-offset-4 hover:text-white focus-visible:outline-2">llms.txt</AgentLink>
+          <AgentLink href={`${path}.md`} label="Markdown export" action="open-markdown" className="inline-flex min-h-8 items-center underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">.md</AgentLink>
+          <AgentLink href={`${path}.json`} label="JSON export" action="open-json" className="inline-flex min-h-8 items-center underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">.json</AgentLink>
+          <AgentLink href="/llms.txt" label="Agent content index" action="open-index" className="inline-flex min-h-8 items-center underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">llms.txt</AgentLink>
         </nav>
         <span aria-live="polite">{status}</span>
       </footer>
