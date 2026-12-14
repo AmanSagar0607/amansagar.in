@@ -10,8 +10,6 @@ import {
 import { cn } from "@/lib/utils";
 import { agentAction } from "@/lib/agent-action";
 import { Button } from "@/components/ui/button";
-import { MoonIcon } from "@thesvg/ui-react/moon";
-import { SunIcon } from "@thesvg/ui-react/sun";
 
 type ThemeToggleProps = {
   className?: string;
@@ -71,10 +69,18 @@ export function ThemeToggle({
           {...agentAction("toggle-theme", "Toggle theme", { nextTheme: isDark ? "light" : "dark" })}
         >
           {!hideIcon && (
-            <>
-              <MoonIcon className="size-4 dark:hidden" />
-              <SunIcon className="hidden size-4 dark:block" />
-            </>
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              className="size-4"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="6.25" />
+              <path d="M8 1.75v12.5m0-8 3-3m-3 6.5 5.2-5.2M8 13.25 14.2 7" />
+            </svg>
           )}
         </Button>
       </TooltipTrigger>
