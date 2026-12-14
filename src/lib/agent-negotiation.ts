@@ -18,7 +18,7 @@ export function prefersMarkdown(accept: string) {
 export function agentExportTarget(path: string, accept: string) {
   if (path === "/openapi.json" || path === "/feed.json") return null;
   if (!/^(?:\/[a-z0-9-]+)*\/?(?:\.(?:md|json))?$/i.test(path)) return null;
-  if (/^\/(?:admin|api|agent-export|social|r)(?:[/.]|$)/i.test(path)) return null;
+  if (/^\/(?:admin|api|agent-export|lottie|social|r)(?:[/.]|$)/i.test(path)) return null;
   const extension = path.match(/\.(md|json)$/)?.[1];
   if (!extension && !prefersMarkdown(accept)) return null;
   const clean = extension ? path.slice(0, -(extension.length + 1)) : path;

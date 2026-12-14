@@ -1,7 +1,8 @@
 "use client";
 
 import Link, { type LinkProps } from "next/link";
-import { createContext, useContext, useEffect, useId, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { ViewTransitionLoader, preloadViewTransition } from "@/components/view-transition-loader";
 import { SITE_URL } from "@/lib/site-url";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,36 @@ export type AgentReadableData = {
   structuredData?: { [key: string]: JsonValue | undefined };
 };
 
-const ViewContext = createContext<{ view: View; setView: (view: View) => void } | null>(null);
+const ViewContext = createContext<{ view: View; setView: (view: View, trigger?: HTMLElement) => void } | null>(null);
 const key = "agent-readable-view";
+const motionPreference = "(prefers-reduced-motion: reduce)";
+const directions = { human: "machine-to-human", machine: "human-to-machine" } as const;
+const transitionTiming = {
+  full: { swap: 425, leave: 720, end: 850 },
+  reduced: { swap: 0, leave: 35, end: 100 },
+};
+
+type ViewChange = {
+  target: View;
+  reducedMotion: boolean;
+  phase: "active" | "leaving";
+  id: number;
+  scrollX: number;
+  scrollY: number;
+  focus?: HTMLElement;
+};
+
+function findVisibleViewButton(view: View) {
+  const label = view === "human" ? "Human view" : "Machine view";
+  return [...document.querySelectorAll<HTMLElement>(`button[data-action="set-view"][aria-label="${label}"]`)]
+    .find((button) => button.getClientRects().length > 0);
+}
+
+function restoreScroll(change: ViewChange) {
+  if (window.scrollX !== change.scrollX || window.scrollY !== change.scrollY) {
+    window.scrollTo({ left: change.scrollX, top: change.scrollY, behavior: "instant" });
+  }
+}
 
 function getView(): View {
   const requested = new URLSearchParams(window.location.search).get("view");
@@ -43,39 +72,157 @@ function persist(view: View) {
 
 export function AgentReadableProvider({ children, initialView = "human" }: { children: ReactNode; initialView?: View }) {
   const [view, setCurrentView] = useState<View>(initialView);
-  function setView(next: View) {
+  const [transition, setTransition] = useState<ViewChange>();
+  const current = useRef(initialView);
+  const pending = useRef<ViewChange | undefined>(undefined);
+  const sequence = useRef(0);
+  const timers = useRef<number[]>([]);
+
+  const clearTimers = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+  }, []);
+
+  const updateView = useCallback((next: View) => {
+    current.current = next;
     setCurrentView(next);
     persist(next);
     const url = new URL(window.location.href);
     url.searchParams.set("view", next);
     history.replaceState(history.state, "", url);
-  }
+  }, []);
+
+  const setView = useCallback((next: View, trigger?: HTMLElement) => {
+    if (next === (pending.current?.target ?? current.current)) return;
+    clearTimers();
+
+    const reducedMotion = window.matchMedia?.(motionPreference).matches ?? false;
+    const timing = reducedMotion ? transitionTiming.reduced : transitionTiming.full;
+    const change: ViewChange = {
+      target: next,
+      id: ++sequence.current,
+      reducedMotion,
+      phase: "active",
+      scrollX: pending.current?.scrollX ?? window.scrollX,
+      scrollY: pending.current?.scrollY ?? window.scrollY,
+      focus: trigger ?? pending.current?.focus,
+    };
+    pending.current = change;
+    setTransition(change);
+
+    timers.current = [
+      window.setTimeout(() => {
+        if (pending.current?.id === change.id && current.current !== next) updateView(next);
+      }, timing.swap),
+      window.setTimeout(() => {
+        if (pending.current?.id === change.id) {
+          setTransition({ ...change, phase: "leaving" });
+        }
+      }, timing.leave),
+      window.setTimeout(() => {
+        if (pending.current?.id !== change.id) return;
+        pending.current = undefined;
+        timers.current = [];
+        setTransition(undefined);
+        restoreScroll(change);
+        const focus = change.focus?.isConnected ? change.focus : findVisibleViewButton(next);
+        if (focus?.isConnected && document.activeElement === document.body) {
+          focus.focus({ preventScroll: true });
+        }
+      }, timing.end),
+    ];
+  }, [clearTimers, updateView]);
+
   useEffect(() => {
     const sync = () => {
       const next = getView();
+      clearTimers();
+      pending.current = undefined;
+      setTransition(undefined);
+      current.current = next;
       setCurrentView(next);
       persist(next);
     };
     sync();
     window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
+    return () => {
+      clearTimers();
+      pending.current = undefined;
+      window.removeEventListener("popstate", sync);
+    };
+  }, [clearTimers]);
+
+  const busy = Boolean(transition);
+  useLayoutEffect(() => {
+    if (!busy) return;
+    let main: HTMLElement | null = null;
+    let previous: string | null = null;
+    const restore = () => {
+      if (!main) return;
+      if (previous === null) main.removeAttribute("aria-busy");
+      else main.setAttribute("aria-busy", previous);
+    };
+    const mark = () => {
+      const root = document.querySelector("main");
+      if (root === main) return;
+      restore();
+      main = root;
+      previous = root?.getAttribute("aria-busy") ?? null;
+      root?.setAttribute("aria-busy", "true");
+    };
+    mark();
+    const observer = new MutationObserver(mark);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      restore();
+    };
+  }, [busy]);
+
+  useLayoutEffect(() => {
+    const change = pending.current;
+    if (change) restoreScroll(change);
+  }, [view]);
+
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (!event.altKey || !event.shiftKey || event.code !== "KeyM" || event.repeat || event.defaultPrevented) return;
       if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
       event.preventDefault();
-      setView(view === "human" ? "machine" : "human");
+      const intended = pending.current?.target ?? current.current;
+      const focused = document.activeElement;
+      const next = intended === "human" ? "machine" : "human";
+      const trigger = focused instanceof HTMLElement && focused.matches('[data-action="set-view"]')
+        ? focused
+        : findVisibleViewButton(next);
+      setView(next, trigger);
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [view]);
-  return <ViewContext.Provider value={{ view, setView }}>{children}</ViewContext.Provider>;
+  }, [setView]);
+  return (
+    <ViewContext.Provider value={{ view, setView }}>
+      {children}
+      {transition && (
+        <ViewTransitionLoader
+          key={transition.id}
+          direction={directions[transition.target]}
+          phase={transition.phase}
+          reducedMotion={transition.reducedMotion}
+        />
+      )}
+    </ViewContext.Provider>
+  );
 }
 
 export function AgentViewSwitch({ className }: { className?: string }) {
   const context = useContext(ViewContext);
   if (!context) return null;
+  function preload(next: View) {
+    if (context?.view !== next && !window.matchMedia?.(motionPreference).matches) {
+      preloadViewTransition(directions[next]);
+    }
+  }
   return (
     <div role="group" aria-label="Content view" className={cn("inline-flex shrink-0 items-center rounded-full border border-border bg-background p-0.5 font-mono text-[10px]", className)}>
       {(["human", "machine"] as const).map((view) => (
@@ -83,7 +230,9 @@ export function AgentViewSwitch({ className }: { className?: string }) {
           aria-keyshortcuts="Alt+Shift+M"
           {...agentAction("set-view", `${view === "human" ? "Human" : "Machine"} view`, { view })}
           className="min-h-7 rounded-full px-2 capitalize text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-1"
-          onClick={() => context.setView(view)}>
+          onPointerEnter={() => preload(view)}
+          onFocus={() => preload(view)}
+          onClick={(event) => context.setView(view, event.currentTarget)}>
           {view}
         </button>
       ))}

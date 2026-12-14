@@ -9,7 +9,7 @@ describe("public agent request negotiation", () => {
     expect(agentExportTarget("/index.json", "")).toEqual({ resource: "/", format: "json" });
   });
 
-  it.each(["/admin", "/admin.md", "/admin/login.json", "/api/admin/content.md", "/agent-export/admin.md", "/feed.json", "/openapi.json"])(
+  it.each(["/admin", "/admin.md", "/admin/login.json", "/api/admin/content.md", "/agent-export/admin.md", "/feed.json", "/openapi.json", "/lottie/human-to-machine.json", "/lottie/machine-to-human.json"])(
     "does not route %s into negotiated page data",
     (path) => expect(agentExportTarget(path, "text/markdown")).toBeNull(),
   );
