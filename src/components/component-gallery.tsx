@@ -18,7 +18,7 @@ import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummar
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
 import { AIOrb, defaultAIOrbPalette, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
-import { ViewTransitionLoader, preloadViewTransition, type ViewTransitionDirection } from "@/components/view-transition-loader";
+import { ViewTransitionLoader, type ViewTransitionDirection } from "@/components/view-transition-loader";
 import { OrbPalettePicker } from "@/components/orb-palette-picker";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
@@ -42,7 +42,7 @@ function ViewTransitionDemo() {
   const [replay, setReplay] = useState(0);
   return (
     <div className="w-full max-w-sm text-center">
-      <ViewTransitionLoader key={replay} direction={direction} inline />
+      <ViewTransitionLoader direction={direction} replay={replay} inline />
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         {(["human-to-machine", "machine-to-human"] as const).map((option) => (
           <button
@@ -50,8 +50,6 @@ function ViewTransitionDemo() {
             type="button"
             className="min-h-10 rounded-full border px-3 text-xs focus-visible:outline-2 aria-pressed:bg-foreground aria-pressed:text-background"
             aria-pressed={option === direction}
-            onPointerEnter={() => preloadViewTransition(option)}
-            onFocus={() => preloadViewTransition(option)}
             onClick={() => { setDirection(option); setReplay((value) => value + 1); }}
           >
             {option === "human-to-machine" ? "Human → Machine" : "Machine → Human"}
@@ -585,8 +583,8 @@ export function ComponentGallery({
       category: "Motion",
       description: "A reversible transition between human and machine views.",
       source: "view-transition-loader.tsx",
-      usage: 'import { ViewTransitionLoader } from "@/components/view-transition-loader";\n\n<ViewTransitionLoader key={direction} direction={direction} inline />',
-      explanation: "Use either direction. Change the key to replay the animation. Set inline for a preview or mount it during a view switch to show a full-screen overlay. Reduced motion uses a static frame.",
+      usage: 'import { ViewTransitionLoader } from "@/components/view-transition-loader";\n\n<ViewTransitionLoader direction={direction} replay={replayCount} inline />',
+      explanation: "Use either direction. Increment replay to restart the inline animation. Set inline for a preview or mount the loader during a view switch to show a full-screen overlay. Reduced motion uses a static frame.",
       preview: <ViewTransitionDemo />,
     },
     {

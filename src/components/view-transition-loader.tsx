@@ -68,11 +68,12 @@ function TransitionArt() {
   );
 }
 
-export function ViewTransitionLoader({ direction, phase = "active", reducedMotion = false, inline = false }: {
+export function ViewTransitionLoader({ direction, phase = "active", reducedMotion = false, inline = false, replay = 0 }: {
   direction: ViewTransitionDirection;
   phase?: "active" | "leaving";
   reducedMotion?: boolean;
   inline?: boolean;
+  replay?: number;
 }) {
   const [animation, setAnimation] = useState<{
     Player: typeof import("lottie-react").LottieLight;
@@ -83,7 +84,7 @@ export function ViewTransitionLoader({ direction, phase = "active", reducedMotio
   const startedAt = useRef(0);
 
   useEffect(() => {
-    if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (inline || reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let cancelled = false;
     startedAt.current = performance.now();
     void Promise.all([loadAnimation(direction), import("lottie-react")])
@@ -94,7 +95,7 @@ export function ViewTransitionLoader({ direction, phase = "active", reducedMotio
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [direction, reducedMotion]);
+  }, [direction, inline, reducedMotion]);
 
   if (!inline && typeof document === "undefined") return null;
 
@@ -112,10 +113,10 @@ export function ViewTransitionLoader({ direction, phase = "active", reducedMotio
     >
       <div className={styles.card}>
         <div className={styles.stage} aria-hidden="true">
-          <div className={styles.layer} hidden={ready && !reducedMotion}>
-            <TransitionArt />
+          <div className={styles.layer} hidden={!inline && ready && !reducedMotion}>
+            <TransitionArt key={`${direction}-${replay}`} />
           </div>
-          {animation && !reducedMotion && (
+          {animation && !inline && !reducedMotion && (
             <div className={styles.layer} style={{ visibility: ready ? "visible" : "hidden" }} data-lottie-player="">
               <animation.Player
                 src={animation.data}

@@ -475,6 +475,7 @@
       { "name": "direction", "type": "\"human-to-machine\" | \"machine-to-human\"", "default": "—" },
       { "name": "phase?", "type": "\"active\" | \"leaving\"", "default": "\"active\"" },
       { "name": "inline?", "type": "boolean", "default": "false" },
+      { "name": "replay?", "type": "number", "default": "0" },
       { "name": "reducedMotion?", "type": "boolean", "default": "false" }
     ]
   },
