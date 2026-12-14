@@ -77,8 +77,9 @@ function DraftQueue({ metrics }: { metrics: DashboardMetrics }) {
           </p>
           <h2
             id="drafts-heading"
-            className="mt-1 text-base font-medium text-zinc-100"
+            className="mt-1 flex items-center gap-2 text-base font-medium text-zinc-100"
           >
+            <span className="h-4 w-0.5 rounded-full bg-amber-400" aria-hidden="true" />
             Continue working
           </h2>
         </div>
@@ -89,14 +90,14 @@ function DraftQueue({ metrics }: { metrics: DashboardMetrics }) {
         </span>
       </div>
       {drafts.length ? (
-        <ul className="mt-4 divide-y divide-white/[0.05] px-3 sm:px-4">
+        <ul className="mt-4 space-y-2 px-3 pb-4 sm:px-4">
           {drafts.map((item) => {
             const Icon = contentIcon(item.kind);
             return (
               <li key={item.id}>
                 <Link
                   href={item.href}
-                  className={`group flex min-h-20 items-center gap-3 rounded-md px-2 py-4 transition-colors hover:bg-white/[0.025] ${focus}`}
+                  className={`group flex min-h-14 items-center gap-3 rounded-lg border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 transition-colors hover:bg-white/[0.06] ${focus}`}
                 >
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/[0.07] bg-white/[0.025] text-zinc-400">
                     <Icon className="size-4" aria-hidden />
@@ -207,6 +208,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
       value: metrics.publishedPosts,
       note: "Public and live",
       icon: FileText,
+      accent: "bg-sky-400/10 text-sky-300",
       href: "/admin/posts",
     },
     {
@@ -214,6 +216,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
       value: metrics.projects,
       note: "Across your portfolio",
       icon: FolderKanban,
+      accent: "bg-violet-400/10 text-violet-300",
       href: "/admin/projects",
     },
     {
@@ -221,6 +224,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
       value: metrics.activities,
       note: "Managed journey records",
       icon: BookOpen,
+      accent: "bg-emerald-400/10 text-emerald-300",
       href: "/admin/activities",
     },
     {
@@ -228,6 +232,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
       value: metrics.drafts,
       note: "Across posts, projects & journey",
       icon: FilePenLine,
+      accent: "bg-amber-400/10 text-amber-300",
       href: "#drafts",
     },
   ];
@@ -255,10 +260,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
     <div className="min-w-0 space-y-6 text-zinc-100">
       <header className="flex flex-wrap items-end justify-between gap-4 pb-1">
         <div>
-          <p className="text-[11px] font-medium tracking-[0.16em] text-zinc-400 uppercase">
-            Studio overview
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-[32px]">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-[32px]">
             Dashboard
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
@@ -278,7 +280,7 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
           </Button>
           <Button
             asChild
-            className="min-h-11 bg-white font-semibold text-black hover:bg-neutral-200"
+            className="min-h-11 bg-indigo-500 font-semibold text-white hover:bg-indigo-600"
           >
             <Link href="/admin/posts/new">
               <Plus className="size-4" aria-hidden />
@@ -289,24 +291,25 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
       </header>
       <section
         aria-label="Content overview"
-        className={`${panel} grid grid-cols-2 overflow-hidden sm:grid-cols-4`}
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
-        {stats.map(({ label, value, note, icon: Icon, href }, index) => (
+        {stats.map(({ label, value, note, icon: Icon, href, accent }) => (
           <Link
             key={label}
             href={href}
-            className={`group min-w-0 px-4 py-5 transition-colors hover:bg-white/[0.025] sm:px-5 ${focus} ${index % 2 ? "border-l border-white/[0.08]" : ""} ${index > 1 ? "border-t border-white/[0.08] sm:border-t-0 sm:border-l" : ""}`}
+            className={`${panel} ${focus} group flex flex-col p-3 transition-colors hover:border-white/20 hover:bg-[#161619] sm:p-4`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-zinc-400">{label}</span>
-              <Icon className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
+              <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${accent}`}>
+                <Icon className="size-4" aria-hidden />
+              </span>
+              <ArrowUpRight className="size-4 shrink-0 text-zinc-500 group-hover:text-zinc-100" aria-hidden />
             </div>
-            <p
-              className={`mt-3 text-[32px] leading-none font-semibold tracking-tight tabular-nums ${label === "Drafts" && value > 0 ? "text-neutral-200" : "text-zinc-100"}`}
-            >
+            <p className="mt-3 text-[28px] leading-none font-semibold tracking-tight tabular-nums">
               {count(value)}
             </p>
-            <p className="mt-2 text-[10px] leading-4 text-zinc-400">{note}</p>
+            <p className="mt-2 text-sm font-medium">{label}</p>
+            <p className="mt-0.5 text-xs leading-4 text-zinc-400">{note}</p>
           </Link>
         ))}
       </section>
@@ -314,6 +317,47 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
         <DashboardPublishingChart metrics={metrics} />
         <DraftQueue metrics={metrics} />
       </div>
+      <section
+        aria-labelledby="learning-progress-heading"
+        className="space-y-2"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2
+            id="learning-progress-heading"
+            className="text-base font-medium"
+          >
+            Learning progress
+          </h2>
+          <Link
+            href="/journey"
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-sm text-[11px] text-zinc-400 hover:text-zinc-200 ${focus}`}
+          >
+            View public journey
+            <ArrowUpRight className="size-3" aria-hidden />
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {learning.map(({ label, value, icon: Icon, href }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`${panel} ${focus} group flex min-h-14 items-center gap-3 px-3 py-2 transition-colors hover:border-white/20`}
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.05] text-zinc-300">
+                <Icon className="size-4" aria-hidden />
+              </span>
+              <span className="text-xs text-zinc-400">{label}</span>
+              <span className="ml-auto text-lg font-medium tabular-nums">
+                {count(value)}
+              </span>
+              <ArrowRight
+                className="size-3.5 text-zinc-600 group-hover:text-zinc-300"
+                aria-hidden
+              />
+            </Link>
+          ))}
+        </div>
+      </section>
       <section
         className={`${panel} overflow-hidden`}
         aria-labelledby="recent-work-heading"
@@ -434,45 +478,6 @@ export function DashboardOverview({ metrics }: { metrics: DashboardMetrics }) {
             </Button>
           </div>
         )}
-      </section>
-      <section
-        aria-labelledby="learning-progress-heading"
-        className="border-t border-white/[0.08] pt-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2
-            id="learning-progress-heading"
-            className="text-xs font-medium text-zinc-400"
-          >
-            Learning progress
-          </h2>
-          <Link
-            href="/journey"
-            className={`inline-flex min-h-9 items-center gap-1.5 rounded-sm text-[11px] text-zinc-400 hover:text-zinc-200 ${focus}`}
-          >
-            View public journey
-            <ArrowUpRight className="size-3" aria-hidden />
-          </Link>
-        </div>
-        <div className="mt-2 grid gap-1 sm:grid-cols-3">
-          {learning.map(({ label, value, icon: Icon, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`group flex min-h-14 items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-white/[0.025] ${focus}`}
-            >
-              <Icon className="size-4 shrink-0 text-zinc-400" aria-hidden />
-              <span className="text-xs text-zinc-400">{label}</span>
-              <span className="ml-auto text-lg font-medium tabular-nums">
-                {count(value)}
-              </span>
-              <ArrowRight
-                className="size-3.5 text-zinc-600 group-hover:text-zinc-300"
-                aria-hidden
-              />
-            </Link>
-          ))}
-        </div>
       </section>
     </div>
   );
