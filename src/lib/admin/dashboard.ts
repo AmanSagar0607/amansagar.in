@@ -13,7 +13,15 @@ export interface DashboardUpdate {
   visibility?: string;
   sample?: boolean;
   scheduled?: boolean;
+  summary?: string;
 }
+export type DashboardActivityMonth = {
+  month: string;
+  label: string;
+  changes: number;
+  learning: number;
+  publications: number;
+};
 export interface DashboardMetrics {
   publishedPosts: number;
   projects: number;
@@ -24,12 +32,8 @@ export interface DashboardMetrics {
   drafts: number;
   recentUpdates: DashboardUpdate[];
   monthlyActivity: { month: string; label: string; count: number }[];
-  monthlyPublications?: {
-    month: string;
-    label: string;
-    posts: number;
-    activities: number;
-  }[];
+  activityTimeline: DashboardActivityMonth[];
+  recentHistory: DashboardUpdate[];
   draftQueue?: DashboardUpdate[];
   draftBreakdown?: { posts: number; projects: number; activities: number };
   scheduledPosts?: number;
@@ -47,6 +51,7 @@ export function dashboardMetrics(
     activities: publicActivities,
   });
   const now = new Date();
+  const isPastEvent = (date: string) => Date.parse(date) <= now.getTime();
   const monthRange = Array.from({ length: 12 }, (_, index) => {
     const month = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (11 - index), 1),
@@ -59,9 +64,6 @@ export function dashboardMetrics(
         year: "numeric",
         timeZone: "UTC",
       }),
-      count: publicActivities.filter((activity) =>
-        new Date(activity.date).toISOString().startsWith(id),
-      ).length,
     };
   });
   const monthlyActivity = monthRange.slice(-6).map((month) => ({
@@ -115,6 +117,55 @@ export function dashboardMetrics(
     )
     .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt));
   const nextPost = scheduledPosts[0];
+  const savedChanges = (
+    item: DashboardUpdate,
+    history?: { version: number; updatedAt: string; summary: string }[],
+  ): DashboardUpdate[] => {
+    const versions = (history ?? []).filter((entry) => isPastEvent(entry.updatedAt));
+    return [
+      ...versions.map((entry) => ({
+        ...item, id: `${item.id}:${entry.version}`, date: entry.updatedAt, summary: entry.summary,
+      })),
+      ...(!versions.some((entry) => entry.updatedAt === item.date) ? [{ ...item, summary: `Updated ${item.kind.toLowerCase()}` }] : []),
+    ];
+  };
+  const updatesById = new Map(allUpdates.map((item) => [item.id, item]));
+  const contentChanges = [
+    ...snapshot.posts.flatMap((post) => {
+      const item = updatesById.get(`post:${post.slug}`);
+      return item ? savedChanges(item, post.history) : [];
+    }),
+    ...snapshot.projects.flatMap((project) => {
+      const item = updatesById.get(`project:${project.slug}`);
+      return item ? savedChanges(item, project.history) : [];
+    }),
+    ...allUpdates.filter((item) => item.kind === "Journey" && !item.sample).flatMap((item) => savedChanges(item)),
+    ...(snapshot.pages ?? []).flatMap((page) => savedChanges({
+      id: `page:${page.slug}`, title: page.title, status: page.status,
+      kind: "Page", date: page.updatedAt, href: `/admin/pages/edit/${page.slug}`,
+    }, page.history)),
+    ...(snapshot.apps ?? []).flatMap((app) => savedChanges({
+      id: `app:${app.slug}`, title: app.title, status: app.status,
+      kind: "App", date: app.updatedAt, href: `/admin/apps/edit/${app.slug}`,
+    }, app.history)),
+  ].filter((item) => !item.sample && isPastEvent(item.date));
+  const learningEvents = [
+    ...snapshot.journey.tracks.flatMap((track) => [
+      ...(track.startDate ? [{
+        id: `track:${track.slug}`, title: track.title, date: track.startDate,
+        kind: "Track", status: track.status, href: `/admin/tracks/edit/${track.slug}`, summary: "Started learning track",
+      }] : []),
+      ...track.milestones.flatMap((milestone) => milestone.completedAt ? [{
+        id: `milestone:${track.slug}:${milestone.id}`, title: milestone.title, date: milestone.completedAt,
+        kind: "Track", status: "completed", href: `/admin/tracks/edit/${track.slug}`, summary: "Completed track milestone",
+      }] : []),
+    ]),
+    ...snapshot.journey.challenges.flatMap((challenge) => challenge.completedAt ? [{
+      id: `challenge:${challenge.id}`, title: challenge.title, date: challenge.completedAt,
+      kind: "Challenge", status: "completed", href: `/admin/challenges/edit/${challenge.id}`, summary: "Completed challenge",
+    }] : []),
+  ].filter((item) => isPastEvent(item.date));
+  const monthOf = (date: string) => new Date(date).toISOString().slice(0, 7);
   return {
     publishedPosts: publishedPosts.length,
     projects: snapshot.projects.length,
@@ -134,16 +185,16 @@ export function dashboardMetrics(
       ).length,
     recentUpdates: allUpdates.slice(0, 8),
     monthlyActivity,
-    monthlyPublications: monthRange.map((month) => ({
-      month: month.month,
-      label: month.label,
-      activities: publicActivities.filter((activity) =>
-        new Date(activity.date).toISOString().startsWith(month.month),
-      ).length,
-      posts: publishedPosts.filter((post) =>
-        new Date(post.publishedAt).toISOString().startsWith(month.month),
-      ).length,
+    activityTimeline: monthRange.map(({ month, label }) => ({
+      month, label,
+      changes: contentChanges.filter((item) => monthOf(item.date) === month).length,
+      learning: learningEvents.filter((item) => monthOf(item.date) === month).length,
+      publications: publishedPosts.filter((post) => monthOf(post.publishedAt) === month).length +
+        publicActivities.filter((activity) => !activity.blogSlug && monthOf(activity.date) === month).length,
     })),
+    recentHistory: [...contentChanges, ...learningEvents]
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+      .slice(0, 5),
     draftQueue: allUpdates
       .filter((item) => item.status === "draft")
       .slice(0, 4),

@@ -136,7 +136,7 @@ function DraftQueue({ metrics }: { metrics: DashboardMetrics }) {
           </Link>
         </div>
       )}
-      <div className="mt-auto border-t border-white/[0.06] px-5 py-4 sm:px-6">
+      <div className="border-t border-white/[0.06] px-5 py-4 sm:px-6">
         {breakdown && (
           <nav
             aria-label="Draft content sections"
@@ -197,6 +197,26 @@ function DraftQueue({ metrics }: { metrics: DashboardMetrics }) {
           </Link>
         )}
       </div>
+      <section aria-labelledby="recent-history-heading" className="mt-auto border-t border-white/[0.06] px-5 py-4 sm:px-6">
+        <h3 id="recent-history-heading" className="text-sm font-medium">Recent history</h3>
+        {metrics.recentHistory.length ? (
+          <ul className="mt-2 divide-y divide-white/[0.06]">
+            {metrics.recentHistory.map((item) => (
+              <li key={item.id}>
+                <Link href={item.href} className={`group grid grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-sm py-2.5 ${focus}`}>
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-medium text-zinc-200 group-hover:text-white">{item.title || "Untitled"}</span>
+                    <span className="mt-0.5 block text-[11px] text-zinc-400">{item.summary}</span>
+                  </span>
+                  <time dateTime={item.date} className="text-[11px] text-zinc-400">{dateLabel(item.date)}</time>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-xs text-zinc-400">No recorded changes yet.</p>
+        )}
+      </section>
     </section>
   );
 }

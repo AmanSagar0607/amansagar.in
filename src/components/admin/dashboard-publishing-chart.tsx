@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns";
 import type { DateRange } from "react-day-picker";
@@ -15,33 +15,21 @@ import {
 } from "@/components/ui/popover";
 import type { DashboardMetrics } from "@/lib/admin/dashboard";
 
-type PublicationMonth = {
-  month: string;
-  label: string;
-  posts: number;
-  activities: number;
-};
-
 const panel = "min-w-0 rounded-xl border border-white/[0.08] bg-[#101011]";
 const count = (value: number) => value.toLocaleString("en-US");
-const publishingChart = {
-  posts: { label: "Blog posts", color: "#a1a1aa" },
-  activities: { label: "Public journey", color: "#e4e4e7" },
-} satisfies ChartConfig;
+const activityChart = {
+  changes: { label: "Content changes", color: "#e4e4e7", dash: undefined },
+  learning: { label: "Learning progress", color: "#a1a1aa", dash: "5 4" },
+  publications: { label: "Publications", color: "#71717a", dash: "2 4" },
+} satisfies Record<string, ChartConfig[string] & { dash?: string }>;
+const activitySeries = Object.keys(activityChart) as (keyof typeof activityChart)[];
 
 export function DashboardPublishingChart({
   metrics,
 }: {
   metrics: DashboardMetrics;
 }) {
-  const hasPosts = !!metrics.monthlyPublications;
-  const allMonths: PublicationMonth[] =
-    metrics.monthlyPublications ??
-    metrics.monthlyActivity.map((month) => ({
-      ...month,
-      posts: 0,
-      activities: month.count,
-    }));
+  const allMonths = metrics.activityTimeline;
   const [dateRange, setDateRange] = useState<DateRange>(() => {
     const lastMonth = allMonths.at(-1)?.month;
     const firstMonth = allMonths.at(-6)?.month ?? allMonths.at(0)?.month;
@@ -52,32 +40,16 @@ export function DashboardPublishingChart({
   });
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const patternId = useId();
-  const months = useMemo(
-    () =>
-      allMonths.filter((month) => {
-        const date = parseISO(`${month.month}-01`);
-        return (
-          (!dateRange.from || endOfMonth(date) >= startOfMonth(dateRange.from)) &&
-          (!dateRange.to || startOfMonth(date) <= endOfMonth(dateRange.to))
-        );
-      }),
-    [allMonths, dateRange],
-  );
+  const months = allMonths.filter((month) => {
+    const date = parseISO(`${month.month}-01`);
+    return (
+      (!dateRange.from || endOfMonth(date) >= startOfMonth(dateRange.from)) &&
+      (!dateRange.to || startOfMonth(date) <= endOfMonth(dateRange.to))
+    );
+  });
   const selected = months.find((month) => month.month === selectedMonth);
-  const postTotal = months.reduce((total, month) => total + month.posts, 0);
-  const activityTotal = months.reduce(
-    (total, month) => total + month.activities,
-    0,
-  );
-  const maximum = Math.max(
-    4,
-    Math.ceil(
-      Math.max(
-        0,
-        ...months.flatMap((month) => [month.posts, month.activities]),
-      ) / 4,
-    ) * 4,
-  );
+  const totals = activitySeries.map((key) => months.reduce((total, month) => total + month[key], 0));
+  const maximum = Math.max(4, Math.ceil(Math.max(0, ...months.flatMap((month) => activitySeries.map((key) => month[key]))) / 4) * 4);
   const dateLabel = dateRange.from
     ? `${format(dateRange.from, "MMM d, yyyy")} – ${dateRange.to ? format(dateRange.to, "MMM d, yyyy") : "Choose end date"}`
     : "Choose date range";
@@ -91,7 +63,7 @@ export function DashboardPublishingChart({
     });
     setSelectedMonth(null);
   };
-  const isEmpty = postTotal + activityTotal === 0;
+  const isEmpty = totals.every((total) => total === 0);
 
   return (
     <section
@@ -104,10 +76,10 @@ export function DashboardPublishingChart({
             id="publishing-heading"
             className="text-base font-medium tracking-tight text-zinc-100"
           >
-            Publishing activity
+            Overall activity
           </h2>
           <p className="mt-1 text-xs leading-5 text-zinc-400">
-            Posts and published journey entries by publication month.
+            Content changes, track starts, completed milestones and publications.
           </p>
         </div>
         <Popover>
@@ -115,7 +87,7 @@ export function DashboardPublishingChart({
             <Button
               type="button"
               variant="outline"
-              aria-label={`Choose publication date range. Current range: ${dateLabel}`}
+              aria-label={`Choose activity date range. Current range: ${dateLabel}`}
               className="h-auto min-h-9 max-w-full justify-start gap-2 border-white/[0.08] bg-transparent px-2.5 py-2 text-left text-[11px] font-normal text-zinc-300 hover:bg-white/[0.04]"
             >
               <CalendarDays className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
@@ -169,29 +141,20 @@ export function DashboardPublishingChart({
         </Popover>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-        {hasPosts && (
-          <div className="flex items-baseline gap-2.5">
-            <span className="size-2 rounded-sm bg-zinc-400" aria-hidden />
-            <span className="text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
-              {count(postTotal)}
-            </span>
-            <span className="text-xs text-zinc-400">blog posts</span>
+        {activitySeries.map((key, index) => (
+          <div key={key} className="flex items-baseline gap-2">
+            <span className="size-2 rounded-sm" style={{ backgroundColor: activityChart[key].color }} aria-hidden />
+            <span className="text-2xl font-semibold text-zinc-100 tabular-nums">{count(totals[index])}</span>
+            <span className="text-xs text-zinc-400">{activityChart[key].label}</span>
           </div>
-        )}
-        <div className="flex items-baseline gap-2.5">
-          <span className="size-2 rounded-sm bg-zinc-200" aria-hidden />
-          <span className="text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
-            {count(activityTotal)}
-          </span>
-          <span className="text-xs text-zinc-400">public journey</span>
-        </div>
+        ))}
       </div>
       {months.length > 0 && (
-        <ChartContainer config={publishingChart} className="mt-6 h-52 w-full sm:h-60">
+        <ChartContainer config={activityChart} className="mt-6 h-52 w-full sm:h-60">
           <AreaChart
             data={months}
             accessibilityLayer
-            aria-label={`Publications from ${dateLabel}`}
+            aria-label={`Activity from ${dateLabel}`}
             margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
             onClick={({ activeLabel }) => {
               if (typeof activeLabel === "string") {
@@ -219,10 +182,11 @@ export function DashboardPublishingChart({
               contentStyle={{ background: "#18181b", border: "1px solid #3f3f46", borderRadius: 8, color: "#fafafa" }}
               cursor={{ stroke: "#71717a", strokeDasharray: "3 4" }}
             />
-            <Area type="monotone" dataKey="activities" name={publishingChart.activities.label} stroke="var(--color-activities)" strokeWidth={2} fill={`url(#${patternId})`} isAnimationActive={false} />
-            {hasPosts && (
-              <Area type="monotone" dataKey="posts" name={publishingChart.posts.label} stroke="var(--color-posts)" strokeWidth={2} strokeDasharray="5 4" fill="none" isAnimationActive={false} />
-            )}
+            {activitySeries.map((key) => (
+              <Area key={key} type="monotone" dataKey={key} name={activityChart[key].label}
+                stroke={`var(--color-${key})`} strokeWidth={2} strokeDasharray={activityChart[key].dash}
+                fill={key === "changes" ? `url(#${patternId})` : "none"} isAnimationActive={false} />
+            ))}
           </AreaChart>
         </ChartContainer>
       )}
@@ -233,28 +197,17 @@ export function DashboardPublishingChart({
         >
           <p className="text-xs font-medium text-zinc-200">{selected.label}</p>
           <div className="flex gap-5 text-xs text-zinc-400">
-            {hasPosts && (
-              <span>
-                <strong className="font-semibold text-zinc-100 tabular-nums">
-                  {count(selected.posts)}
-                </strong>{" "}
-                posts
-              </span>
-            )}
-            <span>
-              <strong className="font-semibold text-neutral-200 tabular-nums">
-                {count(selected.activities)}
-              </strong>{" "}
-              journey entries
-            </span>
+            {activitySeries.map((key) => (
+              <span key={key}><strong className="font-semibold text-zinc-100 tabular-nums">{count(selected[key])}</strong> {activityChart[key].label}</span>
+            ))}
           </div>
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
         <p className="max-w-sm text-[11px] leading-5 text-zinc-400">
           {isEmpty
-            ? "No public content in this period. Your next publication will appear here."
-            : "Posts and journey entries are counted independently. Drafts, private and sample content are excluded."}
+            ? "No recorded activity in this period."
+            : "One item can count as both a content change and a publication."}
         </p>
         <details className="group text-[11px] text-zinc-400">
           <summary className="cursor-pointer rounded-sm underline-offset-4 hover:text-zinc-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-300">
@@ -263,23 +216,19 @@ export function DashboardPublishingChart({
           <div className="mt-3">
             <table className="w-full text-left text-xs">
               <caption className="sr-only">
-                Monthly public content counts
+                Monthly activity counts
               </caption>
               <thead>
                 <tr>
                   <th className="pr-4 pb-2 font-medium">Month</th>
-                  {hasPosts && <th className="pr-4 pb-2 font-medium">Posts</th>}
-                  <th className="pb-2 font-medium">Journey</th>
+                  {activitySeries.map((key) => <th key={key} className="pr-4 pb-2 font-medium">{activityChart[key].label}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {months.map((month) => (
                   <tr key={month.month}>
                     <th className="py-1 pr-4 font-normal">{month.label}</th>
-                    {hasPosts && (
-                      <td className="pr-4 tabular-nums">{month.posts}</td>
-                    )}
-                    <td className="tabular-nums">{month.activities}</td>
+                    {activitySeries.map((key) => <td key={key} className="pr-4 tabular-nums">{month[key]}</td>)}
                   </tr>
                 ))}
               </tbody>
