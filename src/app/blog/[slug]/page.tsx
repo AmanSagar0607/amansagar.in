@@ -1,3 +1,5 @@
+import { AgentReadable } from "@/components/agent-readable";
+import { agentAction } from "@/lib/agent-action";
 import { contentModifiedDate } from "@/lib/content-dates";
 import { SITE_URL } from "@/lib/site-url";
 import { notFound } from "next/navigation";
@@ -13,7 +15,6 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { ShareMenu } from "@/components/share-menu";
 import { TOCMinimap } from "@/components/toc-minimap";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { articleHeadings, articleText } from "@/lib/article-content";
 import { BlogRssLink } from "@/components/blog-rss-link";
 import { blogFeedAlternates } from "@/lib/blog-feed";
@@ -147,7 +148,7 @@ export default async function BlogPost({
     }
     function ArticleLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
       if (hideJourneyLink(props.href)) return <>{props.children}</>;
-      return <MdxLink {...props} />;
+      return <MdxLink {...props} {...(props.href ? agentAction("open-link", props["aria-label"] ?? (typeof props.children === "string" ? props.children : props.href), { href: props.href }) : {})} />;
     }
     const schema = { image: frontmatter.image ? new URL(frontmatter.image, siteUrl).href : undefined, keywords: frontmatter.tags, wordCount: articleText(content).split(/\s+/).filter(Boolean).length, articleSection: frontmatter.category || "Technology", inLanguage: "en", '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, dateModified: contentModifiedDate(frontmatter.date, frontmatter.updatedAt), author: { '@type': 'Person', name: frontmatter.author || 'Aman Sagar', url: siteUrl }, mainEntityOfPage: siteUrl + '/blog/' + slug };
     const readTime = frontmatter.readTime || calculateReadTime(content);
@@ -162,11 +163,13 @@ export default async function BlogPost({
           <TOCMinimap items={headings} mobile />
         </aside>
 
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
-        <article className="mx-auto w-full max-w-[680px]">
+        <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[680px]"
+          data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
+            url: `/blog/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 pb-8">
             <Link
               href="/blog"
+              {...agentAction("open-blog", "Back to Blog", { href: "/blog" })}
               className="group inline-flex items-center text-[13px] text-[#6e6e6e] transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/70 dark:text-[#7a7a7a] dark:hover:text-white dark:focus-visible:ring-white/70"
             >
               <IconArrowLeft className="mr-2 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
@@ -233,7 +236,7 @@ export default async function BlogPost({
             <h2 className="text-lg font-medium">Related learning and projects</h2>
             <div className="mt-3 flex flex-wrap gap-4 text-sm">{relatedTracks.map(t => <Link className="link-underline inline-flex min-h-11 items-center" key={t.slug} href={'/journey/' + t.slug}>{t.title}</Link>)}{relatedProjects.map(p => <Link className="link-underline inline-flex min-h-11 items-center" key={p.slug} href={'/projects/' + p.slug}>{p.title}</Link>)}</div>
           </section>}
-        </article>
+        </AgentReadable>
       </main>
     );
   } catch (error) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { AgentViewSwitch } from "@/components/agent-readable";
+import { agentAction } from "@/lib/agent-action";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
@@ -68,7 +70,7 @@ export const Navbar = ({
     const external = item.external === true || !item.href.startsWith("/");
     if (external) {
       return (
-        <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className}>
+        <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className} {...agentAction("open-link", item.label, { href: item.href })}>
           {item.label}
           <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" />
         </a>
@@ -82,6 +84,7 @@ export const Navbar = ({
         rel={external ? "noopener noreferrer" : undefined}
         className={cn(className, item.href === "/components" && "gap-1.5")}
         aria-current={active ? "page" : undefined}
+        {...agentAction("navigate", item.label, { href: item.href })}
       >
         {item.label}
         {item.href === "/components" && <NewBadge />}
@@ -97,7 +100,7 @@ export const Navbar = ({
     <header className="site-header animate-slide-in slide-in-from-top-10 sticky top-0 z-50 hidden xl:block">
       <div className="site-header-shell">
         <nav className="site-nav" aria-label="Primary navigation">
-          <Link href="/" aria-label="Home" aria-current={pathname === "/" ? "page" : undefined} className="site-nav-link shrink-0 gap-2">
+          <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="site-nav-link shrink-0 gap-2">
             <SiteBrandMark />
             <span aria-hidden="true" className="h-5 w-px shrink-0 bg-foreground/10" />
           </Link>
@@ -109,7 +112,7 @@ export const Navbar = ({
                 type="button"
                 variant="ghost"
                 className="site-more-trigger"
-                aria-label="More navigation options"
+                {...agentAction("open-navigation", "More navigation options")}
               >
                 more
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -134,13 +137,14 @@ export const Navbar = ({
         </nav>
 
         <div className="site-header-actions" aria-label="Header actions">
+          <AgentViewSwitch />
           <CommandMenu triggerClassName="site-action-button site-search-button" hideLabel externalLinks={externalLinks} hiddenPages={hiddenPages} />
           <Link
             href="https://github.com/AmanSagar0607/amansagar.in"
             target="_blank"
             rel="noreferrer"
             className="site-action-button site-github-button"
-            aria-label="GitHub profile"
+            {...agentAction("open-source", "GitHub profile", { href: "https://github.com/AmanSagar0607/amansagar.in" })}
           >
             <IconBrandGithub className="size-4" aria-hidden />
           </Link>

@@ -1,5 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createNextCrawlerProxy } from "@aman-sagar06077/zappa-analytics/next-crawler";
+import { agentExportTarget } from "@/lib/agent-negotiation";
 
 const collectorEndpoint = "https://www.zappa.in/api/ai-crawlers";
 let lastCredentialCheck = 0;
@@ -74,7 +75,26 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
     collectCrawlerRequest?.(request, event);
   }
 
-  return NextResponse.next();
+  if (request.method === "GET" || request.method === "HEAD") {
+    const target = agentExportTarget(request.nextUrl.pathname, request.headers.get("accept") ?? "");
+    if (target) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/agent-export${target.resource === "/" ? "" : target.resource}`;
+      url.search = "";
+      url.searchParams.set("format", target.format);
+      return NextResponse.rewrite(url);
+    }
+  }
+  const headers = new Headers(request.headers);
+  const requested = request.nextUrl.searchParams.get("view");
+  const view = requested === "human" || requested === "machine"
+    ? requested
+    : request.cookies.get("agent-readable-view")?.value === "machine" ? "machine" : "human";
+  headers.set("x-portfolio-agent-view-hint", view);
+  headers.set("x-portfolio-agent-path", request.nextUrl.pathname);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.append("Vary", "Accept");
+  return response;
 }
 
 export const config = {

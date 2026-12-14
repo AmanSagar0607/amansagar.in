@@ -64,5 +64,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${siteUrl}/skills/${slug}`,
     changeFrequency: "monthly" as const,
   }));
-  return [...staticRoutes, ...projectRoutes, ...postRoutes, ...skillRoutes, ...activityRoutes, ...trackRoutes, ...customPageRoutes, ...appRoutes];
+  return [...staticRoutes, ...projectRoutes, ...postRoutes, ...skillRoutes, ...activityRoutes, ...trackRoutes, ...customPageRoutes, ...appRoutes]
+    .filter(({ url }) => {
+      const path = new URL(url).pathname;
+      return !/^\/(?:admin|api)(?:\/|$)/i.test(path) && isPagePathVisible(path, settings.hiddenPages);
+    });
 }

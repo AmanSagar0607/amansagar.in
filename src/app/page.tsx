@@ -1,3 +1,5 @@
+import { AgentReadable } from "@/components/agent-readable";
+import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import { DesktopSponsorPopover } from "@/components/sponsor-popover";
@@ -30,7 +32,6 @@ import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
 import { SITE_URL } from "@/lib/site-url";
-import { serializeJsonLd } from "@/lib/json-ld";
 
 type BlogPostFrontmatter = {
   title: string;
@@ -226,32 +227,30 @@ export default async function Home() {
   const contributions = githubUsername
     ? getCachedContributions(githubUsername)
     : null;
+  const featuredName = settings.featuredProjectName === "Context-OS"
+    ? defaultSiteSettings.featuredProjectName
+    : settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
+  const featuredUrl = settings.featuredProjectUrl === "https://github.com/AmanSagar0607/Context-OS"
+    ? defaultSiteSettings.featuredProjectUrl!
+    : settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
+  const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
+  const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
     <main className="page-shell">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "@id": `${SITE_URL}/#person`,
-        name: "Aman Sagar",
-        jobTitle: "Software Engineer",
-        worksFor: { "@type": "Organization", name: "Nirnaya" },
-        address: { "@type": "PostalAddress", addressLocality: "Delhi", addressCountry: "IN" },
-        url: SITE_URL,
-        email: settings.contactEmail,
-        knowsAbout: ["AI Systems", "Developer Tools", "Product Engineering"],
-        sameAs: Array.from(new Set([
-          "https://github.com/AmanSagar0607",
-          ...[...(defaultSiteSettings.socialLinks ?? []), ...(settings.socialLinks ?? [])]
-            .filter((link) => /^(linkedin|medium|peerlist)$/i.test(link.label))
-            .map((link) => link.href),
-        ])),
-      }) }} />
-      <section id="about" className="page-section home-profile-section">
+      <AgentReadable schema="Person" className="page-section home-profile-section" data={{
+        id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
+        fields: {
+          Tagline: tagline, Building: featuredName, "Project URL": featuredUrl, "Project description": featuredDescription,
+          ...Object.fromEntries(details.map(({ label, value }) => [label, value])),
+        },
+        structuredData: { email: settings.contactEmail, jobTitle: settings.profileRole, image: settings.profileImageUrl,
+          sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
+      }}>
         <PortfolioBanner
           name={settings.siteTitle}
           showIllustration={false}
-          tagline={settings.profileTagline ?? defaultSiteSettings.profileTagline ?? ""}
+          tagline={tagline}
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
           status={settings.profileStatus}
           siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
@@ -268,23 +267,17 @@ export default async function Home() {
               <p className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-muted-foreground">Building</span>
                 <Link
-                  href={
-                    settings.featuredProjectUrl === "https://github.com/AmanSagar0607/Context-OS"
-                      ? defaultSiteSettings.featuredProjectUrl!
-                      : settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!
-                  }
+                  href={featuredUrl}
+                  {...agentAction("open-project", featuredName ?? "Open project", { href: featuredUrl })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hero-current-project-link"
                 >
-                  {settings.featuredProjectName === "Context-OS"
-                    ? defaultSiteSettings.featuredProjectName
-                    : settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName}
+                  {featuredName}
                 </Link>
               </p>
               <p className="font-sans text-muted-foreground">
-                {settings.featuredProjectDescription ??
-                  defaultSiteSettings.featuredProjectDescription}
+                {featuredDescription}
               </p>
             </div>
 
@@ -306,6 +299,7 @@ export default async function Home() {
                   <Link
                     key={item.label}
                     href={item.href}
+                    {...agentAction(item.label === "Email" ? "send-email" : "open-profile", item.label, { href: item.href })}
                     target={item.href.startsWith("http") ? "_blank" : undefined}
                     className="profile-detail-row"
                     rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
@@ -330,7 +324,7 @@ export default async function Home() {
             )}
           </div>
         </div>
-      </section>
+      </AgentReadable>
 
       <div className="stripe-divider" />
 

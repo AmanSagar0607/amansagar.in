@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp } from "@/components/icons";
+import { agentAction } from "@/lib/agent-action";
 import { useEffect, useRef, useState } from "react";
 
 export function BackToTop() {
@@ -22,7 +23,7 @@ export function BackToTop() {
       <div ref={marker} className="h-px shrink-0" aria-hidden="true" />
       {visible && <button
         type="button"
-        aria-label="Back to top"
+        {...agentAction("scroll-to", "Back to top", { top: 0 })}
         className="bg-background text-muted-foreground hover:text-foreground hover:bg-accent fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex size-8 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 xl:right-8 xl:bottom-8"
         onClick={() => window.scrollTo({
           top: 0,

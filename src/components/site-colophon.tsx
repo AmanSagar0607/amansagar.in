@@ -1,3 +1,4 @@
+import { AgentReadable, AgentLink } from "@/components/agent-readable";
 import Link from "next/link";
 import packageInfo from "../../package.json";
 import { SectionNote } from "@/components/section-note";
@@ -45,7 +46,12 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
           </ul>
         </Detail>
         <Detail label="Elsewhere">
-          <ul>{links.map((link) => <li key={`${link.label}-${link.href}`}><Link href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</Link></li>)}</ul>
+          <AgentReadable as="nav" schema="Action" data={{
+            id: "footer-links", title: "Elsewhere", url: "/", fields: Object.fromEntries(links.map(({ label, href }) => [label, href])),
+            structuredData: { "@type": "ItemList", itemListElement: links.map(({ label, href }, index) => ({ "@type": "ListItem", position: index + 1, name: label, url: href })) },
+          }}>
+            <ul>{links.map((link) => <li key={`${link.label}-${link.href}`}><AgentLink href={link.href} label={link.label} action={link.href.startsWith("mailto:") ? "send-email" : "open-profile"} target="_blank" rel="noopener noreferrer">{link.label}</AgentLink></li>)}</ul>
+          </AgentReadable>
         </Detail>
         <Detail label="A work in progress" wide><p>This site grows with the things I build and learn.</p></Detail>
         <Detail label="Stack" wide>

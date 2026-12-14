@@ -15,7 +15,7 @@ const publicSources = [
   "components/icons.ts", "components/brand-icons.tsx", "components/ui/select.tsx",
   "components/ui/popover.tsx", "components/ui/portal-theme.tsx", "components/ui/tabs.tsx",
   "components/ui/code-block.tsx", "components/ui/button.tsx", "components/ui/scroll-area.tsx",
-  "lib/profile-status.ts", "lib/sponsor-ad.ts",
+  "lib/profile-status.ts", "lib/sponsor-ad.ts", "lib/agent-action.ts",
 ];
 
 export function registryFilename(source: string) {

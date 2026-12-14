@@ -29,6 +29,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
+import { agentAction } from "@/lib/agent-action";
 
 type CommandMenuItem = {
   label: string;
@@ -160,7 +161,9 @@ export function CommandMenu({
         type="button"
         variant="ghost"
         className={`${triggerClassName ?? ""} whitespace-nowrap`}
-        aria-label="Open command menu"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        {...agentAction("open-search", "Open command menu")}
         onClick={() => setOpen(true)}
       >
         <Search className="size-4 shrink-0" aria-hidden />
@@ -179,7 +182,7 @@ export function CommandMenu({
         description="Search pages, sections, and external links."
         className="command-menu-dialog"
       >
-        <CommandInput placeholder="Search Aman Sagar..." />
+        <CommandInput placeholder="Search Aman Sagar..." aria-label="Search public pages" />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           {resolvedGroups.map((group, groupIndex) => (
@@ -193,13 +196,18 @@ export function CommandMenu({
                     <CommandItem
                       key={item.href}
                       value={`${group.heading} ${item.label}`}
+                      asChild
+                      className="w-full text-left"
+                      {...agentAction("navigate", item.label, { href: item.href })}
                       onSelect={() => runCommand(item.href)}
                     >
-                      <Icon className="size-4" aria-hidden />
-                      <span>{item.label}</span>
-                      {item.shortcut ? (
-                        <CommandShortcut>{item.shortcut}</CommandShortcut>
-                      ) : null}
+                      <button type="button" tabIndex={-1}>
+                        <Icon className="size-4" aria-hidden />
+                        <span>{item.label}</span>
+                        {item.shortcut ? (
+                          <CommandShortcut>{item.shortcut}</CommandShortcut>
+                        ) : null}
+                      </button>
                     </CommandItem>
                   );
                 })}

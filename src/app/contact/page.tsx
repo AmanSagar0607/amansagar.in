@@ -1,10 +1,11 @@
+import { AgentReadable, AgentLink } from "@/components/agent-readable";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { TallyForm } from "@/components/tally-form";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { contactFormUrl } from "@/lib/contact-form-url";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -33,32 +34,34 @@ export const metadata: Metadata = {
 export default async function ContactPage() {
   if (!(await isPublicPageVisible("/contact"))) notFound();
   const { contactEmail } = await getPublicSiteSettings();
+  const description = "Reach out for software engineering roles, AI product work, referrals, or just to talk through an interesting system problem.";
   return (
     <main className="page-shell">
-      <section className="page-section">
+      <AgentReadable schema="ContactPage" className="page-section" data={{ id: "contact", title: "Contact", url: "/contact", description, fields: { Email: contactEmail, "Contact form": contactFormUrl }, structuredData: { email: contactEmail } }}>
         <PageHeader
           eyebrow="Contact"
           illustration="contact"
           title="contact."
-          description="Reach out for software engineering roles, AI product work, referrals, or just to talk through an interesting system problem."
+          description={description}
           meta="Open to thoughtful work"
         />
         <div className="px-4 py-3">
           <p className="text-muted-foreground mt-4 text-sm">
             {/* Keep this address server-rendered. Disable Cloudflare Email Address Obfuscation for /contact. */}
             Direct email:{" "}
-            <Link
+            <AgentLink
+              label="Send email" action="send-email"
               href={`mailto:${contactEmail}`}
               className="footer-link text-foreground"
             >
               {contactEmail}
-            </Link>
+            </AgentLink>
           </p>
         </div>
         <div className="p-4">
           <TallyForm />
         </div>
-      </section>
+      </AgentReadable>
     </main>
   );
 }

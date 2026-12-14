@@ -53,14 +53,14 @@ export default async function SkillPage({ params }: SkillPageProps) {
             <h2 id="install-heading" className="text-sm font-medium">Install</h2>
             <div className="flex min-w-0 items-center gap-2 rounded-lg border bg-muted/50 p-2 pl-3">
               <code className="min-w-0 flex-1 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere] sm:text-sm">{skill.installCommand}</code>
-              <SkillCopyButton text={skill.installCommand} />
+              <SkillCopyButton text={skill.installCommand} format="install-command" />
             </div>
           </section>
         )}
         <section aria-label="Skill instructions" className="min-w-0 rounded-xl border">
           <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-2">
             <h2 className="font-mono text-xs font-medium">SKILL.md</h2>
-            <SkillCopyButton text={skill.markdown} />
+            <SkillCopyButton text={skill.markdown} format="skill-markdown" />
           </div>
           <div className="prose prose-sm dark:prose-invert max-w-none overflow-x-auto p-4 [overflow-wrap:anywhere] sm:p-6">
             <ReactMarkdown

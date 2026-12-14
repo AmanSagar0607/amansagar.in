@@ -1,13 +1,24 @@
 "use client";
 
+import { AgentReadable } from "@/components/agent-readable";
 import Image from "next/image";
 import Link from "next/link";
+import { agentAction } from "@/lib/agent-action";
 import { ExternalLink, Globe, Github } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
 import type { Project } from "@/types/project";
 import { cn } from "@/lib/utils";
 import { ViewToggle } from "@/components/view-toggle";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
+
+function projectData(project: Project) {
+  return {
+    id: `project-${project.slug}`, title: project.title, url: `/projects/${project.slug}`,
+    description: project.description, date: project.date, tags: project.technologies.map(({ name }) => name),
+    fields: { Website: project.link, Repository: project.githubUrl },
+    structuredData: { "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork", codeRepository: project.githubUrl, image: project.src },
+  };
+}
 
 type PortfolioProjectGridProps = {
   projects: Project[];
@@ -71,12 +82,13 @@ export function PortfolioProjectGrid({
             <div className="border-r-0" />
           </div>
           {featuredProjects.map((project) => (
-            <article
+            <AgentReadable as="article" schema="Project" data={projectData(project)}
               key={project.title}
               className="screen-line-bottom project-card"
             >
               <Link
                 href={project.slug ? `/projects/${project.slug}` : project.link}
+                {...agentAction("open-project", project.title, { href: projectData(project).url })}
                 target={project.slug ? undefined : "_blank"}
                 className="project-frame spotlight-veil"
                 aria-label={project.title}
@@ -93,7 +105,7 @@ export function PortfolioProjectGrid({
               <div className="flex flex-col gap-2 px-1">
                 <div className="project-meta-row">
                   <div>
-                    <h3 className="project-title"><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
+                    <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
                     <p className="project-description text-sm">
                       {project.description}
                     </p>
@@ -102,6 +114,7 @@ export function PortfolioProjectGrid({
                   <div className="link-icon-row">
                     {project.link ? <Link
                       href={project.link}
+                      {...agentAction("open-website", `${project.title} website`, { href: project.link })}
                       target="_blank"
                       className="icon-action"
                       aria-label={`${project.title} website`}
@@ -111,6 +124,7 @@ export function PortfolioProjectGrid({
                     {project.githubUrl ? (
                       <Link
                         href={project.githubUrl}
+                          {...agentAction("open-source", `${project.title} repository`, { href: project.githubUrl })}
                         target="_blank"
                         className="icon-action"
                         aria-label={`${project.title} GitHub`}
@@ -132,7 +146,7 @@ export function PortfolioProjectGrid({
                   ))}
                 </div>
               </div>
-            </article>
+            </AgentReadable>
           ))}
         </div>
       ) : (
@@ -141,9 +155,9 @@ export function PortfolioProjectGrid({
             const liveUrl = project.deployment?.url ?? project.link;
 
             return (
-            <article key={project.title} className="screen-line-bottom list-row">
+            <AgentReadable as="article" schema="Project" data={projectData(project)} key={project.title} className="screen-line-bottom list-row">
               <div className="flex flex-col gap-2">
-                <Link href={`/projects/${project.slug}`} className="list-row-title">
+                <Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })} className="list-row-title">
                   {project.title}
                 </Link>
                 <p className="text-muted-foreground text-sm leading-6">
@@ -157,6 +171,7 @@ export function PortfolioProjectGrid({
                 <div className="link-icon-row">
                   {liveUrl ? <Link
                     href={liveUrl}
+                    {...agentAction("open-website", `${project.title} website`, { href: liveUrl })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="icon-action"
@@ -167,6 +182,7 @@ export function PortfolioProjectGrid({
                   {project.githubUrl ? (
                     <Link
                       href={project.githubUrl}
+                          {...agentAction("open-source", `${project.title} repository`, { href: project.githubUrl })}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="icon-action"
@@ -177,7 +193,7 @@ export function PortfolioProjectGrid({
                   ) : null}
                 </div>
               </div>
-            </article>
+            </AgentReadable>
           );
           })}
         </div>

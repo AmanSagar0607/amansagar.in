@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { agentAction } from "@/lib/agent-action"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,7 +29,7 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon-sm">
+        <Button type="button" variant="outline" size="icon-sm" {...agentAction("open-share-menu", "Share", { url })}>
           <ShareIcon
           />
         </Button>
@@ -41,14 +42,11 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
         collisionPadding={16}
         onCloseAutoFocus={(e) => e.preventDefault()}
       >
-        <DropdownMenuItem
-          onClick={() => {
-            copyText(absoluteUrl)
-          }}
-        >
-          <LinkIcon
-          />
-          Copy link
+        <DropdownMenuItem asChild onSelect={() => { void copyText(absoluteUrl) }}>
+          <button type="button" className="w-full" {...agentAction("copy", "Copy link", { url })}>
+            <LinkIcon aria-hidden="true" />
+            Copy link
+          </button>
         </DropdownMenuItem>
 
         <DropdownMenuItem asChild>
@@ -56,6 +54,7 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
             href={`https://x.com/intent/tweet?url=${urlEncoded}`}
             target="_blank"
             rel="noopener"
+            {...agentAction("share", "Share on X", { url, platform: "x" })}
           >
             <XIcon />
             Share on X
@@ -67,6 +66,7 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
             href={`https://www.linkedin.com/sharing/share-offsite?url=${urlEncoded}`}
             target="_blank"
             rel="noopener"
+            {...agentAction("share", "Share on LinkedIn", { url, platform: "linkedin" })}
           >
             <LinkedInIcon />
             Share on LinkedIn
@@ -75,14 +75,16 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
 
         {typeof navigator !== "undefined" && "share" in navigator && (
           <DropdownMenuItem
-            onClick={(e) => {
+            asChild
+            onSelect={(e) => {
               e.preventDefault() // Prevent the menu from closing
               navigator.share({ title, url: absoluteUrl }).catch(() => {})
             }}
           >
-            <EllipsisIcon
-            />
-            Other app
+            <button type="button" className="w-full" {...agentAction("share", "Other app", { url, platform: "native" })}>
+              <EllipsisIcon aria-hidden="true" />
+              Other app
+            </button>
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

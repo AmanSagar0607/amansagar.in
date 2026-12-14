@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Copy, Check, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { agentAction } from "@/lib/agent-action";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +11,12 @@ interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
   children?: React.ReactNode;
 }
 
-export function CopyCodeButton({ getText, className }: { getText: () => string; className?: string }) {
+export function CopyCodeButton({ getText, className, format = "code", label = "Copy code" }: {
+  getText: () => string;
+  className?: string;
+  format?: string;
+  label?: string;
+}) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -60,7 +66,8 @@ export function CopyCodeButton({ getText, className }: { getText: () => string; 
         size="icon"
         onClick={() => void handleCopy()}
         className={cn("shrink-0 text-muted-foreground hover:text-foreground", className)}
-        aria-label={copyState === "copied" ? "Code copied" : copyState === "error" ? "Copy failed" : "Copy code"}
+        data-state={copyState}
+        {...agentAction("copy", copyState === "copied" ? "Code copied" : copyState === "error" ? "Copy failed" : label, { format })}
       >
         {copyState === "copied" ? (
           <Check aria-hidden="true" className="size-3.5 motion-safe:animate-in motion-safe:zoom-in-75" />

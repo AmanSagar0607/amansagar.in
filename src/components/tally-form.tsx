@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { contactFormUrl } from "@/lib/contact-form-url";
 
 interface TallyFormProps {
   className?: string;
@@ -11,7 +12,7 @@ export const TallyForm = ({ className }: TallyFormProps) => {
   return (
     <div className={cn("tally-frame", className)}>
       <iframe
-        src="https://tally.so/embed/3ljxDX?alignLeft=1&hideTitle=1&transparentBackground=1"
+        src={contactFormUrl}
         width="100%"
         height="100%"
         frameBorder="0"

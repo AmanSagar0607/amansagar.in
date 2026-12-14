@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { NotebookPen } from "@/components/icons";
 import { getPublicSkills } from "@/lib/public-skills";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { agentAction } from "@/lib/agent-action";
 
 const description = "Reusable instructions for AI coding agents, with installation commands and the source for each skill.";
 
@@ -25,7 +26,7 @@ export default async function SkillsPage() {
         {skills.length ? (
           <div className="list-grid">
             {skills.map((skill) => (
-              <Link key={skill.slug} href={`/skills/${skill.slug}`} className="screen-line-bottom list-row">
+              <Link key={skill.slug} href={`/skills/${skill.slug}`} className="screen-line-bottom list-row" {...agentAction("open-skill", skill.title, { slug: skill.slug })}>
                 <div className="flex min-w-0 items-start gap-3">
                   <NotebookPen aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
                   <div className="min-w-0">

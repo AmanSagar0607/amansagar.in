@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { isComposedAgentPage } from "@/lib/agent-action";
 import { SITE_URL } from "@/lib/site-url";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
@@ -110,6 +112,17 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getPublicSiteSettings();
   const hiddenPages = settings.hiddenPages ?? [];
+  const requestHeaders = await headers();
+  const initialView = requestHeaders.get("x-portfolio-agent-view-hint") === "machine" ? "machine" : "human";
+  const agentPath = requestHeaders.get("x-portfolio-agent-path");
+  const agentPage = initialView === "machine" && agentPath && !isComposedAgentPage(agentPath)
+    ? (await (await import("@/lib/agent-catalog")).getAgentPages()).find((page) => page.path === agentPath)
+    : undefined;
+  const agentDocument = agentPage ? {
+    path: agentPage.path,
+    data: { id: "page-document", title: agentPage.title, url: agentPage.path, description: agentPage.description,
+      markdown: agentPage.markdown, date: agentPage.date, tags: agentPage.tags },
+  } : undefined;
   const externalLinks = {
     github: settings.socialLinks?.find((link) => link.label.toLowerCase() === "github")?.href ?? "https://github.com/AmanSagar0607",
     x: settings.socialLinks?.find((link) => link.label.toLowerCase() === "x")?.href ?? "https://x.com/amansagar0607",
@@ -147,6 +160,8 @@ export default async function RootLayout({
           <div className="app-frame bg-background text-foreground min-h-screen">
             <Toaster position="top-center" richColors />
             <SiteChrome
+              initialView={initialView}
+              agentDocument={agentDocument}
               header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
               dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
               footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} />}

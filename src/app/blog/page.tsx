@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { getPublicPosts } from "@/lib/public-posts";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { agentAction } from "@/lib/agent-action";
 
 interface BlogPost {
   slug: string;
@@ -65,7 +66,7 @@ export default async function BlogPage() {
               </div>
               <div className="list-grid">
                 {yearPosts.map((post) => (
-                  <Link key={post.slug} href={`/blog/${post.slug}`} className="screen-line-bottom list-row">
+                  <Link key={post.slug} href={`/blog/${post.slug}`} className="screen-line-bottom list-row" {...agentAction("open-post", post.frontmatter.title, { slug: post.slug })}>
                     <div className="flex items-start gap-3">
                       <NotebookPen className="mt-1 h-4 w-4 text-muted-foreground" />
                       <span className="list-row-title">{post.frontmatter.title}</span>

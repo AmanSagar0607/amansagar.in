@@ -1,3 +1,5 @@
+import { AgentReadable } from "@/components/agent-readable";
+import { agentAction } from "@/lib/agent-action";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Github, LayoutGrid, Zap, GitBranch, Lightbulb } from "@/components/icons";
 import { getPublicProject, getPublicProjects } from "@/lib/public-projects";
@@ -9,8 +11,6 @@ import { activityHref } from '@/lib/journey/logic';
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { projectDetail } from "@/lib/project-details";
-import { SITE_URL } from "@/lib/site-url";
-import { serializeJsonLd } from "@/lib/json-ld";
 
 type Props = {
   params: Promise<{
@@ -66,16 +66,13 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main className="page-shell min-h-screen px-4 py-12 md:px-8 md:py-14">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          name: projectDetail(project)?.heading ?? project.title,
-          description: projectDetail(project)?.description ?? project.description,
-          applicationCategory: "DeveloperApplication",
-          url: `${SITE_URL}/projects/${project.slug}`,
-          author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Aman Sagar", url: SITE_URL },
-        }) }} />
-        <div className="mx-auto max-w-[46rem]">
+        <AgentReadable as="article" schema="Project" className="mx-auto max-w-[46rem]" data={{
+          id: `project-${slug}`, title: projectDetail(project)?.heading ?? project.title, url: `/projects/${slug}`,
+          description: project.description, date: project.date, markdown: project.overview,
+          tags: project.technologies.map(({ name }) => name),
+          fields: { Website: project.link, Repository: project.githubUrl, Features: project.features, Challenges: project.challenges, Learnings: project.learnings },
+          structuredData: { "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork", codeRepository: project.githubUrl, image: project.src },
+        }}>
           <div className="pt-4 pb-8">
           <Link
             href="/projects"
@@ -100,7 +97,6 @@ export default async function ProjectPage({ params }: Props) {
             </div>
             <PortfolioIllustration placement="header" variant="projects" />
           </div>
-        </div>
 
         {/*
         <div className="relative mb-8 mt-8 h-64 w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 md:h-96">
@@ -116,10 +112,11 @@ export default async function ProjectPage({ params }: Props) {
         */}
 
         <div className="mx-auto mt-6 grid max-w-[46rem] grid-cols-2 gap-3">
-          {!project.link && !project.githubUrl ? <p className="text-sm text-muted-foreground">TODO: Confirm the live product or repository URL.</p> : null}
+
           {project.link && (
             <a
               href={project.link}
+              {...agentAction("open-project", "Open live project", { href: project.link })}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center rounded-lg border border-neutral-200 bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 dark:border-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
@@ -131,6 +128,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.githubUrl && (
             <a
               href={project.githubUrl}
+              {...agentAction("open-source", "Open source repository", { href: project.githubUrl })}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-800"
@@ -256,10 +254,11 @@ export default async function ProjectPage({ params }: Props) {
                 developmentTools={project.developmentTools}
                 designTools={project.designTools}
               />
-              {project.technologies.length === 0 ? <p className="text-sm text-muted-foreground">TODO: Confirm the technology stack for this project.</p> : null}
+
             </div>
           </div>
         </div>
+        </AgentReadable>
       {(relatedActivities.length > 0 || relatedTracks.length > 0) && <section className="mx-auto mt-8 max-w-[46rem] border-t border-border py-6">
         <h2 className="text-lg font-medium">Behind the build</h2>
         <p className="mt-2 text-sm text-muted-foreground">Learning, research and milestones connected to this project.</p>

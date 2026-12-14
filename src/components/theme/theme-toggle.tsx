@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { agentAction } from "@/lib/agent-action";
 import { Button } from "@/components/ui/button";
 import { MoonIcon } from "@thesvg/ui-react/moon";
 import { SunIcon } from "@thesvg/ui-react/sun";
@@ -65,7 +66,9 @@ export function ThemeToggle({
             "border-border text-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex items-center justify-center rounded-full border bg-transparent transition-colors focus-visible:ring-2 focus-visible:outline-none",
             className,
           )}
-          aria-label="Toggle theme"
+          aria-pressed={resolvedTheme === undefined ? undefined : isDark}
+          data-state={resolvedTheme}
+          {...agentAction("toggle-theme", "Toggle theme", { nextTheme: isDark ? "light" : "dark" })}
         >
           {!hideIcon && (
             <>

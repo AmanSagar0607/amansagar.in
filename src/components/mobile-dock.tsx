@@ -1,5 +1,7 @@
 "use client"
 
+import { agentAction } from "@/lib/agent-action"
+
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -105,15 +107,15 @@ export function MobileDock({
 
                 if (external) {
                   return (
-                    <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={className}>
+                    <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={className} {...agentAction("open-link", item.label, { href: item.href })}>
                       {content}
                     </a>
                   )
                 }
                 if (item.href.startsWith("/#")) {
-                  return <a key={item.id} href={item.href} onClick={() => setOpen(false)} className={className}>{content}</a>
+                  return <a key={item.id} href={item.href} onClick={() => setOpen(false)} className={className} {...agentAction("navigate", item.label, { href: item.href })}>{content}</a>
                 }
-                return <Link key={item.id} href={item.href} onClick={() => setOpen(false)} className={className}>{content}</Link>
+                return <Link key={item.id} href={item.href} onClick={() => setOpen(false)} className={className} aria-current={active ? "page" : undefined} {...agentAction("navigate", item.label, { href: item.href })}>{content}</Link>
               })}
                 {moreItems.length > 0 && (
                   <CollapsibleContent className="overflow-hidden data-[state=open]:animate-[mobile-nav-down_220ms_ease-out] data-[state=closed]:animate-[mobile-nav-up_180ms_ease-in]">
@@ -127,9 +129,10 @@ export function MobileDock({
                           active ? "text-foreground bg-accent" : "text-muted-foreground hover:text-foreground hover:bg-accent/50",
                         )
                         const content = <><span className="min-w-0 truncate">{item.label}</span>{external && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />}</>
-                        if (external) return <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={className}>{content}</a>
-                        if (item.href.startsWith("/#")) return <a key={item.id} href={item.href} onClick={() => setOpen(false)} className={className}>{content}</a>
-                        return <Link key={item.id} href={item.href} onClick={() => setOpen(false)} className={className}>{content}</Link>
+                        const action = agentAction(external ? "open-link" : "navigate", item.label, { href: item.href })
+                        if (external) return <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={className} {...action}>{content}</a>
+                        if (item.href.startsWith("/#")) return <a key={item.id} href={item.href} onClick={() => setOpen(false)} className={className} {...action}>{content}</a>
+                        return <Link key={item.id} href={item.href} onClick={() => setOpen(false)} className={className} aria-current={active ? "page" : undefined} {...action}>{content}</Link>
                       })}
                     </div>
                   </CollapsibleContent>
@@ -142,7 +145,7 @@ export function MobileDock({
                   type="button"
                   variant="ghost"
                   className="mt-1 flex min-h-10 w-full shrink-0 justify-between rounded-lg border-t px-3 pt-2 text-[13px] font-medium text-muted-foreground hover:text-foreground"
-                  aria-label={moreOpen ? "View fewer navigation links" : "View more navigation links"}
+                  {...agentAction("toggle-more-navigation", moreOpen ? "View fewer navigation links" : "View more navigation links", { expanded: !moreOpen })}
                 >
                   <span>{moreOpen ? "View less" : "View more"}</span>
                   <ChevronDown className={cn("size-4 transition-transform duration-200", moreOpen && "rotate-180")} aria-hidden="true" />
@@ -155,7 +158,7 @@ export function MobileDock({
         <div className="bg-background/90 border-border flex w-full items-center justify-between rounded-full border px-2 py-1.5 shadow-lg backdrop-blur-md">
           <Link
             href="/"
-            aria-label="Home"
+            {...agentAction("navigate", "Home", { href: "/" })}
             aria-current={pathname === "/" ? "page" : undefined}
             onClick={() => {
               setOpen(false)
@@ -170,7 +173,7 @@ export function MobileDock({
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors"
-            aria-label="X (Twitter)"
+            {...agentAction("open-link", "X (Twitter)", { href: externalLinks.x })}
           >
             <IconBrandX className="h-4 w-4" />
           </a>
@@ -179,7 +182,7 @@ export function MobileDock({
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors"
-            aria-label="GitHub"
+            {...agentAction("open-link", "GitHub", { href: externalLinks.github })}
           >
             <IconBrandGithub className="h-4 w-4" />
           </a>
@@ -214,7 +217,8 @@ export function MobileDock({
               "text-muted-foreground hover:text-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors",
               open && "bg-accent text-foreground",
             )}
-            aria-label={open ? "Close menu" : "Open menu"}
+            {...agentAction("toggle-navigation", open ? "Close menu" : "Open menu", { expanded: !open })}
+            data-state={open ? "open" : "closed"}
             aria-expanded={open}
             aria-controls="mobile-site-navigation"
           >
