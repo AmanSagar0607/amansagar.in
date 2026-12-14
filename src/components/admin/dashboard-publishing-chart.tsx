@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { CalendarDays } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import {
   Popover,
   PopoverContent,
@@ -22,6 +24,10 @@ type PublicationMonth = {
 
 const panel = "min-w-0 rounded-xl border border-white/[0.08] bg-[#101011]";
 const count = (value: number) => value.toLocaleString("en-US");
+const publishingChart = {
+  posts: { label: "Blog posts", color: "#a1a1aa" },
+  activities: { label: "Public journey", color: "#e4e4e7" },
+} satisfies ChartConfig;
 
 export function DashboardPublishingChart({
   metrics,
@@ -45,6 +51,7 @@ export function DashboardPublishingChart({
     };
   });
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  const patternId = useId();
   const months = useMemo(
     () =>
       allMonths.filter((month) => {
@@ -164,7 +171,7 @@ export function DashboardPublishingChart({
       <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
         {hasPosts && (
           <div className="flex items-baseline gap-2.5">
-            <span className="size-2 rounded-sm bg-zinc-500" aria-hidden />
+            <span className="size-2 rounded-sm bg-zinc-400" aria-hidden />
             <span className="text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
               {count(postTotal)}
             </span>
@@ -172,144 +179,53 @@ export function DashboardPublishingChart({
           </div>
         )}
         <div className="flex items-baseline gap-2.5">
-          <span className="size-2 rounded-sm bg-neutral-300" aria-hidden />
+          <span className="size-2 rounded-sm bg-zinc-200" aria-hidden />
           <span className="text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">
             {count(activityTotal)}
           </span>
           <span className="text-xs text-zinc-400">public journey</span>
         </div>
       </div>
-      <div className="mt-6 grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] gap-3">
-        <div
-          className="relative h-48 text-right text-[10px] text-zinc-400 tabular-nums sm:h-56"
-          aria-hidden
-        >
-          {[4, 3, 2, 1, 0].map((tick, index) => (
-            <span
-              key={tick}
-              className="absolute right-0 -translate-y-1/2"
-              style={{ top: `${8 + index * 21}%` }}
-            >
-              {(maximum * tick) / 4}
-            </span>
-          ))}
-        </div>
-        <div className="min-w-0">
-          <svg
-            className="h-48 w-full overflow-visible sm:h-56"
-            viewBox="0 0 600 200"
-            preserveAspectRatio="none"
-            role="img"
-            aria-labelledby="publication-chart-title publication-chart-description"
-          >
-            <title id="publication-chart-title">
-              Publications from {dateLabel}
-            </title>
-            <desc id="publication-chart-description">
-              {months
-                .map(
-                  (month) =>
-                    `${month.label}: ${hasPosts ? `${month.posts} posts, ` : ""}${month.activities} journey updates`,
-                )
-                .join(". ")}
-              . Drafts, private, sample and future content are excluded.
-            </desc>
-            {[0, 1, 2, 3, 4].map((tick) => (
-              <line
-                key={tick}
-                x1="0"
-                x2="600"
-                y1={16 + tick * 42}
-                y2={16 + tick * 42}
-                stroke="rgba(255,255,255,0.07)"
-                strokeDasharray={tick === 4 ? undefined : "3 5"}
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-            {months.map((month, index) => {
-              const unit = 600 / Math.max(1, months.length);
-              const middle = unit * (index + 0.5);
-              const barWidth = Math.min(20, unit * 0.2);
-              const active = month.month === selectedMonth;
-              return (
-                <g key={month.month}>
-                  {active && (
-                    <rect
-                      x={middle - unit * 0.42}
-                      y="8"
-                      width={unit * 0.84}
-                      height="184"
-                      rx="5"
-                      fill="rgba(255,255,255,0.035)"
-                    />
-                  )}
-                  {hasPosts && month.posts > 0 && (
-                    <rect
-                      x={middle - barWidth - 3}
-                      y={184 - (month.posts / maximum) * 168}
-                      width={barWidth}
-                      height={(month.posts / maximum) * 168}
-                      rx="3"
-                      fill={active ? "#a1a1aa" : "#71717a"}
-                    >
-                      <title>
-                        {month.label}: {month.posts} posts
-                      </title>
-                    </rect>
-                  )}
-                  {month.activities > 0 && (
-                    <rect
-                      x={hasPosts ? middle + 3 : middle - barWidth / 2}
-                      y={184 - (month.activities / maximum) * 168}
-                      width={barWidth}
-                      height={(month.activities / maximum) * 168}
-                      rx="3"
-                      fill={active ? "#f5f5f5" : "#b5b5b5"}
-                    >
-                      <title>
-                        {month.label}: {month.activities} journey updates
-                      </title>
-                    </rect>
-                  )}
-                  {month.posts === 0 && month.activities === 0 && (
-                    <circle
-                      cx={middle}
-                      cy="184"
-                      r={active ? 3 : 2}
-                      fill={active ? "#f5f5f5" : "#52525b"}
-                    >
-                      <title>{month.label}: no public content</title>
-                    </circle>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-          <div
-            className="mt-2 grid text-center"
-            style={{
-              gridTemplateColumns: `repeat(${Math.max(1, months.length)}, minmax(0,1fr))`,
+      {months.length > 0 && (
+        <ChartContainer config={publishingChart} className="mt-6 h-52 w-full sm:h-60">
+          <AreaChart
+            data={months}
+            accessibilityLayer
+            aria-label={`Publications from ${dateLabel}`}
+            margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+            onClick={({ activeLabel }) => {
+              if (typeof activeLabel === "string") {
+                setSelectedMonth((current) => current === activeLabel ? null : activeLabel);
+              }
             }}
-            aria-label="Select a month to inspect"
           >
-            {months.map((month) => (
-              <button
-                key={month.month}
-                type="button"
-                onClick={() =>
-                  setSelectedMonth((current) =>
-                    current === month.month ? null : month.month,
-                  )
-                }
-                aria-pressed={selectedMonth === month.month}
-                className={`min-w-0 rounded px-0.5 py-1 text-[10px] text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-300 sm:text-[11px] ${selectedMonth === month.month ? "bg-white/[0.06] text-white" : ""}`}
-              >
-                {month.label.split(" ")[0]}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+            <defs>
+              <pattern id={patternId} width="5" height="5" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r=".7" fill="var(--color-activities)" opacity=".28" />
+              </pattern>
+            </defs>
+            <CartesianGrid vertical={false} stroke="#29292c" strokeDasharray="3 5" />
+            <XAxis
+              dataKey="month"
+              tickFormatter={(month: string) => format(parseISO(`${month}-01`), "MMM")}
+              tickLine={false}
+              axisLine={false}
+              minTickGap={14}
+              tickMargin={12}
+            />
+            <YAxis width={30} domain={[0, maximum]} tickCount={5} allowDecimals={false} tickLine={false} axisLine={false} />
+            <ChartTooltip
+              labelFormatter={(month) => months.find((entry) => entry.month === month)?.label ?? month}
+              contentStyle={{ background: "#18181b", border: "1px solid #3f3f46", borderRadius: 8, color: "#fafafa" }}
+              cursor={{ stroke: "#71717a", strokeDasharray: "3 4" }}
+            />
+            <Area type="monotone" dataKey="activities" name={publishingChart.activities.label} stroke="var(--color-activities)" strokeWidth={2} fill={`url(#${patternId})`} isAnimationActive={false} />
+            {hasPosts && (
+              <Area type="monotone" dataKey="posts" name={publishingChart.posts.label} stroke="var(--color-posts)" strokeWidth={2} strokeDasharray="5 4" fill="none" isAnimationActive={false} />
+            )}
+          </AreaChart>
+        </ChartContainer>
+      )}
       {selected && (
         <div
           className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-white/[0.025] px-4 py-3"
