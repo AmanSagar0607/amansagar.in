@@ -6,8 +6,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { ArrowLeft, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
 import { defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
 import { ProfileStatusIcon } from "@/components/profile-status";
@@ -18,7 +17,27 @@ import { SponsorSettings } from "./sponsor-settings";
 import { defaultSponsorSettings } from "@/lib/sponsors";
 const inputClass =
   "border-input bg-background focus-visible:ring-ring mt-1 min-h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2";
-const settingsTabs = ["General", "Profile", "About", "Experience", "Stack", "Social", "Homepage", "Navigation", "Components", "Sponsors"] as const;
+const settingsGroups = [
+  { title: "Identity", accent: "bg-sky-500", sections: [
+    { title: "General", description: "Site title and description", icon: Settings },
+    { title: "Profile", description: "Avatar, bio and résumé", icon: UserRound },
+    { title: "Social", description: "Social and contact links", icon: Link2 },
+  ] },
+  { title: "Pages", accent: "bg-emerald-500", sections: [
+    { title: "Homepage", description: "Homepage headings and release version", icon: Home },
+    { title: "About", description: "About page introduction and copy", icon: InfoIcon },
+    { title: "Experience", description: "Work history and roles", icon: BriefcaseBusiness },
+    { title: "Stack", description: "Technology groups", icon: Code },
+  ] },
+  { title: "Site controls", accent: "bg-violet-500", sections: [
+    { title: "Navigation", description: "Menu links, visibility and order", icon: Globe },
+    { title: "Components", description: "Gallery visibility, order and badges", icon: LayoutGrid },
+    { title: "Sponsors", description: "Sponsor cards and page placement", icon: Link2 },
+  ] },
+] as const;
+
+type SettingsSection = (typeof settingsGroups)[number]["sections"][number];
+type SettingsTab = SettingsSection["title"];
 
 function withCurrentNavigation(settings: SiteSettings): SiteSettings {
   return {
@@ -39,7 +58,13 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
   const [validationError, setValidationError] = useState("");
   const [uploadingProfileImage, setUploadingProfileImage] = useState(false);
   const [profileImageUploadError, setProfileImageUploadError] = useState("");
-  const [activeTab, setActiveTab] = useState<string>("General");
+  const [activeTab, setActiveTab] = useState<SettingsTab | null>(null);
+  const activeSection = settingsGroups.flatMap<SettingsSection>((group) => group.sections).find((section) => section.title === activeTab);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (restoreFocus.current) headingRef.current?.focus();
+  }, [activeTab]);
   const pendingInvalid = useRef(false);
   const profileImageInput = useRef<HTMLInputElement | null>(null);
   function change<K extends keyof SiteSettings>(
@@ -96,15 +121,19 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
       const field = target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
       const label = field.closest("label")?.textContent?.trim();
       setValidationError(`${label ? `${label}: ` : ""}${field.validationMessage || "Please check this field."}`);
-      setActiveTab(panel.dataset.settingsTab ?? "General");
+      setActiveTab(panel.dataset.settingsTab as SettingsTab);
       window.setTimeout(() => { target.focus(); pendingInvalid.current = false; }, 0);
     }}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Settings</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Manage your public profile and site content.
-          </p>
+          {activeSection && (
+            <button type="button" className="text-muted-foreground hover:text-foreground mb-2 inline-flex min-h-8 items-center gap-2 rounded-md text-sm focus-visible:outline-2 focus-visible:outline-offset-4" onClick={() => { restoreFocus.current = true; setActiveTab(null); }}>
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              All settings
+            </button>
+          )}
+          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight">{activeSection?.title ?? "Settings"}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{activeSection?.description ?? "Manage your public profile and site content."}</p>
         </div>
         <Button type="submit" disabled={saving || uploadingProfileImage}>
           {saving ? "Saving…" : "Save settings"}
@@ -128,15 +157,34 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           Settings saved.
         </p>
       )}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="max-w-3xl">
-        <ScrollArea className="w-full pb-2">
-          <TabsList aria-label="Settings sections" className="w-max">
-            {settingsTabs.map((tab) => <TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
-          </TabsList>
-          <ScrollBar orientation="horizontal" />
-        </ScrollArea>
-        <Card className="gap-0"><CardContent>
-        <TabsContent forceMount value="General" hidden={activeTab !== "General"} data-settings-tab="General" className="space-y-4">
+      {!activeSection && (
+        <div className="grid max-w-6xl items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          {settingsGroups.map(({ title, accent, sections }) => (
+            <section key={title} className="bg-card min-w-0 rounded-xl border p-3">
+              <h2 className="flex items-center gap-2 px-2 pt-1 pb-3 text-sm font-semibold">
+                <span className={`h-4 w-0.5 rounded-full ${accent}`} aria-hidden="true" />
+                {title}
+              </h2>
+              <div className="space-y-2">
+                {sections.map(({ title: section, description, icon: Icon }) => (
+                  <button key={section} type="button" className="bg-background/70 hover:bg-muted focus-visible:border-ring focus-visible:ring-ring/40 group flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left focus-visible:ring-2 focus-visible:outline-none" onClick={() => { restoreFocus.current = true; setActiveTab(section); }}>
+                    <span className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-md border">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{section}</span>
+                      <span className="text-muted-foreground mt-0.5 block text-xs leading-5">{description}</span>
+                    </span>
+                    <ChevronRight className="text-muted-foreground group-hover:text-foreground size-4 shrink-0" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      <Card hidden={!activeSection} className={activeSection ? "max-w-4xl gap-0" : "hidden"}><CardContent>
+        <section hidden={activeTab !== "General"} data-settings-tab="General" className="space-y-4">
           <label className="block text-sm font-medium">
             Site title
             <FormInput
@@ -160,8 +208,8 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
               }
             />
           </label>
-          </TabsContent>
-          <TabsContent forceMount value="Profile" hidden={activeTab !== "Profile"} data-settings-tab="Profile" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "Profile"} data-settings-tab="Profile" className="space-y-4">
           <label className="block text-sm font-medium">
             Profile tagline
             <FormInput required maxLength={500} className={inputClass} value={settings.profileTagline ?? defaultSiteSettings.profileTagline} onChange={(event) => change("profileTagline", event.target.value)} />
@@ -288,18 +336,18 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <ul className="space-y-2">{(settings.resumeVersions ?? []).map((id) => { const doc = resumeDocuments.find((item) => item.id === id); return <li key={id} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{doc?.originalFilename ?? "Unavailable PDF"}{id === settings.activeResumeId ? " · Selected" : ""}</span><div className="flex gap-2"><a className="underline" href={`/api/admin/documents/${encodeURIComponent(id)}/preview`} target="_blank" rel="noopener noreferrer">Preview</a><button type="button" className="underline" onClick={() => setSettings((current) => ({ ...current, resumeVersions: (current.resumeVersions ?? []).filter((item) => item !== id), activeResumeId: current.activeResumeId === id ? "" : current.activeResumeId }))}>Remove</button></div></li>; })}</ul>
             <p className="text-muted-foreground text-xs">Select an earlier version to restore it, then save settings. Removing a version here does not delete its PDF.</p>
           </div>
-          </TabsContent>
-          <TabsContent forceMount value="About" hidden={activeTab !== "About"} data-settings-tab="About" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "About"} data-settings-tab="About" className="space-y-4">
           <label className="block text-sm font-medium">About page description<FormTextarea required maxLength={500} rows={3} className={inputClass} value={settings.aboutDescription ?? defaultSiteSettings.aboutDescription} onChange={(event) => change("aboutDescription", event.target.value)} /></label>
           <fieldset className="space-y-3 border-t pt-4"><legend className="text-sm font-semibold">About page paragraphs</legend>
             {(settings.aboutParagraphs ?? defaultSiteSettings.aboutParagraphs ?? []).map((paragraph, index) => <div key={index} className="space-y-2"><label className="block text-sm font-medium">Paragraph {index + 1}<FormTextarea required maxLength={5000} rows={4} className={inputClass} value={paragraph} onChange={(event) => { const paragraphs = [...(settings.aboutParagraphs ?? defaultSiteSettings.aboutParagraphs ?? [])]; paragraphs[index] = event.target.value; change("aboutParagraphs", paragraphs); }} /></label><Button type="button" variant="outline" onClick={() => change("aboutParagraphs", (settings.aboutParagraphs ?? defaultSiteSettings.aboutParagraphs ?? []).filter((_, i) => i !== index))}>Remove paragraph {index + 1}</Button></div>)}
             <Button type="button" variant="outline" onClick={() => change("aboutParagraphs", [...(settings.aboutParagraphs ?? defaultSiteSettings.aboutParagraphs ?? []), ""])}>Add paragraph</Button>
           </fieldset>
-          </TabsContent>
-          <TabsContent forceMount value="Experience" hidden={activeTab !== "Experience"} data-settings-tab="Experience" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "Experience"} data-settings-tab="Experience" className="space-y-4">
           <WorkExperienceSettings value={settings.workExperience ?? defaultSiteSettings.workExperience ?? []} onChange={(value) => change("workExperience", value)} />
-          </TabsContent>
-          <TabsContent forceMount value="Stack" hidden={activeTab !== "Stack"} data-settings-tab="Stack" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "Stack"} data-settings-tab="Stack" className="space-y-4">
           <fieldset className="space-y-4 border-t pt-4">
             <legend className="text-sm font-semibold">Technology stack</legend>
             {(settings.technologyStack ?? defaultSiteSettings.technologyStack ?? []).map((group, index) => <div key={index} className="space-y-2 rounded-md border p-3">
@@ -309,8 +357,8 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             </div>)}
             <Button type="button" variant="outline" onClick={() => change("technologyStack", [...(settings.technologyStack ?? defaultSiteSettings.technologyStack ?? []), { label: "", items: [] }])}>Add technology group</Button>
           </fieldset>
-          </TabsContent>
-          <TabsContent forceMount value="Social" hidden={activeTab !== "Social"} data-settings-tab="Social" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "Social"} data-settings-tab="Social" className="space-y-4">
           <fieldset className="space-y-4 border-t pt-4">
             <legend className="text-sm font-semibold">Social links</legend>
             {(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).map((link, index) => (
@@ -330,26 +378,25 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             ))}
             <Button type="button" variant="outline" onClick={() => change("socialLinks", [...(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []), { label: "", handle: "", href: "" }])}>Add social link</Button>
           </fieldset>
-          </TabsContent>
-          <TabsContent forceMount value="Homepage" hidden={activeTab !== "Homepage"} data-settings-tab="Homepage" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "Homepage"} data-settings-tab="Homepage" className="space-y-4">
             <h2 className="font-medium">Homepage content</h2>
             {([ ["homepageProjectsTitle", "Projects heading"], ["homepageProjectsDescription", "Projects introduction"], ["homepageBlogTitle", "Blog heading"], ["homepageBlogDescription", "Blog introduction"] ] as const).map(([key, label]) => <label key={key} className="block text-sm font-medium">{label}<FormInput className={inputClass} maxLength={500} value={settings[key] ?? defaultSiteSettings[key] ?? ""} onChange={(event) => change(key, event.target.value)} /></label>)}
             <p className="text-muted-foreground text-sm">Pinned projects appear first on the homepage and Projects page. Use Projects → Website project order to arrange projects within each group. New projects start first unless you choose another order.</p>
             <label className="block text-sm font-medium">Release version<FormInput className={inputClass} pattern="[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.-]+)?" title="Use semantic versioning, such as 1.2.3 or 1.2.3-beta.1." value={settings.releaseVersion ?? "1.0.0"} onChange={(event) => change("releaseVersion", event.target.value)} /></label>
             <div className="flex flex-wrap gap-2">{([ ["patch", 2], ["minor", 1], ["major", 0] ] as const).map(([label, index]) => <Button key={label} type="button" variant="outline" onClick={() => { const parts = (settings.releaseVersion ?? "1.0.0").split(".").map(Number); parts[index] += 1; for (let i = index + 1; i < 3; i++) parts[i] = 0; change("releaseVersion", parts.join(".")); }}>Bump {label}</Button>)}</div>
             <p className="text-muted-foreground text-xs">Release version is shown in admin only and is never included in public page metadata.</p>
-          </TabsContent>
-          <TabsContent forceMount value="Navigation" hidden={activeTab !== "Navigation"} data-settings-tab="Navigation" className="space-y-4">
+          </section>
+          <section hidden={activeTab !== "Navigation"} data-settings-tab="Navigation" className="space-y-4">
             <NavigationManager value={settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []} onChange={(navigationItems) => change("navigationItems", navigationItems)} />
-          </TabsContent>
-          <TabsContent value="Components" data-settings-tab="Components">
+          </section>
+          <section hidden={activeTab !== "Components"} data-settings-tab="Components">
             <ComponentShowcaseManager value={settings.componentShowcase} onChange={(value) => change("componentShowcase", value)} />
-          </TabsContent>
-          <TabsContent forceMount value="Sponsors" hidden={activeTab !== "Sponsors"} data-settings-tab="Sponsors">
+          </section>
+          <section hidden={activeTab !== "Sponsors"} data-settings-tab="Sponsors">
             <SponsorSettings value={settings.sponsors ?? defaultSponsorSettings} onChange={(sponsors) => change("sponsors", sponsors)} />
-          </TabsContent>
+          </section>
         </CardContent></Card>
-      </Tabs>
     </form>
   );
 }
