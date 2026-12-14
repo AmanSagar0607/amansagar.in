@@ -29,7 +29,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settings";
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
-import { componentOrder, componentTitles, type ComponentShowcaseSettings, type ShowcaseComponentId, type ShowcaseView } from "@/lib/component-showcase";
+import { componentBadgeFor, componentOrder, componentTitles, type ComponentBadge, type ComponentShowcaseSettings, type ShowcaseComponentId, type ShowcaseView } from "@/lib/component-showcase";
+import { BadgePill } from "@/components/navbar/new-badge";
 import styles from "./component-gallery.module.css";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
@@ -231,10 +232,16 @@ type Demo = {
   size?: "compact" | "wide" | "full";
 };
 
-type DocumentedDemo = Demo & { documentation: ReactNode };
+type DocumentedDemo = Demo & { documentation: ReactNode; badge?: ComponentBadge };
 
 function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boolean }) {
   const title = componentTitles[demo.id];
+  const caption = (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+      <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
+      {demo.badge && <BadgePill label={demo.badge.label} style={demo.badge.style} />}
+    </span>
+  );
   const details = (
     <ComponentDetails
       title={title}
@@ -245,7 +252,7 @@ function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boo
       documentation={demo.documentation}
       trigger={list ? (
         <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 bg-background px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2">
-          <span>{title}</span>
+          {caption}
           <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
         </button>
       ) : undefined}
@@ -265,7 +272,7 @@ function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boo
     >
       <PreviewStage demo={demo} />
       <div className="flex min-h-14 items-center justify-between gap-3 border-t border-border/60 px-3 py-1.5 sm:px-4">
-        <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{title}</h2>
+        <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium">{caption}</h2>
         {details}
       </div>
     </article>
@@ -594,6 +601,7 @@ export function ComponentGallery({
     })
     .map((demo) => ({
       ...demo,
+      badge: componentBadgeFor(demo.id, showcaseSettings),
       documentation: <ComponentDocumentation
         title={componentTitles[demo.id]}
         sourceFile={demo.source}

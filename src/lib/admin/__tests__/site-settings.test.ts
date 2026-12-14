@@ -12,7 +12,7 @@ import {
   AdminUnauthorizedError,
 } from "../content-http";
 import { defaultSiteSettings } from "../site-settings";
-import { componentOrder } from "@/lib/component-showcase";
+import { componentBadgeFor, componentOrder } from "@/lib/component-showcase";
 import { projectPublicSnapshot } from "../public-snapshot";
 function repo(
   initial: InitialContentSnapshot,
@@ -85,13 +85,20 @@ describe("public site settings", () => {
       socialLinks: [{ label: "Code", handle: "@owner", href: "https://github.com/owner" }],
       workExperience: [{ id: "company-1", companyName: "Example company", isCurrentEmployer: true, positions: [{ id: "role-1", title: "Engineer", employmentPeriod: { start: "01.2024" }, description: "Builds products", skills: ["TypeScript"] }] }],
       technologyStack: [{ label: "Languages", items: ["TypeScript", "Rust"] }],
-      componentShowcase: { hidden: ["score-gauge"], list: ["bio-button"], grid: ["route-card", "allocation-chart"] },
+      componentShowcase: {
+        hidden: ["score-gauge"], list: ["bio-button"], grid: ["route-card", "allocation-chart"],
+        badges: [{ id: "beta", label: "Beta", style: "outline" }],
+        componentBadges: { "bio-button": "new", "route-card": "beta" },
+      },
     };
     expect((await routes.PUT(request("PUT", settings))).status).toBe(200);
     expect(projectPublicSnapshot(store.value).settings).toEqual(expect.objectContaining(settings));
     const showcase = projectPublicSnapshot(store.value).settings.componentShowcase;
     expect(componentOrder("list", showcase).slice(0, 2)).toEqual(["bio-button", "ai-orb"]);
     expect(componentOrder("grid", showcase).slice(0, 2)).toEqual(["route-card", "allocation-chart"]);
+    expect(componentBadgeFor("bio-button", showcase)).toMatchObject({ label: "New", style: "subtle" });
+    expect(componentBadgeFor("route-card", showcase)).toEqual({ id: "beta", label: "Beta", style: "outline" });
+    expect(componentBadgeFor("allocation-chart", showcase)).toBeUndefined();
     const skill = {
       slug: "test-skill", title: "Test skill", description: "Example instructions.",
       markdown: "# Test skill", sourceUrl: "", installCommand: "", position: 0, published: false,
