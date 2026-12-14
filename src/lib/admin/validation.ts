@@ -149,7 +149,7 @@ export function validateManagedProject(input: unknown): ManagedProject {
   return input as ManagedProject;
 }
 const reservedPageSlugs = new Set([
-  "about", "achievements", "admin", "api", "blog", "components", "contact", "journey",
+  "about", "achievements", "admin", "api", "blog", "components", "contact", "journey", "skills",
   "projects", "resume", "robots", "sitemap", "social", "opengraph-image",
 ]);
 export function validateManagedPage(input: unknown): ManagedPage {

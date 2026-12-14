@@ -256,6 +256,7 @@ export function projectPublicSnapshot(
     ? validateSiteSettings(snapshot.settings)
     : { ...defaultSiteSettings };
   delete settings.releaseVersion;
+  if (settings.skills) settings.skills = settings.skills.filter((skill) => skill.published);
   if (settings.sponsors) {
     settings.sponsors = {
       ...settings.sponsors,

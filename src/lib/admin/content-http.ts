@@ -197,6 +197,21 @@ export function createContentRouteHandlers(
       sameOrigin(request);
       const instance = await service(request);
       const input = await body(request);
+      if (input.kind === "skills") {
+        if (method !== "PUT") throw new RequestError(405, "Skills can only be updated.");
+        const result = await instance.saveSkills(input.record);
+        let revalidated = true;
+        try {
+          await dependencies.revalidate([
+            { path: "/skills" },
+            { path: "/skills/[slug]", type: "page" },
+            { path: "/sitemap.xml" },
+          ]);
+        } catch {
+          revalidated = false;
+        }
+        return response({ result, revalidated });
+      }
       if (input.kind === "project-order") {
         if (method !== "PUT")
           throw new RequestError(405, "Project order can only be updated.");

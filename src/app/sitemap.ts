@@ -7,6 +7,7 @@ import { getPublicActivities, getPublicTracks } from '@/lib/public-journey';
 import { getPublicPages } from "@/lib/public-pages";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicApps } from "@/lib/public-apps";
+import { getPublicSkills } from "@/lib/public-skills";
 import { isPagePathVisible } from "@/lib/public-page-visibility";
 
 const siteUrl = SITE_URL;
@@ -22,7 +23,7 @@ type SitemapPost = {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const settings = await getPublicSiteSettings();
-  const staticRoutes = ["", "/about", "/projects", "/apps", "/components", "/blog", "/contact", "/journey", "/achievements"].filter((route) => isPagePathVisible(route || "/", settings.hiddenPages)).map(
+  const staticRoutes = ["", "/about", "/projects", "/apps", "/components", "/blog", "/skills", "/contact", "/journey", "/achievements"].filter((route) => isPagePathVisible(route || "/", settings.hiddenPages)).map(
     (route) => ({
       url: `${siteUrl}${route}`,
       changeFrequency: "weekly" as const,
@@ -59,5 +60,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/apps/${app.slug}`, lastModified: new Date(app.updatedAt), changeFrequency: "monthly" as const, priority: app.featured ? 0.8 : 0.7 },
     ...app.pages.map((page) => ({ url: `${siteUrl}/apps/${app.slug}/${page.slug}`, lastModified: new Date(page.updatedAt), changeFrequency: "monthly" as const, priority: 0.6 })),
   ]);
-  return [...staticRoutes, ...projectRoutes, ...postRoutes, ...activityRoutes, ...trackRoutes, ...customPageRoutes, ...appRoutes];
+  const skillRoutes = (await getPublicSkills()).map(({ slug }) => ({
+    url: `${siteUrl}/skills/${slug}`,
+    changeFrequency: "monthly" as const,
+  }));
+  return [...staticRoutes, ...projectRoutes, ...postRoutes, ...skillRoutes, ...activityRoutes, ...trackRoutes, ...customPageRoutes, ...appRoutes];
 }

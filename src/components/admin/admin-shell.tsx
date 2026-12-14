@@ -51,6 +51,7 @@ const groups = [
     label: "Content management",
     items: [
       { label: "Blog posts", href: "/admin/posts", icon: FileText },
+      { label: "Skills", href: "/admin/skills", icon: BookOpen },
       { label: "Pages", href: "/admin/pages", icon: FileText },
       { label: "Projects", href: "/admin/projects", icon: FolderKanban },
       { label: "Apps", href: "/admin/apps", icon: AppWindow },

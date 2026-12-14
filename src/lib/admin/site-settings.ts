@@ -2,6 +2,7 @@
 import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
 
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
+import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
 
 export interface SiteSettings {
   siteTitle: string;
@@ -35,6 +36,7 @@ export interface SiteSettings {
   navigationItems?: NavigationItem[];
   hiddenPages?: string[];
   componentShowcase?: ComponentShowcaseSettings;
+  skills?: ManagedSkill[];
 }
 export interface NavigationItem {
   id: string;
@@ -53,6 +55,7 @@ export const manageablePages = [
   { path: "/apps", label: "Apps (including app pages)" },
   { path: "/components", label: "Components" },
   { path: "/blog", label: "Blog (including articles)" },
+  { path: "/skills", label: "Skills (including skill details)" },
   { path: "/journey", label: "Journey (including entries and tracks)" },
   { path: "/achievements", label: "Achievements" },
   { path: "/contact", label: "Contact" },
@@ -72,6 +75,10 @@ export const componentsNavigationItem: NavigationItem = {
 };
 
 const homeNavigationLinks = new Set(["/", "/#stack", "/#experience", "/#socials"]);
+const skillsNavigationItem: NavigationItem = {
+  id: "skills", label: "skills", href: "/skills", placement: "more",
+  desktop: true, tablet: true, mobile: true,
+};
 
 export function normalizeNavigationItems(items: readonly NavigationItem[]): NavigationItem[] {
   const isComponentsLink = (item: NavigationItem) =>
@@ -89,6 +96,10 @@ export function normalizeNavigationItems(items: readonly NavigationItem[]): Navi
     ...components,
     placement: "primary",
   });
+  if (!ordered.some((item) => item.id === "skills" || item.href === "/skills")) {
+    const blogIndex = ordered.findIndex((item) => item.href === "/blog");
+    ordered.splice(blogIndex < 0 ? ordered.length : blogIndex + 1, 0, skillsNavigationItem);
+  }
   return ordered;
 }
 
@@ -107,6 +118,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
     componentsNavigationItem,
     { id: "apps", label: "apps", href: "/apps", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "blog", label: "blog", href: "/blog", placement: "primary", desktop: true, tablet: true, mobile: true },
+    skillsNavigationItem,
     { id: "journey", label: "journey", href: "/journey", placement: "primary", desktop: true, tablet: true, mobile: true },
     { id: "contact", label: "contact", href: "/contact", placement: "more", desktop: true, tablet: true, mobile: true },
     { id: "about", label: "about", href: "/about", placement: "more", desktop: true, tablet: true, mobile: true },
@@ -339,5 +351,6 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     navigationItems,
     hiddenPages,
     componentShowcase: validateComponentShowcase(data.componentShowcase),
+    ...(data.skills === undefined ? {} : { skills: validateSkills(data.skills) }),
   };
 }

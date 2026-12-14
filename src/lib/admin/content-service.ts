@@ -1,5 +1,6 @@
 import { publicJourneyActivities } from "./public-journey";
-import { validateSiteSettings, type SiteSettings } from "./site-settings";
+import { defaultSiteSettings, validateSiteSettings, type SiteSettings } from "./site-settings";
+import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
 import type {
   Activity,
   BadgeRule,
@@ -172,9 +173,24 @@ export class ContentService {
     const settings = validate(() => validateSiteSettings(input));
     return this.repository.transact((snapshot) => {
       const next = clone(snapshot);
-      next.settings = settings;
-      return { snapshot: next, result: settings };
+      next.settings = { ...settings, skills: snapshot.settings?.skills };
+      return { snapshot: next, result: next.settings };
     });
+  }
+  async saveSkills(input: unknown): Promise<ManagedSkill[]> {
+    await this.requireAdmin();
+    const skills = validate(() => {
+      const entries = validateSkills(input);
+      if (!entries) throw new Error("Missing skills.");
+      return entries;
+    });
+    return this.repository.transact((snapshot) => ({
+      snapshot: {
+        ...snapshot,
+        settings: { ...(snapshot.settings ?? defaultSiteSettings), skills },
+      },
+      result: skills,
+    }));
   }
   async savePost(input: unknown, previousSlug?: string): Promise<ManagedPost> {
     await this.requireAdmin();

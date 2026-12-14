@@ -38,6 +38,8 @@ export function affectedPublicPaths(
       { path: "/apps/[appSlug]/[...pageSlug]", type: "page" },
       { path: "/blog" },
       { path: "/blog/[slug]", type: "page" },
+      { path: "/skills" },
+      { path: "/skills/[slug]", type: "page" },
       { path: "/journey" },
       { path: "/journey/[slug]", type: "page" },
       { path: "/journey/activity/[slug]", type: "page" },

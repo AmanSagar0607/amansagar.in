@@ -92,6 +92,20 @@ describe("public site settings", () => {
     const showcase = projectPublicSnapshot(store.value).settings.componentShowcase;
     expect(componentOrder("list", showcase).slice(0, 2)).toEqual(["bio-button", "ai-orb"]);
     expect(componentOrder("grid", showcase).slice(0, 2)).toEqual(["route-card", "allocation-chart"]);
+    const skill = {
+      slug: "test-skill", title: "Test skill", description: "Example instructions.",
+      markdown: "# Test skill", sourceUrl: "", installCommand: "", position: 0, published: false,
+    };
+    const saveSkills = (entries: unknown) => new NextRequest("https://example.test/api/admin/content", {
+      method: "PUT",
+      headers: { origin: "https://example.test", "content-type": "application/json" },
+      body: JSON.stringify({ kind: "skills", record: entries }),
+    });
+    expect((await routes.PUT(saveSkills([skill, skill]))).status).toBe(400);
+    expect((await routes.PUT(saveSkills([skill]))).status).toBe(200);
+    expect(projectPublicSnapshot(store.value).settings.skills).toEqual([]);
+    expect((await routes.PUT(request("PUT", settings))).status).toBe(200);
+    expect(store.value.settings?.skills).toEqual([skill]);
     expect((await routes.PUT(request("PUT", { ...settings, componentShowcase: { hidden: [123] } }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, profileStatus: "toString" }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, socialLinks: [{ label: "Bad", handle: "", href: "javascript:alert(1)" }] }))).status).toBe(400);
