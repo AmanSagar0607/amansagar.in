@@ -1,6 +1,7 @@
 import type { InitialContentSnapshot } from "../content-types";
 import { describe, expect, it, jest } from "@jest/globals";
 import { NextRequest } from "next/server";
+import { sponsorsForPage } from "@/lib/sponsors";
 jest.mock("server-only", () => ({}), { virtual: true });
 import { createInitialContentSnapshot } from "../initial-snapshot";
 import {
@@ -141,6 +142,13 @@ describe("public site settings", () => {
     expect((await routes.PUT(request("PUT", { ...settings, sponsors }))).status).toBe(200);
     expect(store.value.settings?.sponsors).toEqual(sponsors);
     expect(projectPublicSnapshot(store.value).settings.sponsors).toEqual({ placement: "top-right", ads: [ad] });
+    expect(sponsorsForPage([ad, draft], "/skills/example")).toEqual([ad]);
+    const selected = { ...ad, pages: ["/blog" as const] };
+    expect((await routes.PUT(request("PUT", { ...settings, sponsors: { ...sponsors, ads: [selected] } }))).status).toBe(200);
+    const ads = projectPublicSnapshot(store.value).settings.sponsors?.ads ?? [];
+    expect(sponsorsForPage(ads, "/blog/example")).toEqual([selected]);
+    expect(sponsorsForPage(ads, "/projects")).toEqual([]);
+    expect(sponsorsForPage([{ ...ad, pages: "all" }], "/admin")).toEqual([]);
 
     for (const link of ["javascript:alert(1)", "//example.com", "/\\example.com", "https://name:password@example.com"]) {
       expect((await routes.PUT(request("PUT", {

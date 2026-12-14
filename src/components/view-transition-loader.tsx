@@ -6,6 +6,7 @@ import type { LottieHandle } from "lottie-react";
 import styles from "./view-transition-loader.module.css";
 
 export type ViewTransitionDirection = "human-to-machine" | "machine-to-human";
+export const viewTransitionDuration = 2400;
 type AnimationData = Record<string, unknown>;
 const animationRequests = new Map<ViewTransitionDirection, Promise<AnimationData>>();
 
@@ -67,10 +68,11 @@ function TransitionArt() {
   );
 }
 
-export function ViewTransitionLoader({ direction, phase, reducedMotion }: {
+export function ViewTransitionLoader({ direction, phase = "active", reducedMotion = false, inline = false }: {
   direction: ViewTransitionDirection;
-  phase: "active" | "leaving";
-  reducedMotion: boolean;
+  phase?: "active" | "leaving";
+  reducedMotion?: boolean;
+  inline?: boolean;
 }) {
   const [animation, setAnimation] = useState<{
     Player: typeof import("lottie-react").LottieLight;
@@ -94,14 +96,15 @@ export function ViewTransitionLoader({ direction, phase, reducedMotion }: {
     return () => { cancelled = true; };
   }, [direction, reducedMotion]);
 
-  if (typeof document === "undefined") return null;
+  if (!inline && typeof document === "undefined") return null;
 
-  return createPortal(
+  const content = (
     <div
       className={styles.overlay}
       data-direction={direction}
       data-phase={phase}
       data-reduced-motion={reducedMotion}
+      data-inline={inline}
       data-view-transition-loader=""
       role="status"
       aria-live="polite"
@@ -116,13 +119,19 @@ export function ViewTransitionLoader({ direction, phase, reducedMotion }: {
             <div className={styles.layer} style={{ visibility: ready ? "visible" : "hidden" }} data-lottie-player="">
               <animation.Player
                 src={animation.data}
+                loop={false}
                 lottieRef={player}
                 className={styles.art}
                 subscriptions={{
                   ready() {
                     const elapsed = performance.now() - startedAt.current;
                     if (elapsed >= 680 || !player.current) return;
-                    player.current.seek({ seconds: elapsed / 1000 });
+                    const duration = (Number(animation.data.op) - Number(animation.data.ip)) / Number(animation.data.fr);
+                    const speed = duration / (viewTransitionDuration / 1000);
+                    if (Number.isFinite(speed) && speed > 0) {
+                      player.current.setSpeed(speed);
+                      player.current.seek({ seconds: elapsed / 1000 * speed });
+                    }
                     player.current.play();
                     setReady(true);
                   },
@@ -132,9 +141,9 @@ export function ViewTransitionLoader({ direction, phase, reducedMotion }: {
             </div>
           )}
         </div>
-        <p className={styles.label}>{direction === "human-to-machine" ? "Human -> Machine" : "Machine -> Human"}</p>
+        <p className={styles.label}>{direction === "human-to-machine" ? "Human → Machine" : "Machine → Human"}</p>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? content : createPortal(content, document.body);
 }

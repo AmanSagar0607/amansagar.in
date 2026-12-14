@@ -469,6 +469,15 @@
       }
     ]
   },
+  "view-transition-loader": {
+    "name": "ViewTransitionLoader",
+    "props": [
+      { "name": "direction", "type": "\"human-to-machine\" | \"machine-to-human\"", "default": "—" },
+      { "name": "phase?", "type": "\"active\" | \"leaving\"", "default": "\"active\"" },
+      { "name": "inline?", "type": "boolean", "default": "false" },
+      { "name": "reducedMotion?", "type": "boolean", "default": "false" }
+    ]
+  },
   "ai-orb": {
     "name": "AIOrb",
     "props": [

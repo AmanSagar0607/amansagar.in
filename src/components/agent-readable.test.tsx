@@ -5,6 +5,7 @@ import { AgentReadableProvider, AgentViewSwitch } from "./agent-readable";
 import { preloadViewTransition } from "./view-transition-loader";
 
 jest.mock("./view-transition-loader", () => ({
+  viewTransitionDuration: 2400,
   preloadViewTransition: jest.fn(),
   ViewTransitionLoader: ({ direction, phase, reducedMotion }: {
     direction: string;
@@ -71,12 +72,12 @@ test("covers both directions, changes view at the midpoint, and restores focus",
   expect(screen.getByRole("status")).toHaveTextContent("human-to-machine");
   expect(main).toHaveAttribute("aria-busy", "true");
   expect(human).toHaveAttribute("aria-pressed", "true");
-  await advance(424);
+  await advance(1199);
   expect(human).toHaveAttribute("aria-pressed", "true");
   await advance(1);
   expect(machine).toHaveAttribute("aria-pressed", "true");
   expect(window.location.search).toBe("?view=machine");
-  await advance(295);
+  await advance(1400);
   expect(screen.getByRole("status")).toHaveAttribute("data-phase", "leaving");
   await advance(130);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -85,9 +86,9 @@ test("covers both directions, changes view at the midpoint, and restores focus",
 
   fireEvent.click(human);
   expect(screen.getByRole("status")).toHaveTextContent("machine-to-human");
-  await advance(425);
+  await advance(1200);
   expect(human).toHaveAttribute("aria-pressed", "true");
-  await advance(425);
+  await advance(1530);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
 
@@ -99,7 +100,7 @@ test("a rapid keyboard reversal clears the original timers and keeps a single ov
   fireEvent.keyDown(machine, { code: "KeyM", altKey: true, shiftKey: true });
   expect(screen.getAllByRole("status")).toHaveLength(1);
   expect(screen.getByRole("status")).toHaveTextContent("machine-to-human");
-  await advance(650);
+  await advance(2530);
   expect(screen.getByRole("status")).toHaveTextContent("machine-to-human");
   expect(human).toHaveAttribute("aria-pressed", "true");
   expect(window.location.search).toBe("");

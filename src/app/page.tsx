@@ -2,7 +2,6 @@ import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
 import { PortfolioBanner } from "@/components/portfolio-banner";
-import { DesktopSponsorPopover } from "@/components/sponsor-popover";
 import Link from "next/link";
 import { TechnologyMark } from "@/components/technology-mark";
 import {
@@ -327,11 +326,6 @@ export default async function Home() {
       </AgentReadable>
 
       <div className="stripe-divider" />
-
-      <DesktopSponsorPopover
-        ads={settings.sponsors?.ads ?? []}
-        placement={settings.sponsors?.placement}
-      />
 
       <section id="stack" className="page-section scroll-mt-24">
         <SectionNote>Tools behind<br />the work</SectionNote>

@@ -18,6 +18,12 @@
   opacity: 0;
 }
 
+.overlay[data-inline="true"] {
+  position: relative;
+  z-index: auto;
+  touch-action: auto;
+}
+
 .card {
   position: relative;
   width: min(100%, 21rem);
@@ -75,7 +81,7 @@
 .tokens {
   transform-box: fill-box;
   transform-origin: center;
-  animation-duration: 800ms;
+  animation-duration: 2400ms;
   animation-fill-mode: both;
 }
 

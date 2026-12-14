@@ -31,7 +31,7 @@ function PromptAgentMarks() {
 
 type ManualFiles = {
   dependencies: string[];
-  files: { path: string; content: string }[];
+  files: { path: string; content: string; target?: string }[];
 };
 
 function ManualInstallation({ path }: { path: string }) {
@@ -69,9 +69,9 @@ function ManualInstallation({ path }: { path: string }) {
           }} />
         </div>
       )}
-      <p className="text-muted-foreground">Copy the listed files into your components directory.</p>
-      {item.files.map(({ path, content }) => (
-        <CodeBlock key={path} heading={path} highlight className="text-xs" tabIndex={0} aria-label={path}>{content}</CodeBlock>
+      <p className="text-muted-foreground">Copy each file to the path shown. Place component files in your project’s components directory.</p>
+      {item.files.map(({ path, content, target = path }) => (
+        <CodeBlock key={path} heading={target} highlight className="text-xs" tabIndex={0} aria-label={target}>{content}</CodeBlock>
       ))}
     </div>
   );

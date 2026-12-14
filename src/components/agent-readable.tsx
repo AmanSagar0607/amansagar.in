@@ -2,7 +2,7 @@
 
 import Link, { type LinkProps } from "next/link";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
-import { ViewTransitionLoader, preloadViewTransition } from "@/components/view-transition-loader";
+import { ViewTransitionLoader, preloadViewTransition, viewTransitionDuration } from "@/components/view-transition-loader";
 import { SITE_URL } from "@/lib/site-url";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ const key = "agent-readable-view";
 const motionPreference = "(prefers-reduced-motion: reduce)";
 const directions = { human: "machine-to-human", machine: "human-to-machine" } as const;
 const transitionTiming = {
-  full: { swap: 425, leave: 720, end: 850 },
+  full: { swap: viewTransitionDuration / 2, leave: viewTransitionDuration + 200, end: viewTransitionDuration + 330 },
   reduced: { swap: 0, leave: 35, end: 100 },
 };
 

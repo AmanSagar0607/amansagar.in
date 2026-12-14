@@ -7,6 +7,7 @@ export const registrySources = [
   "animated-handwriting.tsx", "portfolio-banner.tsx", "site-brand-mark.tsx",
   "insights-card.tsx", "bio-button.tsx", "metric-cards.tsx", "dashboard-cards.tsx",
   "feature-cards.tsx", "route-card.tsx", "ai-orb.tsx", "ui/code-block-command.tsx",
+  "view-transition-loader.tsx",
 ] as const;
 
 const publicSources = [
@@ -27,7 +28,7 @@ export async function getRegistryItem(filename: string) {
   if (!entry) return null;
 
   const dependencies = new Set<string>();
-  const files = new Map<string, { path: string; type: "registry:component"; content: string }>();
+  const files = new Map<string, { path: string; type: "registry:component" | "registry:file"; content: string; target?: string }>();
   const pending = new Set([`components/${entry}`]);
 
   const installedName = (source: string) => {
@@ -40,7 +41,7 @@ export async function getRegistryItem(filename: string) {
   for (const source of pending) {
     let content = await readFile(join(process.cwd(), "src", source), "utf8");
     content = content.replace(/(\bfrom\s+)(["'])([^"']+)\2/g, (match, prefix: string, quote: string, specifier: string) => {
-      if (specifier === "@/lib/utils") return match;
+      if (specifier === "@/lib/utils" || specifier.startsWith(".")) return match;
       if (specifier.startsWith("@/")) {
         const target = publicSources.find((file) => file.replace(/\.tsx?$/, "") === specifier.slice(2));
         if (!target) throw new Error(`Unlisted registry import ${specifier} in ${source}`);
@@ -55,6 +56,17 @@ export async function getRegistryItem(filename: string) {
       content = content.replaceAll("`/brand-", `\`${SITE_URL}/brand-`);
     }
     files.set(source, { path: `components/${installedName(source)}`, type: "registry:component", content });
+  }
+
+  if (entry === "view-transition-loader.tsx") {
+    dependencies.add("lottie-react@3.1.2");
+    dependencies.delete("lottie-react");
+    const stylesheet = "components/view-transition-loader.module.css";
+    files.set(stylesheet, { path: stylesheet, type: "registry:component", content: await readFile(join(process.cwd(), "src", stylesheet), "utf8") });
+    for (const direction of ["human-to-machine", "machine-to-human"]) {
+      const path = `public/lottie/${direction}.json`;
+      files.set(path, { path, target: path, type: "registry:file", content: await readFile(join(process.cwd(), path), "utf8") });
+    }
   }
 
   return {

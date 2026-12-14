@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site-url";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Navbar } from "@/components/navbar";
+import { DesktopSponsorPopover } from "@/components/sponsor-popover";
 import { Footer } from "@/components/navbar/footer";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
@@ -164,6 +165,7 @@ export default async function RootLayout({
               agentDocument={agentDocument}
               header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
               dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
+              sponsor={settings.sponsors?.ads.length ? <DesktopSponsorPopover ads={settings.sponsors.ads} placement={settings.sponsors.placement} /> : null}
               footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} />}
             >
               {children}

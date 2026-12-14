@@ -6,7 +6,8 @@ import { XIcon } from "@thesvg/ui-react/x";
 import { Advertisement } from "@/components/advertisement";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import type { SponsorAd, SponsorSettings } from "@/lib/sponsors";
+import { usePathname } from "next/navigation";
+import { sponsorsForPage, type SponsorAd, type PlacedSponsorAd, type SponsorSettings } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
 
 type SponsorPopoverProps = Pick<ComponentProps<typeof Popover>, "open" | "onOpenChange"> & {
@@ -100,16 +101,17 @@ export function DesktopSponsorPopover({
   ads,
   placement,
 }: {
-  ads: SponsorAd[];
+  ads: PlacedSponsorAd[];
   placement?: SponsorSettings["placement"];
 }) {
+  const pathname = usePathname();
   const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, isDesktopOnServer);
   const [open, setOpen] = useState(true);
   const top = placement === "top-right";
 
   return (
     <SponsorPopover
-      ads={ads}
+      ads={sponsorsForPage(ads, pathname)}
       open={desktop && open}
       onOpenChange={setOpen}
       side={top ? "bottom" : "top"}

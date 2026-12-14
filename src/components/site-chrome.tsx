@@ -1,4 +1,5 @@
 ﻿"use client";
+import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { BackToTop } from "@/components/back-to-top";
 import { AgentPageFallback, AgentReadableProvider, AgentViewSwitch, type AgentPageFallbackData } from "@/components/agent-readable";
@@ -8,6 +9,7 @@ export function SiteChrome({
   children,
   header,
   dock,
+  sponsor,
   footer,
   initialView,
   agentDocument,
@@ -15,6 +17,7 @@ export function SiteChrome({
   children: React.ReactNode;
   header: React.ReactNode;
   dock: React.ReactNode;
+  sponsor?: React.ReactNode;
   footer: React.ReactNode;
   initialView?: "human" | "machine";
   agentDocument?: AgentPageFallbackData;
@@ -29,6 +32,7 @@ export function SiteChrome({
         <AgentViewSwitch />
       </div>
       {dock}
+      <Fragment key={pathname}>{sponsor}</Fragment>
       <AgentPageFallback path={pathname} initial={agentDocument}>{children}</AgentPageFallback>
       {footer}
       <BackToTop key={pathname} />

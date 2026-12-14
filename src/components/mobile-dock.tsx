@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import type { NavigationItem } from "@/lib/admin/site-settings"
-import type { SponsorAd } from "@/lib/sponsors"
+import { sponsorsForPage, type PlacedSponsorAd } from "@/lib/sponsors"
 
 type ExternalLinks = { github: string; x: string; resume: string }
 
@@ -30,14 +30,15 @@ export function MobileDock({
   items: NavigationItem[]
   externalLinks: ExternalLinks
   hiddenPages?: string[]
-  sponsors?: SponsorAd[]
+  sponsors?: PlacedSponsorAd[]
 }) {
   const [open, setOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [sponsorsOpen, setSponsorsOpen] = useState(false)
   const [tablet, setTablet] = useState(false)
   const pathname = usePathname()
-  const showSponsors = sponsors.length > 0
+  const pageSponsors = sponsorsForPage(sponsors, pathname)
+  const showSponsors = pageSponsors.length > 0
   const dockRef = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLButtonElement | null>(null)
   const visibleItems = items.filter((item) => tablet ? item.tablet : item.mobile)
@@ -121,7 +122,7 @@ export function MobileDock({
           />
           {showSponsors && (
             <SponsorPopover
-              ads={sponsors}
+              ads={pageSponsors}
               className="size-11 shrink-0"
               open={sponsorsOpen}
               onOpenChange={(value) => {

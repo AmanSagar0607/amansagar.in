@@ -18,6 +18,7 @@ import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummar
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
 import { AIOrb, defaultAIOrbPalette, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
+import { ViewTransitionLoader, preloadViewTransition, type ViewTransitionDirection } from "@/components/view-transition-loader";
 import { OrbPalettePicker } from "@/components/orb-palette-picker";
 import { ViewToggle } from "@/components/view-toggle";
 import { CodeBlockCommand, type PackageCommands } from "@/components/ui/code-block-command";
@@ -35,6 +36,31 @@ import styles from "./component-gallery.module.css";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
+
+function ViewTransitionDemo() {
+  const [direction, setDirection] = useState<ViewTransitionDirection>("human-to-machine");
+  const [replay, setReplay] = useState(0);
+  return (
+    <div className="w-full max-w-sm text-center">
+      <ViewTransitionLoader key={replay} direction={direction} inline />
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        {(["human-to-machine", "machine-to-human"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="min-h-10 rounded-full border px-3 text-xs focus-visible:outline-2 aria-pressed:bg-foreground aria-pressed:text-background"
+            aria-pressed={option === direction}
+            onPointerEnter={() => preloadViewTransition(option)}
+            onFocus={() => preloadViewTransition(option)}
+            onClick={() => { setDirection(option); setReplay((value) => value + 1); }}
+          >
+            {option === "human-to-machine" ? "Human → Machine" : "Machine → Human"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function OrbDemo() {
   const [state, setState] = useState<AIOrbState>("idle");
@@ -553,6 +579,15 @@ export function ComponentGallery({
       usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" palette="violet" />\n<AIOrb state="speaking" audioLevel={0.6} />',
       explanation: "Pass audioLevel from 0 to 1 to sync the speaking waveform with your audio. Without it, Speaking simulates a signal.",
       preview: <OrbDemo />,
+    },
+    {
+      id: "view-transition-loader",
+      category: "Motion",
+      description: "A reversible transition between human and machine views.",
+      source: "view-transition-loader.tsx",
+      usage: 'import { ViewTransitionLoader } from "@/components/view-transition-loader";\n\n<ViewTransitionLoader key={direction} direction={direction} inline />',
+      explanation: "Use either direction. Change the key to replay the animation. Set inline for a preview or mount it during a view switch to show a full-screen overlay. Reduced motion uses a static frame.",
+      preview: <ViewTransitionDemo />,
     },
     {
       id: "code-block-command",

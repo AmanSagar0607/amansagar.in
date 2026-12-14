@@ -2,10 +2,35 @@ import type { SponsorAd } from "@/lib/sponsor-ad";
 
 export type { SponsorAd } from "@/lib/sponsor-ad";
 
+export const sponsorPages = {
+  "/": "Home",
+  "/about": "About",
+  "/achievements": "Achievements",
+  "/apps": "Apps",
+  "/blog": "Blog",
+  "/components": "Components",
+  "/contact": "Contact",
+  "/journey": "Journey",
+  "/projects": "Projects",
+  "/skills": "Skills",
+  other: "Other public pages",
+} as const;
+
+export type SponsorPage = keyof typeof sponsorPages;
+export type PlacedSponsorAd = SponsorAd & { enabled: boolean; pages?: "all" | SponsorPage[] };
+
 export type SponsorSettings = {
   placement: "top-right" | "bottom-right";
-  ads: (SponsorAd & { enabled: boolean })[];
+  ads: PlacedSponsorAd[];
 };
+
+export function sponsorsForPage(ads: PlacedSponsorAd[], pathname: string) {
+  if (/^\/(admin|api)(\/|$)/.test(pathname)) return [];
+  const path = pathname.split("/")[1];
+  const section = path ? `/${path}` : "/";
+  const page = Object.hasOwn(sponsorPages, section) ? section as SponsorPage : "other";
+  return ads.filter((ad) => ad.enabled && (ad.pages === undefined || ad.pages === "all" || ad.pages.includes(page)));
+}
 
 export const maxSponsorAds = 10;
 export const defaultSponsorSettings: SponsorSettings = {
@@ -34,7 +59,7 @@ export function validateSponsorSettings(input: unknown): SponsorSettings {
   if (!Array.isArray(ads) || ads.length > maxSponsorAds)
     throw new Error("Add at most " + maxSponsorAds + " sponsor ads.");
 
-  const validatedAds = ads.map((value: unknown) => {
+  const validatedAds = ads.map((value: unknown): PlacedSponsorAd => {
     if (!value || typeof value !== "object") throw new Error("Invalid sponsor ad.");
     const ad = value as Record<string, unknown>;
     if (typeof ad.id !== "string" || !/^[a-z0-9-]{1,80}$/.test(ad.id) ||
@@ -42,6 +67,11 @@ export function validateSponsorSettings(input: unknown): SponsorSettings {
         typeof ad.name !== "string" || !ad.name.trim() || ad.name.length > 60 ||
         typeof ad.description !== "string" || !ad.description.trim() || ad.description.length > 180)
       throw new Error("Each sponsor needs a name and short description.");
+    const pages = ad.pages;
+    if (pages !== undefined && pages !== "all" &&
+        (!Array.isArray(pages) || pages.length > Object.keys(sponsorPages).length ||
+          pages.some((page) => typeof page !== "string" || !Object.hasOwn(sponsorPages, page))))
+      throw new Error("Invalid sponsor pages.");
 
     return {
       id: ad.id,
@@ -50,6 +80,7 @@ export function validateSponsorSettings(input: unknown): SponsorSettings {
       href: sponsorUrl(ad.href, "link"),
       logoUrl: sponsorUrl(ad.logoUrl, "logo URL", true),
       enabled: ad.enabled,
+      ...(pages === undefined ? {} : { pages: pages === "all" ? pages : [...new Set(pages as SponsorPage[])] }),
     };
   });
 
