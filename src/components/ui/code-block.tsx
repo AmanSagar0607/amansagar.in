@@ -91,14 +91,17 @@ function highlightCode(source: string) {
   ) : token);
 }
 
-export function CodeBlock({ className, children, heading = "Code", highlight = false, wrap = false, ...props }: CodeBlockProps & { heading?: string; highlight?: boolean; wrap?: boolean }) {
+export function CodeBlock({ className, children, heading = "Code", headerAccessory, highlight = false, wrap = false, ...props }: CodeBlockProps & { heading?: string; headerAccessory?: React.ReactNode; highlight?: boolean; wrap?: boolean }) {
   const preRef = useRef<HTMLPreElement>(null);
 
   return (
     <div className="w-full min-w-0 max-w-full overflow-hidden rounded-lg border bg-muted/40">
       <div className="flex min-w-0 items-center justify-between gap-2 border-b px-2.5">
         <span className="min-w-0 break-all font-mono text-xs text-muted-foreground">{heading}</span>
-        <CopyCodeButton getText={() => preRef.current?.textContent ?? ""} />
+        <div className="flex shrink-0 items-center gap-2">
+          {headerAccessory}
+          <CopyCodeButton getText={() => preRef.current?.textContent ?? ""} />
+        </div>
       </div>
       <ScrollArea type="scroll" horizontal={!wrap} className="w-full min-w-0" viewportClassName={cn("max-h-72 overscroll-contain", wrap && "[&>div]:!block")}>
         <pre ref={preRef} className={cn("m-0 p-3 text-sm", wrap && "whitespace-pre-wrap [overflow-wrap:anywhere]", className)} {...props}>

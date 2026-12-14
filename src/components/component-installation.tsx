@@ -1,10 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ClaudeMark from "@thesvg/react/claude";
+import CursorMark from "@thesvg/react/cursor";
+import CodexMark from "@thesvg/react/codex-openai";
+import OpenCodeMark from "@thesvg/react/opencode";
 import { CodeBlock } from "@/components/ui/code-block";
 import { CodeBlockCommand } from "@/components/ui/code-block-command";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE_URL } from "@/lib/site-url";
+
+function PromptAgentMarks() {
+  return (
+    <div className="flex items-center gap-1.5 text-muted-foreground" role="group" aria-label="Coding agents">
+      <span role="img" aria-label="Claude Code" title="Claude Code">
+        <ClaudeMark className="size-3.5" aria-hidden="true" />
+      </span>
+      <span role="img" aria-label="Cursor" title="Cursor">
+        <CursorMark variant="mono" className="size-3.5" aria-hidden="true" />
+      </span>
+      <span role="img" aria-label="Codex" title="Codex">
+        <CodexMark variant="mono" className="size-3.5" aria-hidden="true" />
+      </span>
+      <span role="img" aria-label="OpenCode" title="OpenCode">
+        <OpenCodeMark variant="mono" className="size-3.5" aria-hidden="true" />
+      </span>
+    </div>
+  );
+}
 
 type ManualFiles = {
   dependencies: string[];
@@ -76,7 +99,7 @@ export function ComponentInstallation({ title, sourceFile }: { title: string; so
         <p className="mt-2 text-xs text-muted-foreground">Run this from the root of a Next.js project set up with shadcn and Tailwind CSS.</p>
       </TabsContent>
       <TabsContent value="prompt" className="min-w-0">
-        <CodeBlock heading="Prompt" wrap className="text-xs leading-relaxed">{`Install ${title} from ${SITE_URL}${path} in this project using its package manager. Review any file conflicts before overwriting.`}</CodeBlock>
+        <CodeBlock heading="Prompt" headerAccessory={<PromptAgentMarks />} wrap className="text-xs leading-relaxed">{`Install ${title} from ${SITE_URL}${path} in this project using its package manager. Review any file conflicts before overwriting.`}</CodeBlock>
       </TabsContent>
       <TabsContent value="manual" className="min-w-0"><ManualInstallation path={path} /></TabsContent>
     </Tabs>
