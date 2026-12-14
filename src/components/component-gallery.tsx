@@ -30,6 +30,7 @@ import { profileStatusLabels, type ProfileStatus } from "@/lib/admin/site-settin
 import type { SponsorAd } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
 import { componentOrder, componentTitles, type ComponentShowcaseSettings, type ShowcaseComponentId, type ShowcaseView } from "@/lib/component-showcase";
+import styles from "./component-gallery.module.css";
 
 const categories = ["All", "Motion", "Controls", "Layout", "Branding"] as const;
 type Category = (typeof categories)[number];
@@ -232,7 +233,7 @@ type Demo = {
 
 type DocumentedDemo = Demo & { documentation: ReactNode };
 
-function ShowcaseCard({ demo, list = false, paired = false }: { demo: DocumentedDemo; list?: boolean; paired?: boolean }) {
+function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boolean }) {
   const title = componentTitles[demo.id];
   const details = (
     <ComponentDetails
@@ -256,10 +257,10 @@ function ShowcaseCard({ demo, list = false, paired = false }: { demo: Documented
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
+      data-size={demo.size}
       className={cn(
         "group/card flex min-w-0 scroll-mt-24 flex-col rounded-xl border border-border/70 bg-background",
-        demo.size === "wide" && "sm:col-span-2",
-        demo.size === "full" && !paired && "col-span-full",
+        styles.card,
       )}
     >
       <PreviewStage demo={demo} />
@@ -293,27 +294,6 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
       {demo.preview}
     </motion.div>
   );
-}
-
-function ShowcaseGrid({ demos }: { demos: DocumentedDemo[] }) {
-  const tiles: ReactNode[] = [];
-  for (let index = 0; index < demos.length; index++) {
-    const demo = demos[index];
-    const next = demos[index + 1];
-    if (demo.size === "full" && next?.size === "full") {
-      tiles.push(
-        <div key={demo.id} className="col-span-full grid min-w-0 gap-2 sm:grid-cols-2">
-          <ShowcaseCard demo={demo} paired />
-          <ShowcaseCard demo={next} paired />
-        </div>,
-      );
-      index++;
-    } else {
-      tiles.push(<ShowcaseCard key={demo.id} demo={demo} />);
-    }
-  }
-
-  return <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">{tiles}</div>;
 }
 
 export function ComponentGallery({
@@ -556,7 +536,7 @@ export function ComponentGallery({
       usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
       explanation: "Choose one of twelve matching SVG markers or pass custom artwork with customMarker. Changing the marker replays the trip. Every marker turns with the road, and reduced motion places it at the destination.",
       preview: <RouteCard {...sampleRoute} />,
-      size: "full",
+      size: "wide",
     },
     {
       id: "ai-orb",
@@ -649,7 +629,9 @@ export function ComponentGallery({
           {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} list />)}
         </ul>
       ) : (
-        <ShowcaseGrid demos={visibleDemos} />
+        <div className={styles.showcase}>
+          {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} />)}
+        </div>
       )}
     </div>
   );

@@ -90,7 +90,7 @@ describe("public site settings", () => {
     expect((await routes.PUT(request("PUT", settings))).status).toBe(200);
     expect(projectPublicSnapshot(store.value).settings).toEqual(expect.objectContaining(settings));
     const showcase = projectPublicSnapshot(store.value).settings.componentShowcase;
-    expect(componentOrder("list", showcase).slice(0, 2)).toEqual(["bio-button", "allocation-chart"]);
+    expect(componentOrder("list", showcase).slice(0, 2)).toEqual(["bio-button", "ai-orb"]);
     expect(componentOrder("grid", showcase).slice(0, 2)).toEqual(["route-card", "allocation-chart"]);
     expect((await routes.PUT(request("PUT", { ...settings, componentShowcase: { hidden: [123] } }))).status).toBe(400);
     expect((await routes.PUT(request("PUT", { ...settings, profileStatus: "toString" }))).status).toBe(400);
