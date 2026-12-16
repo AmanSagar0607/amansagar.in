@@ -16,6 +16,8 @@ import { WorkExperienceSettings } from "./work-experience-settings";
 import { NavigationManager } from "./navigation-manager";
 import { ComponentShowcaseManager } from "./component-showcase-settings";
 import { SponsorSettings } from "./sponsor-settings";
+import { NotepadSettings } from "./notepad-settings";
+import { defaultNotepad } from "@/lib/notepad";
 import { defaultSponsorSettings } from "@/lib/sponsors";
 import { defaultFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
 const inputClass =
@@ -403,6 +405,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <label className="block text-sm font-medium">Release version<FormInput className={inputClass} pattern="[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.-]+)?" title="Use semantic versioning, such as 1.2.3 or 1.2.3-beta.1." value={settings.releaseVersion ?? "1.0.0"} onChange={(event) => change("releaseVersion", event.target.value)} /></label>
             <div className="flex flex-wrap gap-2">{([ ["patch", 2], ["minor", 1], ["major", 0] ] as const).map(([label, index]) => <Button key={label} type="button" variant="outline" onClick={() => { const parts = (settings.releaseVersion ?? "1.0.0").split(".").map(Number); parts[index] += 1; for (let i = index + 1; i < 3; i++) parts[i] = 0; change("releaseVersion", parts.join(".")); }}>Bump {label}</Button>)}</div>
             <p className="text-muted-foreground text-xs">Release version is shown in admin only and is never included in public page metadata.</p>
+            <NotepadSettings value={settings.notepad ?? defaultNotepad} onChange={(note) => change("notepad", note)} />
           </section>
           <section hidden={activeTab !== "Navigation"} data-settings-tab="Navigation" className="space-y-4">
             <NavigationManager value={settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []} onChange={(navigationItems) => change("navigationItems", navigationItems)} />

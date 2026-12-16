@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
+import { NotepadCard } from "@/components/ui/notepad-card";
+import type { NotepadSettings } from "@/lib/notepad";
 import type { GalleryPhoto } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
@@ -17,7 +19,8 @@ const items = [
   { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 50 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 218 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 435 },
+  { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 635 },
   { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 418 },
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 618 },
 ] as const;
@@ -99,7 +102,7 @@ function MemeGifs() {
   );
 }
 
-function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButtonElement) => void }) {
+function DesktopItem({ item, onOpen, preview }: { item: Item; onOpen: (trigger: HTMLButtonElement) => void; preview?: ReactNode }) {
   const constraints = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const reduceMotion = useReducedMotion();
@@ -121,21 +124,22 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
         whileDrag={{ scale: 1.04, rotate: 0 }}
         style={{ rotate: item.side === "left" ? -5 : 5 }}
       >
-        {isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
+        {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
           <span className={styles.miniBar} aria-hidden="true"><i /><i /><i /><span>{item.title}</span></span>
           <span className={styles.art}><Artwork id={item.id} /></span>
-        </>}
+        </>)}
       </motion.button>
     </div>
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
   music: ReactNode;
   playlist: ReactNode;
+  notepad?: NotepadSettings;
 }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
@@ -143,7 +147,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist }:
   const [run, setRun] = useState(0);
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
-  const isMusicWindow = active?.id === "music" || active?.id === "playlist";
+  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad";
+  const launchers = notepad ? items : items.filter((item) => item.id !== "notepad");
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -158,7 +163,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist }:
   return (
     <div className={styles.stage}>
       <div className={styles.mobile} aria-label="Interactive experiments">
-        {items.map((item) => (
+        {launchers.map((item) => (
           <button key={item.id} type="button" aria-haspopup="dialog" onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
           </button>
@@ -167,13 +172,15 @@ export function HeroPlayground({ children, activity, gallery, music, playlist }:
       {children}
       <ScrollProgress className="hidden xl:block" sections={[{ id: "stack", label: "Stack" }, { id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
       <aside className={styles.experiments} aria-label="Interactive experiments">
-        {items.map((item) => <DesktopItem key={item.id} item={item} onOpen={(trigger) => open(item, trigger)} />)}
+        {launchers.map((item) => <DesktopItem key={item.id} item={item}
+          preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : undefined}
+          onOpen={(trigger) => open(item, trigger)} />)}
       </aside>
       <Dialog open={Boolean(active) && !minimized} onOpenChange={(open) => { if (!open) setActive(undefined); }}>
         <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
-        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${maximized ? "sm:max-w-4xl" : active?.id === "folder" || isMusicWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
+        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
           <motion.div className="overflow-hidden rounded-xl border bg-background shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className="flex touch-none items-center gap-2 border-b bg-muted/70 px-3 py-3">
               <DialogClose aria-label="Close experiment" className="size-4 rounded-full border border-black/15 bg-red-400 focus-visible:outline-2" />
@@ -182,10 +189,11 @@ export function HeroPlayground({ children, activity, gallery, music, playlist }:
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
             <div className="grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6">
-              <DialogDescription className={isMusicWindow || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
+              <DialogDescription className={wideWindow || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
-                <div className={isMusicWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist : active && <Artwork id={active.id} expanded />}
+                <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
+                  {active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
+                    active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}
               {active?.id === "voice" && <details className="max-w-sm text-sm text-muted-foreground"><summary className="cursor-pointer">Transcript</summary><p className="mt-2">Welcome to Aman Sagar’s portfolio. Explore projects, writing, and small experiments in design and engineering.</p></details>}

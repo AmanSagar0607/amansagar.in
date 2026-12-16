@@ -5,6 +5,7 @@ import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
 import { ActivityAvatar, PlaybackProvider, Listening, LocalTime, SharedPlaylist } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
+import { defaultNotepad } from "@/lib/notepad";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
 import { TechnologyMark } from "@/components/technology-mark";
@@ -236,6 +237,7 @@ export default async function Home() {
     ? getCachedContributions(githubUsername).catch(() => [])
     : null;
   const activity = settings.activity ?? defaultActivity;
+  const notepad = settings.notepad ?? defaultNotepad;
   const featuredName = settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
   const featuredUrl = settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
   const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
@@ -244,7 +246,7 @@ export default async function Home() {
   return (
     <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}
       refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-    <HeroPlayground gallery={gallery} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <HeroPlayground gallery={gallery} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {

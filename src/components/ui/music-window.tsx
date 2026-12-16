@@ -8,7 +8,7 @@ import type { playlistRows } from "@/lib/shared-playlist";
 import styles from "./music-dither.module.css";
 
 // Adapted from OpenSourceUI's music-player-card, music-playlist-card, and
-// now-playing-bar. Copyright (c) 2026 Bidyut Kundu. See music-window.LICENSE.
+// now-playing-bar. Copyright (c) 2026 Bidyut Kundu. See opensourceui.LICENSE.
 
 export function MusicCover({ src, sizes, loading = false, idle = false, fallback }: {
   src?: string;

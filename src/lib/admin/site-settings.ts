@@ -6,6 +6,7 @@ import { validateFooterVisibility, type FooterVisibility } from "@/lib/footer-vi
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
 import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
 import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
+import { validateNotepad, type NotepadSettings } from "@/lib/notepad";
 
 export interface SiteSettings {
   siteTitle: string;
@@ -43,6 +44,7 @@ export interface SiteSettings {
   componentShowcase?: ComponentShowcaseSettings;
   skills?: ManagedSkill[];
   photoGallery?: PhotoGallery;
+  notepad?: NotepadSettings;
 }
 export interface NavigationItem {
   id: string;
@@ -366,5 +368,6 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     componentShowcase: validateComponentShowcase(data.componentShowcase),
     ...(data.skills === undefined ? {} : { skills: validateSkills(data.skills) }),
     ...(data.photoGallery === undefined ? {} : { photoGallery: validatePhotoGallery(data.photoGallery) }),
+    notepad: validateNotepad(data.notepad),
   };
 }

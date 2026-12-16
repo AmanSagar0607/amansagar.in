@@ -29,6 +29,23 @@ test("saves updated profile and work experience with existing settings intact", 
   expect(await screen.findByRole("status")).toHaveTextContent("Settings saved.");
 });
 
+test("saves the homepage Notepad text, visibility and completed tasks", async () => {
+  const user = userEvent.setup();
+  jest.mocked(saveContent).mockImplementation(async (_kind, record) => ({ record, revalidated: true }));
+  render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
+  await user.click(screen.getByRole("button", { name: /^Homepage/ }));
+  fireEvent.change(screen.getByLabelText("Note title"), { target: { value: "Project notes" } });
+  fireEvent.change(screen.getByLabelText("Note", { exact: true }), { target: { value: "First release is out." } });
+  await user.click(screen.getByRole("button", { name: "Add checklist item" }));
+  await user.type(screen.getByRole("textbox", { name: "Task 1" }), "Ship release");
+  await user.click(screen.getByRole("checkbox", { name: "Complete task 1" }));
+  await user.click(screen.getByRole("checkbox", { name: "Show Notepad on the homepage" }));
+  await user.click(screen.getByRole("button", { name: "Save settings" }));
+  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({
+    notepad: { enabled: false, title: "Project notes", note: "First release is out.", author: "", checklist: [{ text: "Ship release", done: true }] },
+  }), "site"));
+});
+
 test("opens the section containing an invalid required field", async () => {
   const user = userEvent.setup();
   render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
