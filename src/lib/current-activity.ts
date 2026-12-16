@@ -64,7 +64,7 @@ export function validateActivity(input: unknown): Activity {
   return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl, ...(playlist && { playlistUrl: playlist }) };
 }
 
-export type Track = { title: string; artist: string; url: string; explicit: boolean; provider?: "Apple Music"; artwork?: string };
+export type Track = { title: string; artist: string; url: string; explicit: boolean; provider?: "Apple Music"; artwork?: string; status?: "last-played" };
 
 export function publicTrack(playback: {
   is_playing?: boolean; currently_playing_type?: string;

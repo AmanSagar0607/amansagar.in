@@ -8,7 +8,11 @@ import { AudioPlayer } from "@/components/ui/audio-player";
 import { MusicPlayerCard, MusicPlaylistCard, NowPlayingBar } from "@/components/ui/music-window";
 import { PixelAman } from "./pixel-aman";
 
-const Playback = createContext<Track | null>(null);
+const Playback = createContext<Track | null | undefined>(null);
+
+function sameTrack(a: Track | null | undefined, b: Track | null | undefined) {
+  return Boolean(a && b && a.title === b.title && a.artist === b.artist && a.provider === b.provider);
+}
 
 export function MusicLauncherPreview() {
   const track = useContext(Playback);
@@ -24,7 +28,7 @@ export function MusicLauncherPreview() {
       <span className="flex min-w-0 items-center gap-2">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-left text-xs font-semibold">{track?.title ?? "Music"}</span>
-          <span className="block truncate text-left text-[10px] text-white/70">{track?.artist ?? "Open player"}</span>
+          <span className="block truncate text-left text-[10px] text-white/70">{track?.status === "last-played" ? "Last played" : track?.artist ?? "Open player"}</span>
         </span>
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8a2bf] text-[#251627]"><Play className="size-3" /></span>
       </span>
@@ -33,11 +37,12 @@ export function MusicLauncherPreview() {
 }
 
 export function PlaybackProvider({ live, children }: { live: boolean; children: ReactNode }) {
-  const [track, setTrack] = useState<Track | null>(null);
+  const [track, setTrack] = useState<Track | null>();
   useEffect(() => {
     if (!live) return;
     let timer: ReturnType<typeof setTimeout>;
     let controller: AbortController;
+    let details: Track | null = null;
     async function update() {
       clearTimeout(timer);
       controller?.abort();
@@ -46,8 +51,24 @@ export function PlaybackProvider({ live, children }: { live: boolean; children: 
       const { signal } = controller;
       try {
         const response = await fetch("/api/now-playing", { cache: "no-store", signal });
-        const result = response.ok ? await response.json() : null;
-        if (!signal.aborted) setTrack(result);
+        const result: Track | null = response.ok ? await response.json() : null;
+        if (signal.aborted) return;
+        if (result && details && sameTrack(result, details)) {
+          setTrack({ ...details, status: result.status });
+        } else {
+          setTrack(result);
+          if (result?.provider === "Apple Music") {
+            void fetch("/api/now-playing?details=1", { cache: "no-store", signal })
+              .then(async (response) => response.ok ? await response.json() as Track | null : null)
+              .then((enriched) => {
+                if (!signal.aborted && enriched && sameTrack(result, enriched) && (enriched.artwork || enriched.url !== result.url)) {
+                  details = enriched;
+                  setTrack({ ...enriched, status: result.status });
+                }
+              })
+              .catch(() => {});
+          }
+        }
       } catch {
         if (!signal.aborted) setTrack(null);
       }
@@ -66,7 +87,7 @@ export function PlaybackProvider({ live, children }: { live: boolean; children: 
 
 export function ActivityAvatar({ activity }: { activity: Activity }) {
   const track = useContext(Playback);
-  return <PixelAman listening={activity.reactive && !!track} coding={activity.reactive && activity.building} />;
+  return <PixelAman listening={activity.reactive && !!track && track.status !== "last-played"} coding={activity.reactive && activity.building} />;
 }
 
 export function Listening({ activity }: { activity: Activity }) {
@@ -78,7 +99,7 @@ export function Listening({ activity }: { activity: Activity }) {
   const embed = musicEmbed(url);
   const playlist = activity.playlistUrl ? musicEmbed(activity.playlistUrl) : null;
   const playlistOpen = Boolean(playlist && openPlaylist === activity.playlistUrl);
-  const label = track ? "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
+  const label = track ? track.status === "last-played" ? "Last played" : "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
 
   return (
     <div className="grid w-full min-w-0 gap-3">
@@ -89,7 +110,7 @@ export function Listening({ activity }: { activity: Activity }) {
           {embed && !playlistOpen && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
             allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
         </MusicPlayerCard>
-      ) : <p className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">No track is shared right now.</p>}
+      ) : <p role="status" className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">{track === undefined ? "Checking music activity…" : "No track is shared right now."}</p>}
       <MusicPlaylistCard url={playlist ? activity.playlistUrl : undefined} provider={playlist?.provider} expanded={playlistOpen}
         onToggle={() => setOpenPlaylist(playlistOpen ? undefined : activity.playlistUrl)}>
         {playlist && playlistOpen && <iframe key={activity.playlistUrl} title={`${playlist.provider} playlist`} src={playlist.src}

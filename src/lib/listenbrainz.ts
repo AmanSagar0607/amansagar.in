@@ -28,28 +28,51 @@ async function findAppleArtwork(url: string) {
   return artwork && /^https:\/\/is\d+-ssl\.mzstatic\.com\//.test(artwork) ? artwork : undefined;
 }
 
-async function fetchAppleNowPlaying(): Promise<Track | null> {
-  const response = await fetch(`https://api.listenbrainz.org/1/user/${profile}/playing-now`, {
+type Listen = {
+  playing_now?: boolean;
+  track_metadata?: { track_name?: string; artist_name?: string; additional_info?: { media_player?: string } };
+};
+
+async function readListens(path: string) {
+  const response = await fetch(`https://api.listenbrainz.org/1/user/${profile}/${path}`, {
     cache: "no-store",
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(3500),
   });
   if (!response.ok) return null;
+  const result: { payload?: { playing_now?: boolean; listens?: Listen[] } } = await response.json();
+  return result.payload ?? null;
+}
 
-  const { payload } = await response.json();
-  const listen = payload?.listens?.[0];
+function toAppleTrack(listen?: Listen): Track | null {
   const metadata = listen?.track_metadata;
-  if (payload?.playing_now !== true || listen?.playing_now !== true ||
-    metadata?.additional_info?.media_player !== "Apple Music" ||
+  if (metadata?.additional_info?.media_player !== "Apple Music" ||
     typeof metadata.track_name !== "string" || typeof metadata.artist_name !== "string") return null;
-
   const title = metadata.track_name.trim();
   const artist = metadata.artist_name.trim();
   if (!title || !artist) return null;
   const url = new URL("https://music.apple.com/in/search");
   url.searchParams.set("term", `${title} ${artist}`);
-  const release = await findAppleRelease(title, artist).catch(() => null);
+  return { title, artist, url: url.href, explicit: false, provider: "Apple Music" };
+}
+
+async function fetchAppleNowPlaying(): Promise<Track | null> {
+  const playing = await readListens("playing-now").catch(() => null);
+  const live = playing?.listens?.find((listen) => listen.playing_now === true);
+  const current = playing?.playing_now === true ? toAppleTrack(live) : null;
+  if (current) return current;
+
+  const history = await readListens("listens?count=25").catch(() => null);
+  for (const listen of history?.listens ?? []) {
+    const last = toAppleTrack(listen);
+    if (last) return { ...last, status: "last-played" };
+  }
+  return null;
+}
+
+export async function enrichAppleTrack(track: Track) {
+  const release = await findAppleRelease(track.title, track.artist).catch(() => null);
   const artwork = release ? await findAppleArtwork(release.url).catch(() => undefined) : undefined;
-  return { title, artist, url: url.href, explicit: false, provider: "Apple Music", ...release, artwork };
+  return { ...track, ...release, artwork };
 }
 
 let cached: { expiresAt: number; result: Promise<Track | null> } | undefined;

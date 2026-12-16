@@ -63,3 +63,13 @@ it("keeps the playlist available alongside an Apple Music song and opens one emb
   fireEvent.click(screen.getByRole("button", { name: "Close playlist" }));
   expect(screen.getByTitle("Apple Music player for A song")).toBeTruthy();
 });
+
+it("shows Last played before the Apple Music artwork request finishes", async () => {
+  const track = { title: "Last song", artist: "Artist", url: "https://music.apple.com/in/search?term=Last+song", provider: "Apple Music", status: "last-played" };
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => track })
+    .mockImplementationOnce(() => new Promise(() => {}));
+  render(<PlaybackProvider live><ActivityAvatar activity={defaultActivity} /><Listening activity={defaultActivity} /></PlaybackProvider>);
+  expect(await screen.findByRole("link", { name: /Last played.*Last song/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Pixel Aman coding/ })).toBeTruthy();
+});
