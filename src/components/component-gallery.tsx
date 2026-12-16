@@ -270,7 +270,7 @@ function ShowcaseCard({ demo, list = false }: { demo: GalleryDemo; list?: boolea
   );
   const details = (
     <Link href={href} aria-label={`Open ${title} details`} className={list
-      ? "flex min-h-12 w-full items-center justify-between gap-2 bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+      ? "flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border border-border/70 bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2"
       : "inline-flex size-10 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground hover:text-foreground focus-visible:outline-2"}>
       {list && caption}
       <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
@@ -284,12 +284,12 @@ function ShowcaseCard({ demo, list = false }: { demo: GalleryDemo; list?: boolea
       aria-labelledby={`${demo.id}-heading`}
       data-size={demo.size}
       className={cn(
-        "group/card flex min-w-0 scroll-mt-24 flex-col rounded-xl border border-border/70 bg-background",
+        "group/card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border border-border/70 bg-background p-3 sm:p-4",
         styles.card,
       )}
     >
       <PreviewStage demo={demo} />
-      <div className="flex min-h-14 items-center justify-between gap-3 border-t border-border/60 px-3 py-1.5 sm:px-4">
+      <div className="flex min-h-10 items-center justify-between gap-3 px-1">
         <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium"><Link href={href} className="hover:underline">{caption}</Link></h2>
         {details}
       </div>
@@ -307,12 +307,14 @@ function PreviewStage({ demo, expanded = false }: { demo: Demo; expanded?: boole
       transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}
       className={cn(
         "min-w-0 flex-1",
-        expanded && "rounded-xl border bg-muted/25",
+        expanded ? "rounded-xl border bg-muted/25" : "rounded-lg border border-border/60 bg-muted/25",
         demo.flushPreview
-          ? "overflow-hidden rounded-t-xl"
+          ? cn("overflow-hidden", expanded && "rounded-t-xl")
           : cn(
-            "grid place-items-center px-4 py-6 sm:px-5 sm:py-8 lg:px-7",
-            expanded ? "min-h-64 sm:min-h-80" : demo.size === "compact" ? "min-h-36" : "min-h-52",
+            "grid grid-cols-1 place-items-center",
+            expanded
+              ? "min-h-64 px-4 py-6 sm:min-h-80 sm:px-5 sm:py-8 lg:px-7"
+              : "min-h-48 px-2 py-5 sm:px-4 sm:py-7",
           ),
       )}
     >
@@ -341,7 +343,7 @@ export function ComponentGallery({
   detailId?: ShowcaseComponentId;
 }) {
   const [category, setCategory] = useState<Category>("All");
-  const [view, setView] = useState<ShowcaseView>("list");
+  const [view, setView] = useState<ShowcaseView>("grid");
   const demos: Demo[] = [
     {
       id: "allocation-chart",
@@ -660,8 +662,8 @@ export function ComponentGallery({
 
   return (
     <div className="components-gallery page-shell px-4 pb-12 sm:px-6" data-view={view}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pt-5">
-        <div role="group" aria-label="Filter components" className="inline-flex max-w-full flex-wrap gap-1 rounded-full border bg-muted/50 p-1">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 sm:mb-6">
+        <div role="group" aria-label="Filter components" className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border bg-muted/50 p-1">
           {categories.map((item) => (
             <button
               key={item}
@@ -679,7 +681,7 @@ export function ComponentGallery({
       {!visibleDemos.length ? (
         <p className="py-8 text-sm text-muted-foreground">No components to show.</p>
       ) : view === "list" ? (
-        <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} list />)}
         </ul>
       ) : (

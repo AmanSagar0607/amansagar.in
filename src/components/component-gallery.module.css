@@ -1,21 +1,16 @@
 .showcase {
-  --showcase-gap: 0.5rem;
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--showcase-gap);
-}
-
-.card {
-  /* Fit up to three standard cards, then let each row fill the available space. */
-  flex: 2 1 min(100%, max(16rem, calc((100% - 2 * var(--showcase-gap)) / 3)));
-}
-
-.card[data-size="wide"] {
-  /* Two wide cards can share a row, or one wide card can take about 60% beside a standard card. */
-  flex: 3 1 min(100%, max(26rem, calc((100% - var(--showcase-gap)) / 2)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
 .card[data-size="full"] {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
 }

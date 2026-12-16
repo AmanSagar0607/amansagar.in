@@ -22,7 +22,7 @@ export default async function ComponentsPage() {
   return (
     <main className="components-page">
       <div className="page-shell">
-        <header className="page-header-illustrated screen-line-bottom relative isolate grid gap-4 overflow-hidden px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
+        <header className="page-header-illustrated relative isolate grid gap-4 overflow-hidden px-4 pt-8 pb-6 sm:px-6 sm:pt-12 sm:pb-8">
           <div className="min-w-0">
             <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-5xl">Components</h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
