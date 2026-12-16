@@ -330,7 +330,7 @@ export default async function Home() {
               })}
             </div>
 
-            {contributions && github && (
+            {github && (
               <GitHubActivityCard profileUrl={github.href} />
             )}
           </div>
