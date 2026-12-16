@@ -1,5 +1,6 @@
 "use client";
 
+import { DockTip } from "./navbar/dock-tip";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -87,6 +88,7 @@ const commandGroups: CommandMenuGroup[] = [
 ];
 
 type CommandMenuProps = {
+  tooltip?: string;
   hiddenPages?: string[];
   triggerClassName?: string;
   hideLabel?: boolean;
@@ -96,6 +98,7 @@ type CommandMenuProps = {
 
 export function CommandMenu({
   hiddenPages = [],
+  tooltip,
   triggerClassName,
   hideLabel = false,
   hideShortcut = false,
@@ -155,8 +158,7 @@ export function CommandMenu({
     })),
   })).filter((group) => group.items.length > 0);
 
-  return (
-    <>
+  const trigger = (
       <Button
         type="button"
         variant="ghost"
@@ -174,6 +176,11 @@ export function CommandMenu({
           </span>
         )}
       </Button>
+  );
+
+  return (
+    <>
+      {tooltip ? <DockTip label={tooltip}>{trigger}</DockTip> : trigger}
 
       <CommandDialog
         open={open}

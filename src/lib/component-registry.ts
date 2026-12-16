@@ -12,6 +12,7 @@ export const registrySources = [
 
 const publicSources = [
   ...registrySources.map((file) => `components/${file}`),
+  "components/pixel-aman.tsx",
   "components/animation-controls.tsx", "components/step-player.tsx", "components/portfolio-illustration.tsx",
   "components/icons.ts", "components/brand-icons.tsx", "components/ui/select.tsx",
   "components/ui/popover.tsx", "components/ui/portal-theme.tsx", "components/ui/tabs.tsx",
@@ -56,6 +57,11 @@ export async function getRegistryItem(filename: string) {
       content = content.replaceAll("`/brand-", `\`${SITE_URL}/brand-`);
     }
     files.set(source, { path: `components/${installedName(source)}`, type: "registry:component", content });
+  }
+
+  if (files.has("components/pixel-aman.tsx")) {
+    const stylesheet = "components/pixel-aman.module.css";
+    files.set(stylesheet, { path: stylesheet, type: "registry:component", content: await readFile(join(process.cwd(), "src", stylesheet), "utf8") });
   }
 
   if (entry === "view-transition-loader.tsx") {

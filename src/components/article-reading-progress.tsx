@@ -93,7 +93,7 @@ export function ArticleReadingProgress({ title, items }: { title: string; items:
   }
 
   return (
-    <div ref={toolbar} className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 items-center rounded-full border bg-background/95 pr-2 shadow-sm backdrop-blur xl:bottom-5">
+    <div ref={toolbar} className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 items-center rounded-full border bg-background/95 pr-2 shadow-sm backdrop-blur">
       <div
         role="slider"
         tabIndex={0}

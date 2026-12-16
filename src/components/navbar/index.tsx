@@ -1,48 +1,42 @@
 "use client";
 
+import { SponsorPopover } from "@/components/sponsor-popover";
+import { sponsorsForPage, type PlacedSponsorAd } from "@/lib/sponsors";
 import { AgentViewSwitch } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { SiteBrandMark } from "@/components/site-brand-mark";
-import { BookOpen, ChevronDown, FolderOpen, IconArrowUpRight, IconBrandGithub, LayoutGrid, NotebookPen, Palette, Sparkles } from "@/components/icons";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { DockTip } from "./dock-tip";
+import { Home, ChevronDown, FolderOpen, IconArrowUpRight, IconBrandGithub, ImageIcon, Pencil } from "@/components/icons";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { NavigationItem } from "@/lib/admin/site-settings";
+
+function visibility(item: NavigationItem) {
+  return [
+    !item.mobile && "max-sm:hidden!",
+    !item.tablet && "sm:max-xl:hidden!",
+    !item.desktop && "xl:hidden!",
+  ].filter(Boolean).join(" ");
+}
 
 const dockIcons = {
   "/projects": FolderOpen,
-  "/components": LayoutGrid,
-  "/skills": Sparkles,
-  "/blog": NotebookPen,
-  "/designs": Palette,
-} as const;
-
-const dockItemClass = "group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/75 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm aria-[current=page]:ring-1 aria-[current=page]:ring-border data-[state=open]:bg-muted data-[state=open]:text-foreground";
-
-function DockLabel({ label }: { label: string }) {
-  return (
-    <span aria-hidden="true" className="grid grid-cols-[0fr] whitespace-nowrap motion-safe:transition-[grid-template-columns] motion-safe:duration-200 group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] group-aria-[current=page]:grid-cols-[1fr] group-data-[state=open]:grid-cols-[1fr]">
-      <span className="overflow-hidden"><span className="ml-2">{label}</span></span>
-    </span>
-  );
-}
+  "/designs": ImageIcon,
+  "/blog": Pencil,
+};
 
 export const Navbar = ({
   items,
   externalLinks,
   hiddenPages,
+  sponsors = [],
 }: {
   items: NavigationItem[];
   externalLinks: { github: string; x: string; resume: string };
   hiddenPages?: string[];
+  sponsors?: PlacedSponsorAd[];
 }) => {
   const pathname = usePathname();
   const isActive = (href: string) => {
@@ -63,10 +57,9 @@ export const Navbar = ({
     return true;
   };
 
-  const renderItem = (item: NavigationItem, className: string, dock = false) => {
+  const renderItem = (item: NavigationItem) => {
     const active = isActive(item.href);
-    const Icon = dockIcons[item.href as keyof typeof dockIcons] ?? BookOpen;
-    const content = dock ? <><Icon aria-hidden="true" className="size-4 shrink-0" /><DockLabel label={item.label} /></> : item.label;
+    const className = visibility(item) + " flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm capitalize hover:bg-muted focus-visible:outline-2 aria-[current=page]:bg-muted";
     if (item.href.startsWith("/#")) {
       return (
         <a
@@ -81,7 +74,7 @@ export const Navbar = ({
             window.location.href = item.href;
           }}
         >
-          {content}
+          {item.label}
         </a>
       );
     }
@@ -89,8 +82,8 @@ export const Navbar = ({
     if (external) {
       return (
         <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className} {...agentAction("open-link", item.label, { href: item.href })}>
-          {content}
-          {!dock && <IconArrowUpRight aria-hidden="true" className="text-muted-foreground h-3.5 w-3.5" />}
+          {item.label}
+          <IconArrowUpRight aria-hidden="true" className="size-3.5" />
         </a>
       );
     }
@@ -102,66 +95,60 @@ export const Navbar = ({
         aria-current={active ? "page" : undefined}
         {...agentAction("navigate", item.label, { href: item.href })}
       >
-        {content}
+        {item.label}
       </Link>
     );
   };
 
-  const primaryItems = items.filter((item) => item.desktop && (item.placement === "primary" || item.href === "/designs"));
-  const moreItems = items.filter((item) => item.desktop && item.placement === "more" && item.href !== "/designs");
+  const navigation = items.filter((item) => item.href !== "/" && (item.mobile || item.tablet || item.desktop));
+  const moreItems = navigation.filter((item) => !Object.hasOwn(dockIcons, item.href));
 
   return (
-    <nav aria-label="Primary navigation" className="sticky top-4 z-50 mx-auto mt-4 mb-5 hidden w-fit max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-full border border-border/80 bg-card/95 px-2 py-1 shadow-[0_12px_28px_-16px_color-mix(in_oklab,var(--foreground)_45%,transparent)] backdrop-blur xl:flex">
-          <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className={dockItemClass}>
-            <SiteBrandMark className="size-7 shrink-0" /><DockLabel label="Home" />
-          </Link>
-          <div className="flex min-w-0 items-center gap-1 overflow-x-auto p-1">
-            {primaryItems.filter((item) => item.href !== "/").map((item) => renderItem(item, dockItemClass, true))}
-          </div>
-
-          {moreItems.length > 0 && <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                className={dockItemClass}
-                {...agentAction("open-navigation", "More navigation options")}
-              >
-                <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-                <DockLabel label="More" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              side="bottom"
-              sideOffset={14}
-              className="border-border bg-card min-w-44 rounded-2xl border p-2 shadow-sm"
-            >
-              {moreItems.map((item) => (
-                <DropdownMenuItem
-                  key={item.id}
-                  asChild
-                  className="rounded-xl px-3 py-2 text-sm"
-                >
-                  {renderItem(item, "text-foreground flex w-full items-center justify-between gap-3")}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>}
-          <div role="group" aria-label="Site controls" className="ml-1 flex shrink-0 items-center gap-1.5 border-l pl-2">
-            <AgentViewSwitch />
-            <CommandMenu triggerClassName="site-action-button site-search-button" hideLabel externalLinks={externalLinks} hiddenPages={hiddenPages} />
-            <Link
-              href="https://github.com/AmanSagar0607/amansagar.in"
-              target="_blank"
-              rel="noreferrer"
-              className="site-action-button site-github-button"
-              {...agentAction("open-source", "View site source on GitHub", { href: "https://github.com/AmanSagar0607/amansagar.in" })}
-            >
-              <IconBrandGithub className="size-4" aria-hidden />
+    <nav aria-label="Primary navigation" className="compact-dock sticky top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto mt-4 mb-5 flex w-fit items-center rounded-full border p-1 backdrop-blur-md">
+      <DockTip label="Home">
+        <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="dock-icon">
+          <Home aria-hidden="true" />
+        </Link>
+      </DockTip>
+      {Object.entries(dockIcons).map(([href, Icon]) => {
+        const item = navigation.find((entry) => entry.href === href);
+        return item && (
+          <DockTip key={href} label={item.label}>
+            <Link href={href} className={"dock-icon " + visibility(item)} aria-current={isActive(href) ? "page" : undefined}
+              {...agentAction("navigate", item.label, { href })}>
+              <Icon aria-hidden="true" />
             </Link>
-            <ThemeToggle className="site-action-button site-theme-button" />
+          </DockTip>
+        );
+      })}
+      <Popover>
+        <DockTip label="More">
+          <PopoverTrigger className="dock-icon" {...agentAction("open-navigation", "More navigation options")}>
+            <ChevronDown aria-hidden="true" />
+          </PopoverTrigger>
+        </DockTip>
+        <PopoverContent aria-label="More navigation options" sideOffset={12} className="flex max-h-[70dvh] w-56 flex-col overflow-y-auto rounded-2xl p-2">
+          {moreItems.map((item) => (
+            <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>
+          ))}
+          <div className="flex items-center justify-around border-t pt-1 xl:hidden">
+            <a href={externalLinks.x} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">X</a>
+            <a href={externalLinks.github} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">GitHub</a>
+            <SponsorPopover ads={sponsorsForPage(sponsors, pathname)} />
           </div>
+          <div className="mt-1 flex items-center justify-between border-t px-2 pt-2">
+            <AgentViewSwitch />
+            <Link href="https://github.com/AmanSagar0607/amansagar.in" target="_blank" rel="noreferrer"
+              className="rounded-full p-2 hover:bg-muted focus-visible:outline-2"
+              {...agentAction("open-source", "View site source on GitHub")}>
+              <IconBrandGithub className="size-5" aria-hidden />
+            </Link>
+          </div>
+        </PopoverContent>
+      </Popover>
+      <span aria-hidden className="mx-1 h-5 w-px bg-foreground/20" />
+      <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
+      <ThemeToggle className="dock-icon border-0" />
     </nav>
   );
 };

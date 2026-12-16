@@ -8,7 +8,6 @@ import { DesktopSponsorPopover } from "@/components/sponsor-popover";
 import { Footer } from "@/components/navbar/footer";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
-import { MobileDock } from "@/components/mobile-dock";
 import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
@@ -166,8 +165,7 @@ export default async function RootLayout({
             <SiteChrome
               initialView={initialView}
               agentDocument={agentDocument}
-              header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} />}
-              dock={<MobileDock items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
+              header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
               sponsor={settings.sponsors?.ads.length ? <DesktopSponsorPopover ads={settings.sponsors.ads} placement={settings.sponsors.placement} /> : null}
               footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} />}
             >

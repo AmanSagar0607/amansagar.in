@@ -2,13 +2,12 @@
 import { usePathname } from "next/navigation";
 import { BackToTop } from "@/components/back-to-top";
 import { SiteBreadcrumb } from "@/components/site-breadcrumb";
-import { AgentPageFallback, AgentReadableProvider, AgentViewSwitch, type AgentPageFallbackData } from "@/components/agent-readable";
+import { AgentPageFallback, AgentReadableProvider, type AgentPageFallbackData } from "@/components/agent-readable";
 
 /** Keep portfolio navigation and footer outside the private admin workspace. */
 export function SiteChrome({
   children,
   header,
-  dock,
   sponsor,
   footer,
   initialView,
@@ -16,7 +15,6 @@ export function SiteChrome({
 }: {
   children: React.ReactNode;
   header: React.ReactNode;
-  dock: React.ReactNode;
   sponsor?: React.ReactNode;
   footer: React.ReactNode;
   initialView?: "human" | "machine";
@@ -28,10 +26,6 @@ export function SiteChrome({
   return (
     <AgentReadableProvider initialView={initialView}>
       {header}
-      <div className="view-container flex justify-end px-4 py-1.5 xl:hidden">
-        <AgentViewSwitch />
-      </div>
-      {dock}
       {sponsor}
       <SiteBreadcrumb pathname={pathname} />
       <AgentPageFallback path={pathname} initial={agentDocument}>{children}</AgentPageFallback>

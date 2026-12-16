@@ -69,32 +69,18 @@ export function ThemeToggle({
           {...agentAction("toggle-theme", "Toggle theme", { nextTheme: isDark ? "light" : "dark" })}
         >
           {!hideIcon && (
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              className="size-4"
-              aria-hidden="true"
-            >
-              <circle cx="8" cy="8" r="6.25" />
-              <path d="M8 1.75v12.5m0-8 3-3m-3 6.5 5.2-5.2M8 13.25 14.2 7" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <g className="dark:hidden">
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+              </g>
+              <path className="hidden dark:block" d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z" />
             </svg>
           )}
         </Button>
       </TooltipTrigger>
-      <TooltipContent
-        side="bottom"
-        sideOffset={12}
-        className="bg-foreground text-background rounded-2xl px-3 py-2 shadow-none [&>svg]:hidden"
-      >
-        <div className="flex items-center gap-3 text-sm font-medium">
-          <span>Toggle Mode</span>
-          <span className="border-background/15 bg-background/12 text-background inline-flex h-7 min-w-7 items-center justify-center rounded-xl border px-2 text-xs font-semibold">
-            D
-          </span>
-        </div>
+      <TooltipContent side="bottom" sideOffset={10} showArrow={false} className="dock-tip">
+        {isDark ? "Light" : "Dark"}
       </TooltipContent>
     </Tooltip>
   );
