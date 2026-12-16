@@ -6,6 +6,7 @@ import { isPinnedAudioUrl, musicEmbed, type Activity, type Track } from "@/lib/c
 import { playlistRows, playlistTrackText } from "@/lib/shared-playlist";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { MusicCover, MusicPlayerCard, MusicPlaylistCard, NowPlayingBar } from "@/components/ui/music-window";
+import { MusicIdleCard } from "@/components/ui/music-idle-card";
 import { PixelAman } from "./pixel-aman";
 
 type DisplayTrack = Track & { artworkPending?: boolean };
@@ -17,10 +18,11 @@ function sameTrack(a: Track | null | undefined, b: Track | null | undefined) {
 
 export function MusicLauncherPreview() {
   const track = useContext(Playback);
+  if (track === null) return <span aria-hidden="true"><MusicIdleCard compact /></span>;
   return (
     <span aria-hidden="true" className="grid w-full gap-2.5 rounded-xl border border-white/10 bg-linear-to-br from-[#352238] via-[#24203c] to-[#131628] p-2.5 text-white">
       <span className="relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_30%_20%,#ad647f,#5b427a_50%,#252543)]">
-        <MusicCover key={track?.artwork} src={track?.artwork} sizes="160px" idle={track === null} loading={track === undefined || track?.artworkPending} fallback={
+        <MusicCover key={track?.artwork} src={track?.artwork} sizes="160px" loading={track === undefined || track?.artworkPending} fallback={
           <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-[repeating-radial-gradient(circle,#271d36_0_3px,#382a4b_4px_6px)]">
             <span className="size-5 rounded-full border-[7px] border-[#dc8cae] bg-[#382a4b]" />
           </span>
@@ -29,7 +31,7 @@ export function MusicLauncherPreview() {
       <span className="flex min-w-0 items-center gap-2">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-left text-xs font-semibold">{track?.title ?? "Music"}</span>
-          <span className="block truncate text-left text-[10px] text-white/70">{track?.artist ?? (track === null ? "Not listening" : "Checking activity…")}</span>
+          <span className="block truncate text-left text-[10px] text-white/70">{track?.artist ?? "Checking activity…"}</span>
         </span>
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8a2bf] text-[#251627]"><Play className="size-3" /></span>
       </span>
@@ -132,13 +134,11 @@ export function Listening({ activity }: { activity: Activity }) {
           {embed?.provider === "Spotify" && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
             allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
         </MusicPlayerCard>
-      ) : (
-        <MusicPlayerCard loading={track === undefined} idle={track === null}>
-          <p role="status" className="px-1 text-sm text-muted-foreground">
-            {track === undefined ? "Checking music activity…" : "Not listening right now"}
-          </p>
+      ) : track === undefined ? (
+        <MusicPlayerCard loading>
+          <p role="status" className="px-1 text-sm text-muted-foreground">Checking music activity…</p>
         </MusicPlayerCard>
-      )}
+      ) : <MusicIdleCard provider={activity.music === "apple-live" ? "Apple Music" : activity.music === "live" ? "Spotify" : "Music"} />}
     </div>
   );
 }

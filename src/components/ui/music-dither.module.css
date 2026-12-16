@@ -20,15 +20,6 @@
   animation: music-scan 1.45s steps(18) infinite;
 }
 
-.idle {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--foreground) 23%, transparent) 0.7px, transparent 1px) 0 0 / 4px 4px,
-    radial-gradient(ellipse at center, var(--accent), var(--card));
-  mask-image: radial-gradient(ellipse at center, #000, transparent 78%);
-}
-
 @keyframes music-scan {
   from { mask-position: 100% 0; }
   to { mask-position: 0 0; }

@@ -71,11 +71,11 @@ it("renders just the track in Music and uses a native track list in the playlist
   expect(screen.queryByTitle("Spotify playlist")).toBeNull();
 });
 
-it("shows the dithered idle card when no track is playing", async () => {
+it("shows the vinyl idle card when no track is playing", async () => {
   global.fetch = jest.fn().mockResolvedValueOnce({ ok: true, json: async () => null });
   const { container } = render(<PlaybackProvider live><ActivityAvatar activity={defaultActivity} /><Listening activity={defaultActivity} /></PlaybackProvider>);
-  expect(await screen.findByText("Not listening right now")).toBeTruthy();
-  expect(container.querySelector('[data-slot="music-artwork-idle"]')).toBeTruthy();
+  expect(await screen.findByText("Nothing playing")).toBeTruthy();
+  expect(container.querySelector('[data-slot="music-idle-card"]')?.textContent).toMatch(/Nothing playing\s*right now/);
   expect(screen.queryByText("Last played")).toBeNull();
   expect(screen.queryByRole("link")).toBeNull();
   expect(screen.getByRole("button", { name: /Pixel Aman coding/ })).toBeTruthy();
@@ -103,7 +103,7 @@ it("shows the next song without reloading even when the previous song's artwork 
     await act(async () => finishFirstArtwork({ ok: true, json: async () => first }));
     expect(screen.queryByRole("link", { name: /First song/ })).toBeNull();
     await act(() => jest.advanceTimersByTimeAsync(5000));
-    expect(screen.getByText("Not listening right now")).toBeTruthy();
+    expect(screen.getByText("Nothing playing")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Second song/ })).toBeNull();
   } finally {
     jest.useRealTimers();
