@@ -1,6 +1,7 @@
 ﻿import { validateActivity, type Activity } from "@/lib/current-activity";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
+import { validateFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
 
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
 import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
@@ -13,6 +14,7 @@ export interface SiteSettings {
   profileImageUrl?: string;
   profileStatus?: ProfileStatus;
   sponsors?: SponsorSettings;
+  footerVisibility?: FooterVisibility;
   profileRole?: string;
   profileBio?: string;
   profileFocus?: string;
@@ -336,6 +338,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     profileImageUrl,
     profileStatus: profileStatus as ProfileStatus,
     sponsors: validateSponsorSettings(data.sponsors),
+    footerVisibility: validateFooterVisibility(data.footerVisibility),
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,
     profileBio: typeof data.profileBio === "string" ? data.profileBio.trim() : defaultSiteSettings.profileBio,
     profileFocus: typeof data.profileFocus === "string" ? data.profileFocus.trim() : defaultSiteSettings.profileFocus,

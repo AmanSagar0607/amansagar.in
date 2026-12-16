@@ -167,7 +167,7 @@ export default async function RootLayout({
               agentDocument={agentDocument}
               header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
               sponsor={settings.sponsors?.ads.length ? <DesktopSponsorPopover ads={settings.sponsors.ads} placement={settings.sponsors.placement} /> : null}
-              footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} />}
+              footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} visibility={settings.footerVisibility} />}
             >
               {children}
             </SiteChrome>

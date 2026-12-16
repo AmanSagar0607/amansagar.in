@@ -17,6 +17,7 @@ import { NavigationManager } from "./navigation-manager";
 import { ComponentShowcaseManager } from "./component-showcase-settings";
 import { SponsorSettings } from "./sponsor-settings";
 import { defaultSponsorSettings } from "@/lib/sponsors";
+import { defaultFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
 const inputClass =
   "border-input bg-background focus-visible:ring-ring mt-1 min-h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2";
 const settingsGroups = [
@@ -35,6 +36,7 @@ const settingsGroups = [
     { title: "Navigation", description: "Menu links, visibility and order", icon: Globe },
     { title: "Components", description: "Gallery visibility, order and badges", icon: LayoutGrid },
     { title: "Sponsors", description: "Sponsor cards and page placement", icon: Link2 },
+    { title: "Footer", description: "Page visibility for the footer details", icon: Settings },
   ] },
 ] as const;
 
@@ -50,6 +52,7 @@ function withCurrentNavigation(settings: SiteSettings): SiteSettings {
 
 export function SettingsScreen({ initial }: { initial: SiteSettings }) {
   const [settings, setSettings] = useState(() => withCurrentNavigation(initial));
+  const footer = settings.footerVisibility ?? defaultFooterVisibility;
   const [resumeDocuments, setResumeDocuments] = useState<AdminDocument[]>([]);
   const [resumeLoadError, setResumeLoadError] = useState("");
   const [resumeChoice, setResumeChoice] = useState("");
@@ -407,6 +410,28 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           </section>
           <section hidden={activeTab !== "Sponsors"} data-settings-tab="Sponsors">
             <SponsorSettings value={settings.sponsors ?? defaultSponsorSettings} onChange={(sponsors) => change("sponsors", sponsors)} />
+          </section>
+          <section hidden={activeTab !== "Footer"} data-settings-tab="Footer" className="space-y-4">
+            <label className="block text-sm font-medium">
+              “A peek under the hood” section
+              <select className="mt-1 block w-full rounded-md border bg-background p-2"
+                value={footer.mode}
+                onChange={event => change("footerVisibility", { ...footer, mode: event.target.value as FooterVisibility["mode"] })}>
+                <option value="all">Show everywhere</option>
+                <option value="none">Hide everywhere</option>
+                <option value="include">Show only on selected pages</option>
+                <option value="exclude">Hide on selected pages</option>
+              </select>
+            </label>
+            {(footer.mode === "include" || footer.mode === "exclude") && (
+              <label className="block text-sm font-medium">
+                Page paths
+                <FormTextarea className={inputClass} rows={5} value={footer.paths.join("\n")}
+                  placeholder={"/\n/blog\n/projects/zappa"}
+                  onChange={event => change("footerVisibility", { ...footer, paths: event.target.value.split("\n") })} />
+                <span className="text-xs text-muted-foreground">Add one path per line. Use / for the homepage. Paths match individual pages.</span>
+              </label>
+            )}
           </section>
         </CardContent></Card>
     </form>
