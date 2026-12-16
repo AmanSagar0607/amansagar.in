@@ -163,7 +163,7 @@ export default async function RootLayout({
         >
           <div className="app-frame bg-background text-foreground min-h-screen">
             <div className="site-glyph-layer" aria-hidden="true">
-              <GlyphBackground interactive={false} fontSize={12} />
+              <GlyphBackground pointerScope="viewport" fontSize={12} />
             </div>
             <Toaster position="top-center" />
             <SiteChrome

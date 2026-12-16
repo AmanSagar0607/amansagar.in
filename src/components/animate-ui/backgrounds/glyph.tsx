@@ -166,6 +166,7 @@ type GlyphBackgroundProps = React.ComponentProps<'div'> & {
   shapeColor?: string;
   fontSize?: number;
   interactive?: boolean;
+  pointerScope?: 'element' | 'viewport';
 };
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -303,6 +304,7 @@ function GlyphBackground({
   shapeColor,
   fontSize = 10,
   interactive = true,
+  pointerScope = 'element',
   className,
   children,
   onPointerMove,
@@ -333,7 +335,7 @@ function GlyphBackground({
     optionsRef.current = options;
   });
 
-  const spawn = (x: number, y: number) => {
+  const spawn = React.useCallback((x: number, y: number) => {
     const kind = 1 + Math.floor(Math.random() * 2);
     const phase = Math.random() * Math.PI * 2;
     for (const [delay, strength] of [
@@ -357,7 +359,7 @@ function GlyphBackground({
         wavesRef.current = wavesRef.current.filter((w) => w !== wave);
       });
     }
-  };
+  }, []);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -499,10 +501,47 @@ function GlyphBackground({
     return () => cancelFrame(tick);
   }, [playing]);
 
-  const point = (event: React.PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
+  const point = React.useCallback((event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return null;
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-  };
+  }, []);
+
+  const move = React.useCallback((event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
+    const position = point(event);
+    if (!position) return;
+    const { x, y } = position;
+    const now = timeRef.current;
+    const trail = trailRef.current;
+    const last = trail[trail.length - 1];
+    const distance = last ? Math.hypot(x - last.x, y - last.y) : 0;
+    const energy = activityRef.current;
+    const current = energy.value * Math.exp(-Math.max(0, now - energy.at) / ACTIVITY_DECAY);
+    if (last && distance < 18 && now - last.t < TRAIL_LIFE) return;
+    activityRef.current = { value: Math.min(1, current + distance / 600), at: now };
+    trailRef.current = [
+      ...trail.filter((item) => now - item.t < TRAIL_LIFE).slice(1 - TRAIL),
+      { x, y, t: now },
+    ];
+  }, [point]);
+
+  const press = React.useCallback((event: Pick<PointerEvent, 'clientX' | 'clientY' | 'button'>) => {
+    if (event.button !== 0) return;
+    const position = point(event);
+    if (position) spawn(position.x, position.y);
+  }, [point, spawn]);
+
+  React.useEffect(() => {
+    if (!playing || !interactive || pointerScope !== 'viewport') return;
+    const onMove = (event: PointerEvent) => { if (event.pointerType !== 'touch') move(event); };
+    const onPress = (event: PointerEvent) => { if (event.pointerType !== 'touch') press(event); };
+    window.addEventListener('pointermove', onMove, { passive: true, capture: true });
+    window.addEventListener('pointerdown', onPress, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerdown', onPress, true);
+    };
+  }, [interactive, move, playing, pointerScope, press]);
 
   return (
     <div
@@ -512,33 +551,11 @@ function GlyphBackground({
       {...props}
       onPointerMove={(event) => {
         onPointerMove?.(event);
-        if (!interactive || reduce) return;
-        const { x, y } = point(event);
-        const now = timeRef.current;
-        const trail = trailRef.current;
-        const last = trail[trail.length - 1];
-        const energy = activityRef.current;
-        const current =
-          energy.value *
-          Math.exp(-Math.max(0, now - energy.at) / ACTIVITY_DECAY);
-        activityRef.current = {
-          value: Math.min(
-            1,
-            current + (last ? Math.hypot(x - last.x, y - last.y) : 0) / 600,
-          ),
-          at: now,
-        };
-        if (last && Math.hypot(x - last.x, y - last.y) < 18) return;
-        trailRef.current = [
-          ...trail.filter((p) => now - p.t < TRAIL_LIFE).slice(1 - TRAIL),
-          { x, y, t: now },
-        ];
+        if (interactive && !reduce && pointerScope === 'element') move(event);
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (!interactive || reduce) return;
-        const { x, y } = point(event);
-        spawn(x, y);
+        if (interactive && !reduce && pointerScope === 'element') press(event);
       }}
     >
       <canvas

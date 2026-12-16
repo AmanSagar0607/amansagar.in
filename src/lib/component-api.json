@@ -479,6 +479,13 @@
       { "name": "reducedMotion?", "type": "boolean", "default": "false" }
     ]
   },
+  "topography-background": {
+    "name": "TopographyBackground",
+    "props": [
+      { "name": "viewport", "type": "boolean", "default": "false" },
+      { "name": "className", "type": "string", "default": "—" }
+    ]
+  },
   "ai-orb": {
     "name": "AIOrb",
     "props": [

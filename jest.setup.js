@@ -9,10 +9,15 @@ if (typeof window !== 'undefined') {
   };
   window.matchMedia ??= (media) => ({
     media,
-    matches: false,
+    matches: media === '(prefers-reduced-motion: reduce)',
     addEventListener() {},
     removeEventListener() {},
     addListener() {},
     removeListener() {},
+  });
+  window.SVGGeometryElement ??= class extends window.SVGElement {};
+  window.Element.prototype.animate ??= () => ({
+    finished: Promise.resolve(),
+    cancel() {},
   });
 }
