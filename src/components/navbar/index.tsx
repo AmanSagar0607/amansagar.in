@@ -111,32 +111,6 @@ export const Navbar = ({
   const moreItems = items.filter((item) => item.desktop && item.placement === "more" && item.href !== "/designs");
 
   return (
-    <>
-    <header className="site-header animate-slide-in slide-in-from-top-10 sticky top-0 z-50 hidden xl:block">
-      <div className="site-header-shell">
-        <div className="site-nav">
-          <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="site-nav-link shrink-0 gap-2">
-            <SiteBrandMark />
-          </Link>
-        </div>
-
-        <div className="site-header-actions" aria-label="Header actions">
-          <AgentViewSwitch />
-          <CommandMenu triggerClassName="site-action-button site-search-button" hideLabel externalLinks={externalLinks} hiddenPages={hiddenPages} />
-          <Link
-            href="https://github.com/AmanSagar0607/amansagar.in"
-            target="_blank"
-            rel="noreferrer"
-            className="site-action-button site-github-button"
-            {...agentAction("open-source", "GitHub profile", { href: "https://github.com/AmanSagar0607/amansagar.in" })}
-          >
-            <IconBrandGithub className="size-4" aria-hidden />
-          </Link>
-          <ThemeToggle className="site-action-button site-theme-button" />
-        </div>
-      </div>
-    </header>
-
     <nav aria-label="Primary navigation" className="fixed bottom-5 left-1/2 z-50 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-full border bg-background/95 p-1.5 shadow-lg backdrop-blur xl:flex">
           <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className={dockItemClass}>
             <SiteBrandMark className="size-7 shrink-0" /><DockLabel label="Home" />
@@ -174,7 +148,20 @@ export const Navbar = ({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>}
+          <div role="group" aria-label="Site controls" className="ml-1 flex shrink-0 items-center gap-1.5 border-l pl-2">
+            <AgentViewSwitch />
+            <CommandMenu triggerClassName="site-action-button site-search-button" hideLabel externalLinks={externalLinks} hiddenPages={hiddenPages} />
+            <Link
+              href="https://github.com/AmanSagar0607/amansagar.in"
+              target="_blank"
+              rel="noreferrer"
+              className="site-action-button site-github-button"
+              {...agentAction("open-source", "View site source on GitHub", { href: "https://github.com/AmanSagar0607/amansagar.in" })}
+            >
+              <IconBrandGithub className="size-4" aria-hidden />
+            </Link>
+            <ThemeToggle className="site-action-button site-theme-button" />
+          </div>
     </nav>
-    </>
   );
 };

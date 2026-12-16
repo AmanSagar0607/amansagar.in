@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
+import styles from "./design-category-card.module.css";
 
 export function DesignCategoryCard({ href, title, description, preview, image, variant, icon, count }: {
   href: string;
@@ -18,9 +19,9 @@ export function DesignCategoryCard({ href, title, description, preview, image, v
   const [failedImage, setFailedImage] = useState<string>();
 
   return (
-    <Link href={href} className="group relative isolate flex h-full min-h-56 flex-col justify-end overflow-hidden rounded-2xl border bg-muted/40 transition-colors hover:border-foreground/35 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-60">
+    <Link href={href} className={`${styles.wallet} group relative isolate flex h-full min-h-56 flex-col justify-end overflow-hidden rounded-2xl border bg-muted/40 hover:border-foreground/35 focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 sm:min-h-60`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-4">
-        <div className="relative h-28 overflow-hidden rounded-xl border bg-background p-4 shadow-sm motion-safe:transition-transform motion-safe:group-hover:-translate-y-2 motion-safe:group-focus-visible:-translate-y-2">
+        <div className={`${styles.insert} relative h-28 overflow-hidden rounded-xl border bg-background p-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-2 motion-safe:group-focus-visible:-translate-y-2`}>
               <div className="mb-3 flex items-center gap-2 text-muted-foreground">
                 {icon}
                 <span className="h-px flex-1 bg-border" />
@@ -46,9 +47,10 @@ export function DesignCategoryCard({ href, title, description, preview, image, v
           )}
         </div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-15 rounded-b-2xl bg-card [clip-path:polygon(0_0,18%_0,22%_1.5rem,46%_1.5rem,50%_0,100%_0,100%_100%,0_100%)]">
-        <div className="absolute inset-0 bg-linear-to-b from-muted/75 to-transparent" />
-        <div className="absolute inset-x-4 bottom-2.5 border-b border-dashed border-foreground/15" />
+      <div aria-hidden="true" className={`${styles.pocketShadow} pointer-events-none absolute inset-x-0 bottom-0 top-15`}>
+        <div className={`${styles.pocket} absolute inset-0 rounded-2xl`}>
+          <div className="absolute inset-x-4 bottom-2.5 border-b border-dashed border-foreground/15" />
+        </div>
       </div>
       <div className="relative flex min-w-0 items-end justify-between gap-4 px-4 pt-24 pb-6 sm:px-5">
         <div className="space-y-1 sm:min-h-28">

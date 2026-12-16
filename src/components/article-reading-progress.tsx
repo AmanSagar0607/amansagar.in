@@ -44,7 +44,7 @@ export function ArticleReadingProgress({ title }: { title: string }) {
     <>
       <span ref={anchor} hidden />
       {progress !== null && (
-        <div className="fixed inset-x-4 top-3 z-30 mx-auto flex max-w-[min(34rem,calc(100%-2rem))] items-center gap-3 rounded-xl border bg-background/95 px-3 shadow-sm backdrop-blur xl:top-20">
+        <div className="fixed inset-x-4 top-3 z-30 mx-auto flex max-w-[min(34rem,calc(100%-2rem))] items-center gap-3 rounded-xl border bg-background/95 px-3 shadow-sm backdrop-blur">
           <div className="min-w-0 flex-1 py-2">
             <p className="truncate text-xs font-medium text-foreground" title={title}>{title}</p>
             <progress aria-label="Article reading progress" max={100} value={progress} className="block h-1 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-foreground [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-foreground" />
