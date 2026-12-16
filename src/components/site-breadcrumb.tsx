@@ -25,7 +25,7 @@ export function SiteBreadcrumb({ pathname }: { pathname: string }) {
   const links = [{ label: "Home", href: "/" }, ...ancestors];
 
   return (
-    <nav aria-label="Breadcrumb" className="page-shell px-4 pt-4 text-sm sm:px-6">
+    <nav aria-label="Breadcrumb" className="page-shell px-4 pt-6 text-sm sm:px-6">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
         {links.map(({ label, href }) => (
           <li key={href ?? "omitted"} className="flex items-center gap-2">
