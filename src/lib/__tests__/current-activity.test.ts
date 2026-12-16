@@ -4,8 +4,9 @@ import { defaultSiteSettings, validateSiteSettings } from "../admin/site-setting
 const song = { id: "0123456789abcdefghijAB", name: "Example", artists: [{name: "Artist"}] };
 const playback = { currently_playing_type: "track", is_playing: true, item: song };
 
-it("defaults existing profiles to no public listening", () => {
-  expect(validateSiteSettings(defaultSiteSettings).activity?.music).toBe("off");
+it("defaults the portfolio to Apple Music and preserves an explicit hidden setting", () => {
+  expect(validateSiteSettings(defaultSiteSettings).activity?.music).toBe("apple-live");
+  expect(validateActivity({ ...defaultActivity, music: "off" }).music).toBe("off");
 });
 
 it("keeps a public pick separate from private credentials and tracking parameters", () => {

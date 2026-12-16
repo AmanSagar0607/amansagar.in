@@ -3,14 +3,14 @@ export type Activity = {
   timezone: string;
   building: boolean;
   reactive: boolean;
-  music: "off" | "pick" | "live";
+  music: "off" | "pick" | "live" | "apple-live";
   pick: string;
   url: string;
 };
 
 export const defaultActivity: Activity = {
   clock: true, timezone: "Asia/Kolkata", building: true, reactive: true,
-  music: "off", pick: "", url: "",
+  music: "apple-live", pick: "", url: "",
 };
 
 export function isPinnedAudioUrl(value: unknown): value is string {
@@ -38,7 +38,7 @@ export function validateActivity(input: unknown): Activity {
   if (!input || typeof input !== "object") throw new Error("Invalid activity settings.");
   const { clock, timezone, building, reactive, music, pick, url } = input as Activity;
   if (typeof clock !== "boolean" || typeof building !== "boolean" || typeof reactive !== "boolean" ||
-      !["off", "pick", "live"].includes(music) || typeof pick !== "string" || pick.length > 100 ||
+      !["off", "pick", "live", "apple-live"].includes(music) || typeof pick !== "string" || pick.length > 100 ||
       typeof url !== "string" || url.length > 500 || typeof timezone !== "string" || timezone.length > 80)
     throw new Error("Invalid activity settings.");
   try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
@@ -52,7 +52,7 @@ export function validateActivity(input: unknown): Activity {
   return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl };
 }
 
-export type Track = { title: string; artist: string; url: string; explicit: boolean };
+export type Track = { title: string; artist: string; url: string; explicit: boolean; provider?: "Apple Music" };
 
 export function publicTrack(playback: {
   is_playing?: boolean; currently_playing_type?: string;

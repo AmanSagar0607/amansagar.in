@@ -60,7 +60,7 @@ export function Listening({ activity, fallback = null }: { activity: Activity; f
 function MusicPick({ url, title, track, pinned }: { url: string; title: string; track: Track | null; pinned: boolean }) {
   const [showPlayer, setShowPlayer] = useState(false);
   const embed = musicEmbed(url);
-  const provider = embed?.provider ?? "Spotify";
+  const provider = track?.provider ?? embed?.provider ?? "Spotify";
   return (
     <div className="grid w-full max-w-md gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -72,6 +72,7 @@ function MusicPick({ url, title, track, pinned }: { url: string; title: string; 
             <span className="group-hover:underline">{title}</span>
             {track?.explicit && <span className="ml-1 text-xs" aria-label="Explicit">(E)</span>}
             {track && <span className="text-muted-foreground"> — {track.artist}</span>}
+            {track?.provider && <span className="text-muted-foreground"> · {track.provider}</span>}
           </span>
           <ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
         </a>

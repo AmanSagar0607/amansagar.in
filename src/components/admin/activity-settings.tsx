@@ -64,6 +64,7 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
           onChange={e => update({ music: e.target.value as Activity["music"] })}>
           <option value="off">Hidden</option>
           <option value="pick">Pinned music</option>
+          <option value="apple-live">Live Apple Music via ListenBrainz</option>
           <option value="live">Live Spotify track · Premium required</option>
         </select>
       </label>
@@ -79,7 +80,8 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
         </label>
         <p role="status">{upload}</p>
       </>}
-      <p className="text-muted-foreground">Live mode shares the current song publicly while playing. Save changes before connecting. Connecting opens Spotify and leaves this page.</p>
+      {value.music === "apple-live" && <p className="text-muted-foreground">Shares the current Apple Music song from the public ListenBrainz profile amansagar.</p>}
+      <p className="text-muted-foreground">Save changes before connecting Spotify. Connecting opens Spotify and leaves this page.</p>
       <div className="flex flex-wrap items-center gap-3">
         <span role="status">Spotify · {status}</span>
         {status === "Setup required" ? <span>Configure server credentials and apply the Spotify migration first.</span> :
