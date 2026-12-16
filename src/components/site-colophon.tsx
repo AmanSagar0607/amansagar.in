@@ -7,9 +7,9 @@ import { ColophonReveal } from "@/components/colophon-reveal";
 
 type SocialLink = { label: string; href: string };
 
-function Detail({ label, children, wide = false }: { label: string; children: React.ReactNode; wide?: boolean }) {
+function Detail({ label, children, wide = false, className = "" }: { label: string; children: React.ReactNode; wide?: boolean; className?: string }) {
   return (
-    <ColophonReveal className={`colophon-cell${wide ? " colophon-cell-wide" : ""}`}>
+    <ColophonReveal className={`colophon-cell${wide ? " colophon-cell-wide" : ""} ${className}`}>
       <dt>{label}</dt>
       <dd>{children}</dd>
     </ColophonReveal>
@@ -27,7 +27,7 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
       </ColophonReveal>
       <dl className="colophon-grid">
         <Detail label="Crafted by">
-          <Link href="https://github.com/AmanSagar0607" target="_blank" rel="noopener noreferrer">@AmanSagar0607</Link>
+          Aman Sagar
         </Detail>
         <Detail label="Source code">
           <Link href="https://github.com/AmanSagar0607/amansagar.in" target="_blank" rel="noopener noreferrer">GitHub</Link>
@@ -38,7 +38,7 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
           <AmanSignature />
           <p className="colophon-author-note">Software engineer · Delhi, India</p>
         </Detail>
-        <Detail label="Inspired by">
+        <Detail label="Inspired by" className="colophon-inspiration">
           <ul>
             <li><Link href="https://chanhdai.com/" target="_blank" rel="noopener noreferrer">Chánh Đại</Link></li>
             <li><Link href="https://ui.shadcn.com/" target="_blank" rel="noopener noreferrer">shadcn/ui</Link></li>
@@ -46,7 +46,7 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
             <li><Link href="https://tailwindcss.com/" target="_blank" rel="noopener noreferrer">Tailwind CSS</Link></li>
           </ul>
         </Detail>
-        <Detail label="Elsewhere">
+        <Detail label="Elsewhere" className="colophon-elsewhere">
           <AgentReadable as="nav" view="human" schema="Action" data={{
             id: "footer-links", title: "Elsewhere", url: "/", fields: Object.fromEntries(links.map(({ label, href }) => [label, href])),
             structuredData: { "@type": "ItemList", itemListElement: links.map(({ label, href }, index) => ({ "@type": "ListItem", position: index + 1, name: label, url: href })) },

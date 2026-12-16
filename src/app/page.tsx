@@ -15,8 +15,6 @@ import {
   ArrowUpRight,
   Clock3,
   Code2,
-  Github,
-  Mail,
   MapPin,
   NotebookPen,
   Focus,
@@ -108,39 +106,6 @@ const experiences: ExperienceItemType[] = [
   },
 ];
 
-const socialLinks = [
-  {
-    label: "GitHub",
-    handle: "@AmanSagar0607",
-    href: "https://github.com/AmanSagar0607",
-  },
-  {
-    label: "LinkedIn",
-    handle: "/in/amansagar0607",
-    href: "https://www.linkedin.com/in/amansagar0607/",
-  },
-  {
-    label: "X",
-    handle: "@amansagar0607",
-    href: "https://x.com/amansagar0607",
-  },
-  {
-    label: "Medium",
-    handle: "@amansagar0607",
-    href: "https://medium.com/@amansagar0607",
-  },
-  {
-    label: "Behance",
-    handle: "@amansagar0607",
-    href: "https://behance.net/amansagar0607",
-  },
-  {
-    label: "Email",
-    handle: "amansagar0307@gmail.com",
-    href: "mailto:amansagar0307@gmail.com",
-  },
-];
-
 const profileDetails = [
   {
     label: "Focus",
@@ -161,18 +126,6 @@ const profileDetails = [
     label: "Availability",
     value: "Open to product work",
     icon: Clock3,
-  },
-  {
-    label: "GitHub",
-    value: "AmanSagar0607",
-    href: "https://github.com/AmanSagar0607",
-    icon: Github,
-  },
-  {
-    label: "Email",
-    value: "amansagar0307@gmail.com",
-    href: "mailto:amansagar0307@gmail.com",
-    icon: Mail,
   },
 ];
 
@@ -210,7 +163,6 @@ export default async function Home() {
     /^https:\/\/github\.com\/([a-z\d](?:[a-z\d-]{0,38}))(?:\/)?$/i,
   )?.[1];
   const details = profileDetails
-    .filter((item) => item.label !== "GitHub" || github)
     .map((item) => {
       if (item.label === "Focus")
         return { ...item, value: settings.profileFocus ?? item.value };
@@ -220,18 +172,6 @@ export default async function Home() {
         return { ...item, value: settings.profileLocation ?? item.value };
       if (item.label === "Availability")
         return { ...item, value: settings.profileAvailability ?? item.value };
-      if (item.label === "Email")
-        return {
-          ...item,
-          value: settings.contactEmail,
-          href: `mailto:${settings.contactEmail}`,
-        };
-      if (item.label === "GitHub" && github)
-        return {
-          ...item,
-          value: github.handle || github.label,
-          href: github.href,
-        };
       return item;
     });
   const displayedStack = settings.technologyStack ?? techStack;
@@ -264,6 +204,7 @@ export default async function Home() {
           sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
       }}>
         <PortfolioBanner
+          className="bg-transparent"
           compact
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
@@ -311,23 +252,11 @@ export default async function Home() {
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="sr-only">{item.label}: </span>
-                    <span className="profile-detail-value">{item.value}{item.label === "Location" && activity.clock && <LocalTime timezone={activity.timezone} />}</span>
-                    {item.href ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
+                    <span className="profile-detail-value">{item.value}</span>
                   </>
                 );
 
-                return item.href ? (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    {...agentAction(item.label === "Email" ? "send-email" : "open-profile", item.label, { href: item.href })}
-                    target={item.href.startsWith("http") ? "_blank" : undefined}
-                    className="profile-detail-row"
-                    rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  >
-                    {content}
-                  </Link>
-                ) : (
+                return (
                   <div key={item.label} className="profile-detail-row">
                     {content}
                   </div>
@@ -335,9 +264,7 @@ export default async function Home() {
               })}
             </div>
 
-            {github && (
-              <GitHubActivityCard profileUrl={github.href} />
-            )}
+            <GitHubActivityCard />
           </div>
         </div>
       </AgentReadable>
@@ -467,24 +394,22 @@ export default async function Home() {
         />
       </section>
 
-      <section id="socials" className="page-section home-content-section scroll-mt-24">
-        <div className="section-bar home-section-heading">
-          <h2 className="section-title">Socials</h2>
-        </div>
-        <div className="social-grid">
-          {(settings.socialLinks ?? socialLinks).map((item) => (
+      <section id="socials" className="home-socials scroll-mt-24" aria-label="Socials">
+        <span>Say hello <Link href={`mailto:${settings.contactEmail}`} className="link-underline">{settings.contactEmail}</Link></span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => !href.toLowerCase().startsWith("mailto:")).map((item) => (
             <Link
               key={`${item.label}-${item.href}`}
               href={item.href}
               target="_blank"
-              className="screen-line-bottom social-link"
+              rel="noreferrer"
+              className="link-underline"
             >
-              <span className="social-label">{item.label}</span>
-              <span className="social-handle">{item.handle}</span>
-              <ArrowUpRight className="text-muted-foreground ml-auto h-4 w-4" />
+              {item.label}
             </Link>
           ))}
         </div>
+        {activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}
       </section>
     </main></HeroPlayground>
     </PlaybackProvider>

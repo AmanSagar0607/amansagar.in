@@ -1,25 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Calendar, CalendarDays, Mail } from "@/components/icons";
+import { ArrowUpRight, Calendar, CalendarDays } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const bookingUrl = "https://calendly.com/amansagar0307/30min";
 
-export function GitHubActivityCard({ profileUrl }: { profileUrl: string }) {
+export function GitHubActivityCard() {
   return (
     <div className="hero-cta-card">
       <div className="hero-cta-footer">
         <p className="text-foreground text-sm font-medium">
-          Interested in working together? Check out my{" "}
-          <Link
-            href={profileUrl}
-            target="_blank"
-            className="link-underline text-muted-foreground"
-          >
-            GitHub
-          </Link>{" "}
-          or Resume
+          Interested in working together? View my <Link href="/resume" className="link-underline">resume</Link>
           <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
         </p>
         <div className="hero-cta-actions">
@@ -50,13 +42,6 @@ export function GitHubActivityCard({ profileUrl }: { profileUrl: string }) {
               </div>
             </DialogContent>
           </Dialog>
-          <Link
-            href="mailto:amansagar0307@gmail.com"
-            className="hero-cta-button"
-          >
-            <Mail className="h-4 w-4" />
-            Send an email
-          </Link>
         </div>
       </div>
     </div>
