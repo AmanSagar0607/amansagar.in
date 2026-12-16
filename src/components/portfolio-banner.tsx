@@ -89,7 +89,7 @@ export function PortfolioBanner({
         }
       `}</style>
       <div
-        className="relative isolate overflow-hidden border-b border-border bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50"
+        className="relative isolate overflow-hidden rounded-t-2xl border-b border-border/65 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--card)_78%,transparent),transparent_75%),linear-gradient(180deg,color-mix(in_srgb,var(--muted)_58%,transparent),transparent)] text-foreground shadow-[inset_0_1px_0_color-mix(in_srgb,var(--card)_50%,transparent)]"
         onPointerMove={showIllustration ? movePattern : undefined}
         onPointerLeave={({ currentTarget }) => {
           currentTarget.style.removeProperty("--banner-x");
