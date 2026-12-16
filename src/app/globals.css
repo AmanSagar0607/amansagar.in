@@ -940,8 +940,14 @@ main .page-shell :where(.page-section:not(.home-profile-section)) {
 }
 
 .home-profile-section .hero-minimal {
-  gap: 0.75rem;
+  gap: 1.5rem;
 }
+
+.home-ideas-banner { margin-bottom: 1.5rem; }
+.home-page > .home-profile-section { padding-top: 1.5rem; }
+.home-profile-section .hero-current-project { display: grid; gap: 0.65rem; }
+.home-profile-section .profile-detail-grid { margin-top: 0.25rem; }
+.home-profile-section .profile-detail-row { padding-block: 0.9rem; }
 
 .home-profile-section .profile-detail-row {
   min-height: 2.65rem;

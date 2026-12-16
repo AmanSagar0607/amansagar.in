@@ -17,6 +17,8 @@ export interface PortfolioBannerProps {
   bannerText?: string;
   showIllustration?: boolean;
   showPortrait?: boolean;
+  showBanner?: boolean;
+  showProfile?: boolean;
   paused?: boolean;
   interactive?: boolean;
   profileTrigger?: "banner" | "bio";
@@ -42,6 +44,8 @@ export function PortfolioBanner({
   bannerText = "Ideas, built into products.",
   showIllustration = true,
   showPortrait = true,
+  showBanner = true,
+  showProfile = true,
   paused = false,
   interactive = false,
   profileTrigger = "banner",
@@ -95,7 +99,7 @@ export function PortfolioBanner({
           to { stroke-dashoffset: 0 }
         }
       `}</style>
-      <div
+      {showBanner && <div
         className="relative isolate overflow-hidden text-foreground"
         onPointerMove={showIllustration ? movePattern : undefined}
         onPointerLeave={({ currentTarget }) => {
@@ -136,8 +140,8 @@ export function PortfolioBanner({
         {opensFromBanner && (
           <button type="button" onClick={openProfile} aria-label={`Open profile for ${name}`} aria-haspopup="dialog" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4" />
         )}
-      </div>
-      <div className={cn("px-4", compact ? "pb-3" : "pb-5 sm:pb-6")}>
+      </div>}
+      {showProfile && <div className={cn("px-4", compact ? "pb-3" : "pb-5 sm:pb-6")}>
         {showPortrait && <div className={cn("relative z-10 mb-2 w-fit", compact ? "-mt-6 sm:-mt-9" : "-mt-11 sm:-mt-[4.5rem] sm:mb-3")}>
           {opensFromBanner ? (
             <button type="button" onClick={openProfile} aria-label={`Open profile photo and details for ${name}`} aria-haspopup="dialog" className={cn(avatarClasses, "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2")}>
@@ -160,7 +164,7 @@ export function PortfolioBanner({
           )}
         </div>
         <p className="mt-2 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
-      </div>
+      </div>}
       {opensFromBanner && (
         <BioCard id={`${id}-bio`} dialogRef={dialog} name={name} tagline={tagline} avatarSrc={avatarSrc}>
           {children}
