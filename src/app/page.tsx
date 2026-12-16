@@ -188,6 +188,7 @@ export default async function Home() {
     name: settings.siteTitle,
     avatar: settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp",
     description: settings.profileBio ?? defaultSiteSettings.profileBio ?? "",
+    status: settings.profileStatus,
   };
 
   return (
@@ -209,16 +210,12 @@ export default async function Home() {
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}
+          showPortrait={false}
           tagline={tagline}
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
-          status={settings.profileStatus}
           siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
           headingAs="h1"
-          interactive
-          profileTrigger="bio"
-        >
-          <p>{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
-        </PortfolioBanner>
+        />
 
         <div className="page-heading">
           <div className="hero-minimal">
@@ -277,7 +274,7 @@ export default async function Home() {
           <div className="section-bar home-section-heading">
             <h2 id="github-activity-title" className="section-title">GitHub Activity</h2>
           </div>
-          <div className="min-w-0 rounded-2xl border border-border bg-card px-3 py-2 sm:px-4">
+          <div className="site-glass-card min-w-0 rounded-2xl border border-border px-3 py-2 sm:px-4">
             <Suspense fallback={<GitHubContributionsFallback />}>
               <GitHubContributions contributions={contributions} githubProfileUrl={github.href} />
             </Suspense>

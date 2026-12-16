@@ -86,7 +86,7 @@ export function PortfolioProjectGrid({
           {featuredProjects.map((project) => (
             <AgentReadable as="article" schema="Project" data={projectData(project)}
               key={project.title}
-              className={listing ? "flex min-w-0 flex-col gap-4 rounded-2xl border border-border/70 bg-muted/35 p-3 shadow-sm" : "screen-line-bottom project-card"}
+              className={listing ? "site-glass-card flex min-w-0 flex-col gap-4 rounded-2xl border border-border/70 p-3" : "site-glass-card screen-line-bottom project-card"}
             >
               <Link
                 href={project.slug ? `/projects/${project.slug}` : project.link}
@@ -161,7 +161,7 @@ export function PortfolioProjectGrid({
             const liveUrl = project.deployment?.url ?? project.link;
 
             return (
-            <AgentReadable as="article" schema="Project" data={projectData(project)} key={project.title} className={listing ? "flex min-w-0 flex-wrap justify-between gap-3 rounded-xl border border-border/70 bg-background p-4 sm:flex-nowrap" : "screen-line-bottom list-row"}>
+            <AgentReadable as="article" schema="Project" data={projectData(project)} key={project.title} className={listing ? "site-glass-card flex min-w-0 flex-wrap justify-between gap-3 rounded-xl border border-border/70 p-4 sm:flex-nowrap" : "site-glass-card screen-line-bottom list-row"}>
               <div className="flex flex-col gap-2">
                 <Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })} className="list-row-title">
                   {project.title}

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
-import { TopographyBackground } from "@/components/topography-background";
 import { getPublicProjects } from "@/lib/public-projects";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
@@ -32,9 +31,7 @@ export default async function ProjectsPage() {
   const projects = await getPublicProjects();
 
   return (
-    <div className="relative isolate">
-      <TopographyBackground viewport />
-      <main className="page-shell" style={{ background: "transparent" }}>
+      <main className="page-shell">
         <section className="page-section">
           <PageHeader
             illustration="projects"
@@ -44,6 +41,5 @@ export default async function ProjectsPage() {
           <PortfolioProjectGrid projects={projects} featuredCount={projects.length} listing />
         </section>
       </main>
-    </div>
   );
 }

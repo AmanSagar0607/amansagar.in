@@ -282,7 +282,7 @@ function ShowcaseCard({ demo, list = false }: { demo: GalleryDemo; list?: boolea
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
-      className="group/card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border border-border/70 bg-background p-3 sm:p-4"
+      className="site-glass-card group/card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border border-border/70 p-3 sm:p-4"
     >
       <PreviewStage demo={demo} />
       <div className="flex min-h-10 items-center justify-between gap-3 px-1">

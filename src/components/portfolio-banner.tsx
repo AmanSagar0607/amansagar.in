@@ -16,6 +16,7 @@ export interface PortfolioBannerProps {
   status?: ProfileStatus;
   bannerText?: string;
   showIllustration?: boolean;
+  showPortrait?: boolean;
   paused?: boolean;
   interactive?: boolean;
   profileTrigger?: "banner" | "bio";
@@ -40,6 +41,7 @@ export function PortfolioBanner({
   status,
   bannerText = "Ideas, built into products.",
   showIllustration = true,
+  showPortrait = true,
   paused = false,
   interactive = false,
   profileTrigger = "banner",
@@ -136,7 +138,7 @@ export function PortfolioBanner({
         )}
       </div>
       <div className={cn("px-4", compact ? "pb-3" : "pb-5 sm:pb-6")}>
-        <div className={cn("relative z-10 mb-2 w-fit", compact ? "-mt-6 sm:-mt-9" : "-mt-11 sm:-mt-[4.5rem] sm:mb-3")}>
+        {showPortrait && <div className={cn("relative z-10 mb-2 w-fit", compact ? "-mt-6 sm:-mt-9" : "-mt-11 sm:-mt-[4.5rem] sm:mb-3")}>
           {opensFromBanner ? (
             <button type="button" onClick={openProfile} aria-label={`Open profile photo and details for ${name}`} aria-haspopup="dialog" className={cn(avatarClasses, "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2")}>
               {portrait}
@@ -145,7 +147,7 @@ export function PortfolioBanner({
             <div className={avatarClasses}>{portrait}</div>
           )}
           <ProfileStatusBadge status={status} />
-        </div>
+        </div>}
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-1">
             <Heading id={id} className={cn("min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere]", compact ? "sm:text-4xl" : "sm:text-5xl")}>{name}</Heading>

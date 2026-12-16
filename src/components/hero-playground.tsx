@@ -5,6 +5,8 @@ import { createContext, useContext, useRef, useState, type ReactNode, type RefOb
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
+import { ProfileStatusBadge, ProfileStatusIcon } from "@/components/profile-status";
+import type { ProfileStatus } from "@/lib/profile-status";
 import type { NotepadSettings } from "@/lib/notepad";
 import type { GalleryPhoto } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
@@ -15,8 +17,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import styles from "./hero-playground.module.css";
 
 const items = [
-  { id: "folder", title: "Gallery", detail: "Personal photos.", side: "left", top: 38 },
-  { id: "bio", title: "Bio", detail: "About me.", side: "right", top: 50 },
+  { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
+  { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 218 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
@@ -176,7 +178,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   playlist: ReactNode;
   notepad?: NotepadSettings;
   latestPost: ReactNode;
-  bio: { name: string; avatar: string; description: string };
+  bio: { name: string; avatar: string; description: string; status?: ProfileStatus };
 }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
@@ -220,8 +222,11 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
             <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><span className="text-3xl">𝕏</span><span className="text-xs font-medium">{item.title}</span></span>
-          ) : item.id === "bio" ? <span aria-hidden="true" className="grid justify-items-center gap-2 p-4">
-            <Image src={bio.avatar} alt="" unoptimized width={56} height={56} className="size-14 rounded-full object-cover" />
+          ) : item.id === "bio" ? <span aria-hidden="true" className="grid justify-items-center gap-2 p-3">
+            <span className="relative">
+              <Image src={bio.avatar} alt="" unoptimized width={112} height={112} className="size-28 rounded-full border-4 border-border object-cover grayscale" />
+              {bio.status && bio.status !== "hidden" && <span className="absolute top-0 right-0 grid size-7 place-items-center rounded-full border bg-card"><ProfileStatusIcon status={bio.status} /></span>}
+            </span>
             <span className="text-xs font-medium">Bio</span>
           </span> : undefined}
           onOpen={(trigger) => open(item, trigger)} />)}
@@ -245,7 +250,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "bio" ? <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start">
-                    <Image src={bio.avatar} alt="" unoptimized width={72} height={72} className="size-18 shrink-0 rounded-full object-cover" />
+                    <div className="relative w-fit shrink-0"><Image src={bio.avatar} alt="" unoptimized width={72} height={72} className="size-18 rounded-full object-cover" /><ProfileStatusBadge status={bio.status} /></div>
                     <div><h2 className="text-lg font-semibold">{bio.name}</h2><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{bio.description}</p></div>
                   </div> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
