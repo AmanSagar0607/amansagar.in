@@ -77,7 +77,7 @@ export async function getRegistryItem(filename: string) {
       title: "AI Orb",
       description: "Animated canvas orb with idle, listening and speaking states.",
       author: "Aman Sagar",
-      docs: `See ${SITE_URL}/components#ai-orb. The component uses Tailwind CSS v4 and the shadcn cn helper from @/lib/utils.`,
+      docs: `See ${SITE_URL}/components/ai-orb. The component uses Tailwind CSS v4 and the shadcn cn helper from @/lib/utils.`,
     } : {}),
     dependencies: [...dependencies].sort(),
     files: [...files.values()],

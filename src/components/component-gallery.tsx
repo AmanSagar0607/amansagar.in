@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";
@@ -169,7 +170,7 @@ const portfolioInsights: Insight[] = [
     logoSrc: "/brand-dark.png",
     headline: "One ribbon mark, two finishes.",
     description: "The same folded A uses pearl and graphite artwork to stay legible in both themes.",
-    href: "/components#site-brand-mark",
+    href: "/components/site-brand-mark",
   },
 ];
 
@@ -256,10 +257,11 @@ type Demo = {
   size?: "compact" | "wide" | "full";
 };
 
-type DocumentedDemo = Demo & { documentation: ReactNode; badge?: ComponentBadge };
+type GalleryDemo = Demo & { badge?: ComponentBadge };
 
-function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boolean }) {
+function ShowcaseCard({ demo, list = false }: { demo: GalleryDemo; list?: boolean }) {
   const title = componentTitles[demo.id];
+  const href = `/components/${demo.id}`;
   const caption = (
     <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
       <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
@@ -267,20 +269,12 @@ function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boo
     </span>
   );
   const details = (
-    <ComponentDetails
-      title={title}
-      description={demo.description}
-      sourceUrl={`${sourceRoot}/${demo.source}`}
-      preview={<PreviewStage demo={demo} expanded />}
-      designPrompt={demo.designPrompt}
-      documentation={demo.documentation}
-      trigger={list ? (
-        <button type="button" className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 bg-background px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2">
-          {caption}
-          <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-        </button>
-      ) : undefined}
-    />
+    <Link href={href} aria-label={`Open ${title} details`} className={list
+      ? "flex min-h-12 w-full items-center justify-between gap-2 bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+      : "inline-flex size-10 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground hover:text-foreground focus-visible:outline-2"}>
+      {list && caption}
+      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+    </Link>
   );
   if (list) return <li id={demo.id} className="flex min-w-0 scroll-mt-24">{details}</li>;
 
@@ -296,7 +290,7 @@ function ShowcaseCard({ demo, list = false }: { demo: DocumentedDemo; list?: boo
     >
       <PreviewStage demo={demo} />
       <div className="flex min-h-14 items-center justify-between gap-3 border-t border-border/60 px-3 py-1.5 sm:px-4">
-        <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium">{caption}</h2>
+        <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium"><Link href={href} className="hover:underline">{caption}</Link></h2>
         {details}
       </div>
     </article>
@@ -335,6 +329,7 @@ export function ComponentGallery({
   siteLabel,
   bio,
   showcaseSettings,
+  detailId,
 }: {
   name: string;
   avatarSrc: string;
@@ -343,6 +338,7 @@ export function ComponentGallery({
   siteLabel: string;
   bio?: string;
   showcaseSettings?: ComponentShowcaseSettings;
+  detailId?: ShowcaseComponentId;
 }) {
   const [category, setCategory] = useState<Category>("All");
   const [view, setView] = useState<ShowcaseView>("list");
@@ -627,6 +623,31 @@ export function ComponentGallery({
 
   const byId = new Map(demos.map((demo) => [demo.id, demo]));
   const hidden = new Set(showcaseSettings?.hidden);
+  if (detailId) {
+    const demo = byId.get(detailId);
+    if (!demo || hidden.has(detailId)) return null;
+
+    return (
+      <ComponentDetails
+        title={componentTitles[detailId]}
+        description={demo.description}
+        sourceUrl={`${sourceRoot}/${demo.source}`}
+        preview={<PreviewStage demo={demo} expanded />}
+        designPrompt={demo.designPrompt}
+        documentation={
+          <ComponentDocumentation
+            title={componentTitles[detailId]}
+            sourceFile={demo.source}
+            usage={demo.usage}
+            explanation={demo.explanation}
+            accessibility={componentAccessibility[detailId]}
+            api={componentApi[detailId]}
+          />
+        }
+      />
+    );
+  }
+
   const visibleDemos = componentOrder(view, showcaseSettings)
     .flatMap((id) => {
       const demo = byId.get(id);
@@ -635,14 +656,6 @@ export function ComponentGallery({
     .map((demo) => ({
       ...demo,
       badge: componentBadgeFor(demo.id, showcaseSettings),
-      documentation: <ComponentDocumentation
-        title={componentTitles[demo.id]}
-        sourceFile={demo.source}
-        usage={demo.usage}
-        explanation={demo.explanation}
-        accessibility={componentAccessibility[demo.id]}
-        api={componentApi[demo.id]}
-      />,
     }));
 
   return (

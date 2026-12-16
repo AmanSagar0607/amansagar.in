@@ -248,7 +248,7 @@ export const getAgentPages = cache(async (): Promise<AgentPage[]> => {
   const componentDocs = components.map((id) => {
     const api = componentApi[id];
     const props = api.props.map((prop) => `${prop.name}: ${prop.type}${prop.default !== "—" ? ` (default: ${prop.default})` : ""}`);
-    return join([`### ${link(componentTitles[id], `/components#${id}`)}`, field("Badge", componentBadgeFor(id, settings.componentShowcase)?.label), componentAccessibility[id], list(props)]);
+    return join([`### ${link(componentTitles[id], `/components/${id}`)}`, field("Badge", componentBadgeFor(id, settings.componentShowcase)?.label), componentAccessibility[id], list(props)]);
   }).join("\n\n");
   const contactDescription = "Reach out for software engineering roles, AI product work, referrals, or just to talk through an interesting system problem.";
   const challengeBody = challenges.map((challenge) => join([

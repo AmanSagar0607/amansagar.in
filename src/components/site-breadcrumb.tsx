@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Home } from "@/components/icons";
+import { componentTitles, type ShowcaseComponentId } from "@/lib/component-showcase";
 
 function segmentLabel(segment: string) {
   let label = segment;
@@ -23,6 +24,10 @@ export function SiteBreadcrumb({ pathname }: { pathname: string }) {
     return [{ label: segmentLabel(segment), href: `/${segments.slice(0, index + 1).join("/")}` }];
   });
   const links = [{ label: "Home", href: "/" }, ...ancestors];
+  const current = segments[segments.length - 1];
+  const currentLabel = segments.length === 2 && segments[0] === "components" && Object.hasOwn(componentTitles, current)
+    ? componentTitles[current as ShowcaseComponentId]
+    : segmentLabel(current);
 
   return (
     <nav aria-label="Breadcrumb" className="page-shell px-4 pt-6 text-sm sm:px-6">
@@ -42,7 +47,7 @@ export function SiteBreadcrumb({ pathname }: { pathname: string }) {
           </li>
         ))}
         <li aria-current="page" className="text-foreground [overflow-wrap:anywhere]">
-          {segmentLabel(segments[segments.length - 1])}
+          {currentLabel}
         </li>
       </ol>
     </nav>
