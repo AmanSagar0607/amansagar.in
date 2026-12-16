@@ -894,7 +894,7 @@ body {
 }
 
 .home-page > .home-profile-section {
-  margin-inline: clamp(0.5rem, 1.5vw, 1rem);
+  margin-inline: 0;
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   border-radius: 1.5rem;
   background: linear-gradient(160deg, color-mix(in oklab, var(--foreground) 4%, transparent), transparent 52%),
@@ -902,6 +902,10 @@ body {
   box-shadow: inset 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 20px 48px -36px #0008;
   backdrop-filter: blur(8px);
   padding-bottom: clamp(1rem, 3vw, 1.75rem);
+}
+
+@media (max-width: 640px) {
+  .home-page > .home-profile-section { margin-inline: 0.5rem; }
 }
 
 .home-profile-section .hero-minimal {

@@ -9,7 +9,10 @@ import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
 import { validateNotepad, type NotepadSettings } from "@/lib/notepad";
 import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
 
+export const contentWidth = { min: 640, max: 1120, default: 800 } as const;
+
 export interface SiteSettings {
+  contentWidth?: number;
   siteTitle: string;
   siteDescription: string;
   contactEmail: string;
@@ -175,6 +178,10 @@ export function validateSiteSettings(input: unknown): SiteSettings {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new Error("Settings must be an object.");
   const data = input as Record<string, unknown>;
+  const width = data.contentWidth;
+  if (width !== undefined && (typeof width !== "number" || !Number.isInteger(width) || width < contentWidth.min || width > contentWidth.max)) {
+    throw new Error(`Content width must be a whole number from ${contentWidth.min} to ${contentWidth.max} px.`);
+  }
   if (data.releaseVersion !== undefined && (typeof data.releaseVersion !== "string" || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(data.releaseVersion))) throw new Error("Version must use semantic versioning, such as 1.2.3.");
   if (
     typeof data.siteTitle !== "string" ||
@@ -337,6 +344,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
   return {
     activity: validateActivity(data.activity),
     siteTitle: data.siteTitle.trim(),
+    ...(width === undefined ? {} : { contentWidth: width }),
     siteDescription: data.siteDescription.trim(),
     contactEmail: data.contactEmail.trim(),
     releaseVersion: typeof data.releaseVersion === "string" ? data.releaseVersion : defaultSiteSettings.releaseVersion,

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
-import { defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
+import { contentWidth, defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
 import { defaultActivity } from "@/lib/current-activity";
 import { ActivitySettings } from "./activity-settings";
 import { ProfileStatusIcon } from "@/components/profile-status";
@@ -203,6 +203,15 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
       )}
       <Card hidden={!activeSection} className={activeSection ? "max-w-4xl gap-0" : "hidden"}><CardContent>
         <section hidden={activeTab !== "General"} data-settings-tab="General" className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium">
+              Content width (px)
+              <FormInput type="number" className={inputClass} min={contentWidth.min} max={contentWidth.max} step={1}
+                value={settings.contentWidth ?? ""} placeholder={String(contentWidth.default)} aria-describedby="content-width-help"
+                onChange={(event) => change("contentWidth", event.target.value === "" ? undefined : event.target.valueAsNumber)} />
+            </label>
+            <p id="content-width-help" className="mt-1 text-xs text-muted-foreground">Maximum width of the central column on public pages. Leave blank for {contentWidth.default} px.</p>
+          </div>
           <label className="block text-sm font-medium">
             Site title
             <FormInput

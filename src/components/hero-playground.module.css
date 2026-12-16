@@ -1,5 +1,4 @@
 .stage {
-  --shell-max: 42rem;
   position: relative;
 }
 .experiments { display: none; }
@@ -13,6 +12,7 @@
 .dragArea[data-side="left"] { left: 22px; }
 .dragArea[data-side="right"] { right: 22px; }
 .lane { position: absolute; pointer-events: auto; }
+.lane button { touch-action: none; }
 .dragArea[data-side="left"] .lane { left: 23%; }
 .dragArea[data-side="right"] .lane { right: 23%; }
 .dragArea[data-side="left"] .lane:nth-child(even) { left: 14%; }
@@ -73,8 +73,4 @@
 .mobile { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 10px 16px; }
 .mobileFolder { gap: 4px; padding: 5px 10px; }
 .mobileFolder .folderIcon { width: 44px; height: 32px; }
-@media (min-width: 1320px) {
-  .experiments { display: block; }
-  .mobile { display: none; }
-}
 @media (prefers-reduced-motion: reduce) { .object { transform: none !important; } }

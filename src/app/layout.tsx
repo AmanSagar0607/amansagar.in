@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { isComposedAgentPage } from "@/lib/agent-action";
 import { SITE_URL } from "@/lib/site-url";
 import type { Metadata, Viewport } from "next";
+import type { CSSProperties } from "react";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Navbar } from "@/components/navbar";
 import { DesktopSponsorPopover } from "@/components/sponsor-popover";
@@ -13,7 +14,7 @@ import { GlyphBackground } from "@/components/animate-ui/backgrounds/glyph";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
-import { defaultSiteSettings, normalizeNavigationItems, type NavigationItem } from "@/lib/admin/site-settings";
+import { contentWidth, defaultSiteSettings, normalizeNavigationItems, type NavigationItem } from "@/lib/admin/site-settings";
 import { isPublicLinkVisible } from "@/lib/public-page-visibility";
 import { Analytics } from "@aman-sagar06077/zappa-analytics/next";
 
@@ -112,6 +113,8 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getPublicSiteSettings();
+  const shellWidth = settings.contentWidth ?? contentWidth.default;
+  const desktopCardsFrom = Math.max(1320, shellWidth + 504);
   const hiddenPages = settings.hiddenPages ?? [];
   const requestHeaders = await headers();
   const initialView = requestHeaders.get("x-portfolio-agent-view-hint") === "machine" ? "machine" : "human";
@@ -161,7 +164,8 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="app-frame bg-background text-foreground min-h-screen">
+          <div className="app-frame bg-background text-foreground min-h-screen" style={{ "--shell-max": `${shellWidth}px` } as CSSProperties}>
+            <style>{`@media (min-width: ${desktopCardsFrom}px) { [data-hero-desktop] { display: block; } [data-hero-mobile] { display: none; } }`}</style>
             <div className="site-glyph-layer" aria-hidden="true">
               <GlyphBackground pointerScope="viewport" fontSize={12} />
             </div>

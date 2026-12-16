@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from "react";
-import { motion, useDragControls, useReducedMotion } from "motion/react";
+import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
 import type { NotepadSettings } from "@/lib/notepad";
@@ -118,6 +118,9 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
   preview?: ReactNode;
 }) {
   const dragged = useRef(false);
+  const pointer = useRef<{ id: number; x: number; y: number; offsetX: number; offsetY: number; left: number; right: number; top: number; bottom: number }>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const reduceMotion = useReducedMotion();
   const isFolder = item.id === "folder";
   return (
@@ -126,18 +129,34 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
       transition={{ duration: reduceMotion ? 0 : 0.25, delay: reduceMotion ? 0 : item.top / 4500, ease: "easeOut" }}>
       <motion.button
         type="button"
-        drag={!reduceMotion}
-        dragConstraints={constraints}
-        dragElastic={0}
-        dragMomentum={false}
-        onDragStart={() => { dragged.current = true; onRaise(); }}
-        onPointerDown={() => { dragged.current = false; }}
+        onPointerDown={(event) => {
+          dragged.current = false;
+          if (reduceMotion || event.button !== 0 || !constraints.current) return;
+          const card = event.currentTarget.getBoundingClientRect();
+          const bounds = constraints.current.getBoundingClientRect();
+          pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, offsetX: x.get(), offsetY: y.get(),
+            left: bounds.left - card.left, right: bounds.right - card.right, top: bounds.top - card.top, bottom: bounds.bottom - card.bottom };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          const origin = pointer.current;
+          if (!origin || origin.id !== event.pointerId) return;
+          const dx = event.clientX - origin.x;
+          const dy = event.clientY - origin.y;
+          if (!dragged.current) {
+            if (Math.hypot(dx, dy) < 5) return;
+            dragged.current = true;
+            onRaise();
+          }
+          x.set(origin.offsetX + Math.max(origin.left, Math.min(origin.right, dx)));
+          y.set(origin.offsetY + Math.max(origin.top, Math.min(origin.bottom, dy)));
+        }}
+        onLostPointerCapture={() => { pointer.current = null; }}
         onClick={(event) => { if (event.detail === 0 || !dragged.current) onOpen(event.currentTarget); }}
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
         className={isFolder ? styles.desktopFolder : styles.object}
-        whileDrag={{ scale: 1.04, rotate: 0 }}
-        style={{ rotate: item.side === "left" ? -5 : 5 }}
+        style={{ x, y, rotate: item.side === "left" ? -5 : 5 }}
       >
         {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
           <span className={styles.miniBar} aria-hidden="true"><i /><i /><i /><span>{item.title}</span></span>
@@ -182,7 +201,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
 
   return (
     <div className={styles.stage}>
-      <MobileLaunchers.Provider value={<div className={styles.mobile} aria-label="Interactive experiments">
+      <MobileLaunchers.Provider value={<div className={styles.mobile} data-hero-mobile aria-label="Interactive experiments">
         {launchers.map((item) => (
           <button key={item.id} type="button" aria-haspopup="dialog" onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
@@ -192,7 +211,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {children}
       </MobileLaunchers.Provider>
       <ScrollProgress className="hidden xl:block" sections={[{ id: "stack", label: "Stack" }, { id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
-      <aside className={styles.experiments} aria-label="Interactive experiments">
+      <aside className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>

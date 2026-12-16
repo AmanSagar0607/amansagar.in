@@ -17,6 +17,9 @@ test("saves updated profile and work experience with existing settings intact", 
   jest.mocked(saveContent).mockImplementation(async (_kind, record) => ({ record, revalidated: true }));
   render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
   expect(screen.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /^General/ }));
+  fireEvent.change(screen.getByLabelText("Content width (px)"), { target: { value: "880" } });
+  await user.click(screen.getByRole("button", { name: "All settings" }));
   await user.click(screen.getByRole("button", { name: /^Profile/ }));
   const role = screen.getByLabelText("Profile role");
   fireEvent.change(role, { target: { value: "Product Engineer" } });
@@ -25,7 +28,7 @@ test("saves updated profile and work experience with existing settings intact", 
   const companies = screen.getAllByLabelText("Company");
   fireEvent.change(companies[0], { target: { value: "New company name" } });
   await user.click(screen.getByRole("button", { name: "Save settings" }));
-  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({ profileRole: "Product Engineer", workExperience: expect.arrayContaining([expect.objectContaining({ companyName: "New company name" })]), socialLinks: defaultSiteSettings.socialLinks }), "site"));
+  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({ contentWidth: 880, profileRole: "Product Engineer", workExperience: expect.arrayContaining([expect.objectContaining({ companyName: "New company name" })]), socialLinks: defaultSiteSettings.socialLinks }), "site"));
   expect(await screen.findByRole("status")).toHaveTextContent("Settings saved.");
 });
 
