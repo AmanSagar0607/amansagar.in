@@ -1,3 +1,4 @@
+import { HeroPlayground } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
@@ -236,7 +237,7 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <main className="page-shell home-page">
+    <HeroPlayground><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {
@@ -468,6 +469,6 @@ export default async function Home() {
           ))}
         </div>
       </section>
-    </main>
+    </main></HeroPlayground>
   );
 }

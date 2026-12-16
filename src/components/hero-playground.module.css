@@ -1,0 +1,16 @@
+.stage { position: relative; }
+.experiments { display: none; }
+.lane { position: absolute; width: 216px; height: 270px; }
+.object { display: block; width: 180px; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--background) 88%, transparent); box-shadow: 0 12px 30px -20px #0007, inset 0 1px 0 #fff5; cursor: grab; touch-action: none; }
+.object:active { cursor: grabbing; }
+.object:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; }
+.miniBar { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); padding: 9px; }
+.miniBar i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); opacity: .5; }
+.miniBar span { margin-left: auto; font-family: var(--font-mono), monospace; font-size: 9px; color: var(--muted-foreground); }
+.art { display: flex; min-height: 130px; align-items: center; justify-content: center; padding: 18px; pointer-events: none; }
+.mobile { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px; }
+@media (min-width: 1320px) {
+  .experiments { display: block; }
+  .mobile { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .object { transform: none !important; } }
