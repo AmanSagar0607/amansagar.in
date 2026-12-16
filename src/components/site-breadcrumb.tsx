@@ -15,7 +15,7 @@ function segmentLabel(segment: string) {
 
 export function SiteBreadcrumb({ pathname }: { pathname: string }) {
   const segments = pathname.split("/").filter(Boolean);
-  if (segments.length < 2) return null;
+  if (segments.length < 2 || (segments.length === 2 && segments[0] === "blog")) return null;
 
   const ancestors = segments.slice(0, -1).flatMap<{ label: string; href: string | null }>((segment, index) => {
     if (segments[0] === "journey" && index === 1 && segment === "activity") return [];

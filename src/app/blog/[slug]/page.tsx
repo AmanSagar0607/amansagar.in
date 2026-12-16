@@ -7,7 +7,7 @@ import { getPublicPost, getPublicPosts } from "@/lib/public-posts";
 import { Metadata } from "next";
 import { getPublicActivities, getPublicTracks } from "@/lib/public-journey";
 import { getPublicProjectsBySlug } from "@/lib/public-projects";
-import Image from "next/image";
+import { WritingCover } from "@/components/writing-cover";
 import Link from "next/link";
 import { components as baseComponents, MdxLink } from "@/components/mdx-components";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -155,21 +155,22 @@ export default async function BlogPost({
 
     return (
       <main className="page-shell min-h-screen px-6 pb-32 pt-28 text-[14px] leading-[22px] text-[#0a0a0a] dark:text-[#d8d8d8] md:pb-16 md:pt-32">
-        <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[680px]"
+        <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[600px]"
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
             url: `/blog/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
           <ArticleReadingProgress title={frontmatter.title} items={headings} />
           <div>
-            <header id="article-start" className="scroll-mt-24 border-b border-border pt-2 pb-8">
-              <h1 className="max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-4xl">
+            <header id="article-start" className="relative scroll-mt-24 pt-2">
+              <Link href="/blog" className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground lg:absolute lg:right-full lg:top-4 lg:mr-14"><span aria-hidden>&larr;</span> Blog</Link>
+              <h1 className="text-3xl leading-tight font-medium tracking-tight text-foreground sm:text-[34px]">
                 {frontmatter.title}
               </h1>
               {frontmatter.description ? (
-                <p className="mt-4 max-w-[620px] text-[#4a4a4a] dark:text-[#b0b0b0]">
+                <p className="mt-4 text-base leading-relaxed text-muted-foreground">
                   {frontmatter.description}
                 </p>
               ) : null}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-[#6e6e6e] dark:text-[#7a7a7a]">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-sm text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>{frontmatter.author || "Aman Sagar"}</span>
                   <span>
@@ -186,22 +187,14 @@ export default async function BlogPost({
                   <ShareMenu title={frontmatter.title} url={`/blog/${slug}`} />
                 </div>
               </div>
-              {frontmatter.image ? (
-                <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-lg border border-[#e7e7e7] bg-muted/30 dark:border-[#1c1c1c]">
-                  <Image
-                    src={frontmatter.image}
-                    alt={frontmatter.title}
-                    fill
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-              ) : null}
+              <div className="mt-6">
+                <WritingCover hero title={frontmatter.title} slug={slug} image={frontmatter.image} />
+              </div>
             </header>
 
           </div>
 
-          <div className="article-body pt-10">
+          <div className="article-body pt-6">
             {slug === "why-ai-agents-need-persistent-memory" ? <p>Update: Context-OS is now called TrueMemory.</p> : null}
             {post.format === "trusted-mdx" ? (
               <MDXRemote source={content} components={{ ...baseComponents, a: ArticleLink }} />

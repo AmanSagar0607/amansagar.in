@@ -93,7 +93,7 @@ export function ArticleReadingProgress({ title, items }: { title: string; items:
   }
 
   return (
-    <div ref={toolbar} className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 items-center rounded-full border bg-background/95 pr-2 shadow-sm backdrop-blur">
+    <div ref={toolbar} className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[min(21rem,calc(100vw-2rem))] min-w-0 -translate-x-1/2 items-center rounded-full border bg-background/95 pr-2 shadow-sm backdrop-blur">
       <div
         role="slider"
         tabIndex={0}
@@ -106,9 +106,9 @@ export function ArticleReadingProgress({ title, items }: { title: string; items:
         onPointerMove={onPointerMove}
         onLostPointerCapture={() => { drag.current = null; }}
         onKeyDown={onKeyDown}
-        className="relative grid size-11 shrink-0 cursor-grab touch-none select-none place-items-center rounded-full text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
+        className="relative grid size-9 shrink-0 cursor-grab touch-none select-none place-items-center rounded-full text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
       >
-        <svg viewBox="0 0 48 48" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 size-8 -translate-x-1/2 -translate-y-1/2 -rotate-90">
+        <svg viewBox="0 0 48 48" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 -rotate-90">
           <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-muted" />
           <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
             pathLength="100" strokeDasharray={progress + " 100"} opacity={progress ? 1 : 0} />

@@ -17,5 +17,13 @@ export async function getPublicSkills() {
   };
   const published = (skills ?? seedSkills).filter((skill) => skill.published && skill.slug !== guide.slug)
     .sort((a, b) => a.position - b.position);
-  return [guide, ...published];
+  const slug = "editorial-blog-covers";
+  if (skills?.some(skill => skill.slug === slug)) return [guide, ...published];
+  const covers = {
+    slug, title: "Editorial blog covers",
+    description: "Create a paired thumbnail and article illustration for a blog post.",
+    markdown: await readFile(join(process.cwd(), "skills", slug, "SKILL.md"), "utf8"),
+    position: 1, published: true, installCommand: "", sourceUrl: "",
+  };
+  return [guide, covers, ...published];
 }

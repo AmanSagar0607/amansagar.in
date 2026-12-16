@@ -14,7 +14,7 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
 import { LineNav } from "@/components/line-nav"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -112,7 +112,7 @@ export function TOCMinimap({ items, className, mobile = false, position = "top",
   )
 
   const bookmarkControl = activeHeading ? (
-    <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+    <div className="flex items-center justify-between gap-2 border-b px-3 py-1">
       <span className="min-w-0 truncate text-xs text-muted-foreground">
         {bookmarkedHeading === activeHeading ? "Bookmarked on this device" : "Save your place on this device"}
       </span>
@@ -140,21 +140,22 @@ export function TOCMinimap({ items, className, mobile = false, position = "top",
           <Button variant="ghost" size="sm"
             aria-label={typeof triggerLabel === "string" ? `On this page: ${triggerLabel}` : "On this page"}
             title={typeof triggerLabel === "string" ? triggerLabel : undefined}
-            className="h-11 min-w-0 max-w-full justify-start gap-2 rounded-full px-3">
+            className="h-9 min-w-0 max-w-full justify-start gap-2 rounded-full px-3">
             {triggerLabel ? <span className="truncate text-xs font-semibold">{triggerLabel}</span> : <>
               <ListTree className="size-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">On this page</span>
             </>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" side={position} className="w-[min(20rem,calc(100vw-2rem))] p-0">
+        {triggerLabel && <PopoverAnchor aria-hidden className="pointer-events-none absolute inset-0" />}
+        <PopoverContent align="center" side={position} collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-2xl p-0 shadow-lg">
           {bookmarkControl}
           <ScrollArea
-            className="max-h-[55dvh] w-full min-w-0"
-            style={{ height: `${Math.min(items.length * 40 + 24, 512)}px` }}
+            className="max-h-[min(36dvh,calc(var(--radix-popover-content-available-height)-3rem))] w-full min-w-0 [&_[data-radix-scroll-area-viewport]>div]:!block"
+            style={{ height: `${Math.min(items.length * 36 + 12, 236)}px` }}
           >
             <LineNav
-              className="gap-1 px-3 py-3"
+              className="gap-0 px-3 py-1.5 text-[13px]"
               ariaLabel="Article table of contents"
               scrollActiveIntoView={false}
               showSeparators={false}
