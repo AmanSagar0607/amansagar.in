@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
+import { ProjectsLandscape } from "@/components/projects-landscape";
 import { getPublicProjects } from "@/lib/public-projects";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
@@ -31,15 +32,18 @@ export default async function ProjectsPage() {
   const projects = await getPublicProjects();
 
   return (
-    <main className="page-shell">
-      <section className="page-section">
-        <PageHeader
-          illustration="projects"
-          title="projects."
-          description="Software, AI tools, and product systems I’ve built."
-        />
-        <PortfolioProjectGrid projects={projects} featuredCount={projects.length} listing />
-      </section>
-    </main>
+    <div className="relative isolate">
+      <ProjectsLandscape />
+      <main className="page-shell" style={{ background: "transparent" }}>
+        <section className="page-section">
+          <PageHeader
+            illustration="projects"
+            title="projects."
+            description="Software, AI tools, and product systems I’ve built."
+          />
+          <PortfolioProjectGrid projects={projects} featuredCount={projects.length} listing />
+        </section>
+      </main>
+    </div>
   );
 }
