@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SiteBrandMark } from "@/components/site-brand-mark";
-import { BookOpen, ChevronDown, FolderOpen, Home, IconArrowUpRight, IconBrandGithub, LayoutGrid, NotebookPen, Sparkles } from "@/components/icons";
+import { BookOpen, ChevronDown, FolderOpen, IconArrowUpRight, IconBrandGithub, LayoutGrid, NotebookPen, Palette, Sparkles } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +22,7 @@ const dockIcons = {
   "/components": LayoutGrid,
   "/skills": Sparkles,
   "/blog": NotebookPen,
-  "/designs": LayoutGrid,
+  "/designs": Palette,
 } as const;
 
 const dockItemClass = "group inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground";
@@ -107,8 +107,8 @@ export const Navbar = ({
     );
   };
 
-  const primaryItems = items.filter((item) => item.desktop && item.placement === "primary");
-  const moreItems = items.filter((item) => item.desktop && item.placement === "more");
+  const primaryItems = items.filter((item) => item.desktop && (item.placement === "primary" || item.href === "/designs"));
+  const moreItems = items.filter((item) => item.desktop && item.placement === "more" && item.href !== "/designs");
 
   return (
     <>
@@ -139,7 +139,7 @@ export const Navbar = ({
 
     <nav aria-label="Primary navigation" className="fixed bottom-5 left-1/2 z-50 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-full border bg-background/95 p-1.5 shadow-lg backdrop-blur xl:flex">
           <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className={dockItemClass}>
-            <Home aria-hidden="true" className="size-4 shrink-0" /><DockLabel label="Home" />
+            <SiteBrandMark className="size-7 shrink-0" /><DockLabel label="Home" />
           </Link>
           <div className="flex min-w-0 items-center gap-1 overflow-x-auto p-1">
             {primaryItems.filter((item) => item.href !== "/").map((item) => renderItem(item, dockItemClass, true))}

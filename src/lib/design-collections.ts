@@ -14,7 +14,15 @@ export const designCollections = {
 
 export type DesignCollection = keyof typeof designCollections;
 
-export async function getDesignItems(collection: DesignCollection) {
+type DesignItem = {
+  title: string;
+  href: string;
+  description?: string;
+  image?: string;
+  motion?: ShowcaseComponentId;
+};
+
+export async function getDesignItems(collection: DesignCollection): Promise<DesignItem[]> {
   const settings = await getPublicSiteSettings();
   const visible = (path: string) => isPagePathVisible(path, settings.hiddenPages);
   if (collection === "landing-pages") {
@@ -24,5 +32,5 @@ export async function getDesignItems(collection: DesignCollection) {
   }
   return motionDemos
     .filter((id) => visible(`/components/${id}`) && !settings.componentShowcase?.hidden.includes(id))
-    .map((id) => ({ title: componentTitles[id], href: `/components/${id}`, description: undefined, image: undefined }));
+    .map((id) => ({ title: componentTitles[id], href: `/components/${id}`, motion: id }));
 }

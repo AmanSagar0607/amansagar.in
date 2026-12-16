@@ -39,7 +39,11 @@ export default async function DesignsPage() {
           <ul className="grid gap-4 px-4 pt-2 pb-6 sm:grid-cols-2 sm:px-6" aria-label="Design categories">
             {visibleCategories.map(({ icon: Icon, ...category }) => (
               <li key={category.href} className="min-w-0">
-                <DesignCategoryCard {...category} icon={<Icon className="size-4" />} />
+                <DesignCategoryCard
+                  {...category}
+                  count={category.variant === "landing" ? landing.length : category.variant === "motion" ? motion.length : undefined}
+                  icon={<Icon className="size-4" />}
+                />
               </li>
             ))}
           </ul>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
+import { DesignItemPreview } from "@/components/design-item-preview";
 import { designCollections, getDesignItems, type DesignCollection } from "@/lib/design-collections";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 
@@ -28,14 +29,17 @@ export default async function DesignCollectionPage(props: Props) {
         <PageHeader {...designCollections[collection]} illustration={collection === "motion" ? "components" : "projects"} />
         {items.length ? (
           <ul className="grid gap-4 px-4 pt-2 pb-6 sm:grid-cols-2 sm:px-6">
-            {items.map(({ href, title, description }) => (
+            {items.map(({ href, title, description, image, motion }) => (
               <li key={href} className="min-w-0">
-                <Link href={href} className="group flex h-full justify-between gap-3 rounded-xl border bg-card p-5 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2">
-                  <div className="min-w-0 space-y-2">
-                    <h2 className="text-lg font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</h2>
-                    {description && <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>}
+                <Link href={href} className="group flex h-full flex-col gap-3 rounded-xl border bg-card p-3 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <DesignItemPreview image={image} motion={motion} />
+                  <div className="flex min-w-0 justify-between gap-3 px-2 pb-2">
+                    <div className="min-w-0 space-y-2">
+                      <h2 className="text-lg font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</h2>
+                      {description && <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>}
+                    </div>
+                    <ArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
                   </div>
-                  <ArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
                 </Link>
               </li>
             ))}

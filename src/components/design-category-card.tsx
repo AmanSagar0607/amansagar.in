@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
-export function DesignCategoryCard({ href, title, description, preview, image, variant, icon }: {
+export function DesignCategoryCard({ href, title, description, preview, image, variant, icon, count }: {
   href: string;
   title: string;
   description: string;
@@ -12,6 +12,7 @@ export function DesignCategoryCard({ href, title, description, preview, image, v
   image?: string;
   variant: "components" | "landing" | "apps" | "motion";
   icon: ReactNode;
+  count?: number;
 }) {
   const [loadedImage, setLoadedImage] = useState<string>();
   const [failedImage, setFailedImage] = useState<string>();
@@ -50,9 +51,10 @@ export function DesignCategoryCard({ href, title, description, preview, image, v
         <div className="absolute inset-x-4 bottom-2.5 border-b border-dashed border-foreground/15" />
       </div>
       <div className="relative flex min-w-0 items-end justify-between gap-4 px-4 pt-24 pb-6 sm:px-5">
-        <div className="space-y-1">
+        <div className="space-y-1 sm:min-h-28">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           <p className="text-sm leading-relaxed text-muted-foreground sm:min-h-[2.875rem]">{description}</p>
+          {count !== undefined && <p className="text-xs text-muted-foreground">{count} {count === 1 ? "design" : "designs"}</p>}
         </div>
         <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full border bg-background text-muted-foreground transition-colors group-hover:text-foreground">
           {icon}
