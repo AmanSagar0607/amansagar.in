@@ -30,6 +30,9 @@ export function GitHubContributions({
   className?: string;
 }) {
   const data = use(contributions);
+  if (!data.length) {
+    return <p className={cn("py-4 text-sm text-muted-foreground", className)}>GitHub activity is unavailable.</p>;
+  }
   const years = data.map((activity) => Number(activity.date.slice(0, 4)));
   const firstYear = Math.min(...years);
   const lastYear = Math.max(...years);

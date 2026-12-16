@@ -1,5 +1,6 @@
 import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
 import { HeroPlayground } from "@/components/hero-playground";
+import { getDesignItems } from "@/lib/design-collections";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
@@ -194,6 +195,13 @@ export default async function Home() {
     .slice(0, 4);
   const projects = await getPublicProjects();
   const settings = await getPublicSiteSettings();
+  const gallery = isPagePathVisible("/designs", settings.hiddenPages)
+    ? (await Promise.all(
+        (["landing-pages", "motion"] as const)
+          .filter((collection) => isPagePathVisible(`/designs/${collection}`, settings.hiddenPages))
+          .map(getDesignItems),
+      )).flat().slice(0, 6)
+    : undefined;
   const github = (
     settings.socialLinks ??
     defaultSiteSettings.socialLinks ??
@@ -229,7 +237,7 @@ export default async function Home() {
     });
   const displayedStack = settings.technologyStack ?? techStack;
   const contributions = githubUsername
-    ? getCachedContributions(githubUsername)
+    ? getCachedContributions(githubUsername).catch(() => [])
     : null;
   const activity = settings.activity ?? defaultActivity;
   const featuredName = settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
@@ -238,7 +246,7 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <HeroPlayground activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <HeroPlayground gallery={gallery} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {

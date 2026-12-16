@@ -14,7 +14,7 @@ export const designCollections = {
 
 export type DesignCollection = keyof typeof designCollections;
 
-type DesignItem = {
+export type DesignItem = {
   title: string;
   href: string;
   description?: string;
