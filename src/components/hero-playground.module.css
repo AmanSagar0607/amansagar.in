@@ -1,4 +1,7 @@
-.stage { position: relative; }
+.stage {
+  --shell-max: 42rem;
+  position: relative;
+}
 .experiments { display: none; }
 .lane { position: absolute; width: 216px; height: 270px; }
 .object { display: block; width: 180px; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--background) 88%, transparent); box-shadow: 0 12px 30px -20px #0007, inset 0 1px 0 #fff5; cursor: grab; touch-action: none; }
