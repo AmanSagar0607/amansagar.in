@@ -62,7 +62,7 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
       <label className="block">Music visibility
         <select className="mt-1 block w-full rounded-md border bg-background p-2" value={value.music}
           onChange={e => update({ music: e.target.value as Activity["music"] })}>
-          <option value="off">Hidden</option>
+          <option value="hidden">Hidden</option>
           <option value="pick">Pinned music</option>
           <option value="apple-live">Live Apple Music via ListenBrainz</option>
           <option value="live">Live Spotify track · Premium required</option>

@@ -6,7 +6,8 @@ const playback = { currently_playing_type: "track", is_playing: true, item: song
 
 it("defaults the portfolio to Apple Music and preserves an explicit hidden setting", () => {
   expect(validateSiteSettings(defaultSiteSettings).activity?.music).toBe("apple-live");
-  expect(validateActivity({ ...defaultActivity, music: "off" }).music).toBe("off");
+  expect(validateActivity({ ...defaultActivity, music: "off" }).music).toBe("apple-live");
+  expect(validateActivity({ ...defaultActivity, music: "hidden" }).music).toBe("hidden");
 });
 
 it("keeps a public pick separate from private credentials and tracking parameters", () => {

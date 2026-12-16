@@ -3,7 +3,7 @@ export type Activity = {
   timezone: string;
   building: boolean;
   reactive: boolean;
-  music: "off" | "pick" | "live" | "apple-live";
+  music: "hidden" | "pick" | "live" | "apple-live";
   pick: string;
   url: string;
 };
@@ -36,9 +36,13 @@ export function musicEmbed(url: string) {
 export function validateActivity(input: unknown): Activity {
   if (input === undefined) return defaultActivity;
   if (!input || typeof input !== "object") throw new Error("Invalid activity settings.");
-  const { clock, timezone, building, reactive, music, pick, url } = input as Activity;
+  const { clock, timezone, building, reactive, pick, url } = input as Activity;
+  const storedMusic = (input as { music?: unknown }).music;
+  // Enable the owner's new live feed for the previous default.
+  const music = storedMusic === "off" ? "apple-live" : storedMusic;
   if (typeof clock !== "boolean" || typeof building !== "boolean" || typeof reactive !== "boolean" ||
-      !["off", "pick", "live", "apple-live"].includes(music) || typeof pick !== "string" || pick.length > 100 ||
+      (music !== "hidden" && music !== "pick" && music !== "live" && music !== "apple-live") ||
+      typeof pick !== "string" || pick.length > 100 ||
       typeof url !== "string" || url.length > 500 || typeof timezone !== "string" || timezone.length > 80)
     throw new Error("Invalid activity settings.");
   try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
