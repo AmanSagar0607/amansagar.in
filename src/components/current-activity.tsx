@@ -47,33 +47,27 @@ export function ActivityAvatar({ activity }: { activity: Activity }) {
 
 export function Listening({ activity }: { activity: Activity }) {
   const track = useContext(Playback);
-  const [openPlayer, setOpenPlayer] = useState<{ kind: "track" | "playlist"; url: string }>();
+  const [openPlaylist, setOpenPlaylist] = useState<string>();
   const pinned = activity.music === "pick";
   const url = track?.url ?? (pinned ? activity.url : "");
   const title = track?.title ?? (pinned ? activity.pick : "");
   const embed = musicEmbed(url);
   const playlist = activity.playlistUrl ? musicEmbed(activity.playlistUrl) : null;
-  const trackOpen = openPlayer?.kind === "track" && openPlayer.url === url;
-  const playlistOpen = openPlayer?.kind === "playlist" && openPlayer.url === activity.playlistUrl;
+  const playlistOpen = Boolean(playlist && openPlaylist === activity.playlistUrl);
   const label = track ? "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
-
-  function toggle(kind: "track" | "playlist", url: string, expanded: boolean) {
-    setOpenPlayer(expanded ? undefined : { kind, url });
-  }
 
   return (
     <div className="grid w-full min-w-0 gap-3">
       {pinned && isPinnedAudioUrl(url) ? <AudioPlayer key={url} src={url} title={title} /> : url ? (
         <MusicPlayerCard artwork={track?.artwork}>
           <NowPlayingBar artwork={track?.artwork} title={track?.explicit ? `${title} (Explicit)` : title}
-            artist={[track?.artist, track?.provider].filter(Boolean).join(" · ")} label={label} url={url} expanded={trackOpen}
-            onToggle={embed ? () => toggle("track", url, trackOpen) : undefined} />
-          {embed && trackOpen && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
+            artist={[track?.artist, track?.provider].filter(Boolean).join(" · ")} label={label} url={url} />
+          {embed && !playlistOpen && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
             allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
         </MusicPlayerCard>
       ) : <p className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">No track is shared right now.</p>}
       <MusicPlaylistCard url={playlist ? activity.playlistUrl : undefined} provider={playlist?.provider} expanded={playlistOpen}
-        onToggle={() => toggle("playlist", activity.playlistUrl ?? "", playlistOpen)}>
+        onToggle={() => setOpenPlaylist(playlistOpen ? undefined : activity.playlistUrl)}>
         {playlist && playlistOpen && <iframe key={activity.playlistUrl} title={`${playlist.provider} playlist`} src={playlist.src}
           allow="autoplay; encrypted-media" height={playlist.height} className="w-full rounded-xl" />}
       </MusicPlaylistCard>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Play } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 
 // Adapted from OpenSourceUI's music-player-card, music-playlist-card, and
 // now-playing-bar. Copyright (c) 2026 Bidyut Kundu. See music-window.LICENSE.
@@ -55,14 +55,12 @@ export function MusicPlaylistCard({ url, provider, expanded, onToggle, children 
   );
 }
 
-export function NowPlayingBar({ artwork, title, artist, label, url, expanded, onToggle }: {
+export function NowPlayingBar({ artwork, title, artist, label, url }: {
   artwork?: string;
   title: string;
   artist?: string;
   label: string;
   url: string;
-  expanded: boolean;
-  onToggle?: () => void;
 }) {
   return (
     <div data-slot="now-playing-bar" className="flex items-center gap-3 rounded-xl border bg-background px-3 py-2.5">
@@ -74,12 +72,6 @@ export function NowPlayingBar({ artwork, title, artist, label, url, expanded, on
           <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
         </span>
       </a>
-      {onToggle && (
-        <button type="button" aria-expanded={expanded} onClick={onToggle} className="flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3 py-2 text-xs text-background">
-          {!expanded && <Play aria-hidden="true" className="size-3" />}
-          {expanded ? "Close player" : "Open player"}
-        </button>
-      )}
     </div>
   );
 }
