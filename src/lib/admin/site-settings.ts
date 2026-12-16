@@ -1,4 +1,5 @@
-﻿import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
+﻿import { validateActivity, type Activity } from "@/lib/current-activity";
+import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
 
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
@@ -15,6 +16,7 @@ export interface SiteSettings {
   profileRole?: string;
   profileBio?: string;
   profileFocus?: string;
+  activity?: Activity;
   profileLocation?: string;
   profileAvailability?: string;
   featuredProjectName?: string;
@@ -321,6 +323,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     hiddenPages = [...new Set(data.hiddenPages as string[])];
   }
   return {
+    activity: validateActivity(data.activity),
     siteTitle: data.siteTitle.trim(),
     siteDescription: data.siteDescription.trim(),
     contactEmail: data.contactEmail.trim(),

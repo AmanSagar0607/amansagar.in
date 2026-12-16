@@ -1,6 +1,8 @@
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
+import { ActivityAvatar, PlaybackProvider, Listening, LocalTime } from "@/components/current-activity";
+import { defaultActivity } from "@/lib/current-activity";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
 import { TechnologyMark } from "@/components/technology-mark";
@@ -226,12 +228,9 @@ export default async function Home() {
   const contributions = githubUsername
     ? getCachedContributions(githubUsername)
     : null;
-  const featuredName = settings.featuredProjectName === "Context-OS"
-    ? defaultSiteSettings.featuredProjectName
-    : settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
-  const featuredUrl = settings.featuredProjectUrl === "https://github.com/AmanSagar0607/Context-OS"
-    ? defaultSiteSettings.featuredProjectUrl!
-    : settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
+  const activity = settings.activity ?? defaultActivity;
+  const featuredName = settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
+  const featuredUrl = settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
   const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
@@ -246,7 +245,9 @@ export default async function Home() {
         structuredData: { email: settings.contactEmail, jobTitle: settings.profileRole, image: settings.profileImageUrl,
           sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
       }}>
+        <PlaybackProvider live={activity.music === "live"}>
         <PortfolioBanner
+          avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}
           tagline={tagline}
@@ -262,9 +263,9 @@ export default async function Home() {
 
         <div className="page-heading">
           <div className="hero-minimal">
-            <div className="hero-current-project">
+            {activity.building && <div className="hero-current-project">
               <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-muted-foreground">Building</span>
+                <span className="text-muted-foreground">Currently building</span>
                 <Link
                   href={featuredUrl}
                   {...agentAction("open-project", featuredName ?? "Open project", { href: featuredUrl })}
@@ -278,7 +279,8 @@ export default async function Home() {
               <p className="font-sans text-muted-foreground">
                 {featuredDescription}
               </p>
-            </div>
+            </div>}
+            <Listening activity={activity} />
 
             {isPagePathVisible("/skills", settings.hiddenPages) && (
               <p className="text-sm"><span className="text-muted-foreground">Pinned · </span><Link href="/skills/aman-resume-skills" className="link-underline">My resume skills and project guide</Link></p>
@@ -292,7 +294,7 @@ export default async function Home() {
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="sr-only">{item.label}: </span>
-                    <span className="profile-detail-value">{item.value}</span>
+                    <span className="profile-detail-value">{item.value}{item.label === "Location" && activity.clock && <LocalTime timezone={activity.timezone} />}</span>
                     {item.href ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
                   </>
                 );
@@ -326,6 +328,7 @@ export default async function Home() {
             )}
           </div>
         </div>
+        </PlaybackProvider>
       </AgentReadable>
 
       <section id="stack" className="page-section home-content-section scroll-mt-24">

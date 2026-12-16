@@ -22,6 +22,7 @@ export interface PortfolioBannerProps {
   className?: string;
   siteLabel?: string;
   headingAs?: "h1" | "h2" | "h3";
+  avatarAction?: ReactNode;
   children?: ReactNode;
 }
 
@@ -44,6 +45,7 @@ export function PortfolioBanner({
   className,
   siteLabel,
   headingAs: Heading = "h2",
+  avatarAction,
   children,
 }: PortfolioBannerProps) {
   const id = useId();
@@ -141,7 +143,7 @@ export function PortfolioBanner({
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-1">
             <Heading id={id} className="min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
-            {Heading === "h1" && <PixelAman />}
+            {Heading === "h1" && (avatarAction ?? <PixelAman />)}
           </div>
           {opensFromBio && (
             <BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>

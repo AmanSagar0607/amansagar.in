@@ -1,15 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./pixel-aman.module.css";
 
 const actions = ["Wave", "Type on a laptop", "Charge energy", "Power up"];
 
-export function PixelAman() {
+export function PixelAman({ listening = false, coding = false }: { listening?: boolean; coding?: boolean }) {
   const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (!step || (!coding && !listening)) return;
+    const timer = setTimeout(() => setStep(0), 5000);
+    return () => clearTimeout(timer);
+  }, [step, coding, listening]);
+  const headphones = listening && !step;
+  const typing = step === 2 || (!step && coding && !listening);
   const next = actions[step % actions.length];
   const powered = step === 4;
-  const label = "Pixel Aman · " + next;
+  const label = "Pixel Aman" + (headphones ? " listening" : typing ? " coding" : "") + " · " + next;
 
   return (
     <button
@@ -35,9 +42,18 @@ export function PixelAman() {
           <path d="M16 26h16v2h3v7h-3v3H16v-3h-3v-7h3z" />
           <path fill={powered ? "#704bd4" : "#302f37"} d="M17 29h14v7H17zM14 30h2v3h-2zm18 0h2v3h-2z" />
           <path fill="#eeeaf9" d="M26 31h3v1h-3z" />
-          {(step === 0 || powered) && <Hand x={10} y={32} />}
-          {step !== 2 && step !== 3 && <Hand x={32} y={32} />}
-          <Portrait powered={powered} />
+          {((step === 0 && !typing) || powered) && <Hand x={10} y={32} />}
+          {!typing && step !== 3 && <Hand x={32} y={32} />}
+          <g className={headphones ? styles.listening : undefined}>
+            <Portrait powered={powered} />
+            {headphones && (
+              <g>
+                <path fill="#5948ac" d="M8 19V8h2V5h4V3h5V1h12v2h4v2h4v4h2v10h-2V9h-2V6h-4V5H15v2h-3v3h-2v9z" />
+                <path d="M6 14h7v9H6zm30 0h7v9h-7z" />
+                <path fill="#b9a5ff" d="M7 15h4v7H7zm31 0h4v7h-4z" />
+              </g>
+            )}
+          </g>
           {step === 1 && (
             <g className={styles.wave}>
               <path d="M7 24h5v5h3v5H9v-2H7z" />
@@ -46,7 +62,7 @@ export function PixelAman() {
               <path d="M5 20v-2h2v2zm3 0v-3h2v3z" />
             </g>
           )}
-          {step === 2 && <Laptop />}
+          {typing && <Laptop />}
           {step === 3 && (
             <>
               <Hand x={13} y={31} />

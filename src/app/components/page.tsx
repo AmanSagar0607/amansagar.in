@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ComponentGallery } from "@/components/component-gallery";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
@@ -26,6 +27,9 @@ export default async function ComponentsPage() {
           <div className="min-w-0">
             <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-5xl">Components</h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
+            <Link href="/components/ui-sounds" className="mt-4 inline-block rounded-lg border bg-background px-3 py-2 text-sm hover:bg-muted">
+              Browse 224 UI sound effects
+            </Link>
           </div>
           <PortfolioIllustration placement="header" variant="components" />
         </header>

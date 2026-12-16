@@ -6,12 +6,17 @@
 .orb { transform-origin: 24px 33px; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .listening { animation: nod 800ms steps(2) 5; }
   .wave { animation: wave 480ms steps(6) 3; }
   .left, .right { animation: type 320ms steps(2) 7; }
   .right { animation-delay: 160ms; }
   .orb { animation: charge 1s steps(6), pulse 420ms 1s 3; }
   .power .hero { animation: lift 800ms steps(6); }
   .aura { animation: pulse 500ms steps(5) 4; }
+}
+
+@keyframes nod {
+  50% { transform: translateY(2px); }
 }
 
 @keyframes wave {

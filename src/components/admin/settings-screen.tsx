@@ -9,6 +9,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
 import { defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
+import { defaultActivity } from "@/lib/current-activity";
+import { ActivitySettings } from "./activity-settings";
 import { ProfileStatusIcon } from "@/components/profile-status";
 import { WorkExperienceSettings } from "./work-experience-settings";
 import { NavigationManager } from "./navigation-manager";
@@ -66,6 +68,15 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
     if (restoreFocus.current) headingRef.current?.focus();
   }, [activeTab]);
   const pendingInvalid = useRef(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const spotify = url.searchParams.get("spotify");
+    if (spotify === "connected" || spotify === "cancelled") {
+      setActiveTab("Profile");
+      url.searchParams.delete("spotify");
+      window.history.replaceState(null, "", url);
+    }
+  }, []);
   const profileImageInput = useRef<HTMLInputElement | null>(null);
   function change<K extends keyof SiteSettings>(
     key: K,
@@ -299,6 +310,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             ["profileLocation", "Location"],
             ["profileAvailability", "Availability"],
           ] as const).map(([key, label]) => <label key={key} className="block text-sm font-medium">{label}<FormInput required maxLength={500} className={inputClass} value={settings[key] ?? defaultSiteSettings[key]} onChange={(event) => change(key, event.target.value)} /></label>)}
+          {activeTab === "Profile" && <ActivitySettings value={settings.activity ?? defaultActivity} onChange={value => change("activity", value)} />}
           <label className="block text-sm font-medium">Featured project name<FormInput required maxLength={500} className={inputClass} value={settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName} onChange={(event) => change("featuredProjectName", event.target.value)} /></label>
           <label className="block text-sm font-medium">Featured project URL (HTTPS)<FormInput required type="url" maxLength={2048} className={inputClass} value={settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl} onChange={(event) => change("featuredProjectUrl", event.target.value)} /></label>
           <label className="block text-sm font-medium">Featured project description<FormTextarea required rows={2} maxLength={500} className={inputClass} value={settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription} onChange={(event) => change("featuredProjectDescription", event.target.value)} /></label>
