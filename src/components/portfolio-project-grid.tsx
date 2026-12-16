@@ -70,10 +70,10 @@ export function PortfolioProjectGrid({
 
   return (
     <div className={cn(listing && "px-4 pb-6 sm:px-6", className)}>
-      <div className={listing ? "mb-4 flex items-center justify-between gap-3" : "section-bar"}>
-        <div className="mono-note">
+      <div className={listing ? "mb-4 flex items-center justify-between gap-3" : cn("section-bar", !description && "justify-end")}>
+        {(listing || description) && <div className="mono-note">
           {listing ? `${projects.length} ${projects.length === 1 ? "project" : "projects"}` : description}
-        </div>
+        </div>}
         <ViewToggle value={view} onChange={setView} label="Project view mode" shortcuts />
       </div>
 

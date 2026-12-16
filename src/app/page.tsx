@@ -236,7 +236,7 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <main className="page-shell">
+    <main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {
@@ -328,11 +328,9 @@ export default async function Home() {
         </div>
       </AgentReadable>
 
-      <div className="stripe-divider" />
-
-      <section id="stack" className="page-section scroll-mt-24">
+      <section id="stack" className="page-section home-content-section scroll-mt-24">
         <SectionNote>Tools behind<br />the work</SectionNote>
-        <div className="section-bar screen-line-top screen-line-bottom">
+        <div className="section-bar home-section-heading">
           <h2 className="section-title">Stack</h2>
           <span className="mono-note">
             Tools I use to build digital products.
@@ -367,11 +365,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="stripe-divider" />
-
-      <section id="projects" className="page-section scroll-mt-24">
+      <section id="projects" className="page-section home-content-section scroll-mt-24">
         <SectionNote>Things I’m<br />building</SectionNote>
-        <div className="section-bar screen-line-top screen-line-bottom">
+        <div className="section-bar home-section-heading">
           <h2 className="section-title">
             {settings.homepageProjectsTitle ?? "Projects"}
           </h2>
@@ -380,10 +376,9 @@ export default async function Home() {
               "Selected work with product screenshots and deployment proof."}
           </span>
         </div>
-        <div className="section-copy"></div>
         <PortfolioProjectGrid
           projects={projects}
-          description={settings.homepageProjectsDescription}
+          description=""
         />
         <div className="screen-line-top flex justify-center p-4">
           <Link
@@ -396,10 +391,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="stripe-divider" />
-
-      <section id="writing" className="page-section scroll-mt-24">
-        <div className="section-bar screen-line-top screen-line-bottom">
+      <section id="writing" className="page-section home-content-section scroll-mt-24">
+        <div className="section-bar home-section-heading">
           <h2 className="section-title">
             {settings.homepageBlogTitle ?? "Blog"}
           </h2>
@@ -434,18 +427,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="stripe-divider" />
-
-      <section id="experience" className="page-section scroll-mt-24">
-        <div className="section-bar screen-line-top screen-line-bottom">
+      <section id="experience" className="page-section home-content-section scroll-mt-24">
+        <div className="section-bar home-section-heading">
           <h2 className="section-title">Experience</h2>
-          <span className="mono-note">
-            Structured using the same grouped work-experience component pattern.
-          </span>
-        </div>
-        <div className="section-copy">
-          Real roles, grouped by company, with expandable detail, tech tags, and
-          auto-calculated duration from employment dates.
         </div>
         <WorkExperience
           experiences={settings.workExperience ?? experiences}
@@ -453,14 +437,9 @@ export default async function Home() {
         />
       </section>
 
-      <div className="stripe-divider" />
-
-      <section id="socials" className="page-section scroll-mt-24">
-        <div className="section-bar screen-line-top screen-line-bottom">
+      <section id="socials" className="page-section home-content-section scroll-mt-24">
+        <div className="section-bar home-section-heading">
           <h2 className="section-title">Socials</h2>
-          <span className="mono-note">
-            Compact link rows aligned to the same monochrome system.
-          </span>
         </div>
         <div className="social-grid">
           {(settings.socialLinks ?? socialLinks).map((item) => (

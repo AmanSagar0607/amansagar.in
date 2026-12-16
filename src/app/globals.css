@@ -856,6 +856,27 @@ body {
   gap: 0;
 }
 
+.home-page {
+  --home-section-space: clamp(1.5rem, 4vw, 3rem);
+}
+
+.home-page > .home-profile-section {
+  padding-bottom: var(--home-section-space);
+}
+
+.home-page > .home-content-section {
+  gap: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-block: var(--home-section-space);
+}
+
+.home-content-section > .home-section-heading {
+  min-height: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding-block: 0;
+}
+
 .hero-minimal {
   display: flex;
   flex-direction: column;
