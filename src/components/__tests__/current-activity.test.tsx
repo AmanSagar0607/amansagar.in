@@ -5,7 +5,6 @@ import { defaultActivity, validateActivity } from "@/lib/current-activity";
 
 jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null, Play: () => null }));
 jest.mock("../pixel-aman.module.css", () => ({}));
-jest.mock("@thesvg/ui-react/social-spotify", () => ({ SocialSpotifyIcon: () => null }));
 
 const original = global.fetch;
 afterEach(() => { global.fetch = original; });
@@ -50,4 +49,20 @@ it("opens a pinned Apple Music song and preserves the song identifier from the s
     .toBe("https://embed.music.apple.com/in/album/an-album/123?i=456");
   fireEvent.click(screen.getByRole("button", { name: "Close player" }));
   expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
+});
+
+it("keeps the playlist available alongside an Apple Music song and opens one embed at a time", () => {
+  const activity = validateActivity({
+    ...defaultActivity,
+    music: "pick",
+    pick: "A song",
+    url: "https://music.apple.com/in/song/a-song/123",
+    playlistUrl: "https://music.apple.com/in/playlist/a-playlist/pl.abc?ls=1",
+  });
+  render(<Listening activity={activity} />);
+  fireEvent.click(screen.getByRole("button", { name: "Open player" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open playlist" }));
+  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
+  expect(screen.getByTitle("Apple Music playlist").getAttribute("src"))
+    .toBe("https://embed.music.apple.com/in/playlist/a-playlist/pl.abc");
 });

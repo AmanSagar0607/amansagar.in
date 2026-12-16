@@ -125,7 +125,7 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
         <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
-        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${maximized ? "sm:max-w-4xl" : active?.id === "folder" ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
+        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${maximized ? "sm:max-w-4xl" : active?.id === "folder" || active?.id === "music" ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
           <motion.div className="overflow-hidden rounded-xl border bg-background shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className="flex touch-none items-center gap-2 border-b bg-muted/70 px-3 py-3">
               <DialogClose aria-label="Close experiment" className="size-4 rounded-full border border-black/15 bg-red-400 focus-visible:outline-2" />
@@ -134,7 +134,7 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
             <div className="grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6">
-              <DialogDescription>{active?.detail}</DialogDescription>
+              <DialogDescription className={active?.id === "music" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <>
                 <ul className="grid w-full min-w-0 grid-cols-2 gap-3">
                   {gallery?.map(({ href, image, motion, title }) => (
@@ -148,7 +148,7 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
                 </ul>
                 <Link href="/designs" className="text-sm underline underline-offset-4">View full gallery</Link>
               </> : (
-                <div className="flex min-h-56 w-full min-w-0 justify-center overflow-auto" key={run}>
+                <div className={active?.id === "music" ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "github" ? activity : active?.id === "music" ? music : active && <Artwork id={active.id} expanded />}
                 </div>
               )}

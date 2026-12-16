@@ -6,6 +6,7 @@ export type Activity = {
   music: "hidden" | "pick" | "live" | "apple-live";
   pick: string;
   url: string;
+  playlistUrl?: string;
 };
 
 export const defaultActivity: Activity = {
@@ -36,7 +37,7 @@ export function musicEmbed(url: string) {
 export function validateActivity(input: unknown): Activity {
   if (input === undefined) return defaultActivity;
   if (!input || typeof input !== "object") throw new Error("Invalid activity settings.");
-  const { clock, timezone, building, reactive, pick, url } = input as Activity;
+  const { clock, timezone, building, reactive, pick, url, playlistUrl } = input as Activity;
   const storedMusic = (input as { music?: unknown }).music;
   // Enable the owner's new live feed for the previous default.
   const music = storedMusic === "off" ? "apple-live" : storedMusic;
@@ -53,10 +54,17 @@ export function validateActivity(input: unknown): Activity {
   if (cleanUrl && !isPinnedAudioUrl(cleanUrl) && !musicEmbed(cleanUrl))
     throw new Error("Paste an Apple Music or Spotify link, or upload an audio file.");
   if (music === "pick" && (!cleanUrl || !pick.trim())) throw new Error("Add a title and link for the music pick.");
-  return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl };
+  if (playlistUrl !== undefined && (typeof playlistUrl !== "string" || playlistUrl.length > 500))
+    throw new Error("Use a valid Apple Music or Spotify playlist link.");
+  const playlist = playlistUrl?.trim().split("?")[0];
+  if (playlist && !/^https:\/\/(?:music\.apple\.com\/[a-z]{2}|open\.spotify\.com)\/playlist\//.test(playlist))
+    throw new Error("Use an Apple Music or Spotify playlist link.");
+  if (playlist && !musicEmbed(playlist))
+    throw new Error("Use an Apple Music or Spotify playlist link.");
+  return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl, ...(playlist && { playlistUrl: playlist }) };
 }
 
-export type Track = { title: string; artist: string; url: string; explicit: boolean; provider?: "Apple Music" };
+export type Track = { title: string; artist: string; url: string; explicit: boolean; provider?: "Apple Music"; artwork?: string };
 
 export function publicTrack(playback: {
   is_playing?: boolean; currently_playing_type?: string;

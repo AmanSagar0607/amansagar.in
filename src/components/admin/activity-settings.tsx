@@ -81,6 +81,10 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
         <p role="status">{upload}</p>
       </>}
       {value.music === "apple-live" && <p className="text-muted-foreground">Shares the current Apple Music song from the public ListenBrainz profile amansagar.</p>}
+      <label className="block">Playlist link
+        <Input type="url" value={value.playlistUrl ?? ""} placeholder="https://music.apple.com/… or https://open.spotify.com/…"
+          onChange={e => update({ playlistUrl: e.target.value })} />
+      </label>
       <p className="text-muted-foreground">Save changes before connecting Spotify. Connecting opens Spotify and leaves this page.</p>
       <div className="flex flex-wrap items-center gap-3">
         <span role="status">Spotify · {status}</span>

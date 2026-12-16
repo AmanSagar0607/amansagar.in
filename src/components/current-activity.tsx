@@ -1,10 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { SocialSpotifyIcon } from "@thesvg/ui-react/social-spotify";
-import { ArrowUpRight, Play } from "@/components/icons";
 import { isPinnedAudioUrl, musicEmbed, type Activity, type Track } from "@/lib/current-activity";
 import { AudioPlayer } from "@/components/ui/audio-player";
+import { MusicPlayerCard, MusicPlaylistCard, NowPlayingBar } from "@/components/ui/music-window";
 import { PixelAman } from "./pixel-aman";
 
 const Playback = createContext<Track | null>(null);
@@ -46,44 +45,38 @@ export function ActivityAvatar({ activity }: { activity: Activity }) {
   return <PixelAman listening={activity.reactive && !!track} coding={activity.reactive && activity.building} />;
 }
 
-export function Listening({ activity, fallback = null }: { activity: Activity; fallback?: ReactNode }) {
+export function Listening({ activity }: { activity: Activity }) {
   const track = useContext(Playback);
+  const [openPlayer, setOpenPlayer] = useState<{ kind: "track" | "playlist"; url: string }>();
   const pinned = activity.music === "pick";
-  if (pinned && isPinnedAudioUrl(activity.url)) return (
-    <AudioPlayer key={activity.url} src={activity.url} title={activity.pick} />
-  );
-  if (!track && !pinned) return fallback;
-  const url = track?.url ?? activity.url;
-  return <MusicPick key={url} url={url} title={track?.title ?? activity.pick} track={track} pinned={pinned} />;
-}
-
-function MusicPick({ url, title, track, pinned }: { url: string; title: string; track: Track | null; pinned: boolean }) {
-  const [showPlayer, setShowPlayer] = useState(false);
+  const url = track?.url ?? (pinned ? activity.url : "");
+  const title = track?.title ?? (pinned ? activity.pick : "");
   const embed = musicEmbed(url);
-  const provider = track?.provider ?? embed?.provider ?? "Spotify";
+  const playlist = activity.playlistUrl ? musicEmbed(activity.playlistUrl) : null;
+  const trackOpen = openPlayer?.kind === "track" && openPlayer.url === url;
+  const playlistOpen = openPlayer?.kind === "playlist" && openPlayer.url === activity.playlistUrl;
+  const label = track ? "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
+
+  function toggle(kind: "track" | "playlist", url: string, expanded: boolean) {
+    setOpenPlayer(expanded ? undefined : { kind, url });
+  }
+
   return (
-    <div className="grid w-full max-w-md gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <a href={url} target="_blank" rel="noopener noreferrer"
-          className="group flex w-fit max-w-full items-center gap-2 rounded-md text-sm focus-visible:outline-2">
-          {provider === "Spotify" && <SocialSpotifyIcon className="size-5 shrink-0" aria-label="Spotify" />}
-          <span className="min-w-0 [overflow-wrap:anywhere]">
-            <span className="text-muted-foreground">{pinned ? `${provider} pick` : "Listening to"} · </span>
-            <span className="group-hover:underline">{title}</span>
-            {track?.explicit && <span className="ml-1 text-xs" aria-label="Explicit">(E)</span>}
-            {track && <span className="text-muted-foreground"> — {track.artist}</span>}
-            {track?.provider && <span className="text-muted-foreground"> · {track.provider}</span>}
-          </span>
-          <ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
-        </a>
-        {embed && <button type="button" aria-expanded={showPlayer} onClick={() => setShowPlayer(!showPlayer)}
-          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs hover:bg-muted">
-          {!showPlayer && <Play aria-hidden className="size-3" />}
-          {showPlayer ? "Close player" : "Open player"}
-        </button>}
-      </div>
-      {embed && showPlayer && <iframe title={`${provider} player for ${title}`} src={embed.src}
-        allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
+    <div className="grid w-full min-w-0 gap-3">
+      {pinned && isPinnedAudioUrl(url) ? <AudioPlayer key={url} src={url} title={title} /> : url ? (
+        <MusicPlayerCard artwork={track?.artwork}>
+          <NowPlayingBar artwork={track?.artwork} title={track?.explicit ? `${title} (Explicit)` : title}
+            artist={[track?.artist, track?.provider].filter(Boolean).join(" · ")} label={label} url={url} expanded={trackOpen}
+            onToggle={embed ? () => toggle("track", url, trackOpen) : undefined} />
+          {embed && trackOpen && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
+            allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
+        </MusicPlayerCard>
+      ) : <p className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">No track is shared right now.</p>}
+      <MusicPlaylistCard url={playlist ? activity.playlistUrl : undefined} provider={playlist?.provider} expanded={playlistOpen}
+        onToggle={() => toggle("playlist", activity.playlistUrl ?? "", playlistOpen)}>
+        {playlist && playlistOpen && <iframe key={activity.playlistUrl} title={`${playlist.provider} playlist`} src={playlist.src}
+          allow="autoplay; encrypted-media" height={playlist.height} className="w-full rounded-xl" />}
+      </MusicPlaylistCard>
     </div>
   );
 }
