@@ -13,7 +13,6 @@ import { components as baseComponents, MdxLink } from "@/components/mdx-componen
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { ShareMenu } from "@/components/share-menu";
-import { TOCMinimap } from "@/components/toc-minimap";
 import { ArticleReadingProgress } from "@/components/article-reading-progress";
 import { articleHeadings, articleText } from "@/lib/article-content";
 import { BlogRssLink } from "@/components/blog-rss-link";
@@ -156,16 +155,10 @@ export default async function BlogPost({
 
     return (
       <main className="page-shell min-h-screen px-6 pb-32 pt-28 text-[14px] leading-[22px] text-[#0a0a0a] dark:text-[#d8d8d8] md:pb-16 md:pt-32">
-        <aside className="fixed right-8 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
-          <TOCMinimap items={headings} />
-        </aside>
-        <aside className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-end px-4 xl:hidden">
-          <TOCMinimap items={headings} mobile />
-        </aside>
-
         <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[680px]"
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
             url: `/blog/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
+          <ArticleReadingProgress title={frontmatter.title} items={headings} />
           <div>
             <header id="article-start" className="scroll-mt-24 border-b border-border pt-2 pb-8">
               <h1 className="max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -208,7 +201,6 @@ export default async function BlogPost({
 
           </div>
 
-          <ArticleReadingProgress title={frontmatter.title} />
           <div className="article-body pt-10">
             {slug === "why-ai-agents-need-persistent-memory" ? <p>Update: Context-OS is now called TrueMemory.</p> : null}
             {post.format === "trusted-mdx" ? (

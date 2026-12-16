@@ -30,9 +30,11 @@ export type TOCMinimapProps = {
   items: TOCItemType[]
   className?: string
   mobile?: boolean
+  position?: "top" | "bottom"
+  triggerLabel?: React.ReactNode
 }
 
-export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps) {
+export function TOCMinimap({ items, className, mobile = false, position = "top", triggerLabel }: TOCMinimapProps) {
   const itemIds = useMemo(
     () => items.map((item) => item.url.replace("#", "")),
     [items]
@@ -73,6 +75,7 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
       return
     }
     setBookmarkedHeading(saved)
+    if (window.location.hash) return
     const timer = window.setTimeout(() => {
       const target = document.getElementById(saved)
       if (!target) return
@@ -134,12 +137,17 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
     return (
       <Popover open={mobileOpen} onOpenChange={setMobileOpen}>
         <PopoverTrigger asChild>
-          <Button variant="secondary" size="sm" className="max-w-[min(18rem,calc(100vw-2rem))] gap-2 rounded-full shadow-lg">
-            <ListTree className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{items.find((item) => item.url === `#${activeHeading}`)?.title ?? "On this page"}</span>
+          <Button variant="ghost" size="sm"
+            aria-label={typeof triggerLabel === "string" ? `On this page: ${triggerLabel}` : "On this page"}
+            title={typeof triggerLabel === "string" ? triggerLabel : undefined}
+            className="h-11 min-w-0 max-w-full justify-start gap-2 rounded-full px-3">
+            {triggerLabel ? <span className="truncate text-xs font-semibold">{triggerLabel}</span> : <>
+              <ListTree className="size-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">On this page</span>
+            </>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" side="top" className="w-[min(20rem,calc(100vw-2rem))] p-0">
+        <PopoverContent align="end" side={position} className="w-[min(20rem,calc(100vw-2rem))] p-0">
           {bookmarkControl}
           <ScrollArea
             className="max-h-[55dvh] w-full min-w-0"
@@ -246,7 +254,7 @@ export function TOCMinimap({ items, className, mobile = false }: TOCMinimapProps
   )
 }
 
-export function useActiveHeading(itemIds: string[]) {
+export function useActiveHeading(itemIds: string[], fallbackToFirst = true) {
   const [activeId, setActiveId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -259,7 +267,7 @@ export function useActiveHeading(itemIds: string[]) {
           .map((id) => document.getElementById(id))
           .filter((element): element is HTMLElement => Boolean(element))
         const current = headings.filter((heading) => heading.getBoundingClientRect().top <= targetLine).at(-1)
-        setActiveId(current?.id ?? headings[0]?.id ?? null)
+        setActiveId(current?.id ?? (fallbackToFirst ? headings[0]?.id : null) ?? null)
       })
     }
 
@@ -271,7 +279,7 @@ export function useActiveHeading(itemIds: string[]) {
       window.removeEventListener("scroll", updateActiveHeading)
       window.removeEventListener("resize", updateActiveHeading)
     }
-  }, [itemIds])
+  }, [itemIds, fallbackToFirst])
 
   return activeId
 }

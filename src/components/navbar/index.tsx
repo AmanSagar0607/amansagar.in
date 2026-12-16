@@ -25,7 +25,7 @@ const dockIcons = {
   "/designs": Palette,
 } as const;
 
-const dockItemClass = "group inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground";
+const dockItemClass = "group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/75 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm aria-[current=page]:ring-1 aria-[current=page]:ring-border data-[state=open]:bg-muted data-[state=open]:text-foreground";
 
 function DockLabel({ label }: { label: string }) {
   return (
@@ -111,7 +111,7 @@ export const Navbar = ({
   const moreItems = items.filter((item) => item.desktop && item.placement === "more" && item.href !== "/designs");
 
   return (
-    <nav aria-label="Primary navigation" className="fixed bottom-5 left-1/2 z-50 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-full border bg-background/95 p-1.5 shadow-lg backdrop-blur xl:flex">
+    <nav aria-label="Primary navigation" className="sticky top-4 z-50 mx-auto mt-4 mb-5 hidden w-fit max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-full border border-border/80 bg-card/95 px-2 py-1 shadow-[0_12px_28px_-16px_color-mix(in_oklab,var(--foreground)_45%,transparent)] backdrop-blur xl:flex">
           <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className={dockItemClass}>
             <SiteBrandMark className="size-7 shrink-0" /><DockLabel label="Home" />
           </Link>
@@ -127,13 +127,13 @@ export const Navbar = ({
                 className={dockItemClass}
                 {...agentAction("open-navigation", "More navigation options")}
               >
-                <ChevronDown aria-hidden="true" className="size-4 rotate-180 shrink-0" />
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
                 <DockLabel label="More" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              side="top"
+              side="bottom"
               sideOffset={14}
               className="border-border bg-card min-w-44 rounded-2xl border p-2 shadow-sm"
             >
