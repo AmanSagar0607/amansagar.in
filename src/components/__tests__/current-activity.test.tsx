@@ -5,6 +5,7 @@ import { defaultActivity, validateActivity } from "@/lib/current-activity";
 
 jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null, Play: () => null }));
 jest.mock("../pixel-aman.module.css", () => ({}));
+jest.mock("@/components/ui/music-dither.module.css", () => ({}));
 
 const original = global.fetch;
 afterEach(() => { global.fetch = original; });
@@ -88,10 +89,12 @@ it("shows the next song without reloading even when the previous song's artwork 
     .mockResolvedValueOnce({ ok: true, json: async () => second });
 
   try {
-    render(<PlaybackProvider live refreshInterval={5000}><Listening activity={defaultActivity} /></PlaybackProvider>);
+    const { container } = render(<PlaybackProvider live refreshInterval={5000}><Listening activity={defaultActivity} /></PlaybackProvider>);
     expect(await screen.findByRole("link", { name: /First song/ })).toBeTruthy();
+    expect(container.querySelector('[data-slot="music-artwork-loading"]')).toBeTruthy();
     await act(() => jest.advanceTimersByTimeAsync(5000));
     expect(screen.getByRole("link", { name: /Second song/ })).toBeTruthy();
+    expect(container.querySelector('[data-slot="music-artwork-loading"]')).toBeNull();
     await act(async () => finishFirstArtwork({ ok: true, json: async () => first }));
     expect(screen.queryByRole("link", { name: /First song/ })).toBeNull();
   } finally {
