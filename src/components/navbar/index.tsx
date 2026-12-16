@@ -24,7 +24,7 @@ function visibility(item: NavigationItem) {
 const dockIcons = {
   "/projects": FolderOpen,
   "/designs": ImageIcon,
-  "/blog": Pencil,
+  "/writing": Pencil,
 };
 
 export const Navbar = ({

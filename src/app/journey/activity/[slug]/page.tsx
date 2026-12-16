@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props) {
     activity.seoTitle || activity.title,
     activity.seoDescription || activity.description,
     activity.blogSlug
-      ? `/blog/${activity.blogSlug}`
+      ? `/writing/${activity.blogSlug}`
       : `/journey/activity/${slug}`,
     activity.content.trim().split(/\s+/).length >= 80,
     [...activity.technologies, ...activity.tags],
@@ -46,7 +46,7 @@ export default async function ActivityPage({ params }: Props) {
   ]);
   const activity = activities.find((item) => item.slug === slug);
   if (!activity) notFound();
-  if (activity.blogSlug) redirect(`/blog/${activity.blogSlug}`);
+  if (activity.blogSlug) redirect(`/writing/${activity.blogSlug}`);
   const linkedTracks = tracks.filter((track) =>
     activity.trackSlugs.includes(track.slug),
   );

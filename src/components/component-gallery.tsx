@@ -494,7 +494,7 @@ export function ComponentGallery({
       explanation: "Each tile is a regular link with visible text and a decorative icon. The preview links to pages on this portfolio.",
       preview: <QuickLinks items={[
         { label: "Projects", href: "/projects", icon: <LayoutGrid className="size-5" /> },
-        { label: "Blog", href: "/blog", icon: <BookOpen className="size-5" /> },
+        { label: "Blog", href: "/writing", icon: <BookOpen className="size-5" /> },
         { label: "Contact", href: "/contact", icon: <FileText className="size-5" /> },
       ]} />,
     },

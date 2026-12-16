@@ -23,7 +23,7 @@ type SitemapPost = {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const settings = await getPublicSiteSettings();
-  const staticRoutes = ["", "/about", "/projects", "/apps", "/components", "/designs", "/designs/landing-pages", "/designs/motion", "/blog", "/skills", "/contact", "/journey", "/achievements"].filter((route) => isPagePathVisible(route || "/", settings.hiddenPages)).map(
+  const staticRoutes = ["", "/about", "/projects", "/apps", "/components", "/designs", "/designs/landing-pages", "/designs/motion", "/writing", "/skills", "/contact", "/journey", "/achievements"].filter((route) => isPagePathVisible(route || "/", settings.hiddenPages)).map(
     (route) => ({
       url: `${siteUrl}${route}`,
       changeFrequency: "weekly" as const,
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const posts = (await getPublicPosts()) as unknown as SitemapPost[];
   const postRoutes = posts.map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
+    url: `${siteUrl}/writing/${post.slug}`,
     lastModified: contentModifiedDate(post.frontmatter.date, post.frontmatter.updatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.75,

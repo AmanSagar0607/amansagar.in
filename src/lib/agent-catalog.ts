@@ -162,8 +162,8 @@ export const getAgentPages = cache(async (): Promise<AgentPage[]> => {
       ]),
     }];
   });
-  const postEntries: AgentPage[] = posts.filter((post) => isVisible(`/blog/${post.slug}`)).map((post) => ({
-    path: `/blog/${post.slug}`,
+  const postEntries: AgentPage[] = posts.filter((post) => isVisible(`/writing/${post.slug}`)).map((post) => ({
+    path: `/writing/${post.slug}`,
     title: post.frontmatter.title || post.slug,
     description: optionalText(post.frontmatter.description),
     date: optionalText(post.frontmatter.date),
@@ -223,8 +223,8 @@ export const getAgentPages = cache(async (): Promise<AgentPage[]> => {
   }));
   const activityLinks = new Map(activityEntries.map((entry) => [entry.path.split("/").at(-1)!, entry.path]));
   for (const activity of activities) {
-    if (activity.blogSlug && postEntries.some((post) => post.path === `/blog/${activity.blogSlug}`)) {
-      activityLinks.set(activity.slug, `/blog/${activity.blogSlug}`);
+    if (activity.blogSlug && postEntries.some((post) => post.path === `/writing/${activity.blogSlug}`)) {
+      activityLinks.set(activity.slug, `/writing/${activity.blogSlug}`);
     }
   }
   const trackEntries = tracks.filter((track) => isVisible(`/journey/${track.slug}`)).map((track) => ({
@@ -281,7 +281,7 @@ export const getAgentPages = cache(async (): Promise<AgentPage[]> => {
     },
     { path: "/about", title: "About", description: about, markdown: join([about, ...(settings.aboutParagraphs ?? defaultSiteSettings.aboutParagraphs ?? [])]) },
     index("Projects", "/projects", projectEntries, settings.homepageProjectsDescription),
-    index("Blog", "/blog", postEntries, settings.homepageBlogDescription),
+    index("Writing", "/writing", postEntries, settings.homepageBlogDescription),
     index("Apps", "/apps", appEntries),
     index("Skills", "/skills", skillEntries),
     {

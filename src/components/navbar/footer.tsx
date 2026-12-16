@@ -22,8 +22,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
   })();
   return (
     <footer className="site-footer view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
-      <div className="page-shell">
-        <div aria-hidden="true" className="stripe-divider border-t border-line" />
+      <div className="page-shell pt-8">
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
       <div className="site-wordmark-section" aria-hidden>

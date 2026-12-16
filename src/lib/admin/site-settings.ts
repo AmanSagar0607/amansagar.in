@@ -59,7 +59,7 @@ export const manageablePages = [
   { path: "/apps", label: "Apps (including app pages)" },
   { path: "/components", label: "Components" },
   { path: "/designs", label: "Designs (including collections)" },
-  { path: "/blog", label: "Blog (including articles)" },
+  { path: "/writing", label: "Writing (including articles)" },
   { path: "/skills", label: "Skills (including skill details)" },
   { path: "/journey", label: "Journey (including entries and tracks)" },
   { path: "/achievements", label: "Achievements" },
@@ -93,7 +93,11 @@ export function normalizeNavigationItems(items: readonly NavigationItem[]): Navi
   const resume = items.find(isResume);
   const ordered = items
     .filter((item) => !homeNavigationLinks.has(item.href) && !isComponentsLink(item) && !isResume(item))
-    .map((item): NavigationItem => item.href === "/contact" ? { ...item, placement: "more" } : item);
+    .map((item): NavigationItem => {
+      if (item.href === "/contact") return { ...item, placement: "more" };
+      if (item.href === "/blog") return { ...item, href: "/writing", label: /^blog$/i.test(item.label) ? "writing" : item.label };
+      return item;
+    });
   if (resume) ordered.unshift({ ...resume, placement: "more" });
   const projectsIndex = ordered.findIndex((item) => item.href === "/projects");
   ordered.splice(projectsIndex + 1, 0, {
@@ -102,7 +106,7 @@ export function normalizeNavigationItems(items: readonly NavigationItem[]): Navi
     placement: "primary",
   });
   if (!ordered.some((item) => item.id === "skills" || item.href === "/skills")) {
-    const blogIndex = ordered.findIndex((item) => item.href === "/blog");
+    const blogIndex = ordered.findIndex((item) => item.href === "/writing");
     ordered.splice(blogIndex < 0 ? ordered.length : blogIndex + 1, 0, skillsNavigationItem);
   }
   return ordered;
@@ -122,7 +126,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
     { id: "projects", label: "projects", href: "/projects", placement: "primary", desktop: true, tablet: true, mobile: true },
     componentsNavigationItem,
     { id: "apps", label: "apps", href: "/apps", placement: "more", desktop: true, tablet: true, mobile: true },
-    { id: "blog", label: "blog", href: "/blog", placement: "primary", desktop: true, tablet: true, mobile: true },
+    { id: "blog", label: "writing", href: "/writing", placement: "primary", desktop: true, tablet: true, mobile: true },
     skillsNavigationItem,
     { id: "journey", label: "journey", href: "/journey", placement: "primary", desktop: true, tablet: true, mobile: true },
     { id: "contact", label: "contact", href: "/contact", placement: "more", desktop: true, tablet: true, mobile: true },
@@ -320,9 +324,9 @@ export function validateSiteSettings(input: unknown): SiteSettings {
   let hiddenPages: string[] = [];
   if (data.hiddenPages !== undefined) {
     if (!Array.isArray(data.hiddenPages) || data.hiddenPages.length > manageablePages.length ||
-        data.hiddenPages.some((path) => typeof path !== "string" || !manageablePages.some((page) => page.path === path)))
+        data.hiddenPages.some((path) => typeof path !== "string" || !manageablePages.some((page) => page.path === (path === "/blog" ? "/writing" : path))))
       throw new Error("Invalid hidden page list.");
-    hiddenPages = [...new Set(data.hiddenPages as string[])];
+    hiddenPages = [...new Set((data.hiddenPages as string[]).map(path => path === "/blog" ? "/writing" : path))];
   }
   return {
     activity: validateActivity(data.activity),

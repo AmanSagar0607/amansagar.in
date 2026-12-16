@@ -35,7 +35,7 @@ export default function NotFound() {
             <Home aria-hidden="true" className="size-4" />
             Back home
           </Link>
-          <Link href="/blog" className="inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted">
+          <Link href="/writing" className="inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted">
             Read the blog <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>

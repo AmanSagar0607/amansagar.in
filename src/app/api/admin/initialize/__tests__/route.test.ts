@@ -36,7 +36,7 @@ test("refreshes public content only when import inserts the initial snapshot", a
   initialize.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
   expect(await (await POST(request())).json()).toEqual({ initialized: true, revalidated: true });
   expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
-  expect(revalidatePath).toHaveBeenCalledWith("/blog/[slug]", "page");
+  expect(revalidatePath).toHaveBeenCalledWith("/writing/[slug]", "page");
   jest.mocked(revalidatePath).mockClear();
   expect(await (await POST(request())).json()).toEqual({ initialized: false, revalidated: true });
   expect(revalidatePath).not.toHaveBeenCalled();

@@ -417,7 +417,7 @@ export default async function Home() {
           {posts.map((post) => (
             <Link
               key={post.slug}
-              href={`/blog/${post.slug}`}
+              href={`/writing/${post.slug}`}
               className="screen-line-bottom list-row"
             >
               <div className="flex items-start gap-3">
@@ -430,7 +430,7 @@ export default async function Home() {
         </div>
         <div className="screen-line-top flex justify-center p-4">
           <Link
-            href="/blog"
+            href="/writing"
             className="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium"
           >
             All posts

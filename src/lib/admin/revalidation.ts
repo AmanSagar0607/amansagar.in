@@ -36,8 +36,8 @@ export function affectedPublicPaths(
       { path: "/apps" },
       { path: "/apps/[appSlug]", type: "page" },
       { path: "/apps/[appSlug]/[...pageSlug]", type: "page" },
-      { path: "/blog" },
-      { path: "/blog/[slug]", type: "page" },
+      { path: "/writing" },
+      { path: "/writing/[slug]", type: "page" },
       { path: "/skills" },
       { path: "/skills/[slug]", type: "page" },
       { path: "/journey" },
@@ -50,8 +50,8 @@ export function affectedPublicPaths(
     targets.push({ path: `/${identifier}` }, { path: "/", type: "layout" });
   if (kind === "post")
     targets.push(
-      { path: "/blog" },
-      { path: `/blog/${identifier}` },
+      { path: "/writing" },
+      { path: `/writing/${identifier}` },
       { path: "/journey/[slug]", type: "page" },
       { path: "/journey/activity/[slug]", type: "page" },
       { path: "/projects/[slug]", type: "page" },
@@ -62,7 +62,7 @@ export function affectedPublicPaths(
       { path: `/projects/${identifier}` },
       { path: "/journey/[slug]", type: "page" },
       { path: "/journey/activity/[slug]", type: "page" },
-      { path: "/blog/[slug]", type: "page" },
+      { path: "/writing/[slug]", type: "page" },
     );
   if (kind === "app")
     targets.push(
@@ -81,7 +81,7 @@ export function affectedPublicPaths(
       { path: "/journey/[slug]", type: "page" },
       { path: "/journey/activity/[slug]", type: "page" },
       { path: "/projects/[slug]", type: "page" },
-      { path: "/blog/[slug]", type: "page" },
+      { path: "/writing/[slug]", type: "page" },
     );
   return targets.filter(
     (target, index) =>

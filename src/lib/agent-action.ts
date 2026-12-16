@@ -6,5 +6,5 @@ export function agentAction(action: string, label: string, params: Record<string
 
 export function isComposedAgentPage(path: string) {
   return path === "/" || path === "/contact" || path === "/projects" ||
-    path.startsWith("/projects/") || path.startsWith("/blog/");
+    path.startsWith("/projects/") || path.startsWith("/writing/");
 }

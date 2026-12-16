@@ -6,8 +6,8 @@ describe("CMS cache invalidation", () => {
     expect(targets).toEqual(
       expect.arrayContaining([
         { path: "/" },
-        { path: "/blog" },
-        { path: "/blog/my-post" },
+        { path: "/writing" },
+        { path: "/writing/my-post" },
         { path: "/journey/activity/[slug]", type: "page" },
         { path: "/projects/[slug]", type: "page" },
         { path: "/journey" },
@@ -21,7 +21,7 @@ describe("CMS cache invalidation", () => {
       expect.arrayContaining([
         { path: "/journey/activity/a-note" },
         { path: "/projects/[slug]", type: "page" },
-        { path: "/blog/[slug]", type: "page" },
+        { path: "/writing/[slug]", type: "page" },
       ]),
     );
     expect(affectedPublicPaths("project", "a-project")).toEqual(

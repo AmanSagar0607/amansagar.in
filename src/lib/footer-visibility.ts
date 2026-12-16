@@ -6,7 +6,7 @@ export type FooterVisibility = {
 export const defaultFooterVisibility: FooterVisibility = { mode: "all", paths: [] };
 
 function normalizePath(path: string) {
-  return path.trim().replace(/\/+$/, "") || "/";
+  return path.trim().replace(/^\/blog(?=\/|$)/, "/writing").replace(/\/+$/, "") || "/";
 }
 
 export function validateFooterVisibility(input: unknown): FooterVisibility {
@@ -24,6 +24,6 @@ export function validateFooterVisibility(input: unknown): FooterVisibility {
 export function showFooterDetails(pathname: string, settings = defaultFooterVisibility) {
   if (settings.mode === "all") return true;
   if (settings.mode === "none") return false;
-  const matches = settings.paths.includes(normalizePath(pathname));
+  const matches = settings.paths.some(path => normalizePath(path) === normalizePath(pathname));
   return settings.mode === "include" ? matches : !matches;
 }

@@ -127,7 +127,7 @@ describe("authenticated CMS HTTP adapter", () => {
     expect(revalidate).toHaveBeenCalledTimes(2);
     expect(revalidate.mock.calls[0][0]).toEqual(
       expect.arrayContaining([
-        { path: "/blog/new-test-post" },
+        { path: "/writing/new-test-post" },
         { path: "/sitemap.xml" },
       ]),
     );

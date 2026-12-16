@@ -14,13 +14,13 @@ it("reads the current published posts and escapes RSS text", async () => {
   };
   jest.mocked(getPublicPosts).mockResolvedValueOnce([]).mockResolvedValueOnce([post]);
 
-  expect(await (await GET()).text()).not.toContain("/blog/example");
+  expect(await (await GET()).text()).not.toContain("/writing/example");
   const response = await GET();
   expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
   expect(response.headers.get("cache-control")).toBe("no-store");
   const xml = await response.text();
   expect(xml).toContain("<title>Tools &amp; &lt;Models&gt;</title>");
-  expect(xml).toContain("<guid isPermaLink=\"true\">https://www.amansagar.in/blog/example</guid>");
+  expect(xml).toContain("<guid isPermaLink=\"true\">https://www.amansagar.in/writing/example</guid>");
   expect(xml).toContain("<pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>");
 });
 

@@ -24,7 +24,7 @@ export function trackProgress(track: Track): number {
     : 0;
 }
 export function activityHref(a: Activity): string {
-  return a.blogSlug ? `/blog/${a.blogSlug}` : `/journey/activity/${a.slug}`;
+  return a.blogSlug ? `/writing/${a.blogSlug}` : `/journey/activity/${a.slug}`;
 }
 export function isChallengeComplete(
   c: Challenge,

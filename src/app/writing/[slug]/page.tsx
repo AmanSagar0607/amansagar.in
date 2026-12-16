@@ -80,13 +80,13 @@ export async function generateMetadata({
       title: exactTitle ? { absolute: seoTitle } : seoTitle,
       description: seoDescription,
       alternates: {
-        canonical: `/blog/${slug}`,
+        canonical: `/writing/${slug}`,
         types: blogFeedAlternates,
       },
       openGraph: {
         title: seoTitle,
         description: seoDescription,
-        url: `/blog/${slug}`,
+        url: `/writing/${slug}`,
         type: "article",
         publishedTime: frontmatter.date,
         modifiedTime: contentModifiedDate(frontmatter.date, frontmatter.updatedAt),
@@ -123,7 +123,7 @@ export default async function BlogPost({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (!(await isPublicPageVisible("/blog"))) notFound();
+  if (!(await isPublicPageVisible("/writing"))) notFound();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) notFound();
 
   try {
@@ -143,13 +143,13 @@ export default async function BlogPost({
     const journeyVisible = await isPublicPageVisible("/journey");
     function hideJourneyLink(href?: string) {
       return !journeyVisible && !!href &&
-        !isPublicLinkVisible(href, ["/journey"], `${siteUrl}/blog/${slug}`);
+        !isPublicLinkVisible(href, ["/journey"], `${siteUrl}/writing/${slug}`);
     }
     function ArticleLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
       if (hideJourneyLink(props.href)) return <>{props.children}</>;
       return <MdxLink {...props} {...(props.href ? agentAction("open-link", props["aria-label"] ?? (typeof props.children === "string" ? props.children : props.href), { href: props.href }) : {})} />;
     }
-    const schema = { image: frontmatter.image ? new URL(frontmatter.image, siteUrl).href : undefined, keywords: frontmatter.tags, wordCount: articleText(content).split(/\s+/).filter(Boolean).length, articleSection: frontmatter.category || "Technology", inLanguage: "en", '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, dateModified: contentModifiedDate(frontmatter.date, frontmatter.updatedAt), author: { '@type': 'Person', name: frontmatter.author || 'Aman Sagar', url: siteUrl }, mainEntityOfPage: siteUrl + '/blog/' + slug };
+    const schema = { image: frontmatter.image ? new URL(frontmatter.image, siteUrl).href : undefined, keywords: frontmatter.tags, wordCount: articleText(content).split(/\s+/).filter(Boolean).length, articleSection: frontmatter.category || "Technology", inLanguage: "en", '@context': 'https://schema.org', '@type': 'BlogPosting', headline: frontmatter.title, description: frontmatter.description, datePublished: frontmatter.date, dateModified: contentModifiedDate(frontmatter.date, frontmatter.updatedAt), author: { '@type': 'Person', name: frontmatter.author || 'Aman Sagar', url: siteUrl }, mainEntityOfPage: siteUrl + '/writing/' + slug };
     const readTime = frontmatter.readTime || calculateReadTime(content);
     const headings = articleHeadings(content);
 
@@ -157,7 +157,7 @@ export default async function BlogPost({
       <main className="page-shell min-h-screen px-6 pb-32 pt-6 text-[14px] leading-[22px] text-[#0a0a0a] dark:text-[#d8d8d8] md:pb-16 md:pt-8">
         <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[600px]"
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
-            url: `/blog/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
+            url: `/writing/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
           <ArticleReadingProgress title={frontmatter.title} items={headings} />
           <div>
             <header id="article-start" className="relative scroll-mt-24 pt-2">
@@ -183,7 +183,7 @@ export default async function BlogPost({
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-2">
                   <BlogRssLink />
-                  <ShareMenu title={frontmatter.title} url={`/blog/${slug}`} />
+                  <ShareMenu title={frontmatter.title} url={`/writing/${slug}`} />
                 </div>
               </div>
               <div className="mt-6">
@@ -209,7 +209,7 @@ export default async function BlogPost({
               />
             )}
           </div>
-          {(relatedTracks.length > 0 || relatedProjects.length > 0) && <section className="mt-8 border-t border-border py-6">
+          {(relatedTracks.length > 0 || relatedProjects.length > 0) && <section className="mt-8 py-6">
             <h2 className="text-lg font-medium">Related learning and projects</h2>
             <div className="mt-3 flex flex-wrap gap-4 text-sm">{relatedTracks.map(t => <Link className="link-underline inline-flex min-h-11 items-center" key={t.slug} href={'/journey/' + t.slug}>{t.title}</Link>)}{relatedProjects.map(p => <Link className="link-underline inline-flex min-h-11 items-center" key={p.slug} href={'/projects/' + p.slug}>{p.title}</Link>)}</div>
           </section>}

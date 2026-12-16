@@ -143,10 +143,10 @@ describe("public site settings", () => {
     expect(store.value.settings?.sponsors).toEqual(sponsors);
     expect(projectPublicSnapshot(store.value).settings.sponsors).toEqual({ placement: "top-right", ads: [ad] });
     expect(sponsorsForPage([ad, draft], "/skills/example")).toEqual([ad]);
-    const selected = { ...ad, pages: ["/blog" as const] };
+    const selected = { ...ad, pages: ["/writing" as const] };
     expect((await routes.PUT(request("PUT", { ...settings, sponsors: { ...sponsors, ads: [selected] } }))).status).toBe(200);
     const ads = projectPublicSnapshot(store.value).settings.sponsors?.ads ?? [];
-    expect(sponsorsForPage(ads, "/blog/example")).toEqual([selected]);
+    expect(sponsorsForPage(ads, "/writing/example")).toEqual([selected]);
     expect(sponsorsForPage(ads, "/projects")).toEqual([]);
     expect(sponsorsForPage([{ ...ad, pages: "all" }], "/admin")).toEqual([]);
 

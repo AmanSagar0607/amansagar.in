@@ -49,12 +49,12 @@ describe("public export catalog", () => {
   it("exports real public pages without leaking hidden routes or private settings", async () => {
     const pages = await getAgentPages();
     const paths = pages.map(({ path }) => path);
-    expect(paths).toEqual(expect.arrayContaining(["/", "/resume", "/blog/public-post", "/journey/activity/short-entry", "/about-portfolio"]));
+    expect(paths).toEqual(expect.arrayContaining(["/", "/resume", "/writing/public-post", "/journey/activity/short-entry", "/about-portfolio"]));
     for (const path of ["/admin", "/contact", "/apps/hidden", "/journey/activity/redirect"]) {
       expect(paths).not.toContain(path);
     }
     expect(paths).toHaveLength(new Set(paths).size);
-    expect(pages.find(({ path }) => path === "/blog/public-post")?.markdown).toBe("Published prose.");
+    expect(pages.find(({ path }) => path === "/writing/public-post")?.markdown).toBe("Published prose.");
     const output = JSON.stringify(pages);
     for (const sensitive of [
       "/api/admin", "private-resume-id", "private-release-id", "private-note",

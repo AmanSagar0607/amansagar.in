@@ -86,7 +86,7 @@ export function PortfolioProjectGrid({
           {featuredProjects.map((project) => (
             <AgentReadable as="article" schema="Project" data={projectData(project)}
               key={project.title}
-              className={listing ? "flex min-w-0 flex-col gap-4 rounded-xl border border-border/70 bg-background p-4" : "screen-line-bottom project-card"}
+              className={listing ? "flex min-w-0 flex-col gap-4 rounded-2xl border border-border/70 bg-muted/35 p-3 shadow-sm" : "screen-line-bottom project-card"}
             >
               <Link
                 href={project.slug ? `/projects/${project.slug}` : project.link}

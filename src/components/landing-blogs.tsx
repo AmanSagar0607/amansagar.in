@@ -59,7 +59,7 @@ export const LandingBlogs: React.FC<LandingBlogsProps> = async () => {
           </h2>
         </div>
         <Link
-          href="/blog"
+          href="/writing"
           className="text-sm font-medium text-neutral-500 underline decoration-dotted underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
         >
           View archive →
@@ -88,7 +88,7 @@ export const LandingBlogs: React.FC<LandingBlogsProps> = async () => {
                     <h3 className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
                       <Dot className="-ml-5.5 size-1.5 sm:hidden" />
                       <Link
-                        href={`/blog/${post.slug}`}
+                        href={`/writing/${post.slug}`}
                         className="hover:text-neutral-600 dark:hover:text-neutral-300"
                       >
                         {post.frontmatter.title}
@@ -137,7 +137,7 @@ export const LandingBlogs: React.FC<LandingBlogsProps> = async () => {
 
       <div className="mt-6 text-left">
         <Link
-          href="/blog"
+          href="/writing"
           className="inline-flex items-center text-sm font-medium text-neutral-500 underline decoration-dotted underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
         >
           View all articles <span className="ml-1">→</span>

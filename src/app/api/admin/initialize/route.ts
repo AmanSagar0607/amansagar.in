@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     if (inserted) {
       try {
         revalidatePath("/", "layout");
-        revalidatePath("/blog/[slug]", "page");
+        revalidatePath("/writing/[slug]", "page");
         revalidatePath("/projects/[slug]", "page");
         revalidatePath("/journey/[slug]", "page");
         revalidatePath("/journey/activity/[slug]", "page");

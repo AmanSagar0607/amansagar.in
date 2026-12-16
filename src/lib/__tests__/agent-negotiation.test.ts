@@ -5,7 +5,7 @@ describe("public agent request negotiation", () => {
     expect(prefersMarkdown("text/html,application/xhtml+xml,*/*;q=0.8")).toBe(false);
     expect(prefersMarkdown("text/markdown;q=0.5,text/html")).toBe(false);
     expect(prefersMarkdown("text/markdown;q=0,*/*")).toBe(false);
-    expect(agentExportTarget("/blog/a-post", "text/markdown")).toEqual({ resource: "/blog/a-post", format: "md" });
+    expect(agentExportTarget("/writing/a-post", "text/markdown")).toEqual({ resource: "/writing/a-post", format: "md" });
     expect(agentExportTarget("/index.json", "")).toEqual({ resource: "/", format: "json" });
   });
 

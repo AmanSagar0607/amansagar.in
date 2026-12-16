@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
       has: [{ type: "host", value: "amansagar.in" }],
       destination: "https://www.amansagar.in/:path*",
       statusCode: 301,
+    }, {
+      source: "/blog/:path*",
+      destination: "/writing/:path*",
+      permanent: true,
     }];
   },
   async headers() {

@@ -73,7 +73,7 @@ export default async function ProjectPage({ params }: Props) {
           fields: { Website: project.link, Repository: project.githubUrl, Features: project.features, Challenges: project.challenges, Learnings: project.learnings },
           structuredData: { "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork", codeRepository: project.githubUrl, image: project.src },
         }}>
-          <div className="page-header-illustrated relative isolate grid gap-4 border-b border-border pb-8">
+          <div className="page-header-illustrated relative isolate grid gap-4 pb-8">
             <div className="min-w-0">
               <p className="mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
                 Project
@@ -249,7 +249,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
         </AgentReadable>
-      {(relatedActivities.length > 0 || relatedTracks.length > 0) && <section className="mx-auto mt-8 max-w-[46rem] border-t border-border py-6">
+      {(relatedActivities.length > 0 || relatedTracks.length > 0) && <section className="mx-auto mt-8 max-w-[46rem] py-6">
         <h2 className="text-lg font-medium">Behind the build</h2>
         <p className="mt-2 text-sm text-muted-foreground">Learning, research and milestones connected to this project.</p>
         <ul className="mt-4 space-y-3 text-sm">{relatedTracks.map(t => <li key={t.slug}><Link className="link-underline" href={`/journey/${t.slug}`}>Track: {t.title}</Link></li>)}{relatedActivities.map(a => <li key={a.slug}><Link className="link-underline" href={activityHref(a)}>{a.title}</Link></li>)}</ul>

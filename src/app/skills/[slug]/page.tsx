@@ -32,7 +32,7 @@ export default async function SkillPage({ params }: SkillPageProps) {
   return (
     <main className="page-shell min-w-0">
       <article className="space-y-8 px-4 pt-6 pb-12 sm:px-6">
-        <header className="space-y-3 border-b pb-6">
+        <header className="space-y-3 pb-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{skill.title}</h1>
             {skill.sourceUrl && (
@@ -72,7 +72,7 @@ export default async function SkillPage({ params }: SkillPageProps) {
           </div>
         </section>
         {(previous || next) && (
-          <nav aria-label="Adjacent skills" className="flex flex-wrap justify-between gap-3 border-t pt-4 text-sm">
+          <nav aria-label="Adjacent skills" className="flex flex-wrap justify-between gap-3 pt-4 text-sm">
             {previous && <Link href={`/skills/${previous.slug}`} className="link-underline">← {previous.title}</Link>}
             {next && <Link href={`/skills/${next.slug}`} className="link-underline ml-auto">{next.title} →</Link>}
           </nav>

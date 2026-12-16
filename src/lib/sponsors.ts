@@ -7,7 +7,7 @@ export const sponsorPages = {
   "/about": "About",
   "/achievements": "Achievements",
   "/apps": "Apps",
-  "/blog": "Blog",
+  "/writing": "Writing",
   "/components": "Components",
   "/contact": "Contact",
   "/journey": "Journey",
@@ -17,6 +17,7 @@ export const sponsorPages = {
 } as const;
 
 export type SponsorPage = keyof typeof sponsorPages;
+const normalizeSponsorPage = (page: string) => page === "/blog" ? "/writing" : page;
 export type PlacedSponsorAd = SponsorAd & { enabled: boolean; pages?: "all" | SponsorPage[] };
 
 export type SponsorSettings = {
@@ -27,9 +28,9 @@ export type SponsorSettings = {
 export function sponsorsForPage(ads: PlacedSponsorAd[], pathname: string) {
   if (/^\/(admin|api)(\/|$)/.test(pathname)) return [];
   const path = pathname.split("/")[1];
-  const section = path ? `/${path}` : "/";
+  const section = normalizeSponsorPage(path ? `/${path}` : "/");
   const page = Object.hasOwn(sponsorPages, section) ? section as SponsorPage : "other";
-  return ads.filter((ad) => ad.enabled && (ad.pages === undefined || ad.pages === "all" || ad.pages.includes(page)));
+  return ads.filter((ad) => ad.enabled && (ad.pages === undefined || ad.pages === "all" || ad.pages.some(value => normalizeSponsorPage(value) === page)));
 }
 
 export const maxSponsorAds = 10;
@@ -70,7 +71,7 @@ export function validateSponsorSettings(input: unknown): SponsorSettings {
     const pages = ad.pages;
     if (pages !== undefined && pages !== "all" &&
         (!Array.isArray(pages) || pages.length > Object.keys(sponsorPages).length ||
-          pages.some((page) => typeof page !== "string" || !Object.hasOwn(sponsorPages, page))))
+          pages.some((page) => typeof page !== "string" || !Object.hasOwn(sponsorPages, normalizeSponsorPage(page)))))
       throw new Error("Invalid sponsor pages.");
 
     return {
@@ -80,7 +81,7 @@ export function validateSponsorSettings(input: unknown): SponsorSettings {
       href: sponsorUrl(ad.href, "link"),
       logoUrl: sponsorUrl(ad.logoUrl, "logo URL", true),
       enabled: ad.enabled,
-      ...(pages === undefined ? {} : { pages: pages === "all" ? pages : [...new Set(pages as SponsorPage[])] }),
+      ...(pages === undefined ? {} : { pages: pages === "all" ? pages : [...new Set((pages as string[]).map(normalizeSponsorPage) as SponsorPage[])] }),
     };
   });
 

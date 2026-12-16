@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
 import { BlogRssLink } from "@/components/blog-rss-link";
 import { blogFeedAlternates } from "@/lib/blog-feed";
 import { WritingCover } from "@/components/writing-cover";
@@ -10,46 +11,39 @@ import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { agentAction } from "@/lib/agent-action";
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: "Writing",
   description: "A blog on AI agents, context engineering, product thinking, and building useful software.",
   alternates: {
-    canonical: "/blog",
+    canonical: "/writing",
     types: blogFeedAlternates,
   },
   openGraph: {
-    title: "Blog | Aman Sagar",
+    title: "Writing | Aman Sagar",
     description: "A blog on AI agents, context engineering, product thinking, and building useful software.",
-    url: "/blog",
+    url: "/writing",
     type: "website",
   },
 };
 
 export default async function BlogPage() {
-  if (!(await isPublicPageVisible("/blog"))) notFound();
+  if (!(await isPublicPageVisible("/writing"))) notFound();
   const posts = await getPublicPosts();
   const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
   return (
-    <main className="writing-index mx-auto w-full max-w-[46rem] px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
-      <section>
-        <header className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Writing</h1>
-            <BlogRssLink />
-          </div>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Notes on AI agents, engineering, and building software.
-          </p>
-        </header>
+    <main className="page-shell">
+      <section className="page-section pb-16 sm:pb-24">
+        <PageHeader title="writing." description="Notes on AI agents, engineering, and building software."
+          illustration="blog" titleAction={<BlogRssLink />} />
 
         {posts.length ? (
-          <ul className="grid gap-5 sm:grid-cols-2" aria-label="Blog posts">
+          <ul className="grid gap-4 px-4 sm:grid-cols-2 sm:px-6" aria-label="Writing posts">
             {posts.map(({ slug, frontmatter }) => {
               const title = frontmatter.title || slug;
               const date = frontmatter.date;
               return (
                 <li key={slug} className="min-w-0">
-                  <Link href={`/blog/${slug}`} className="group flex h-full min-w-0 flex-col rounded-2xl border bg-muted/35 p-2 shadow-sm hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:transition-shadow hover:shadow-md" {...agentAction("open-post", title, { slug })}>
+                  <Link href={`/writing/${slug}`} className="group flex h-full min-w-0 flex-col rounded-2xl border bg-muted/35 p-2 shadow-sm hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:transition-shadow hover:shadow-md" {...agentAction("open-post", title, { slug })}>
                     <WritingCover title={title} slug={slug} image={"cardImage" in frontmatter && typeof frontmatter.cardImage === "string" ? frontmatter.cardImage : typeof frontmatter.image === "string" ? frontmatter.image : undefined} />
                     <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
                     <div className="flex items-start justify-between gap-3">

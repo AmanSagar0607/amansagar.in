@@ -46,6 +46,7 @@ type SettingsTab = SettingsSection["title"];
 function withCurrentNavigation(settings: SiteSettings): SiteSettings {
   return {
     ...settings,
+    hiddenPages: settings.hiddenPages?.map(path => path === "/blog" ? "/writing" : path),
     navigationItems: normalizeNavigationItems(settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []),
   };
 }
@@ -427,7 +428,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
               <label className="block text-sm font-medium">
                 Page paths
                 <FormTextarea className={inputClass} rows={5} value={footer.paths.join("\n")}
-                  placeholder={"/\n/blog\n/projects/zappa"}
+                  placeholder={"/\n/writing\n/projects/zappa"}
                   onChange={event => change("footerVisibility", { ...footer, paths: event.target.value.split("\n") })} />
                 <span className="text-xs text-muted-foreground">Add one path per line. Use / for the homepage. Paths match individual pages.</span>
               </label>

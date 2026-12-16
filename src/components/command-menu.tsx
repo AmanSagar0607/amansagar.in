@@ -55,7 +55,7 @@ const commandGroups: CommandMenuGroup[] = [
         icon: FolderKanban,
         shortcut: "P",
       },
-      { label: "Blog", href: "/blog", icon: FileText, shortcut: "B" },
+      { label: "Writing", href: "/writing", icon: FileText, shortcut: "B" },
       { label: "Components", href: "/components", icon: LayoutGrid },
       { label: "Journey", href: "/journey", icon: BookOpen, shortcut: "J" },
       { label: "Achievements", href: "/achievements", icon: Trophy },

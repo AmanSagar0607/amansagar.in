@@ -18,7 +18,7 @@ function page() {
   );
 }
 describe("portfolio and admin layout isolation", () => {
-  it.each(["/", "/projects", "/blog", "/blog/example-post"])("preserves the public chrome on %s", (pathname) => {
+  it.each(["/", "/projects", "/writing", "/writing/example-post"])("preserves the public chrome on %s", (pathname) => {
     location.pathname = pathname;
     render(page());
     expect(screen.getByText("Portfolio header")).toBeInTheDocument();

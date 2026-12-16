@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const sectionLabels: Record<string, string> = {
   "/apps": "Apps",
-  "/blog": "Blog",
+  "/writing": "Writing",
   "/components": "Components",
   "/designs": "Designs",
   "/journey": "Journey",

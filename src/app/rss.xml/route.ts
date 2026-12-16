@@ -16,11 +16,11 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  if (!(await isPublicPageVisible("/blog"))) return new Response(null, { status: 404 });
+  if (!(await isPublicPageVisible("/writing"))) return new Response(null, { status: 404 });
 
   const posts = await getPublicPosts();
   const items = posts.map(({ slug, frontmatter }) => {
-    const link = escapeXml(new URL(`/blog/${encodeURIComponent(slug)}`, SITE_URL).href);
+    const link = escapeXml(new URL(`/writing/${encodeURIComponent(slug)}`, SITE_URL).href);
     const title = escapeXml(frontmatter.title || slug);
     const description = typeof frontmatter.description === "string" ? escapeXml(frontmatter.description) : "";
     const date = new Date(frontmatter.date ?? "");
@@ -34,8 +34,8 @@ export async function GET() {
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Aman Sagar’s Blog</title>
-    <link>${SITE_URL}/blog</link>
+    <title>Aman Sagar’s Writing</title>
+    <link>${SITE_URL}/writing</link>
     <description>Notes on AI systems, product engineering, and building software.</description>
     <language>en</language>
     <atom:link href="${SITE_URL}${blogFeedPath}" rel="self" type="application/rss+xml" />
