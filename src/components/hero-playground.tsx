@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
@@ -16,16 +16,22 @@ import styles from "./hero-playground.module.css";
 
 const items = [
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "left", top: 38 },
-  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 50 },
+  { id: "bio", title: "Bio", detail: "About me.", side: "right", top: 50 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 218 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
   { id: "latest-post", title: "Latest Post", detail: "A post from Aman Sagar on X.", side: "right", top: 635 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 815 },
+  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 815 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "left", top: 815 },
   { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 418 },
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 618 },
 ] as const;
 type Item = (typeof items)[number];
+const MobileLaunchers = createContext<ReactNode>(null);
+
+export function HeroMobileLaunchers() {
+  return useContext(MobileLaunchers);
+}
 
 function GalleryFolder() {
   return <><span className={styles.folderIcon} aria-hidden="true" /><span>Gallery</span></>;
@@ -103,20 +109,28 @@ function MemeGifs() {
   );
 }
 
-function DesktopItem({ item, onOpen, preview }: { item: Item; onOpen: (trigger: HTMLButtonElement) => void; preview?: ReactNode }) {
-  const constraints = useRef<HTMLDivElement>(null);
+function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
+  item: Item;
+  constraints: RefObject<HTMLDivElement | null>;
+  front: boolean;
+  onRaise: () => void;
+  onOpen: (trigger: HTMLButtonElement) => void;
+  preview?: ReactNode;
+}) {
   const dragged = useRef(false);
   const reduceMotion = useReducedMotion();
   const isFolder = item.id === "folder";
   return (
-    <div ref={constraints} className={styles.lane} style={{ [item.side]: "max(16px, calc((100vw - var(--shell-max)) / 2 - 204px))", top: item.top }}>
+    <motion.div className={styles.lane} style={{ top: item.top, zIndex: front ? 2 : undefined }}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.25, delay: reduceMotion ? 0 : item.top / 4500, ease: "easeOut" }}>
       <motion.button
         type="button"
         drag={!reduceMotion}
         dragConstraints={constraints}
-        dragElastic={0.12}
+        dragElastic={0}
         dragMomentum={false}
-        onDragStart={() => { dragged.current = true; }}
+        onDragStart={() => { dragged.current = true; onRaise(); }}
         onPointerDown={() => { dragged.current = false; }}
         onClick={(event) => { if (event.detail === 0 || !dragged.current) onOpen(event.currentTarget); }}
         aria-label={`Open ${item.title}`}
@@ -130,11 +144,11 @@ function DesktopItem({ item, onOpen, preview }: { item: Item; onOpen: (trigger: 
           <span className={styles.art}><Artwork id={item.id} /></span>
         </>)}
       </motion.button>
-    </div>
+    </motion.div>
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -142,14 +156,18 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   playlist: ReactNode;
   notepad?: NotepadSettings;
   latestPost: ReactNode;
+  bio: { name: string; avatar: string; description: string };
 }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [run, setRun] = useState(0);
+  const [front, setFront] = useState<Item["id"]>();
+  const leftBounds = useRef<HTMLDivElement>(null);
+  const rightBounds = useRef<HTMLDivElement>(null);
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
-  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post";
+  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post" || active?.id === "bio";
   const launchers = notepad ? items : items.filter((item) => item.id !== "notepad");
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
@@ -164,21 +182,31 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
 
   return (
     <div className={styles.stage}>
-      <div className={styles.mobile} aria-label="Interactive experiments">
+      <MobileLaunchers.Provider value={<div className={styles.mobile} aria-label="Interactive experiments">
         {launchers.map((item) => (
           <button key={item.id} type="button" aria-haspopup="dialog" onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
           </button>
         ))}
-      </div>
-      {children}
+      </div>}>
+        {children}
+      </MobileLaunchers.Provider>
       <ScrollProgress className="hidden xl:block" sections={[{ id: "stack", label: "Stack" }, { id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
       <aside className={styles.experiments} aria-label="Interactive experiments">
-        {launchers.map((item) => <DesktopItem key={item.id} item={item}
+        {(["left", "right"] as const).map((side) => {
+          const bounds = side === "left" ? leftBounds : rightBounds;
+          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
+        {launchers.filter((item) => item.side === side).map((item) => <DesktopItem key={item.id} item={item} constraints={bounds}
+          front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
             <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><span className="text-3xl">𝕏</span><span className="text-xs font-medium">{item.title}</span></span>
-          ) : undefined}
+          ) : item.id === "bio" ? <span aria-hidden="true" className="grid justify-items-center gap-2 p-4">
+            <Image src={bio.avatar} alt="" unoptimized width={56} height={56} className="size-14 rounded-full object-cover" />
+            <span className="text-xs font-medium">Bio</span>
+          </span> : undefined}
           onOpen={(trigger) => open(item, trigger)} />)}
+          </div>;
+        })}
       </aside>
       <Dialog open={Boolean(active) && !minimized} onOpenChange={(open) => { if (!open) setActive(undefined); }}>
         <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
@@ -196,7 +224,10 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={wideWindow || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
+                  {active?.id === "bio" ? <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start">
+                    <Image src={bio.avatar} alt="" unoptimized width={72} height={72} className="size-18 shrink-0 rounded-full object-cover" />
+                    <div><h2 className="text-lg font-semibold">{bio.name}</h2><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{bio.description}</p></div>
+                  </div> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}

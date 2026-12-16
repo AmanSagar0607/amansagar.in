@@ -1,5 +1,5 @@
 import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
-import { HeroPlayground } from "@/components/hero-playground";
+import { HeroMobileLaunchers, HeroPlayground } from "@/components/hero-playground";
 import { HomePhotoDisplays } from "@/components/ui/home-photo-displays";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
@@ -244,11 +244,16 @@ export default async function Home() {
   const featuredUrl = settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
   const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
+  const bio = {
+    name: settings.siteTitle,
+    avatar: settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp",
+    description: settings.profileBio ?? defaultSiteSettings.profileBio ?? "",
+  };
 
   return (
     <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}
       refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-    <HeroPlayground latestPost={<LatestXPost name={settings.siteTitle} avatar={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"} />} gallery={gallery} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <HeroPlayground bio={bio} latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={gallery} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {
@@ -337,6 +342,7 @@ export default async function Home() {
         </div>
       </AgentReadable>
 
+      <HeroMobileLaunchers />
       <HomePhotoDisplays gallery={settings.photoGallery} />
 
       {contributions && github && (
