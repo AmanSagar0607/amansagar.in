@@ -255,6 +255,7 @@ export default async function Home() {
           sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
       }}>
         <PortfolioBanner
+          compact
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}

@@ -20,6 +20,7 @@ export interface PortfolioBannerProps {
   interactive?: boolean;
   profileTrigger?: "banner" | "bio";
   className?: string;
+  compact?: boolean;
   siteLabel?: string;
   headingAs?: "h1" | "h2" | "h3";
   avatarAction?: ReactNode;
@@ -43,6 +44,7 @@ export function PortfolioBanner({
   interactive = false,
   profileTrigger = "banner",
   className,
+  compact = false,
   siteLabel,
   headingAs: Heading = "h2",
   avatarAction,
@@ -74,11 +76,14 @@ export function PortfolioBanner({
       alt=""
       fill
       unoptimized
-      sizes="(min-width: 640px) 144px, 88px"
+      sizes={compact ? "(min-width: 640px) 112px, 72px" : "(min-width: 640px) 144px, 88px"}
       className="rounded-full object-cover grayscale"
     />
   );
-  const avatarClasses = "relative block size-[5.5rem] rounded-full border-4 border-background bg-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105 motion-safe:hover:-rotate-3 sm:size-36";
+  const avatarClasses = cn(
+    "relative block rounded-full border-4 border-background bg-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105 motion-safe:hover:-rotate-3",
+    compact ? "size-[4.5rem] sm:size-28" : "size-[5.5rem] sm:size-36",
+  );
 
   return (
     <section aria-labelledby={id} className={cn("@container bg-background", className)}>
@@ -110,7 +115,8 @@ export function PortfolioBanner({
             </div>
           </>
         )}
-        <div className="relative flex min-h-40 flex-col items-center justify-center gap-2 px-4 pt-4 pb-10 text-center sm:min-h-48 sm:gap-3 sm:px-6 sm:pb-11">
+        <div className={cn("relative flex flex-col items-center justify-center gap-2 px-4 text-center sm:px-6",
+          compact ? "min-h-32 pt-3 pb-7 sm:min-h-36 sm:pb-8" : "min-h-40 pt-4 pb-10 sm:min-h-48 sm:gap-3 sm:pb-11")}>
           {siteLabel && <p className="relative z-10 font-mono text-xs font-semibold">{siteLabel}</p>}
           <p className="relative z-10 max-w-full font-sans text-[clamp(1.5rem,5.2cqi,3.5rem)] leading-[1.05] font-bold tracking-[-0.055em] [overflow-wrap:anywhere]">
             {headline.slice(0, lastSpace + 1)}
@@ -129,8 +135,8 @@ export function PortfolioBanner({
           <button type="button" onClick={openProfile} aria-label={`Open profile for ${name}`} aria-haspopup="dialog" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4" />
         )}
       </div>
-      <div className="px-4 pb-5 sm:pb-6">
-        <div className="relative z-10 -mt-11 mb-2 w-fit sm:-mt-[4.5rem] sm:mb-3">
+      <div className={cn("px-4", compact ? "pb-3" : "pb-5 sm:pb-6")}>
+        <div className={cn("relative z-10 mb-2 w-fit", compact ? "-mt-6 sm:-mt-9" : "-mt-11 sm:-mt-[4.5rem] sm:mb-3")}>
           {opensFromBanner ? (
             <button type="button" onClick={openProfile} aria-label={`Open profile photo and details for ${name}`} aria-haspopup="dialog" className={cn(avatarClasses, "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2")}>
               {portrait}
@@ -142,7 +148,7 @@ export function PortfolioBanner({
         </div>
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-1">
-            <Heading id={id} className="min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
+            <Heading id={id} className={cn("min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere]", compact ? "sm:text-4xl" : "sm:text-5xl")}>{name}</Heading>
             {Heading === "h1" && (avatarAction ?? <PixelAman />)}
           </div>
           {opensFromBio && (

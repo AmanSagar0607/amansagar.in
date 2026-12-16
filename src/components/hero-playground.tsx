@@ -13,13 +13,13 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import styles from "./hero-playground.module.css";
 
 const items = [
-  { id: "folder", title: "Gallery", detail: "Personal photos.", side: "left", top: 65 },
-  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 90 },
-  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 335 },
-  { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 360 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 630 },
-  { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 605 },
-  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 875 },
+  { id: "folder", title: "Gallery", detail: "Personal photos.", side: "left", top: 38 },
+  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 50 },
+  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 218 },
+  { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 435 },
+  { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 418 },
+  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 618 },
 ] as const;
 type Item = (typeof items)[number];
 
@@ -105,7 +105,7 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
   const reduceMotion = useReducedMotion();
   const isFolder = item.id === "folder";
   return (
-    <div ref={constraints} className={styles.lane} style={{ [item.side]: "max(16px, calc((100vw - var(--shell-max)) / 2 - 232px))", top: item.top }}>
+    <div ref={constraints} className={styles.lane} style={{ [item.side]: "max(16px, calc((100vw - var(--shell-max)) / 2 - 204px))", top: item.top }}>
       <motion.button
         type="button"
         drag={!reduceMotion}

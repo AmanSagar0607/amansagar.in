@@ -894,7 +894,16 @@ body {
 }
 
 .home-page > .home-profile-section {
-  padding-bottom: var(--home-section-space);
+  padding-bottom: clamp(1rem, 3vw, 1.75rem);
+}
+
+.home-profile-section .hero-minimal {
+  gap: 0.75rem;
+}
+
+.home-profile-section .profile-detail-row {
+  min-height: 2.65rem;
+  padding-block: 0.45rem;
 }
 
 .home-page > .home-content-section {
