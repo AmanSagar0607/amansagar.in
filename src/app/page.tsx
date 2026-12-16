@@ -16,7 +16,6 @@ import {
   NotebookPen,
   Focus,
 } from "@/components/icons";
-import { ActivityReveal } from "@/components/activity-reveal";
 import { GitHubContributions } from "@/components/github-contributions";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import { SectionNote } from "@/components/section-note";
@@ -249,13 +248,6 @@ export default async function Home() {
       }}>
         <PlaybackProvider live={activity.music === "live"}>
         <PortfolioBanner
-          activity={contributions && github ? (
-            <ActivityReveal>
-              <Suspense fallback={<GitHubContributionsFallback />}>
-                <GitHubContributions contributions={contributions} githubProfileUrl={github.href} decorative />
-              </Suspense>
-            </ActivityReveal>
-          ) : undefined}
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}
@@ -334,6 +326,19 @@ export default async function Home() {
         </div>
         </PlaybackProvider>
       </AgentReadable>
+
+      {contributions && github && (
+        <section id="github-activity" aria-labelledby="github-activity-title" className="page-section home-content-section scroll-mt-24">
+          <div className="section-bar home-section-heading">
+            <h2 id="github-activity-title" className="section-title">GitHub Activity</h2>
+          </div>
+          <div className="min-w-0 rounded-2xl border border-border bg-card px-3 py-2 sm:px-4">
+            <Suspense fallback={<GitHubContributionsFallback />}>
+              <GitHubContributions contributions={contributions} githubProfileUrl={github.href} />
+            </Suspense>
+          </div>
+        </section>
+      )}
 
       <section id="stack" className="page-section home-content-section scroll-mt-24">
         <SectionNote>Tools behind<br />the work</SectionNote>

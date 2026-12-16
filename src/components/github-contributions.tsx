@@ -24,12 +24,10 @@ export function GitHubContributions({
   contributions,
   githubProfileUrl,
   className,
-  decorative = false,
 }: {
   contributions: Promise<Activity[]>;
   githubProfileUrl: string;
   className?: string;
-  decorative?: boolean;
 }) {
   const data = use(contributions);
   const years = data.map((activity) => Number(activity.date.slice(0, 4)));
@@ -70,7 +68,7 @@ export function GitHubContributions({
         )}
       </ContributionGraphCalendar>
 
-      {!decorative && <ContributionGraphFooter className="px-2">
+      <ContributionGraphFooter className="px-2">
         <ContributionGraphTotalCount>
           {({ totalCount }) => (
             <div className="text-muted-foreground">
@@ -89,7 +87,7 @@ export function GitHubContributions({
         </ContributionGraphTotalCount>
 
         <ContributionGraphLegend />
-      </ContributionGraphFooter>}
+      </ContributionGraphFooter>
     </ContributionGraph>
   );
 }

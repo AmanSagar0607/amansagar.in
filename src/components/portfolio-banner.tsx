@@ -22,7 +22,6 @@ export interface PortfolioBannerProps {
   className?: string;
   siteLabel?: string;
   headingAs?: "h1" | "h2" | "h3";
-  activity?: ReactNode;
   avatarAction?: ReactNode;
   children?: ReactNode;
 }
@@ -46,7 +45,6 @@ export function PortfolioBanner({
   className,
   siteLabel,
   headingAs: Heading = "h2",
-  activity,
   avatarAction,
   children,
 }: PortfolioBannerProps) {
@@ -91,7 +89,7 @@ export function PortfolioBanner({
         }
       `}</style>
       <div
-        className={cn("relative isolate overflow-hidden text-foreground", activity ? "rounded-t-2xl bg-muted/25" : "border-b border-border/65 bg-muted/25")}
+        className="relative isolate overflow-hidden text-foreground"
         onPointerMove={showIllustration ? movePattern : undefined}
         onPointerLeave={({ currentTarget }) => {
           currentTarget.style.removeProperty("--banner-x");
@@ -126,7 +124,6 @@ export function PortfolioBanner({
             </svg>
             <span className="rounded-full bg-neutral-950 px-3 py-1.5 text-white dark:bg-neutral-100 dark:text-neutral-950 sm:px-4">PRODUCTS</span>
           </div>
-          {activity}
         </div>
         {opensFromBanner && (
           <button type="button" onClick={openProfile} aria-label={`Open profile for ${name}`} aria-haspopup="dialog" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4" />
