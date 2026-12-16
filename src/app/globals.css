@@ -1898,8 +1898,9 @@ a.profile-detail-row:hover {
 
 @media (min-width: 92rem) {
   .site-back-nav {
-    position: relative;
-    z-index: 1;
+    position: sticky;
+    top: 5.625rem;
+    z-index: 20;
     height: 0;
   }
 

@@ -22,6 +22,7 @@ export interface PortfolioBannerProps {
   className?: string;
   siteLabel?: string;
   headingAs?: "h1" | "h2" | "h3";
+  activity?: ReactNode;
   avatarAction?: ReactNode;
   children?: ReactNode;
 }
@@ -45,6 +46,7 @@ export function PortfolioBanner({
   className,
   siteLabel,
   headingAs: Heading = "h2",
+  activity,
   avatarAction,
   children,
 }: PortfolioBannerProps) {
@@ -89,7 +91,7 @@ export function PortfolioBanner({
         }
       `}</style>
       <div
-        className="relative isolate overflow-hidden rounded-t-2xl border-b border-border/65 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--card)_78%,transparent),transparent_75%),linear-gradient(180deg,color-mix(in_srgb,var(--muted)_58%,transparent),transparent)] text-foreground shadow-[inset_0_1px_0_color-mix(in_srgb,var(--card)_50%,transparent)]"
+        className={cn("relative text-foreground", activity ? "z-10" : "isolate overflow-hidden border-b border-border/65 bg-muted/25")}
         onPointerMove={showIllustration ? movePattern : undefined}
         onPointerLeave={({ currentTarget }) => {
           currentTarget.style.removeProperty("--banner-x");
@@ -116,14 +118,14 @@ export function PortfolioBanner({
             {headline.slice(0, lastSpace + 1)}
             <em className="font-serif font-normal">{headline.slice(lastSpace + 1)}</em>
           </p>
-          <div aria-hidden="true" className="flex items-start gap-2 font-mono text-[10px] font-semibold tracking-wide sm:gap-3 sm:text-xs">
+          {activity ?? <div aria-hidden="true" className="flex items-start gap-2 font-mono text-[10px] font-semibold tracking-wide sm:gap-3 sm:text-xs">
             <span className="rounded-full bg-neutral-100 px-3 py-1.5 dark:bg-neutral-800 sm:px-4">IDEAS</span>
             <svg className="mt-1.5 h-5 w-14 overflow-visible sm:h-6 sm:w-24" viewBox="0 0 128 32" preserveAspectRatio="none" fill="none" stroke="currentColor">
               <path d="M2 5C37 29 88 32 126 5" pathLength={1} vectorEffect="non-scaling-stroke" style={{ animationPlayState: paused ? "paused" : "running" }} className="[stroke-dasharray:1] motion-safe:animate-[portfolio-banner-draw_850ms_ease-out_both]" />
               <path d="m117 4 9 1-2 9" pathLength={1} vectorEffect="non-scaling-stroke" style={{ animationPlayState: paused ? "paused" : "running" }} className="[stroke-dasharray:1] motion-safe:animate-[portfolio-banner-draw_160ms_730ms_ease-out_both]" />
             </svg>
             <span className="rounded-full bg-neutral-950 px-3 py-1.5 text-white dark:bg-neutral-100 dark:text-neutral-950 sm:px-4">PRODUCTS</span>
-          </div>
+          </div>}
         </div>
         {opensFromBanner && (
           <button type="button" onClick={openProfile} aria-label={`Open profile for ${name}`} aria-haspopup="dialog" className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4" />

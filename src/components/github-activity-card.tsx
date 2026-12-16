@@ -3,28 +3,9 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Mail } from "@/components/icons";
 
-import type { Activity } from "@/components/contribution-graph";
-import { GitHubContributions } from "@/components/github-contributions";
-
-type GitHubActivityCardProps = {
-  contributions: Promise<Activity[]>;
-  profileUrl: string;
-};
-
-export function GitHubActivityCard({
-  contributions,
-  profileUrl,
-}: GitHubActivityCardProps) {
+export function GitHubActivityCard({ profileUrl }: { profileUrl: string }) {
   return (
     <div className="hero-cta-card">
-      <div className="hero-cta-visual">
-        <GitHubContributions
-          contributions={contributions}
-          githubProfileUrl={profileUrl}
-          className="w-full max-w-full"
-        />
-      </div>
-
       <div className="hero-cta-footer">
         <p className="text-foreground text-sm font-medium">
           Interested in working together? Check out my{" "}

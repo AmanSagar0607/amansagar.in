@@ -16,6 +16,8 @@ import {
   NotebookPen,
   Focus,
 } from "@/components/icons";
+import { ActivityReveal } from "@/components/activity-reveal";
+import { GitHubContributions } from "@/components/github-contributions";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import { SectionNote } from "@/components/section-note";
 import { GitHubContributionsFallback } from "@/components/github-contributions";
@@ -247,6 +249,13 @@ export default async function Home() {
       }}>
         <PlaybackProvider live={activity.music === "live"}>
         <PortfolioBanner
+          activity={contributions && github ? (
+            <ActivityReveal>
+              <Suspense fallback={<GitHubContributionsFallback />}>
+                <GitHubContributions contributions={contributions} githubProfileUrl={github.href} />
+              </Suspense>
+            </ActivityReveal>
+          ) : undefined}
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}
@@ -319,12 +328,7 @@ export default async function Home() {
             </div>
 
             {contributions && github && (
-              <Suspense fallback={<GitHubContributionsFallback />}>
-                <GitHubActivityCard
-                  contributions={contributions}
-                  profileUrl={github.href}
-                />
-              </Suspense>
+              <GitHubActivityCard profileUrl={github.href} />
             )}
           </div>
         </div>
