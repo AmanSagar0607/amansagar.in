@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { DesignItemPreview } from "@/components/design-item-preview";
@@ -17,6 +18,7 @@ const items = [
   { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 90 },
   { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 350 },
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "right", top: 375 },
+  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "left", top: 620 },
 ] as const;
 type Item = (typeof items)[number];
 
@@ -25,9 +27,32 @@ function GalleryFolder() {
 }
 
 function Artwork({ id, expanded = false }: { id: Item["id"]; expanded?: boolean }) {
+  if (id === "memes") return expanded ? <MemeGifs /> : (
+    <Image src="/meme-one-line-fix.png" alt="" width={320} height={180} className="w-full rounded-md" />
+  );
   if (id === "grid") return <GridReveal className="w-full" src="/brand-dark-192.webp" alt="Aman Sagar ribbon mark" aspect={1} />;
   if (id === "voice") return expanded ? <VoiceNote src="/portfolio-intro.wav" duration={9} size="sm" /> : <Play aria-hidden="true" className="size-10" />;
   return <Github aria-hidden="true" className="size-10" />;
+}
+
+function MemeGifs() {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="grid w-full content-start gap-3">
+      <div className="grid grid-cols-2 gap-2">
+        {([
+          ["one-line-fix", "One line fix. 47 files changed."],
+          ["works-locally", "Works on my machine. Production: miaow."],
+        ] as const).map(([name, alt]) => (
+          <Image key={name} unoptimized={playing} src={`/meme-${name}.${playing ? "gif" : "png"}`}
+            alt={alt} width={320} height={180} className="w-full rounded-lg border" />
+        ))}
+      </div>
+      <button type="button" onClick={() => setPlaying(!playing)} className="justify-self-center rounded-full border px-3 py-1.5 text-xs hover:bg-muted">
+        {playing ? "Stop GIFs" : "Play GIFs"}
+      </button>
+    </div>
+  );
 }
 
 function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButtonElement) => void }) {

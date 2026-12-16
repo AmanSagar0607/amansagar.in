@@ -1,9 +1,9 @@
 /** @jest-environment jsdom */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ActivityAvatar, Listening, PlaybackProvider } from "../current-activity";
-import { defaultActivity } from "@/lib/current-activity";
+import { defaultActivity, validateActivity } from "@/lib/current-activity";
 
-jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null }));
+jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null, Play: () => null }));
 jest.mock("../pixel-aman.module.css", () => ({}));
 jest.mock("@thesvg/ui-react/social-spotify", () => ({ SocialSpotifyIcon: () => null }));
 
@@ -18,6 +18,9 @@ it("shares one live request between music and headphones and preserves the wave 
   render(<PlaybackProvider live><ActivityAvatar activity={activity} /><Listening activity={activity} /></PlaybackProvider>);
   const button = await screen.findByRole("button", { name: /Pixel Aman listening/ });
   expect(screen.getByRole("link").textContent).toContain("Test track");
+  fireEvent.click(screen.getByRole("button", { name: "Open player" }));
+  expect(screen.getByTitle("Spotify player for Test track").getAttribute("src"))
+    .toBe("https://open.spotify.com/embed/track/abc");
   expect(global.fetch).toHaveBeenCalledTimes(1);
   fireEvent.click(button);
   expect(button.title).toContain("Type on a laptop");
@@ -28,6 +31,23 @@ it("shows a pick without polling or implying the owner is listening", () => {
   const activity = { ...defaultActivity, music: "pick" as const, pick: "Mix", url: "https://open.spotify.com/playlist/abc" };
   render(<PlaybackProvider live={false}><ActivityAvatar activity={activity} /><Listening activity={activity} /></PlaybackProvider>);
   expect(screen.getByRole("link").textContent).toContain("Spotify pick");
-  expect(screen.getByRole("button").title).toContain("coding");
+  expect(screen.getByRole("button", { name: /Pixel Aman coding/ })).toBeTruthy();
   expect(global.fetch).not.toHaveBeenCalled();
+});
+
+it("opens a pinned Apple Music song and preserves the song identifier from the share link", () => {
+  const activity = validateActivity({
+    ...defaultActivity,
+    music: "pick",
+    pick: "A song",
+    url: "https://music.apple.com/in/album/an-album/123?i=456&ls=1",
+  });
+
+  render(<Listening activity={activity} />);
+  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Open player" }));
+  expect(screen.getByTitle("Apple Music player for A song").getAttribute("src"))
+    .toBe("https://embed.music.apple.com/in/album/an-album/123?i=456");
+  fireEvent.click(screen.getByRole("button", { name: "Close player" }));
+  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
 });

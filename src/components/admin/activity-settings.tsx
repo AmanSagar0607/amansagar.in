@@ -59,17 +59,17 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
       <label className="block">Time zone (IANA)
         <Input value={value.timezone} placeholder="Asia/Kolkata" required maxLength={80} onChange={e => update({ timezone: e.target.value })} />
       </label>
-      <label className="block">Spotify visibility
+      <label className="block">Music visibility
         <select className="mt-1 block w-full rounded-md border bg-background p-2" value={value.music}
           onChange={e => update({ music: e.target.value as Activity["music"] })}>
           <option value="off">Hidden</option>
-          <option value="pick">Pinned song or Spotify link</option>
-          <option value="live">Public live track · Premium required</option>
+          <option value="pick">Pinned music</option>
+          <option value="live">Live Spotify track · Premium required</option>
         </select>
       </label>
       {value.music === "pick" && <>
         <label className="block">Title and artist<Input required maxLength={100} value={value.pick} onChange={e => update({ pick: e.target.value })} /></label>
-        <label className="block">Spotify link or uploaded audio URL<Input required type="url" value={value.url} onChange={e => update({ url: e.target.value })} /></label>
+        <label className="block">Apple Music, Spotify, or uploaded audio link<Input required type="url" value={value.url} onChange={e => update({ url: e.target.value })} /></label>
         <label className="block">Upload audio (MP3, M4A, OGG or WAV, up to 4 MiB)
           <Input type="file" accept=".mp3,.m4a,.ogg,.wav" disabled={uploading} onChange={event => {
             const file = event.currentTarget.files?.[0];

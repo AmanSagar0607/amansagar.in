@@ -17,6 +17,22 @@ export function isPinnedAudioUrl(value: unknown): value is string {
   return typeof value === "string" && /^https:\/\/res\.cloudinary\.com\/[\w-]+\/video\/upload\/v\d+\/Aman-Portfolio-Audio\/[\w-]+\.(mp3|m4a|ogg|wav)$/.test(value);
 }
 
+export function musicEmbed(url: string) {
+  const spotify = /^https:\/\/open\.spotify\.com\/(track|playlist|album)\/[A-Za-z0-9]+$/.exec(url);
+  if (spotify) return {
+    provider: "Spotify",
+    src: url.replace("open.spotify.com/", "open.spotify.com/embed/"),
+    height: spotify[1] === "track" ? 152 : 352,
+  };
+  const apple = /^https:\/\/music\.apple\.com\/[a-z]{2}\/(song|album|playlist)\/(?:[^/?#]+\/)?(?:\d+|pl\.[\w-]+)(?:\?i=\d+)?$/.exec(url);
+  if (apple) return {
+    provider: "Apple Music",
+    src: url.replace("music.apple.com/", "embed.music.apple.com/"),
+    height: apple[1] === "song" || url.includes("?i=") ? 175 : 450,
+  };
+  return null;
+}
+
 export function validateActivity(input: unknown): Activity {
   if (input === undefined) return defaultActivity;
   if (!input || typeof input !== "object") throw new Error("Invalid activity settings.");
@@ -27,10 +43,12 @@ export function validateActivity(input: unknown): Activity {
     throw new Error("Invalid activity settings.");
   try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
   catch { throw new Error("Use a time zone such as Asia/Kolkata."); }
-  const cleanUrl = url.trim().split("?")[0];
-  if (cleanUrl && !isPinnedAudioUrl(cleanUrl) && !/^https:\/\/open\.spotify\.com\/(track|playlist|album)\/[A-Za-z0-9]+$/.test(cleanUrl))
-    throw new Error("Paste a Spotify link or upload an audio file.");
-  if (music === "pick" && (!cleanUrl || !pick.trim())) throw new Error("Add a title and link for the Spotify pick.");
+  const [path, query] = url.trim().split("?", 2);
+  const songId = path.startsWith("https://music.apple.com/") ? new URLSearchParams(query).get("i") : null;
+  const cleanUrl = songId && /^\d+$/.test(songId) ? `${path}?i=${songId}` : path;
+  if (cleanUrl && !isPinnedAudioUrl(cleanUrl) && !musicEmbed(cleanUrl))
+    throw new Error("Paste an Apple Music or Spotify link, or upload an audio file.");
+  if (music === "pick" && (!cleanUrl || !pick.trim())) throw new Error("Add a title and link for the music pick.");
   return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl };
 }
 

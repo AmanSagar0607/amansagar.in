@@ -2,8 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { SocialSpotifyIcon } from "@thesvg/ui-react/social-spotify";
-import { ArrowUpRight } from "@/components/icons";
-import { isPinnedAudioUrl, type Activity, type Track } from "@/lib/current-activity";
+import { ArrowUpRight, Play } from "@/components/icons";
+import { isPinnedAudioUrl, musicEmbed, type Activity, type Track } from "@/lib/current-activity";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { PixelAman } from "./pixel-aman";
 
@@ -53,18 +53,37 @@ export function Listening({ activity }: { activity: Activity }) {
     <AudioPlayer key={activity.url} src={activity.url} title={activity.pick} />
   );
   if (!track && !pinned) return null;
+  const url = track?.url ?? activity.url;
+  return <MusicPick key={url} url={url} title={track?.title ?? activity.pick} track={track} pinned={pinned} />;
+}
+
+function MusicPick({ url, title, track, pinned }: { url: string; title: string; track: Track | null; pinned: boolean }) {
+  const [showPlayer, setShowPlayer] = useState(false);
+  const embed = musicEmbed(url);
+  const provider = embed?.provider ?? "Spotify";
   return (
-    <a href={track?.url ?? activity.url} target="_blank" rel="noopener noreferrer"
-      className="group flex w-fit max-w-full items-center gap-2 rounded-md text-sm focus-visible:outline-2">
-      <SocialSpotifyIcon className="size-5 shrink-0" aria-label="Spotify" />
-      <span className="min-w-0 [overflow-wrap:anywhere]">
-        <span className="text-muted-foreground">{pinned ? "Spotify pick" : "Listening to"} · </span>
-        <span className="group-hover:underline">{track?.title ?? activity.pick}</span>
-        {track?.explicit && <span className="ml-1 text-xs" aria-label="Explicit">(E)</span>}
-        {track && <span className="text-muted-foreground"> — {track.artist}</span>}
-      </span>
-      <ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
-    </a>
+    <div className="grid w-full max-w-md gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <a href={url} target="_blank" rel="noopener noreferrer"
+          className="group flex w-fit max-w-full items-center gap-2 rounded-md text-sm focus-visible:outline-2">
+          {provider === "Spotify" && <SocialSpotifyIcon className="size-5 shrink-0" aria-label="Spotify" />}
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            <span className="text-muted-foreground">{pinned ? `${provider} pick` : "Listening to"} · </span>
+            <span className="group-hover:underline">{title}</span>
+            {track?.explicit && <span className="ml-1 text-xs" aria-label="Explicit">(E)</span>}
+            {track && <span className="text-muted-foreground"> — {track.artist}</span>}
+          </span>
+          <ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
+        </a>
+        {embed && <button type="button" aria-expanded={showPlayer} onClick={() => setShowPlayer(!showPlayer)}
+          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs hover:bg-muted">
+          {!showPlayer && <Play aria-hidden className="size-3" />}
+          {showPlayer ? "Close player" : "Open player"}
+        </button>}
+      </div>
+      {embed && showPlayer && <iframe title={`${provider} player for ${title}`} src={embed.src}
+        allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
+    </div>
   );
 }
 
