@@ -1,9 +1,9 @@
 /** @jest-environment jsdom */
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { ActivityAvatar, Listening, PlaybackProvider } from "../current-activity";
+import { ActivityAvatar, Listening, PlaybackProvider, SharedPlaylist } from "../current-activity";
 import { defaultActivity, validateActivity } from "@/lib/current-activity";
 
-jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null, Play: () => null }));
+jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null, List: () => null, Play: () => null }));
 jest.mock("../pixel-aman.module.css", () => ({}));
 jest.mock("@/components/ui/music-dither.module.css", () => ({}));
 
@@ -49,22 +49,21 @@ it("links to an Apple Music song without embedding the player", () => {
   expect(screen.queryByRole("button", { name: /^(Open|Close) player$/ })).toBeNull();
 });
 
-it("keeps explicit playlist playback available alongside an Apple Music track link", () => {
+it("renders just the track in Music and just the Spotify playlist in its own window", () => {
   const activity = validateActivity({
     ...defaultActivity,
     music: "pick",
     pick: "A song",
     url: "https://music.apple.com/in/song/a-song/123",
-    playlistUrl: "https://music.apple.com/in/playlist/a-playlist/pl.abc?ls=1",
+    playlistUrl: "https://open.spotify.com/playlist/abc?si=123",
   });
-  render(<Listening activity={activity} />);
-  fireEvent.click(screen.getByRole("button", { name: "Open playlist" }));
-  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
-  expect(screen.getByTitle("Apple Music playlist").getAttribute("src"))
-    .toBe("https://embed.music.apple.com/in/playlist/a-playlist/pl.abc");
-  fireEvent.click(screen.getByRole("button", { name: "Close playlist" }));
-  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
+  const view = render(<Listening activity={activity} />);
   expect(screen.getByRole("link", { name: /A song/ })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Playlist" })).toBeNull();
+  view.rerender(<SharedPlaylist url={activity.playlistUrl} />);
+  expect(screen.queryByRole("link", { name: /A song/ })).toBeNull();
+  expect(screen.getByTitle("Spotify playlist").getAttribute("src"))
+    .toBe("https://open.spotify.com/embed/playlist/abc");
 });
 
 it("shows Last played before the Apple Music artwork request finishes", async () => {

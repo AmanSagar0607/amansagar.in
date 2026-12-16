@@ -8,7 +8,7 @@ import type { GalleryPhoto } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
-import { ChevronLeft, ChevronRight, Github, Play } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Github, List, Play } from "@/components/icons";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import styles from "./hero-playground.module.css";
 
@@ -16,14 +16,26 @@ const items = [
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "left", top: 65 },
   { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 90 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 335 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 360 },
+  { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 360 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 630 },
   { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 605 },
-  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "right", top: 630 },
+  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 875 },
 ] as const;
 type Item = (typeof items)[number];
 
 function GalleryFolder() {
   return <><span className={styles.folderIcon} aria-hidden="true" /><span>Gallery</span></>;
+}
+
+function PlaylistLauncherPreview() {
+  return (
+    <span aria-hidden="true" className="grid w-full gap-2 rounded-xl border border-white/10 bg-linear-to-br from-[#1d4335] to-[#101d1a] p-2.5 text-white">
+      <span className="grid aspect-square place-items-center rounded-lg bg-linear-to-br from-emerald-200 to-teal-700 text-emerald-950">
+        <List className="size-12" />
+      </span>
+      <span className="text-left text-xs font-semibold">Playlist</span>
+    </span>
+  );
 }
 
 function Artwork({ id, expanded = false }: { id: Item["id"]; expanded?: boolean }) {
@@ -109,7 +121,7 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
         whileDrag={{ scale: 1.04, rotate: 0 }}
         style={{ rotate: item.side === "left" ? -5 : 5 }}
       >
-        {isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : <>
+        {isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
           <span className={styles.miniBar} aria-hidden="true"><i /><i /><i /><span>{item.title}</span></span>
           <span className={styles.art}><Artwork id={item.id} /></span>
         </>}
@@ -118,13 +130,20 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music }: { children: ReactNode; activity?: ReactNode; gallery: Omit<GalleryPhoto, "visible">[]; music: ReactNode }) {
+export function HeroPlayground({ children, activity, gallery, music, playlist }: {
+  children: ReactNode;
+  activity?: ReactNode;
+  gallery: Omit<GalleryPhoto, "visible">[];
+  music: ReactNode;
+  playlist: ReactNode;
+}) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [run, setRun] = useState(0);
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
+  const isMusicWindow = active?.id === "music" || active?.id === "playlist";
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -154,7 +173,7 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
         <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
-        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${maximized ? "sm:max-w-4xl" : active?.id === "folder" || active?.id === "music" ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
+        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${maximized ? "sm:max-w-4xl" : active?.id === "folder" || isMusicWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
           <motion.div className="overflow-hidden rounded-xl border bg-background shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className="flex touch-none items-center gap-2 border-b bg-muted/70 px-3 py-3">
               <DialogClose aria-label="Close experiment" className="size-4 rounded-full border border-black/15 bg-red-400 focus-visible:outline-2" />
@@ -163,10 +182,10 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
             <div className="grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6">
-              <DialogDescription className={active?.id === "music" || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
+              <DialogDescription className={isMusicWindow || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
-                <div className={active?.id === "music" ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "github" ? activity : active?.id === "music" ? music : active && <Artwork id={active.id} expanded />}
+                <div className={isMusicWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
+                  {active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist : active && <Artwork id={active.id} expanded />}
                 </div>
               )}
               {active?.id === "voice" && <details className="max-w-sm text-sm text-muted-foreground"><summary className="cursor-pointer">Transcript</summary><p className="mt-2">Welcome to Aman Sagar’s portfolio. Explore projects, writing, and small experiments in design and engineering.</p></details>}

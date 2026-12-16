@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight } from "@/components/icons";
+import { ArrowUpRight, List } from "@/components/icons";
 import styles from "./music-dither.module.css";
 
 // Adapted from OpenSourceUI's music-player-card, music-playlist-card, and
@@ -51,31 +51,28 @@ export function MusicPlayerCard({ artwork, loading, children }: {
   );
 }
 
-export function MusicPlaylistCard({ url, provider, expanded, onToggle, children }: {
+export function MusicPlaylistCard({ url, provider, children }: {
   url?: string;
   provider?: string;
-  expanded: boolean;
-  onToggle: () => void;
   children?: ReactNode;
 }) {
   return (
     <section data-slot="music-playlist-card" className="overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center gap-3 p-3">
-        <Artwork />
+        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-linear-to-br from-emerald-300 to-teal-700 text-emerald-950">
+          <List aria-hidden="true" className="size-6" />
+        </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold">Playlist</h3>
           <p className="text-xs text-muted-foreground">{provider ?? "No playlist shared yet"}</p>
         </div>
-        {url && <>
-          <button type="button" aria-expanded={expanded} onClick={onToggle} className="shrink-0 rounded-full border px-3 py-1.5 text-xs hover:bg-muted">
-            {expanded ? "Close playlist" : "Open playlist"}
-          </button>
+        {url && (
           <a href={url} target="_blank" rel="noreferrer" aria-label={`Open playlist in ${provider}`} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-muted">
             <ArrowUpRight aria-hidden="true" className="size-4" />
           </a>
-        </>}
+        )}
       </div>
-      {expanded && children && <div className="border-t p-2">{children}</div>}
+      {children && <div className="border-t p-2">{children}</div>}
     </section>
   );
 }
