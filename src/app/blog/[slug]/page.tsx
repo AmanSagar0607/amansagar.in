@@ -14,6 +14,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { ShareMenu } from "@/components/share-menu";
 import { TOCMinimap } from "@/components/toc-minimap";
+import { ArticleReadingProgress } from "@/components/article-reading-progress";
 import { articleHeadings, articleText } from "@/lib/article-content";
 import { BlogRssLink } from "@/components/blog-rss-link";
 import { blogFeedAlternates } from "@/lib/blog-feed";
@@ -166,9 +167,8 @@ export default async function BlogPost({
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
             url: `/blog/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
           <div>
-            <header className="border-b border-border pb-8 pt-2">
-              <p className="mb-5 text-[#6e6e6e] dark:text-[#7a7a7a]">Blog</p>
-              <h1 className="max-w-[620px] text-[24px] font-medium leading-8 text-black dark:text-white md:text-[28px] md:leading-9">
+            <header id="article-start" className="scroll-mt-24 border-b border-border pt-2 pb-8">
+              <h1 className="max-w-[24ch] text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-4xl">
                 {frontmatter.title}
               </h1>
               {frontmatter.description ? (
@@ -208,6 +208,7 @@ export default async function BlogPost({
 
           </div>
 
+          <ArticleReadingProgress title={frontmatter.title} />
           <div className="article-body pt-10">
             {slug === "why-ai-agents-need-persistent-memory" ? <p>Update: Context-OS is now called TrueMemory.</p> : null}
             {post.format === "trusted-mdx" ? (
