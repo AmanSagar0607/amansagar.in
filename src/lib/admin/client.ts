@@ -1,6 +1,7 @@
 ﻿import type { InitialContentSnapshot } from "./content-types";
 import type { ContentKind } from "./revalidation";
 import type { MediaAsset, MediaPage } from "./media-service";
+import type { PhotoGallery } from "@/lib/photo-gallery";
 
 export class AdminClientError extends Error {
   constructor(
@@ -52,6 +53,14 @@ export async function loadContent(): Promise<InitialContentSnapshot> {
   if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot))
     throw new AdminClientError("The server returned invalid content.", 502);
   return snapshot as InitialContentSnapshot;
+}
+export async function savePhotoGallery(gallery: PhotoGallery) {
+  const data = await call("/api/admin/content", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind: "photo-gallery", record: gallery }),
+  });
+  return { gallery: data.result as PhotoGallery, revalidated: data.revalidated === true };
 }
 export async function saveContent<T>(
   kind: ContentKind,

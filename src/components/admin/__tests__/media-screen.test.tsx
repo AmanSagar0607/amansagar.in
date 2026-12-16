@@ -3,10 +3,19 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MediaScreen } from "../media-screen";
-import { listDocuments } from "@/lib/admin/client";
+import { listDocuments, savePhotoGallery } from "@/lib/admin/client";
+import type { MediaAsset } from "@/lib/admin/media-service";
 
-jest.mock("@/lib/admin/client", () => ({ listMedia: jest.fn(async () => ({ assets: [] })), listDocuments: jest.fn(async () => []), uploadMedia: jest.fn(), renameMedia: jest.fn(), deleteMedia: jest.fn() }));
-jest.mock("../media-library", () => ({ MediaLibrary: () => <div>Image library</div> }));
+jest.mock("@/lib/admin/client", () => ({ listMedia: jest.fn(async () => ({ assets: [] })), listDocuments: jest.fn(async () => []), uploadMedia: jest.fn(), renameMedia: jest.fn(), deleteMedia: jest.fn(), savePhotoGallery: jest.fn(async (gallery) => ({ gallery, revalidated: true })) }));
+jest.mock("@/components/ui/rare-toast", () => ({ toast: { success: jest.fn(), warning: jest.fn(), error: jest.fn() } }));
+jest.mock("../media-library", () => ({
+  MediaLibrary: ({ onSelect }: { onSelect?: (asset: MediaAsset) => void }) => <div>Image library
+    {onSelect && <button type="button" onClick={() => onSelect({
+      id: "mountain", url: "https://res.cloudinary.com/demo/image/upload/mountain.jpg",
+      publicId: "mountain", format: "jpg", bytes: 100, createdAt: "2026-12-16",
+    })}>Add to gallery folder</button>}
+  </div>,
+}));
 jest.mock("../document-library", () => ({ DocumentLibrary: () => <div>PDF library</div> }));
 
 test("navigates the separate workspace and labels loaded storage accurately", async () => {
@@ -44,4 +53,20 @@ test("reports failed PDF loads and retries", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load private PDFs.");
   await user.click(screen.getByRole("button", { name: "Retry" }));
   expect(await screen.findByText(/No files loaded yet/)).toBeInTheDocument();
+});
+
+test("publishes selected photos from a gallery folder without a full settings save", async () => {
+  const user = userEvent.setup();
+  render(<MediaScreen initial={{ assets: [] }} />);
+  await user.click(screen.getByRole("button", { name: "Public images" }));
+  await user.type(screen.getByLabelText("New folder name"), "Weekend photos");
+  await user.click(screen.getByRole("button", { name: "Add folder" }));
+  await user.click(screen.getByRole("button", { name: "Add to gallery folder" }));
+  expect(screen.getByRole("checkbox", { name: "Show photo 1" })).not.toBeChecked();
+  await user.click(screen.getByRole("checkbox", { name: "Show photo 1" }));
+  await user.click(screen.getByRole("button", { name: "Save gallery" }));
+  expect(savePhotoGallery).toHaveBeenCalledWith({
+    activeFolder: expect.any(String),
+    folders: [{ id: expect.any(String), name: "Weekend photos", photos: [expect.objectContaining({ id: "mountain", visible: true })] }],
+  });
 });

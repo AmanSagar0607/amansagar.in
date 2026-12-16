@@ -197,6 +197,17 @@ export function createContentRouteHandlers(
       sameOrigin(request);
       const instance = await service(request);
       const input = await body(request);
+      if (input.kind === "photo-gallery") {
+        if (method !== "PUT") throw new RequestError(405, "The photo gallery can only be updated.");
+        const result = await instance.savePhotoGallery(input.record);
+        let revalidated = true;
+        try {
+          await dependencies.revalidate([{ path: "/" }]);
+        } catch {
+          revalidated = false;
+        }
+        return response({ result, revalidated });
+      }
       if (input.kind === "skills") {
         if (method !== "PUT") throw new RequestError(405, "Skills can only be updated.");
         const result = await instance.saveSkills(input.record);

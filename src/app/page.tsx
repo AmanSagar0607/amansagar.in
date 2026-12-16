@@ -1,6 +1,5 @@
 import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
 import { HeroPlayground } from "@/components/hero-playground";
-import { getDesignItems } from "@/lib/design-collections";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
@@ -195,13 +194,10 @@ export default async function Home() {
     .slice(0, 4);
   const projects = await getPublicProjects();
   const settings = await getPublicSiteSettings();
-  const gallery = isPagePathVisible("/designs", settings.hiddenPages)
-    ? (await Promise.all(
-        (["landing-pages", "motion"] as const)
-          .filter((collection) => isPagePathVisible(`/designs/${collection}`, settings.hiddenPages))
-          .map(getDesignItems),
-      )).flat().slice(0, 6)
-    : undefined;
+  const gallery = settings.photoGallery?.folders
+    .find((folder) => folder.id === settings.photoGallery?.activeFolder)
+    ?.photos.filter((photo) => photo.visible)
+    .map(({ id, url, alt }) => ({ id, url, alt })) ?? [];
   const github = (
     settings.socialLinks ??
     defaultSiteSettings.socialLinks ??

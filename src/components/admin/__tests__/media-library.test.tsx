@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MediaLibrary } from "../media-library";
 import type { MediaAsset } from "@/lib/admin/media-service";
+jest.mock("@/components/ui/rare-toast", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 const image = (id: string): MediaAsset => ({
   id,
   publicId: `Aman-Portfolio/${id}`,

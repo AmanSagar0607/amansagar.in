@@ -39,6 +39,8 @@ import { Button } from "@/components/ui/button";
 import { SiteBrandMark } from "@/components/site-brand-mark";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import type { PhotoGallery } from "@/lib/photo-gallery";
+import { PhotoGalleryManager } from "./photo-gallery-manager";
 
 type View = "overview" | "images" | "documents";
 type RecentFile = {
@@ -67,9 +69,11 @@ function formatSize(bytes: number) {
 export function MediaScreen({
   initial,
   references = {},
+  photoGallery,
 }: {
   initial: MediaPage;
   references?: Record<string, string[]>;
+  photoGallery?: PhotoGallery;
 }) {
   const [view, setView] = useState<View>("overview");
   const [collapsed, setCollapsed] = useState(false);
@@ -544,16 +548,20 @@ export function MediaScreen({
             </div>
           )}
           {view === "images" && (
-            <MediaLibrary
+            <PhotoGalleryManager initial={photoGallery}>
+              {(addPhoto) => <MediaLibrary
               initial={images}
               references={references}
+              onSelect={addPhoto}
+              selectLabel="Add to gallery folder"
               actions={{
                 list: (cursor) => listMedia(cursor),
                 upload: uploadMedia,
                 rename: renameMedia,
                 delete: deleteMedia,
               }}
-            />
+              />}
+            </PhotoGalleryManager>
           )}
           {view === "documents" && <DocumentLibrary />}
         </div>

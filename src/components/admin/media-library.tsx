@@ -30,12 +30,14 @@ export function MediaLibrary({
   initial,
   actions,
   onSelect,
+  selectLabel = "Select",
   compact = false,
   references = {},
 }: {
   initial: MediaPage;
   actions: MediaActions;
   onSelect?: (asset: MediaAsset) => void;
+  selectLabel?: string;
   compact?: boolean;
   references?: Record<string, string[]>;
 }) {
@@ -249,7 +251,7 @@ export function MediaLibrary({
                         size="sm"
                         onClick={() => onSelect(asset)}
                       >
-                        Select
+                        {selectLabel}
                       </Button>
                     )}
                     {actions.rename && (

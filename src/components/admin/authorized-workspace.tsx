@@ -97,5 +97,5 @@ export async function AuthorizedMedia({
         .map((entry) => entry.title),
     ]),
   );
-  return <MediaScreen initial={page} references={references} />;
+  return <MediaScreen initial={page} references={references} photoGallery={snapshot.settings?.photoGallery} />;
 }

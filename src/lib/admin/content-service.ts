@@ -1,5 +1,6 @@
 import { publicJourneyActivities } from "./public-journey";
 import { defaultSiteSettings, validateSiteSettings, type SiteSettings } from "./site-settings";
+import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
 import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
 import type {
   Activity,
@@ -173,9 +174,17 @@ export class ContentService {
     const settings = validate(() => validateSiteSettings(input));
     return this.repository.transact((snapshot) => {
       const next = clone(snapshot);
-      next.settings = { ...settings, skills: snapshot.settings?.skills };
+      next.settings = { ...settings, skills: snapshot.settings?.skills, photoGallery: snapshot.settings?.photoGallery };
       return { snapshot: next, result: next.settings };
     });
+  }
+  async savePhotoGallery(input: unknown): Promise<PhotoGallery> {
+    await this.requireAdmin();
+    const photoGallery = validate(() => validatePhotoGallery(input));
+    return this.repository.transact((snapshot) => ({
+      snapshot: { ...snapshot, settings: { ...(snapshot.settings ?? defaultSiteSettings), photoGallery } },
+      result: photoGallery,
+    }));
   }
   async saveSkills(input: unknown): Promise<ManagedSkill[]> {
     await this.requireAdmin();

@@ -1,12 +1,36 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { Play } from "@/components/icons";
 import { isPinnedAudioUrl, musicEmbed, type Activity, type Track } from "@/lib/current-activity";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { MusicPlayerCard, MusicPlaylistCard, NowPlayingBar } from "@/components/ui/music-window";
 import { PixelAman } from "./pixel-aman";
 
 const Playback = createContext<Track | null>(null);
+
+export function MusicLauncherPreview() {
+  const track = useContext(Playback);
+  return (
+    <span aria-hidden="true" className="grid w-full gap-2.5 rounded-xl border border-white/10 bg-linear-to-br from-[#352238] via-[#24203c] to-[#131628] p-2.5 text-white">
+      <span className="relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_30%_20%,#ad647f,#5b427a_50%,#252543)]">
+        {track?.artwork ? <Image unoptimized src={track.artwork} alt="" fill sizes="160px" className="object-cover" /> : (
+          <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-[repeating-radial-gradient(circle,#271d36_0_3px,#382a4b_4px_6px)]">
+            <span className="size-5 rounded-full border-[7px] border-[#dc8cae] bg-[#382a4b]" />
+          </span>
+        )}
+      </span>
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-left text-xs font-semibold">{track?.title ?? "Music"}</span>
+          <span className="block truncate text-left text-[10px] text-white/70">{track?.artist ?? "Open player"}</span>
+        </span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8a2bf] text-[#251627]"><Play className="size-3" /></span>
+      </span>
+    </span>
+  );
+}
 
 export function PlaybackProvider({ live, children }: { live: boolean; children: ReactNode }) {
   const [track, setTrack] = useState<Track | null>(null);

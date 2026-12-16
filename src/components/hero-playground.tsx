@@ -1,20 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState, type ReactNode } from "react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
-import { DesignItemPreview } from "@/components/design-item-preview";
-import type { DesignItem } from "@/lib/design-collections";
+import { MusicLauncherPreview } from "@/components/current-activity";
+import type { GalleryPhoto } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
-import { Github, Play } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Github, Play } from "@/components/icons";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import styles from "./hero-playground.module.css";
 
 const items = [
-  { id: "folder", title: "Gallery", detail: "Selected designs and interface experiments.", side: "left", top: 65 },
+  { id: "folder", title: "Gallery", detail: "Personal photos.", side: "left", top: 65 },
   { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 90 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 335 },
   { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 360 },
@@ -28,13 +27,44 @@ function GalleryFolder() {
 }
 
 function Artwork({ id, expanded = false }: { id: Item["id"]; expanded?: boolean }) {
-  if (id === "music") return <Play aria-hidden="true" className="size-10" />;
   if (id === "memes") return expanded ? <MemeGifs /> : (
     <Image src="/meme-one-line-fix.png" alt="" width={320} height={180} className="w-full rounded-md" />
   );
   if (id === "grid") return <GridReveal className="w-full" src="/brand-dark-192.webp" alt="Aman Sagar ribbon mark" aspect={1} />;
   if (id === "voice") return expanded ? <VoiceNote src="/portfolio-intro.wav" duration={9} size="sm" /> : <Play aria-hidden="true" className="size-10" />;
   return <Github aria-hidden="true" className="size-10" />;
+}
+
+function PhotoCarousel({ photos }: { photos: Omit<GalleryPhoto, "visible">[] }) {
+  const [index, setIndex] = useState(0);
+  const photo = photos[index];
+  if (!photo) return <p className="p-5 text-sm text-muted-foreground">No photos shared yet.</p>;
+
+  const canBrowse = photos.length > 1;
+  const move = (step: number) => setIndex((current) => (current + step + photos.length) % photos.length);
+  return (
+    <div className="grid w-full gap-3" onKeyDown={(event) => {
+      if (!canBrowse || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    }}>
+      <div className="relative h-[min(55dvh,32rem)] overflow-hidden rounded-xl border bg-muted/35">
+        <Image key={photo.id} src={photo.url} alt={photo.alt} unoptimized fill
+          sizes="(max-width: 640px) 90vw, 780px" className="object-contain" />
+      </div>
+      {canBrowse && (
+        <div className="flex items-center justify-center gap-4">
+          <button type="button" aria-label="Previous photo" className="grid size-11 place-items-center rounded-full border hover:bg-muted" onClick={() => move(-1)}>
+            <ChevronLeft aria-hidden="true" className="size-5" />
+          </button>
+          <span aria-live="polite" className="text-xs tabular-nums text-muted-foreground">{index + 1} / {photos.length}</span>
+          <button type="button" aria-label="Next photo" className="grid size-11 place-items-center rounded-full border hover:bg-muted" onClick={() => move(1)}>
+            <ChevronRight aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function MemeGifs() {
@@ -79,7 +109,7 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
         whileDrag={{ scale: 1.04, rotate: 0 }}
         style={{ rotate: item.side === "left" ? -5 : 5 }}
       >
-        {isFolder ? <GalleryFolder /> : <>
+        {isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : <>
           <span className={styles.miniBar} aria-hidden="true"><i /><i /><i /><span>{item.title}</span></span>
           <span className={styles.art}><Artwork id={item.id} /></span>
         </>}
@@ -88,14 +118,13 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music }: { children: ReactNode; activity?: ReactNode; gallery?: DesignItem[]; music: ReactNode }) {
+export function HeroPlayground({ children, activity, gallery, music }: { children: ReactNode; activity?: ReactNode; gallery: Omit<GalleryPhoto, "visible">[]; music: ReactNode }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [run, setRun] = useState(0);
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
-  const launchers = gallery ? items : items.filter((item) => item.id !== "folder");
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -110,7 +139,7 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
   return (
     <div className={styles.stage}>
       <div className={styles.mobile} aria-label="Interactive experiments">
-        {launchers.map((item) => (
+        {items.map((item) => (
           <button key={item.id} type="button" aria-haspopup="dialog" onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
           </button>
@@ -119,7 +148,7 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
       {children}
       <ScrollProgress className="hidden xl:block" sections={[{ id: "stack", label: "Stack" }, { id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
       <aside className={styles.experiments} aria-label="Interactive experiments">
-        {launchers.map((item) => <DesktopItem key={item.id} item={item} onOpen={(trigger) => open(item, trigger)} />)}
+        {items.map((item) => <DesktopItem key={item.id} item={item} onOpen={(trigger) => open(item, trigger)} />)}
       </aside>
       <Dialog open={Boolean(active) && !minimized} onOpenChange={(open) => { if (!open) setActive(undefined); }}>
         <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
@@ -134,20 +163,8 @@ export function HeroPlayground({ children, activity, gallery, music }: { childre
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
             <div className="grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6">
-              <DialogDescription className={active?.id === "music" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
-              {active?.id === "folder" ? <>
-                <ul className="grid w-full min-w-0 grid-cols-2 gap-3">
-                  {gallery?.map(({ href, image, motion, title }) => (
-                    <li key={href} className="min-w-0">
-                      <Link href={href} className="group block rounded-lg text-sm focus-visible:outline-2 focus-visible:outline-offset-4">
-                        <DesignItemPreview image={image} motion={motion} />
-                        <span className="mt-2 block break-words group-hover:underline">{title}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/designs" className="text-sm underline underline-offset-4">View full gallery</Link>
-              </> : (
+              <DialogDescription className={active?.id === "music" || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
+              {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={active?.id === "music" ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "github" ? activity : active?.id === "music" ? music : active && <Artwork id={active.id} expanded />}
                 </div>

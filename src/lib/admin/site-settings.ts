@@ -5,6 +5,7 @@ import { validateFooterVisibility, type FooterVisibility } from "@/lib/footer-vi
 
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
 import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
+import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
 
 export interface SiteSettings {
   siteTitle: string;
@@ -41,6 +42,7 @@ export interface SiteSettings {
   hiddenPages?: string[];
   componentShowcase?: ComponentShowcaseSettings;
   skills?: ManagedSkill[];
+  photoGallery?: PhotoGallery;
 }
 export interface NavigationItem {
   id: string;
@@ -363,5 +365,6 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     hiddenPages,
     componentShowcase: validateComponentShowcase(data.componentShowcase),
     ...(data.skills === undefined ? {} : { skills: validateSkills(data.skills) }),
+    ...(data.photoGallery === undefined ? {} : { photoGallery: validatePhotoGallery(data.photoGallery) }),
   };
 }
