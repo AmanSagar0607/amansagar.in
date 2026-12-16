@@ -14,6 +14,13 @@ const subjects = {
   "custom-domain-email-cloudflare-routing": "Mail",
 };
 
+const legacyCovers: Record<string, string> = {
+  "before-building-next-application-engineering-checklist": "https://res.cloudinary.com/dl7zgwx4o/image/upload/v1793783416/Aman-Portfolio/bltjvybqxl4hsagcknhd.png",
+  "supermemory-mem0-alternatives-ai-memory": "https://res.cloudinary.com/dl7zgwx4o/image/upload/v1793785593/Aman-Portfolio/gvyrslpelbaa6roiueqr.png",
+  "custom-domain-email-cloudflare-routing": "https://res.cloudinary.com/dl7zgwx4o/image/upload/v1793616966/Aman-Portfolio/psdmlxafscxwvjatel5a.png",
+  "building-ai-agents-guide": "/images/blog/build-ai-agent.webp",
+};
+
 function Drawing({ subject }: { subject: string }) {
   switch (subject) {
     case "Checklist":
@@ -92,7 +99,8 @@ export function WritingCover({ title, slug, image, hero = false, preview = false
   const grid = useId();
   const subject = Object.hasOwn(subjects, slug) ? subjects[slug as keyof typeof subjects] : undefined;
   const word = subject ?? title.split(/\s+/).find(part => part.length >= 4 && part.length <= 10) ?? "Notes";
-  const custom = image && /^(https?:\/\/[^/]+|\/(?!\/))/.test(image) && image !== "/images/blog/build-ai-agent.webp" && image !== failed;
+  const usesLegacyCover = image === legacyCovers[slug];
+  const custom = image && !usesLegacyCover && /^(https?:\/\/[^/]+|\/(?!\/))/.test(image) && image !== failed;
   return (
     <div className="relative aspect-video overflow-hidden rounded-2xl bg-[#faf8f3]">
       {custom ? (
@@ -117,8 +125,10 @@ export function WritingCover({ title, slug, image, hero = false, preview = false
           </g>
         </svg>
       )}
-      {preview && image && !custom && image !== "/images/blog/build-ai-agent.webp" && (
-        <span role="status" className="absolute inset-x-0 bottom-0 bg-black/80 p-2 text-center text-xs text-white">Cannot preview this image. Check the URL.</span>
+      {preview && image && !custom && (
+        <span role="status" className="absolute inset-x-0 bottom-0 bg-black/80 p-2 text-center text-xs text-white">
+          {usesLegacyCover ? "Showing the editorial illustration for this older cover." : "Cannot preview this image. Check the URL."}
+        </span>
       )}
     </div>
   );
