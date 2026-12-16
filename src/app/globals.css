@@ -305,6 +305,30 @@ body {
   overflow-x: clip;
 }
 
+.site-glyph-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: #24211e;
+  opacity: 0.44;
+}
+
+.dark .site-glyph-layer,
+.app-frame:has(.glyph-admin-surface) .site-glyph-layer {
+  color: #eeedf1;
+  opacity: 0.32;
+}
+
+.app-frame:has(.glyph-admin-surface) {
+  background: oklch(0.141 0.005 285.823);
+}
+
+.glyph-admin-surface,
+.glyph-sign-in-surface {
+  background: color-mix(in oklab, var(--background) 48%, transparent);
+}
+
 .app-frame:has(.components-gallery[data-view="grid"]) :is(.site-header-shell, .components-page .page-shell, .site-footer, .site-back-nav) {
   --shell-max: var(--components-shell-max);
 }
@@ -585,7 +609,7 @@ body {
   margin-inline: auto;
   width: 100%;
   max-width: var(--shell-max);
-  background: var(--background);
+  background: color-mix(in oklab, var(--background) 48%, transparent);
   padding-top: 0;
 }
 

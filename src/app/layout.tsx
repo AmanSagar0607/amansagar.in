@@ -9,6 +9,7 @@ import { Footer } from "@/components/navbar/footer";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/rare-toast";
 import { SiteChrome } from "@/components/site-chrome";
+import { GlyphBackground } from "@/components/animate-ui/backgrounds/glyph";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
@@ -161,6 +162,9 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <div className="app-frame bg-background text-foreground min-h-screen">
+            <div className="site-glyph-layer" aria-hidden="true">
+              <GlyphBackground interactive={false} fontSize={12} />
+            </div>
             <Toaster position="top-center" />
             <SiteChrome
               initialView={initialView}

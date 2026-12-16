@@ -150,7 +150,7 @@ export function AdminShell({
   if (pathname === "/admin/media") {
     return (
       <ForcedDarkPortalContext.Provider value={true}>
-        <main className="dark min-h-screen bg-background text-foreground">{children}</main>
+        <main className="dark glyph-admin-surface min-h-screen text-foreground">{children}</main>
       </ForcedDarkPortalContext.Provider>
     );
   }

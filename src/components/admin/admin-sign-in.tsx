@@ -41,7 +41,7 @@ export function AdminSignIn({
     }
   }
   return (
-    <main className="bg-background flex min-h-screen items-center justify-center px-4 py-12">
+    <main className="glyph-sign-in-surface flex min-h-screen items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md gap-0">
         <CardHeader className="pb-6">
           <CardTitle className="text-xl">Sign in to admin</CardTitle>
