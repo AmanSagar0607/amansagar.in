@@ -155,7 +155,7 @@ export function RidgelineDitherFooter() {
     let rows = 1
     let margin = 2
     let img = null as ImageData | null
-    let buf = new Uint32Array(0)
+    let buf: Uint32Array = new Uint32Array(0)
     let tops = [] as Float32Array[]
     // Per layer, how deep the valley mist reaches under the crest, along its length.
     let pools = [] as Float32Array[]
