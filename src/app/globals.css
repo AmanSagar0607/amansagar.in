@@ -363,7 +363,6 @@ body {
   max-width: var(--shell-max);
   margin-inline: auto;
   padding-inline: 0.6rem 0.5rem;
-  border-inline: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
@@ -544,13 +543,8 @@ body {
   margin-inline: auto;
   width: 100%;
   max-width: var(--shell-max);
-  border-inline: 1px solid var(--line);
   background: var(--background);
   padding-top: 0;
-}
-
-.app-frame:has(.writing-index) .site-footer .page-shell {
-  border-inline: none;
 }
 
 .section-note {
@@ -1617,10 +1611,6 @@ a.profile-detail-row:hover {
 }
 
 @media (max-width: 639px) {
-  .page-shell {
-    border-inline: none;
-  }
-
   .page-section {
     gap: 1rem;
     padding-top: 0;

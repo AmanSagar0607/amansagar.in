@@ -3,42 +3,100 @@
 import { useState } from "react";
 import styles from "./pixel-aman.module.css";
 
+const actions = ["Wave", "Type on a laptop", "Charge energy", "Power up"];
+
 export function PixelAman() {
-  const [replay, setReplay] = useState(0);
+  const [step, setStep] = useState(0);
+  const next = actions[step % actions.length];
+  const powered = step === 4;
+  const label = "Pixel Aman · " + next;
+
   return (
     <button
       type="button"
-      aria-label="Power up pixel Aman"
-      title="Power up Aman"
-      onClick={() => setReplay((count) => count + 1)}
-      className="group relative grid size-12 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+      aria-label={label}
+      title={label}
+      onClick={() => setStep((value) => value % actions.length + 1)}
+      className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <svg key={replay} className={replay ? styles.power : undefined} aria-hidden="true"
-        width="48" height="48" viewBox="0 0 32 32" shapeRendering="crispEdges">
-        <path fill="currentColor" opacity=".15" d="M8 30h16v1H8z" />
-        <g className={styles.sparks} fill="#9462ff">
-          <path d="M4 22H2v-8h2v3h2v-7h2v12zm24 0h2v-9h-2v3h-2V9h-2v13zM12 7V3h2V1h2v6zm7 1V2h2v3h2v3z" />
-          <path fill="#fbbf24" d="M2 7h2V5h1v2h2v1H5v2H4V8H2zm24-4h1v2h2v1h-2v2h-1V6h-2V5h2zM3 25h2v2H3zm24 1h2v2h-2z" />
-        </g>
-        <g className={styles.hero} fill="#251a20">
-          <path d="M11 22h10v4h1v2h2v2h-8v-4h-1v4H8v-2h2v-3h1z" />
-          <path fill="#8152e8" d="M11 25h4v2h-4zm6 0h4v2h-4z" />
-          <path fill="#fff5df" d="M9 28h5v1H9zm9 0h5v1h-5z" />
-          <path d="M11 17h10v2h2v6H9v-6h2z" />
-          <path fill="#ef681b" d="M11 19h10v5H11z" />
-          <path fill="#ffad47" d="M12 20h2v3h-2z" />
-          <g className={styles.arms}>
-            <path d="M7 19h5v5H7zm13 0h5v5h-5z" />
-            <path fill="#f3af73" d="M8 20h3v3H8zm13 0h3v3h-3z" />
+      <svg key={step} className={powered ? styles.power : undefined} aria-hidden="true"
+        width="48" height="48" viewBox="0 0 48 48" shapeRendering="crispEdges" fill="#15141b">
+        <path fill="currentColor" opacity=".15" d="M11 45h26v2H11z" />
+        {powered && (
+          <g className={styles.aura}>
+            <path fill="#8862ff" d="M8 42v-5H5V24H2V13l6 6V6l6 5V2l8 6 5-8v9l10-7v14l7-7v17h-2v11h-4v5z" />
+            <path fill="#ffe18a" d="M10 40V28H7v-7l7 6h20l6-8v13h-3v8zM3 5h2v5H3zm39 32h3v4h-3z" />
           </g>
-          <path d="M6 6h2V4h3V3h4V1h3v1h4v2h3v2h1v9h-2v2h-2v2h-3v1h-6v-1h-3v-2H8v-2H6z" />
-          <path fill="#563723" d="M8 7h2V5h4V4h5v1h3v1h-7v1h-4v1H8z" />
-          <path fill="#f6b77f" d="M9 9h4V8h9v1h1v6h-2v-1H11v1H9zm-2 2h1v3H7zm17 0h1v3h-1z" />
-          <path d="M10 10h4v1h-4zm8 0h4v1h-4zm-6 2h2v2h-2zm6 0h2v2h-2z" />
-          <path fill="#ffe1ba" d="M15 12h1v2h-1z" />
-          <path fill="#fff" d="M13 15h6v1h-1v1h-4v-1h-1z" />
+        )}
+        <g className={styles.hero}>
+          <path d="M16 35h16v6h3v4H25v-6h-2v6H13v-4h3z" />
+          <path fill="#535169" d="M17 37h5v4h-5zm9 0h5v4h-5z" />
+          <path fill="#faf3ed" d="M14 42h7v2h-7zm13 0h7v2h-7z" />
+          <path d="M16 26h16v2h3v7h-3v3H16v-3h-3v-7h3z" />
+          <path fill={powered ? "#704bd4" : "#302f37"} d="M17 29h14v7H17zM14 30h2v3h-2zm18 0h2v3h-2z" />
+          <path fill="#eeeaf9" d="M26 31h3v1h-3z" />
+          {(step === 0 || powered) && <Hand x={10} y={32} />}
+          {step !== 2 && step !== 3 && <Hand x={32} y={32} />}
+          <Portrait powered={powered} />
+          {step === 1 && (
+            <g className={styles.wave}>
+              <path d="M7 24h5v5h3v5H9v-2H7z" />
+              <path fill="#de986d" d="M8 25h3v5h3v3h-3v-2H8z" />
+              <Hand x={4} y={21} />
+              <path d="M5 20v-2h2v2zm3 0v-3h2v3z" />
+            </g>
+          )}
+          {step === 2 && <Laptop />}
+          {step === 3 && (
+            <>
+              <Hand x={13} y={31} />
+              <Hand x={29} y={31} />
+              <g className={styles.orb}>
+                <path fill="#663ce8" d="M21 27h6v2h2v7h-2v2h-6v-2h-2v-7h2z" />
+                <path fill="#72eaff" d="M22 28h4v2h2v5h-2v2h-4v-2h-2v-5h2z" />
+                <path fill="white" d="M22 30h4v5h-4zM18 27h2v2h-2zm10 10h2v2h-2z" />
+              </g>
+            </>
+          )}
         </g>
       </svg>
     </button>
+  );
+}
+
+function Portrait({ powered }: { powered: boolean }) {
+  return (
+    <g>
+      <path d="M9 8h2V6h3V4h5V3h12v1h4v2h2v3h2v11h-3v3h-3v2h-3v2h-4v1h-5v-1h-4v-2h-2v-2h-2v-3h-2v-7H9z" />
+      <path fill={powered ? "#ffa22e" : "#34323c"} d="M10 9h2V7h3V5h6V4h9v1h4v2h2v3h2v5h-2v-3h-4v-2h-5v2h-4v-2h-4V9h-5v3h-3z" />
+      <path fill={powered ? "#fff7aa" : "#625f68"} d="M13 8V7h3V6h7v1h4v1h-6V7h-4v1zm13-3h5v1h2v1h-4V6h-3zm5 4h4v2h-2v-1h-2z" />
+      <path fill="#b56f50" d="M14 12h2v-2h5v1h2v2h4v-2h5v2h2v4h3v4h-4v2h-2v-2H17v2h-2v-2h-3v-4h2z" />
+      <path fill="#e6a579" d="M15 13h2v-2h4v1h1v2h5v-2h4v1h2v8h-3v-1H18v1h-3zM20 22h8v1h-2v1h-4v-1h-2z" />
+      <path d="M16 14h5v1h1v1h-3v-1h-3zm10 1h2v-1h4v1h-3v1h-3zM18 22v-1h2v-1h8v1h2v1h-3v-1h-6v1z" />
+      <path fill={powered ? "#fff476" : "#221923"} d="M18 16h3v3h-3zm9 0h3v3h-3z" />
+      <path fill="#fff" d="M18 16h1v1h-1zm9 0h1v1h-1zm8 3h2v2h-2z" />
+      <path fill="#ffcc9e" d="M23 17h1v2h1v1h-2z" />
+    </g>
+  );
+}
+
+function Hand({ x, y }: { x: number; y: number }) {
+  return (
+    <svg x={x} y={y} width="6" height="6">
+      <path d="M0 0h6v6H0z" />
+      <path fill="#eca979" d="M1 1h4v4H1z" />
+    </svg>
+  );
+}
+
+function Laptop() {
+  return (
+    <g>
+      <g className={styles.left}><Hand x={12} y={31} /></g>
+      <g className={styles.right}><Hand x={19} y={31} /></g>
+      <path d="M9 36h15v-7h15v10H9z" />
+      <path fill="#918ea8" d="M25 30h13v7H25zm-15 7h15v1H10z" />
+      <path fill="white" d="M31 32h1v1h1v1h-1v1h-1v-1h-1v-1h1z" />
+    </g>
   );
 }
