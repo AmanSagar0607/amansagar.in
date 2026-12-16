@@ -15,10 +15,11 @@ import styles from "./hero-playground.module.css";
 
 const items = [
   { id: "folder", title: "Gallery", detail: "Selected designs and interface experiments.", side: "left", top: 65 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 90 },
-  { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 350 },
-  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "right", top: 375 },
-  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "left", top: 620 },
+  { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 90 },
+  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 335 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 360 },
+  { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 605 },
+  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "right", top: 630 },
 ] as const;
 type Item = (typeof items)[number];
 
@@ -27,6 +28,7 @@ function GalleryFolder() {
 }
 
 function Artwork({ id, expanded = false }: { id: Item["id"]; expanded?: boolean }) {
+  if (id === "music") return <Play aria-hidden="true" className="size-10" />;
   if (id === "memes") return expanded ? <MemeGifs /> : (
     <Image src="/meme-one-line-fix.png" alt="" width={320} height={180} className="w-full rounded-md" />
   );
@@ -86,7 +88,7 @@ function DesktopItem({ item, onOpen }: { item: Item; onOpen: (trigger: HTMLButto
   );
 }
 
-export function HeroPlayground({ children, activity, gallery }: { children: ReactNode; activity?: ReactNode; gallery?: DesignItem[] }) {
+export function HeroPlayground({ children, activity, gallery, music }: { children: ReactNode; activity?: ReactNode; gallery?: DesignItem[]; music: ReactNode }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -147,7 +149,7 @@ export function HeroPlayground({ children, activity, gallery }: { children: Reac
                 <Link href="/designs" className="text-sm underline underline-offset-4">View full gallery</Link>
               </> : (
                 <div className="flex min-h-56 w-full min-w-0 justify-center overflow-auto" key={run}>
-                  {active?.id === "github" ? activity : active && <Artwork id={active.id} expanded />}
+                  {active?.id === "github" ? activity : active?.id === "music" ? music : active && <Artwork id={active.id} expanded />}
                 </div>
               )}
               {active?.id === "voice" && <details className="max-w-sm text-sm text-muted-foreground"><summary className="cursor-pointer">Transcript</summary><p className="mt-2">Welcome to Aman Sagar’s portfolio. Explore projects, writing, and small experiments in design and engineering.</p></details>}

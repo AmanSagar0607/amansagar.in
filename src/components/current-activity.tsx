@@ -46,13 +46,13 @@ export function ActivityAvatar({ activity }: { activity: Activity }) {
   return <PixelAman listening={activity.reactive && !!track} coding={activity.reactive && activity.building} />;
 }
 
-export function Listening({ activity }: { activity: Activity }) {
+export function Listening({ activity, fallback = null }: { activity: Activity; fallback?: ReactNode }) {
   const track = useContext(Playback);
   const pinned = activity.music === "pick";
   if (pinned && isPinnedAudioUrl(activity.url)) return (
     <AudioPlayer key={activity.url} src={activity.url} title={activity.pick} />
   );
-  if (!track && !pinned) return null;
+  if (!track && !pinned) return fallback;
   const url = track?.url ?? activity.url;
   return <MusicPick key={url} url={url} title={track?.title ?? activity.pick} track={track} pinned={pinned} />;
 }

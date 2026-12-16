@@ -246,7 +246,8 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <HeroPlayground gallery={gallery} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <PlaybackProvider live={activity.music === "live"}>
+    <HeroPlayground gallery={gallery} music={<Listening activity={activity} fallback={<p className="text-sm text-muted-foreground">No track is shared right now.</p>} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {
@@ -256,7 +257,6 @@ export default async function Home() {
         structuredData: { email: settings.contactEmail, jobTitle: settings.profileRole, image: settings.profileImageUrl,
           sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
       }}>
-        <PlaybackProvider live={activity.music === "live"}>
         <PortfolioBanner
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
@@ -291,7 +291,6 @@ export default async function Home() {
                 {featuredDescription}
               </p>
             </div>}
-            <Listening activity={activity} />
 
             {isPagePathVisible("/skills", settings.hiddenPages) && (
               <p className="text-sm"><span className="text-muted-foreground">Pinned · </span><Link href="/skills/aman-resume-skills" className="link-underline">My resume skills and project guide</Link></p>
@@ -334,7 +333,6 @@ export default async function Home() {
             )}
           </div>
         </div>
-        </PlaybackProvider>
       </AgentReadable>
 
       {contributions && github && (
@@ -479,6 +477,7 @@ export default async function Home() {
         </div>
       </section>
     </main></HeroPlayground>
+    </PlaybackProvider>
   );
 }
 
