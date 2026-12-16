@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "@/components/icons";
+import { ChevronRight, Home } from "@/components/icons";
 
 function segmentLabel(segment: string) {
   let label = segment;
@@ -29,7 +29,11 @@ export function SiteBreadcrumb({ pathname }: { pathname: string }) {
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
         {links.map(({ label, href }) => (
           <li key={href ?? "omitted"} className="flex items-center gap-2">
-            {href ? (
+            {href === "/" ? (
+              <Link href="/" aria-label="Home" className="hover:text-foreground">
+                <Home aria-hidden="true" className="size-4" />
+              </Link>
+            ) : href ? (
               <Link href={href} className="hover:text-foreground hover:underline">{label}</Link>
             ) : (
               <span aria-hidden="true">{label}</span>
