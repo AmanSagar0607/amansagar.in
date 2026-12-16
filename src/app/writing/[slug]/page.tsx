@@ -154,8 +154,8 @@ export default async function BlogPost({
     const headings = articleHeadings(content);
 
     return (
-      <main className="page-shell min-h-screen px-6 pb-32 pt-6 text-[14px] leading-[22px] text-[#0a0a0a] dark:text-[#d8d8d8] md:pb-16 md:pt-8">
-        <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[600px]"
+      <main className="page-shell min-h-screen px-4 pb-32 pt-6 text-[14px] leading-[22px] text-[#0a0a0a] sm:px-0 dark:text-[#d8d8d8] md:pb-16 md:pt-8">
+        <AgentReadable as="article" schema="BlogPosting" className="w-full min-w-0"
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
             url: `/writing/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
           <ArticleReadingProgress title={frontmatter.title} items={headings} />

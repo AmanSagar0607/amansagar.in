@@ -9,7 +9,7 @@ import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
 import { validateNotepad, type NotepadSettings } from "@/lib/notepad";
 import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
 
-export const contentWidth = { min: 640, max: 1120, default: 800 } as const;
+export const contentWidth = { min: 480, max: 1120, default: 600 } as const;
 
 export interface SiteSettings {
   contentWidth?: number;
