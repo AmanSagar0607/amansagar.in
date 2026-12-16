@@ -33,7 +33,7 @@ it("shows a pick without polling or implying the owner is listening", () => {
   expect(global.fetch).not.toHaveBeenCalled();
 });
 
-it("shows the Apple Music player directly and preserves the song identifier from the share link", () => {
+it("links to an Apple Music song without embedding the player", () => {
   const activity = validateActivity({
     ...defaultActivity,
     music: "pick",
@@ -42,12 +42,13 @@ it("shows the Apple Music player directly and preserves the song identifier from
   });
 
   render(<Listening activity={activity} />);
-  expect(screen.getByTitle("Apple Music player for A song").getAttribute("src"))
-    .toBe("https://embed.music.apple.com/in/album/an-album/123?i=456");
+  expect(screen.getByRole("link", { name: /A song/ }).getAttribute("href"))
+    .toBe("https://music.apple.com/in/album/an-album/123?i=456");
+  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
   expect(screen.queryByRole("button", { name: /^(Open|Close) player$/ })).toBeNull();
 });
 
-it("keeps the playlist available alongside an Apple Music song and opens one embed at a time", () => {
+it("keeps explicit playlist playback available alongside an Apple Music track link", () => {
   const activity = validateActivity({
     ...defaultActivity,
     music: "pick",
@@ -61,7 +62,8 @@ it("keeps the playlist available alongside an Apple Music song and opens one emb
   expect(screen.getByTitle("Apple Music playlist").getAttribute("src"))
     .toBe("https://embed.music.apple.com/in/playlist/a-playlist/pl.abc");
   fireEvent.click(screen.getByRole("button", { name: "Close playlist" }));
-  expect(screen.getByTitle("Apple Music player for A song")).toBeTruthy();
+  expect(screen.queryByTitle("Apple Music player for A song")).toBeNull();
+  expect(screen.getByRole("link", { name: /A song/ })).toBeTruthy();
 });
 
 it("shows Last played before the Apple Music artwork request finishes", async () => {

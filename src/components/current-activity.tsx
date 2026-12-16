@@ -107,7 +107,7 @@ export function Listening({ activity }: { activity: Activity }) {
         <MusicPlayerCard artwork={track?.artwork}>
           <NowPlayingBar artwork={track?.artwork} title={track?.explicit ? `${title} (Explicit)` : title}
             artist={[track?.artist, track?.provider].filter(Boolean).join(" · ")} label={label} url={url} />
-          {embed && !playlistOpen && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
+          {embed?.provider === "Spotify" && !playlistOpen && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
             allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
         </MusicPlayerCard>
       ) : <p role="status" className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">{track === undefined ? "Checking music activity…" : "No track is shared right now."}</p>}
