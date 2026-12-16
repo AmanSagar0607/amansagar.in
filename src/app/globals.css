@@ -337,8 +337,12 @@ body {
   overflow-x: clip;
 }
 
-.app-frame:has(.components-gallery) :is(.site-header-shell, .components-page .page-shell, .site-footer) {
+.app-frame:has(.components-gallery[data-view="grid"]) :is(.site-header-shell, .components-page .page-shell, .site-footer) {
   --shell-max: var(--components-shell-max);
+}
+
+.components-page:has(.components-gallery[data-view="list"]) .page-shell {
+  --shell-max: 46rem;
 }
 
 .view-container {
