@@ -1,5 +1,6 @@
 import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
 import { HeroPlayground } from "@/components/hero-playground";
+import { HomePhotoDisplays } from "@/components/ui/home-photo-displays";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { Suspense } from "react";
@@ -335,6 +336,8 @@ export default async function Home() {
           </div>
         </div>
       </AgentReadable>
+
+      <HomePhotoDisplays gallery={settings.photoGallery} />
 
       {contributions && github && (
         <section id="github-activity" aria-labelledby="github-activity-title" className="page-section home-content-section scroll-mt-24">

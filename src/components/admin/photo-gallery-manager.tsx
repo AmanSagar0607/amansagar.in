@@ -17,12 +17,15 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   const [selected, setSelected] = useState(initial.activeFolder || initial.folders[0]?.id || "");
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [destination, setDestination] = useState("folder");
   const folder = gallery.folders.find((item) => item.id === selected);
+  const strip = gallery.filmStrip ?? { label: "", frames: [] };
 
   function addFolder() {
     if (!name.trim() || gallery.folders.length >= 20) return;
     const id = crypto.randomUUID();
     setGallery((current) => ({
+      ...current,
       activeFolder: current.folders.length ? current.activeFolder : id,
       folders: [...current.folders, { id, name: name.trim(), photos: [] }],
     }));
@@ -37,6 +40,16 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   }
 
   function addPhoto(asset: MediaAsset) {
+    const photo = { id: asset.id, url: asset.url, alt: "" };
+    if (destination === "polaroid") {
+      setGallery((current) => ({ ...current, polaroid: photo }));
+      return;
+    }
+    if (destination === "film-strip") {
+      if (strip.frames.length >= 12) { toast.error("Film Strip already has 12 photos."); return; }
+      if (!strip.frames.some((frame) => frame.id === photo.id)) setStripFrames([...strip.frames, photo]);
+      return;
+    }
     if (!folder || folder.photos.some((photo) => photo.id === asset.id)) return;
     if (folder.photos.length >= 50) {
       toast.error("This folder already has 50 photos.");
@@ -46,15 +59,26 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
     toast.success("Photo added. Select it to display it in Gallery.");
   }
 
+  function setStripFrames(frames: typeof strip.frames) {
+    setGallery((current) => ({ ...current, filmStrip: { ...strip, frames } }));
+  }
+
+  function moveFrame(index: number, offset: number) {
+    const frames = [...strip.frames];
+    const [frame] = frames.splice(index, 1);
+    frames.splice(index + offset, 0, frame);
+    setStripFrames(frames);
+  }
+
   async function save() {
     setSaving(true);
     try {
       const result = await savePhotoGallery(gallery);
       setGallery(result.gallery);
-      if (result.revalidated) toast.success("Homepage gallery saved.");
-      else toast.warning("Gallery saved. The public page may take a moment to update.");
+      if (result.revalidated) toast.success("Homepage photos saved.");
+      else toast.warning("Photos saved. The public page may take a moment to update.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not save the gallery.");
+      toast.error(error instanceof Error ? error.message : "Could not save the homepage photos.");
     } finally {
       setSaving(false);
     }
@@ -62,7 +86,7 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
 
   return <>
     <fieldset disabled={saving} className="mb-6 space-y-4 rounded-xl border p-4">
-      <legend className="px-1 font-semibold">Homepage photo gallery</legend>
+      <legend className="px-1 font-semibold">Homepage photos</legend>
       <div className="flex flex-wrap items-end gap-2">
         <label className="min-w-40 flex-1 text-sm">
           New folder name
@@ -104,9 +128,41 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
               onClick={() => updatePhotos((photos) => photos.filter((item) => item.id !== photo.id))}>Remove</Button>
           </li>)}
         </ul>
-        <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save gallery"}</Button>
       </>}
+      <label className="grid gap-1 text-sm">
+        Add images from the library to
+        <select value={destination} onChange={(event) => setDestination(event.target.value)} className="rounded-md border bg-background p-2">
+          <option value="folder">Selected Gallery folder</option>
+          <option value="polaroid">Polaroid</option>
+          <option value="film-strip">Film Strip</option>
+        </select>
+      </label>
+      <section className="space-y-2 border-t pt-3" aria-labelledby="admin-polaroid">
+        <h3 id="admin-polaroid" className="font-medium">Polaroid</h3>
+        {gallery.polaroid ? <div className="flex items-center gap-3">
+          <Image src={gallery.polaroid.url} alt="" width={56} height={56} unoptimized className="size-14 rounded-md object-cover" />
+          <Input aria-label="Polaroid caption" placeholder="Photo caption" maxLength={200} value={gallery.polaroid.alt}
+            onChange={(event) => setGallery({ ...gallery, polaroid: { ...gallery.polaroid!, alt: event.target.value } })} />
+          <Button type="button" variant="ghost" onClick={() => setGallery({ ...gallery, polaroid: undefined })}>Remove Polaroid</Button>
+        </div> : <p className="text-sm text-muted-foreground">Select a photo from the library to publish it on the homepage.</p>}
+      </section>
+      <section className="space-y-2 border-t pt-3" aria-labelledby="admin-film-strip">
+        <h3 id="admin-film-strip" className="font-medium">Film Strip</h3>
+        <Input aria-label="Film Strip label" placeholder="Roll label" maxLength={80} value={strip.label}
+          onChange={(event) => setGallery({ ...gallery, filmStrip: { ...strip, label: event.target.value } })} />
+        <ol className="space-y-2">
+          {strip.frames.map((frame, index) => <li key={frame.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
+            <Image src={frame.url} alt="" width={48} height={48} unoptimized className="size-12 rounded-md object-cover" />
+            <Input className="min-w-32 flex-1" aria-label={`Description for frame ${index + 1}`} placeholder="Describe this frame" maxLength={200} value={frame.alt}
+              onChange={(event) => setStripFrames(strip.frames.map((item) => item.id === frame.id ? { ...item, alt: event.target.value } : item))} />
+            <Button type="button" size="sm" variant="outline" disabled={index === 0} onClick={() => moveFrame(index, -1)}>Earlier</Button>
+            <Button type="button" size="sm" variant="outline" disabled={index === strip.frames.length - 1} onClick={() => moveFrame(index, 1)}>Later</Button>
+            <Button type="button" size="sm" variant="ghost" aria-label={`Remove frame ${index + 1}`} onClick={() => setStripFrames(strip.frames.filter((item) => item.id !== frame.id))}>Remove</Button>
+          </li>)}
+        </ol>
+      </section>
+      <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save homepage photos"}</Button>
     </fieldset>
-    {children(folder && !saving ? addPhoto : undefined)}
+    {children(!saving && (folder || destination !== "folder") ? addPhoto : undefined)}
   </>;
 }

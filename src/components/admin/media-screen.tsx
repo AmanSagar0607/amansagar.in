@@ -553,7 +553,7 @@ export function MediaScreen({
               initial={images}
               references={references}
               onSelect={addPhoto}
-              selectLabel="Add to gallery folder"
+              selectLabel="Add photo"
               actions={{
                 list: (cursor) => listMedia(cursor),
                 upload: uploadMedia,

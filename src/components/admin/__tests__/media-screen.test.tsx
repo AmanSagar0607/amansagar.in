@@ -9,11 +9,11 @@ import type { MediaAsset } from "@/lib/admin/media-service";
 jest.mock("@/lib/admin/client", () => ({ listMedia: jest.fn(async () => ({ assets: [] })), listDocuments: jest.fn(async () => []), uploadMedia: jest.fn(), renameMedia: jest.fn(), deleteMedia: jest.fn(), savePhotoGallery: jest.fn(async (gallery) => ({ gallery, revalidated: true })) }));
 jest.mock("@/components/ui/rare-toast", () => ({ toast: { success: jest.fn(), warning: jest.fn(), error: jest.fn() } }));
 jest.mock("../media-library", () => ({
-  MediaLibrary: ({ onSelect }: { onSelect?: (asset: MediaAsset) => void }) => <div>Image library
+  MediaLibrary: ({ onSelect, selectLabel }: { onSelect?: (asset: MediaAsset) => void; selectLabel: string }) => <div>Image library
     {onSelect && <button type="button" onClick={() => onSelect({
       id: "mountain", url: "https://res.cloudinary.com/demo/image/upload/mountain.jpg",
       publicId: "mountain", format: "jpg", bytes: 100, createdAt: "2026-12-16",
-    })}>Add to gallery folder</button>}
+    })}>{selectLabel}</button>}
   </div>,
 }));
 jest.mock("../document-library", () => ({ DocumentLibrary: () => <div>PDF library</div> }));
@@ -61,12 +61,32 @@ test("publishes selected photos from a gallery folder without a full settings sa
   await user.click(screen.getByRole("button", { name: "Public images" }));
   await user.type(screen.getByLabelText("New folder name"), "Weekend photos");
   await user.click(screen.getByRole("button", { name: "Add folder" }));
-  await user.click(screen.getByRole("button", { name: "Add to gallery folder" }));
+  await user.click(screen.getByRole("button", { name: "Add photo" }));
   expect(screen.getByRole("checkbox", { name: "Show photo 1" })).not.toBeChecked();
   await user.click(screen.getByRole("checkbox", { name: "Show photo 1" }));
-  await user.click(screen.getByRole("button", { name: "Save gallery" }));
+  await user.click(screen.getByRole("button", { name: "Save homepage photos" }));
   expect(savePhotoGallery).toHaveBeenCalledWith({
     activeFolder: expect.any(String),
     folders: [{ id: expect.any(String), name: "Weekend photos", photos: [expect.objectContaining({ id: "mountain", visible: true })] }],
+  });
+});
+
+test("publishes a Polaroid and Film Strip with no gallery folder", async () => {
+  const user = userEvent.setup();
+  render(<MediaScreen initial={{ assets: [] }} />);
+  await user.click(screen.getByRole("button", { name: "Public images" }));
+  const destination = screen.getByLabelText("Add images from the library to");
+  await user.selectOptions(destination, "polaroid");
+  await user.click(screen.getByRole("button", { name: "Add photo" }));
+  await user.type(screen.getByLabelText("Polaroid caption"), "Mountain view");
+  await user.selectOptions(destination, "film-strip");
+  await user.click(screen.getByRole("button", { name: "Add photo" }));
+  await user.type(screen.getByLabelText("Film Strip label"), "Weekend roll");
+  await user.click(screen.getByRole("button", { name: "Save homepage photos" }));
+  expect(savePhotoGallery).toHaveBeenLastCalledWith({
+    folders: [],
+    activeFolder: "",
+    polaroid: expect.objectContaining({ id: "mountain", alt: "Mountain view" }),
+    filmStrip: { label: "Weekend roll", frames: [expect.objectContaining({ id: "mountain" })] },
   });
 });
