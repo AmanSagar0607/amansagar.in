@@ -79,7 +79,7 @@ let cached: { expiresAt: number; result: Promise<Track | null> } | undefined;
 
 export function appleNowPlaying() {
   if (!cached || cached.expiresAt <= Date.now()) {
-    cached = { expiresAt: Date.now() + 15_000, result: fetchAppleNowPlaying().catch(() => null) };
+    cached = { expiresAt: Date.now() + 4000, result: fetchAppleNowPlaying().catch(() => null) };
   }
   return cached.result;
 }

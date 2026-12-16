@@ -36,13 +36,45 @@ export function MusicLauncherPreview() {
   );
 }
 
-export function PlaybackProvider({ live, children }: { live: boolean; children: ReactNode }) {
+export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
+  live: boolean;
+  refreshInterval?: number;
+  children: ReactNode;
+}) {
   const [track, setTrack] = useState<Track | null>();
   useEffect(() => {
     if (!live) return;
     let timer: ReturnType<typeof setTimeout>;
     let controller: AbortController;
+    let detailsController: AbortController | undefined;
+    let current: Track | null = null;
     let details: Track | null = null;
+
+    function show(result: Track | null) {
+      if (!sameTrack(current, result)) {
+        detailsController?.abort();
+        detailsController = undefined;
+        details = null;
+      }
+      current = result;
+      setTrack(result && details ? { ...details, status: result.status } : result);
+      if (result?.provider !== "Apple Music" || details || detailsController) return;
+
+      const request = new AbortController();
+      detailsController = request;
+      void fetch("/api/now-playing?details=1", { cache: "no-store", signal: request.signal })
+        .then(async (response) => response.ok ? await response.json() as Track | null : null)
+        .then((enriched) => {
+          if (request.signal.aborted || !current || !enriched || !sameTrack(current, enriched)) return;
+          details = enriched;
+          setTrack({ ...enriched, status: current.status });
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (detailsController === request) detailsController = undefined;
+        });
+    }
+
     async function update() {
       clearTimeout(timer);
       controller?.abort();
@@ -52,36 +84,21 @@ export function PlaybackProvider({ live, children }: { live: boolean; children: 
       try {
         const response = await fetch("/api/now-playing", { cache: "no-store", signal });
         const result: Track | null = response.ok ? await response.json() : null;
-        if (signal.aborted) return;
-        if (result && details && sameTrack(result, details)) {
-          setTrack({ ...details, status: result.status });
-        } else {
-          setTrack(result);
-          if (result?.provider === "Apple Music") {
-            void fetch("/api/now-playing?details=1", { cache: "no-store", signal })
-              .then(async (response) => response.ok ? await response.json() as Track | null : null)
-              .then((enriched) => {
-                if (!signal.aborted && enriched && sameTrack(result, enriched) && (enriched.artwork || enriched.url !== result.url)) {
-                  details = enriched;
-                  setTrack({ ...enriched, status: result.status });
-                }
-              })
-              .catch(() => {});
-          }
-        }
+        if (!signal.aborted) show(result);
       } catch {
-        if (!signal.aborted) setTrack(null);
+        if (!signal.aborted) show(null);
       }
-      if (!signal.aborted) timer = setTimeout(update, 30000);
+      if (!signal.aborted) timer = setTimeout(update, refreshInterval);
     }
     void update();
     document.addEventListener("visibilitychange", update);
     return () => {
       document.removeEventListener("visibilitychange", update);
       controller?.abort();
+      detailsController?.abort();
       clearTimeout(timer);
     };
-  }, [live]);
+  }, [live, refreshInterval]);
   return <Playback.Provider value={live ? track : null}>{children}</Playback.Provider>;
 }
 

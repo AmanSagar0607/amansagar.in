@@ -242,7 +242,8 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}>
+    <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}
+      refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
     <HeroPlayground gallery={gallery} music={<Listening activity={activity} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,

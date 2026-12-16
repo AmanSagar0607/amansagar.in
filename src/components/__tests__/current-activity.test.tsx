@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ActivityAvatar, Listening, PlaybackProvider } from "../current-activity";
 import { defaultActivity, validateActivity } from "@/lib/current-activity";
 
@@ -74,4 +74,27 @@ it("shows Last played before the Apple Music artwork request finishes", async ()
   render(<PlaybackProvider live><ActivityAvatar activity={defaultActivity} /><Listening activity={defaultActivity} /></PlaybackProvider>);
   expect(await screen.findByRole("link", { name: /Last played.*Last song/ })).toBeTruthy();
   expect(screen.getByRole("button", { name: /Pixel Aman coding/ })).toBeTruthy();
+});
+
+it("shows the next song without reloading even when the previous song's artwork is pending", async () => {
+  jest.useFakeTimers();
+  const first = { title: "First song", artist: "Artist", provider: "Apple Music", url: "https://music.apple.com/in/song/first/123" };
+  const second = { ...first, title: "Second song", url: "https://music.apple.com/in/song/second/456" };
+  let finishFirstArtwork: (response: unknown) => void = () => {};
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => first })
+    .mockImplementationOnce(() => new Promise((resolve) => { finishFirstArtwork = resolve; }))
+    .mockResolvedValueOnce({ ok: true, json: async () => second })
+    .mockResolvedValueOnce({ ok: true, json: async () => second });
+
+  try {
+    render(<PlaybackProvider live refreshInterval={5000}><Listening activity={defaultActivity} /></PlaybackProvider>);
+    expect(await screen.findByRole("link", { name: /First song/ })).toBeTruthy();
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(screen.getByRole("link", { name: /Second song/ })).toBeTruthy();
+    await act(async () => finishFirstArtwork({ ok: true, json: async () => first }));
+    expect(screen.queryByRole("link", { name: /First song/ })).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
 });
