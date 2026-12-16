@@ -1,5 +1,4 @@
 ﻿"use client";
-import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { BackToTop } from "@/components/back-to-top";
 import { SiteBreadcrumb } from "@/components/site-breadcrumb";
@@ -33,7 +32,7 @@ export function SiteChrome({
         <AgentViewSwitch />
       </div>
       {dock}
-      <Fragment key={pathname}>{sponsor}</Fragment>
+      {sponsor}
       <SiteBreadcrumb pathname={pathname} />
       <AgentPageFallback path={pathname} initial={agentDocument}>{children}</AgentPageFallback>
       {footer}

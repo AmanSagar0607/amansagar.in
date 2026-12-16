@@ -1,7 +1,7 @@
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Github, LayoutGrid, Zap, GitBranch, Lightbulb } from "@/components/icons";
+import { ExternalLink, Github, LayoutGrid, Zap, GitBranch, Lightbulb } from "@/components/icons";
 import { getPublicProject, getPublicProjects } from "@/lib/public-projects";
 import { Heading } from "@/components/heading";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
@@ -73,16 +73,6 @@ export default async function ProjectPage({ params }: Props) {
           fields: { Website: project.link, Repository: project.githubUrl, Features: project.features, Challenges: project.challenges, Learnings: project.learnings },
           structuredData: { "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork", codeRepository: project.githubUrl, image: project.src },
         }}>
-          <div className="pt-4 pb-8">
-          <Link
-            href="/projects"
-            className="group inline-flex items-center text-[13px] text-[#6e6e6e] transition-colors hover:text-black dark:text-[#7a7a7a] dark:hover:text-white"
-          >
-            <ArrowLeft className="mr-2 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-            Back to Projects
-          </Link>
-          </div>
-
           <div className="page-header-illustrated relative isolate grid gap-4 border-b border-border pb-8">
             <div className="min-w-0">
               <p className="mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">

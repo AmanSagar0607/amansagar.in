@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site-url";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { PageHeader } from "@/components/page-header";
 import { getPublicApp } from "@/lib/public-apps";
@@ -48,7 +48,6 @@ export default async function AppDetailPage({ params }: RouteProps) {
   return (
     <main className="page-shell min-h-screen">
       <section className="page-section">
-        <Link href="/apps" className="text-muted-foreground hover:text-foreground mb-6 inline-flex min-h-10 items-center gap-2 text-sm"><ArrowLeft className="size-4" />All apps</Link>
         {app.coverImage && <div className="border-border bg-muted relative mb-8 aspect-[2/1] overflow-hidden rounded-xl border"><Image src={app.coverImage} alt={`${app.title} cover`} fill priority unoptimized sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover" /></div>}
         <PageHeader eyebrow={`${app.category} · ${app.platform}`} illustration="apps" title={app.title} description={app.tagline || app.description} meta={app.featured ? "Featured app" : undefined} />
         <div className="mx-auto grid max-w-6xl gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_17rem]">

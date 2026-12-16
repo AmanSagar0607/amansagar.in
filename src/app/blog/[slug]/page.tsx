@@ -9,7 +9,6 @@ import { getPublicActivities, getPublicTracks } from "@/lib/public-journey";
 import { getPublicProjectsBySlug } from "@/lib/public-projects";
 import Image from "next/image";
 import Link from "next/link";
-import { IconArrowLeft } from "@/components/icons";
 import { components as baseComponents, MdxLink } from "@/components/mdx-components";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
@@ -166,18 +165,6 @@ export default async function BlogPost({
         <AgentReadable as="article" schema="BlogPosting" className="mx-auto w-full max-w-[680px]"
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
             url: `/blog/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 pb-8">
-            <Link
-              href="/blog"
-              {...agentAction("open-blog", "Back to Blog", { href: "/blog" })}
-              className="group inline-flex items-center text-[13px] text-[#6e6e6e] transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/70 dark:text-[#7a7a7a] dark:hover:text-white dark:focus-visible:ring-white/70"
-            >
-              <IconArrowLeft className="mr-2 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-              Back to Blog
-            </Link>
-            <BlogRssLink />
-          </div>
-
           <div>
             <header className="border-b border-border pb-8 pt-2">
               <p className="mb-5 text-[#6e6e6e] dark:text-[#7a7a7a]">Blog</p>
@@ -189,17 +176,22 @@ export default async function BlogPost({
                   {frontmatter.description}
                 </p>
               ) : null}
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[#6e6e6e] dark:text-[#7a7a7a]">
-                <span>{frontmatter.author || "Aman Sagar"}</span>
-                <span>
-                  {new Date(frontmatter.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "2-digit",
-                    year: "numeric",
-                  })}
-                </span>
-                <span>{readTime}</span>
-                <ShareMenu title={frontmatter.title} url={`/blog/${slug}`} />
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-[#6e6e6e] dark:text-[#7a7a7a]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>{frontmatter.author || "Aman Sagar"}</span>
+                  <span>
+                    {new Date(frontmatter.date).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "2-digit",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <span>{readTime}</span>
+                </div>
+                <div className="ml-auto flex shrink-0 items-center gap-2">
+                  <BlogRssLink />
+                  <ShareMenu title={frontmatter.title} url={`/blog/${slug}`} />
+                </div>
               </div>
               {frontmatter.image ? (
                 <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-lg border border-[#e7e7e7] bg-muted/30 dark:border-[#1c1c1c]">

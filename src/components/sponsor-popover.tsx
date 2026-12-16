@@ -54,10 +54,10 @@ export function SponsorPopover({
         align="end"
         sideOffset={12}
         collisionPadding={16}
-        aria-label="Homepage sponsors"
+        aria-label="Sponsors"
         tabIndex={-1}
         className={cn(
-          "max-h-[var(--radix-popover-content-available-height)] w-56 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border-0 bg-transparent p-0 shadow-md",
+          "z-[60] max-h-[var(--radix-popover-content-available-height)] w-56 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border-0 bg-transparent p-0 shadow-md",
           "duration-200 ease-out data-[state=closed]:pointer-events-none data-[state=closed]:duration-150 data-[state=closed]:ease-in motion-reduce:animate-none",
           contentClassName,
         )}
@@ -90,6 +90,16 @@ export function SponsorPopover({
 const desktopQuery = "(min-width: 80rem)";
 const isDesktop = () => window.matchMedia(desktopQuery).matches;
 const isDesktopOnServer = () => false;
+const sponsorPreferenceKey = "portfolio:sponsors-dismissed";
+
+function readSponsorPreference() {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(sponsorPreferenceKey) !== "true";
+  } catch {
+    return true;
+  }
+}
 
 function subscribeToDesktop(onChange: () => void) {
   const media = window.matchMedia(desktopQuery);
@@ -106,14 +116,21 @@ export function DesktopSponsorPopover({
 }) {
   const pathname = usePathname();
   const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, isDesktopOnServer);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(readSponsorPreference);
   const top = placement === "top-right";
 
   return (
     <SponsorPopover
       ads={sponsorsForPage(ads, pathname)}
       open={desktop && open}
-      onOpenChange={setOpen}
+      onOpenChange={(value) => {
+        setOpen(value);
+        try {
+          window.localStorage.setItem(sponsorPreferenceKey, String(!value));
+        } catch {
+          // The mounted popover still retains its state when storage is unavailable.
+        }
+      }}
       side={top ? "bottom" : "top"}
       className={cn(
         "hidden border bg-background shadow-sm xl:fixed xl:right-5 xl:z-20 xl:inline-flex",

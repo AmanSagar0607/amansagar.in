@@ -31,22 +31,22 @@ export function SiteBreadcrumb({ pathname }: { pathname: string }) {
 
   return (
     <nav aria-label="Breadcrumb" className="page-shell px-4 text-sm sm:px-6">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 py-4 text-muted-foreground sm:py-5">
+      <ol className="flex items-center gap-2 py-4 text-muted-foreground sm:py-5">
         {links.map(({ label, href }) => (
-          <li key={href ?? "omitted"} className="flex items-center gap-2">
+          <li key={href ?? "omitted"} className="flex min-w-0 items-center gap-2">
             {href === "/" ? (
-              <Link href="/" aria-label="Home" className="hover:text-foreground">
+              <Link href="/" aria-label="Home" className="shrink-0 hover:text-foreground">
                 <Home aria-hidden="true" className="size-4" />
               </Link>
             ) : href ? (
-              <Link href={href} className="hover:text-foreground hover:underline">{label}</Link>
+              <Link href={href} className="truncate hover:text-foreground hover:underline" title={label}>{label}</Link>
             ) : (
               <span aria-hidden="true">{label}</span>
             )}
             <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
           </li>
         ))}
-        <li aria-current="page" className="text-foreground [overflow-wrap:anywhere]">
+        <li aria-current="page" className="min-w-0 flex-1 truncate text-foreground" title={currentLabel}>
           {currentLabel}
         </li>
       </ol>
