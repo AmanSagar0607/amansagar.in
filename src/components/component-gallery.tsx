@@ -19,6 +19,7 @@ import { BalanceCard, PartnerRewards, PaymentTemplate, QuickLinks, RevenueSummar
 import { ConnectionHub, HaloLink, SkillSpotlight, WorkflowStepper } from "@/components/feature-cards";
 import { RouteCard } from "@/components/route-card";
 import { AIOrb, defaultAIOrbPalette, type AIOrbPalette, type AIOrbState } from "@/components/ai-orb";
+import { TopographyBackground } from "@/components/topography-background";
 import { ViewTransitionLoader, type ViewTransitionDirection } from "@/components/view-transition-loader";
 import { OrbPalettePicker } from "@/components/orb-palette-picker";
 import { ViewToggle } from "@/components/view-toggle";
@@ -575,6 +576,16 @@ export function ComponentGallery({
       usage: 'import { AIOrb } from "@/components/ai-orb";\n\n<AIOrb state="listening" palette="violet" />\n<AIOrb state="speaking" audioLevel={0.6} />',
       explanation: "Pass audioLevel from 0 to 1 to sync the speaking waveform with your audio. Without it, Speaking simulates a signal.",
       preview: <OrbDemo />,
+    },
+    {
+      id: "topography-background",
+      category: "Motion",
+      description: "Contour lines and fine grain light up around the pointer.",
+      source: "topography-background.tsx",
+      usage: 'import { TopographyBackground } from "@/components/topography-background";\n\n<section className="relative isolate min-h-64">\n  <TopographyBackground />\n  <h2>Projects</h2>\n</section>',
+      explanation: "Mount inside a positioned container. Pass viewport to keep the background visible as the page scrolls. Touch and reduced-motion settings use the static terrain.",
+      preview: <div className="relative isolate h-64 w-full overflow-hidden rounded-xl bg-background"><TopographyBackground /></div>,
+      size: "wide",
     },
     {
       id: "view-transition-loader",

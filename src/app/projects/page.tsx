@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
-import { ProjectsLandscape } from "@/components/projects-landscape";
+import { TopographyBackground } from "@/components/topography-background";
 import { getPublicProjects } from "@/lib/public-projects";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
@@ -33,7 +33,7 @@ export default async function ProjectsPage() {
 
   return (
     <div className="relative isolate">
-      <ProjectsLandscape />
+      <TopographyBackground viewport />
       <main className="page-shell" style={{ background: "transparent" }}>
         <section className="page-section">
           <PageHeader

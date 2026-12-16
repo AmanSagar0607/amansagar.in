@@ -1,10 +1,9 @@
 "use client";
 
 import React from "react";
-import { AnimationProps, motion, HTMLMotionProps } from "framer-motion";
+import { motion, type HTMLMotionProps } from "motion/react";
 
-type MotionDivProps = AnimationProps &
-  HTMLMotionProps<"div"> & {
+type MotionDivProps = HTMLMotionProps<"div"> & {
     children: React.ReactNode;
   };
 

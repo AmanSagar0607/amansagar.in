@@ -7,7 +7,7 @@ export const registrySources = [
   "animated-handwriting.tsx", "portfolio-banner.tsx", "site-brand-mark.tsx",
   "insights-card.tsx", "bio-button.tsx", "metric-cards.tsx", "dashboard-cards.tsx",
   "feature-cards.tsx", "route-card.tsx", "ai-orb.tsx", "ui/code-block-command.tsx",
-  "view-transition-loader.tsx",
+  "view-transition-loader.tsx", "topography-background.tsx",
 ] as const;
 
 const publicSources = [
@@ -63,6 +63,17 @@ export async function getRegistryItem(filename: string) {
   if (files.has("components/pixel-aman.tsx")) {
     const stylesheet = "components/pixel-aman.module.css";
     files.set(stylesheet, { path: stylesheet, type: "registry:component", content: await readFile(join(process.cwd(), "src", stylesheet), "utf8") });
+  }
+
+  if (entry === "topography-background.tsx") {
+    const path = "components/topography-background.module.css";
+    files.set(path, { path, type: "registry:component", content: await readFile(join(process.cwd(), "src", path), "utf8") });
+  }
+
+  if (dependencies.has("@animate-ui/react")) {
+    dependencies.delete("motion");
+    dependencies.add("motion@^14.0.0");
+    dependencies.add("radix-ui@^1.6.0");
   }
 
   if (entry === "view-transition-loader.tsx") {

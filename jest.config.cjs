@@ -1,23 +1,13 @@
 process.env.NODE_ENV = "test";
 module.exports = {
   testEnvironment: "node",
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
   transform: {
-    "^.+\\.js$": [
+    "^.+\\.[jt]sx?$": [
       "ts-jest",
       {
-        diagnostics: false,
         tsconfig: {
           allowJs: true,
-          module: "commonjs",
-          target: "ES2017",
-          types: ["node", "jest", "@testing-library/jest-dom"],
-        },
-      },
-    ],
-    "^.+\\.tsx?$": [
-      "ts-jest",
-      {
-        tsconfig: {
           jsx: "react-jsx",
           module: "commonjs",
           types: ["node", "jest", "@testing-library/jest-dom"],
@@ -25,6 +15,6 @@ module.exports = {
       },
     ],
   },
-  transformIgnorePatterns: ["/node_modules/(?!@aman-sagar06077/zappa-analytics/).*/"],
+  transformIgnorePatterns: ["/node_modules/(?!@aman-sagar06077/zappa-analytics/|@animate-ui/react/).*/"],
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
 };

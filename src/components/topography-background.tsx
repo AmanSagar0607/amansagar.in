@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import styles from "./projects-landscape.module.css";
+import styles from "./topography-background.module.css";
 
 function elevation(x: number, y: number) {
   const ridge = (cx: number, cy: number, rx: number, ry: number) =>
@@ -77,25 +77,67 @@ function drawLandscape(canvas: HTMLCanvasElement) {
   }
 }
 
-export function ProjectsLandscape() {
+export function TopographyBackground({ viewport = false, className }: { viewport?: boolean; className?: string }) {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
+  const highlightRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    const surface = frameRef.current;
     const canvas = ref.current;
-    if (!canvas) return;
-    let frame = 0;
+    const highlight = highlightRef.current;
+    const host = backdropRef.current?.parentElement;
+    if (!surface || !canvas || !highlight || !host) return;
+    let paintFrame = 0;
+    let pointerFrame = 0;
+    let pointer: PointerEvent | undefined;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const scheduleDraw = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => drawLandscape(canvas));
+      cancelAnimationFrame(paintFrame);
+      paintFrame = requestAnimationFrame(() => {
+        drawLandscape(canvas);
+        highlight.width = canvas.width;
+        highlight.height = canvas.height;
+        highlight.getContext("2d")?.drawImage(canvas, 0, 0);
+      });
+    };
+    const clearPointer = () => {
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      surface.removeAttribute("data-pointer-active");
+    };
+    const movePointer = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || reducedMotion.matches) return;
+      pointer = event;
+      if (pointerFrame) return;
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        if (!pointer) return;
+        const bounds = surface.getBoundingClientRect();
+        surface.style.setProperty("--terrain-x", `${pointer.clientX - bounds.left}px`);
+        surface.style.setProperty("--terrain-y", `${pointer.clientY - bounds.top}px`);
+        surface.setAttribute("data-pointer-active", "");
+      });
     };
     const observer = new ResizeObserver(scheduleDraw);
     observer.observe(canvas);
+    host.addEventListener("pointermove", movePointer, { passive: true });
+    host.addEventListener("pointerleave", clearPointer);
+    reducedMotion.addEventListener("change", clearPointer);
     scheduleDraw();
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
+      host.removeEventListener("pointermove", movePointer);
+      host.removeEventListener("pointerleave", clearPointer);
+      reducedMotion.removeEventListener("change", clearPointer);
+      cancelAnimationFrame(paintFrame);
+      clearPointer();
     };
   }, []);
-  return <div className={styles.backdrop} aria-hidden="true">
-    <canvas className={styles.canvas} ref={ref} />
+  return <div ref={backdropRef} className={[styles.backdrop, className].filter(Boolean).join(" ")} aria-hidden="true" data-slot="topography-background">
+    <div className={viewport ? styles.viewport : styles.surface} ref={frameRef}>
+      <canvas className={styles.canvas} ref={ref} />
+      <canvas className={styles.highlight} ref={highlightRef} />
+    </div>
   </div>;
 }

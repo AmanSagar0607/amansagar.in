@@ -20,6 +20,7 @@ export const componentTitles = {
   "halo-link": "Halo Link",
   "route-card": "Route Card",
   "ai-orb": "AI Orb",
+  "topography-background": "Topography Background",
   "view-transition-loader": "Human ↔ Machine Transition",
   "code-block-command": "Code Block Command",
   "portfolio-banner": "Portfolio Banner"
