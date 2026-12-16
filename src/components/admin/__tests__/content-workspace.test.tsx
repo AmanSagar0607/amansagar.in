@@ -39,7 +39,7 @@ jest.mock("next/dynamic", () => ({
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace, refresh }),
 }));
-jest.mock("sonner", () => ({
+jest.mock("@/components/ui/rare-toast", () => ({
   toast: { success: jest.fn(), warning: jest.fn() },
 }));
 jest.mock("@/lib/admin/client", () => ({

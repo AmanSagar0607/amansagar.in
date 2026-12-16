@@ -1,5 +1,7 @@
 "use client";
 
+import { copyWithFeedback } from "@/lib/copy-with-feedback";
+
 import Link, { type LinkProps } from "next/link";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { ViewTransitionLoader, preloadViewTransition, viewTransitionDuration } from "@/components/view-transition-loader";
@@ -330,7 +332,7 @@ function MachinePanel({ data, schema, structured }: { data: AgentReadableData; s
     format === "JSON-LD" ? JSON.stringify(structured, null, 2) : markdown(data);
   const path = new URL(data.url, SITE_URL).pathname.replace(/\/$/, "") || "/index";
   async function copy() {
-    try { await navigator.clipboard.writeText(output); setStatus("Copied"); }
+    try { await copyWithFeedback(output); setStatus("Copied"); }
     catch { setStatus("Copy unavailable"); }
   }
   return (

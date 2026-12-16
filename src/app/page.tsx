@@ -1,3 +1,4 @@
+import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
 import { HeroPlayground } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
@@ -237,7 +238,7 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <HeroPlayground><main className="page-shell home-page">
+    <HeroPlayground activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {
@@ -471,4 +472,12 @@ export default async function Home() {
       </section>
     </main></HeroPlayground>
   );
+}
+
+async function HeroGitHubActivity({ data, username }: { data: ReturnType<typeof getCachedContributions>; username?: string }) {
+  const entries = await data.catch(() => []);
+  const contributions: Contribution[] = entries.flatMap(({ date, count, level }) =>
+    level >= 0 && level <= 4 ? [{ date, count, level: level as Contribution["level"] }] : [],
+  );
+  return contributions.length ? <GitHubActivity username={username} contributions={contributions} months={4} /> : <p>GitHub activity is unavailable.</p>;
 }

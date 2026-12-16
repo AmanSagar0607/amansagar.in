@@ -1,4 +1,7 @@
 "use client";
+
+import { toast } from "@/components/ui/rare-toast";
+import { copyWithFeedback } from "@/lib/copy-with-feedback";
 import { Input as FormInput } from "@/components/ui/input";
 
 import { useState } from "react";
@@ -83,6 +86,7 @@ export function MediaLibrary({
         ...current.filter((existing) => existing.id !== asset.id),
       ]);
       setMessage("Image uploaded.");
+      toast.success("Image uploaded.");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not upload this image.",
@@ -95,7 +99,7 @@ export function MediaLibrary({
     setError("");
     setMessage("");
     try {
-      await navigator.clipboard.writeText(asset.url);
+      await copyWithFeedback(asset.url);
       setMessage("Image URL copied.");
     } catch {
       setError(
@@ -114,6 +118,7 @@ export function MediaLibrary({
       );
       setRenameTarget(null);
       setMessage("Image name updated. Its public URL is unchanged.");
+      toast.success("Image name updated. Its public URL is unchanged.");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not rename this image.",
@@ -133,6 +138,7 @@ export function MediaLibrary({
       );
       setDeleteTarget(null);
       setMessage("Image deleted.");
+      toast.success("Image deleted.");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not delete this image.",

@@ -7,7 +7,7 @@ import { defaultSiteSettings } from "@/lib/admin/site-settings";
 import { saveContent } from "@/lib/admin/client";
 
 jest.mock("@/lib/admin/client", () => ({ saveContent: jest.fn(), listDocuments: jest.fn(async () => []) }));
-jest.mock("sonner", () => ({ toast: { warning: jest.fn() } }));
+jest.mock("@/components/ui/rare-toast", () => ({ toast: { warning: jest.fn(), success: jest.fn() } }));
 global.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 
 beforeEach(() => jest.clearAllMocks());

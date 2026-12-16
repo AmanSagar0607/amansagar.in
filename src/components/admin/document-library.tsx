@@ -1,5 +1,8 @@
 "use client";
 
+import { toast } from "@/components/ui/rare-toast";
+import { copyWithFeedback } from "@/lib/copy-with-feedback";
+
 import { useEffect, useState } from "react";
 import {
   Clipboard,
@@ -75,6 +78,7 @@ export function DocumentLibrary() {
         ...items.filter((item) => item.id !== added.id),
       ]);
       setMessage("Private PDF uploaded.");
+      toast.success("Private PDF uploaded.");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not upload this PDF.",
@@ -90,7 +94,7 @@ export function DocumentLibrary() {
   }
   async function copyPreviewUrl(document: AdminDocument) {
     try {
-      await navigator.clipboard.writeText(
+      await copyWithFeedback(
         new URL(
           `/api/admin/documents/${encodeURIComponent(document.id)}/preview`,
           window.location.origin,
@@ -118,6 +122,7 @@ export function DocumentLibrary() {
       );
       setRenameTarget(null);
       setMessage("PDF renamed.");
+      toast.success("PDF renamed.");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not rename this PDF.",
@@ -137,6 +142,7 @@ export function DocumentLibrary() {
       );
       setDeleteTarget(null);
       setMessage("Private PDF deleted.");
+      toast.success("Private PDF deleted.");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not delete this PDF.",

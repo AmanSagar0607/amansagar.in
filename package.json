@@ -36,6 +36,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
+    "figma-squircle": "^1.1.0",
     "gray-matter": "^4.0.3",
     "lottie-react": "3.1.2",
     "motion": "^12.15.0",

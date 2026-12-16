@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/rare-toast";
 import { Button } from "./ui/button";
 import { Input as FormInput } from "./ui/input";
 import { Textarea as FormTextarea } from "./ui/textarea";

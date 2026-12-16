@@ -1,5 +1,7 @@
 "use client"
 
+import { copyWithFeedback } from "@/lib/copy-with-feedback";
+
 import { Button } from "@/components/ui/button"
 import { agentAction } from "@/lib/agent-action"
 import {
@@ -94,7 +96,7 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
 
 const copyText = async (text: string) => {
   try {
-    await navigator.clipboard.writeText(text)
+    await copyWithFeedback(text)
     return true
   } catch {
     return false

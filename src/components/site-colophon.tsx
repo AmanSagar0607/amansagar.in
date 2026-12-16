@@ -42,6 +42,7 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
           <ul>
             <li><Link href="https://chanhdai.com/" target="_blank" rel="noopener noreferrer">Chánh Đại</Link></li>
             <li><Link href="https://ui.shadcn.com/" target="_blank" rel="noopener noreferrer">shadcn/ui</Link></li>
+            <li><Link href="https://rareui.com">Rare UI</Link></li>
             <li><Link href="https://tailwindcss.com/" target="_blank" rel="noopener noreferrer">Tailwind CSS</Link></li>
           </ul>
         </Detail>

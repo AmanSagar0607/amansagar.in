@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "@/components/ui/rare-toast";
+
 import { useEffect, useState, useRef } from "react";
 import { Copy, Check, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -53,6 +55,8 @@ export function CopyCodeButton({ getText, className, format = "code", label = "C
 
   const handleCopy = async () => {
     const copied = await copyToClipboard(getText());
+    if (copied) toast.success("Copied to clipboard.");
+    else toast.error("Could not copy to clipboard.");
     setCopyState(copied ? "copied" : "error");
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setCopyState("idle"), 2400);

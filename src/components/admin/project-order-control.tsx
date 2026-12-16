@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Pin } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/rare-toast";
 import { Button } from "@/components/ui/button";
 import { reorderProjects } from "@/lib/admin/client";
 import type { ManagedProject } from "@/lib/admin/content-types";

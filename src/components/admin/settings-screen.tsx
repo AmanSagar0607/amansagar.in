@@ -3,7 +3,7 @@ import { Input as FormInput } from "@/components/ui/input";
 import { Textarea as FormTextarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/rare-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
@@ -113,6 +113,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
       const result = await saveContent("settings", withCurrentNavigation(settings), "site");
       setSettings(withCurrentNavigation(result.record));
       setSaved(true);
+      if (result.revalidated) toast.success("Settings saved.");
       if (!result.revalidated)
         toast.warning(
           "Settings saved, but public pages could not be refreshed.",

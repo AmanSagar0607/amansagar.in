@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Plus } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/rare-toast";
 import { Button } from "@/components/ui/button";
 import { ActivityEditor } from "@/components/journey/activity-editor";
 import { isChallengeComplete, reconcileAwards } from "@/lib/journey/logic";

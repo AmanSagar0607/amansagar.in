@@ -7,7 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { DesktopSponsorPopover } from "@/components/sponsor-popover";
 import { Footer } from "@/components/navbar/footer";
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/rare-toast";
 import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
@@ -161,7 +161,7 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <div className="app-frame bg-background text-foreground min-h-screen">
-            <Toaster position="top-center" richColors />
+            <Toaster position="top-center" />
             <SiteChrome
               initialView={initialView}
               agentDocument={agentDocument}

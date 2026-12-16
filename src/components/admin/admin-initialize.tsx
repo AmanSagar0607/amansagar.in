@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/rare-toast";
 
 /** One-time import of the existing portfolio after an authenticated admin signs in. */
 export function AdminInitialize() {
