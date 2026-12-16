@@ -1,4 +1,4 @@
-import { FluidGradientText } from "@/components/fluid-gradient-text";
+import { RidgelineDitherFooter } from "@/components/ui/ridgeline-dither-footer";
 import { FooterUpdatedDate } from "@/components/footer-updated-date";
 import { SiteColophon } from "@/components/site-colophon";
 import { FooterDetailsVisibility } from "@/components/footer-details-visibility";
@@ -25,15 +25,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
       <div className="page-shell pt-8">
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
-      <div className="site-wordmark-section" aria-hidden>
-        <div className="site-wordmark-wrap">
-          <FluidGradientText
-            text="Aman Sagar"
-            svgViewBoxWidth={1400}
-            svgViewBoxHeight={340}
-          />
-        </div>
-      </div>
+      <RidgelineDitherFooter />
       <div className="screen-line-top footer-meta">
         <FooterUpdatedDate date={date} />
         <p>&copy; {new Date().getFullYear()} Aman Sagar</p>

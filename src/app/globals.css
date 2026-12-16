@@ -1573,24 +1573,13 @@ a.profile-detail-row:hover {
   color: var(--muted-foreground);
 }
 
-.site-wordmark-section {
+.site-ridgeline-section {
+  position: relative;
+  height: clamp(12rem, 22vw, 21rem);
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
   overflow: hidden;
-  padding: 0.1rem 0 0;
   background: var(--background);
-}
-
-.site-wordmark-wrap {
-  position: relative;
-  min-height: clamp(6rem, 9vw, 8rem);
-  color: var(--foreground);
-  opacity: 0.44;
-}
-
-.site-wordmark-wrap > * {
-  max-width: min(100%, 96rem);
-  margin-inline: auto;
 }
 
 .footer-meta {
@@ -1843,15 +1832,6 @@ a.profile-detail-row:hover {
     justify-self: end;
     text-align: right;
     white-space: nowrap;
-  }
-
-  .site-wordmark-wrap {
-    min-height: 5rem;
-  }
-
-  .site-wordmark {
-    font-size: clamp(2.6rem, 14vw, 4rem);
-    line-height: 0.9;
   }
 
   .footer-meta {
