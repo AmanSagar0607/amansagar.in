@@ -45,7 +45,6 @@
 
 :root {
   --shell-max: 50rem;
-  --components-shell-max: 76rem;
   --shell-half: 25rem;
   --background: #fbfaf8;
   --foreground: #171614;
@@ -327,14 +326,6 @@ body {
 .glyph-admin-surface,
 .glyph-sign-in-surface {
   background: color-mix(in oklab, var(--background) 48%, transparent);
-}
-
-.app-frame:has(.components-gallery[data-view="grid"]) :is(.site-header-shell, .components-page .page-shell, .site-footer, .site-back-nav) {
-  --shell-max: var(--components-shell-max);
-}
-
-.components-page:has(.components-gallery[data-view="list"]) .page-shell {
-  --shell-max: 46rem;
 }
 
 .view-container {
@@ -770,22 +761,6 @@ body {
 
   .site-colophon {
     padding-top: 0;
-  }
-}
-
-@media (min-width: 1160px) and (max-width: 95rem) {
-  .app-frame:has(.components-gallery[data-view="grid"]) .site-footer .section-note {
-    position: static;
-    width: auto;
-    margin: 0 1rem;
-    padding-top: 1rem;
-    flex-direction: row;
-    align-items: center;
-    text-align: left;
-  }
-
-  .app-frame:has(.components-gallery[data-view="grid"]) .site-footer .section-note svg {
-    transform: rotate(-55deg);
   }
 }
 

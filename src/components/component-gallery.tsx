@@ -255,7 +255,6 @@ type Demo = {
   designPrompt?: string;
   preview: ReactNode;
   flushPreview?: boolean;
-  size?: "compact" | "wide" | "full";
 };
 
 type GalleryDemo = Demo & { badge?: ComponentBadge };
@@ -283,11 +282,7 @@ function ShowcaseCard({ demo, list = false }: { demo: GalleryDemo; list?: boolea
     <article
       id={demo.id}
       aria-labelledby={`${demo.id}-heading`}
-      data-size={demo.size}
-      className={cn(
-        "group/card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border border-border/70 bg-background p-3 sm:p-4",
-        styles.card,
-      )}
+      className="group/card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border border-border/70 bg-background p-3 sm:p-4"
     >
       <PreviewStage demo={demo} />
       <div className="flex min-h-10 items-center justify-between gap-3 px-1">
@@ -348,7 +343,6 @@ export function ComponentGallery({
   const demos: Demo[] = [
     {
       id: "allocation-chart",
-      size: "wide",
       category: "Controls",
       description: "Compare sample percentage values across categories.",
       source: "metric-cards.tsx",
@@ -367,7 +361,6 @@ export function ComponentGallery({
     },
     {
       id: "signature",
-      size: "compact",
       category: "Motion",
       description: "Handwritten strokes drawn in sequence.",
       source: "aman-signature.tsx",
@@ -386,7 +379,6 @@ export function ComponentGallery({
     },
     {
       id: "avatar-status",
-      size: "compact",
       category: "Controls",
       description: "A compact badge that reveals the current status.",
       source: "profile-status.tsx",
@@ -396,7 +388,6 @@ export function ComponentGallery({
     },
     {
       id: "trend-card",
-      size: "wide",
       category: "Controls",
       description: "Drag the chart marker or select a day to see its value.",
       source: "dashboard-cards.tsx",
@@ -406,7 +397,6 @@ export function ComponentGallery({
     },
     {
       id: "revenue-summary",
-      size: "compact",
       category: "Layout",
       description: "A headline amount and a directional change badge.",
       source: "dashboard-cards.tsx",
@@ -416,7 +406,6 @@ export function ComponentGallery({
     },
     {
       id: "animated-handwriting",
-      size: "compact",
       category: "Motion",
       description: "The handwritten note and arrow reveal in sequence.",
       source: "animated-handwriting.tsx",
@@ -449,7 +438,6 @@ export function ComponentGallery({
     },
     {
       id: "bio-button",
-      size: "compact",
       category: "Controls",
       description: "Opens a compact profile card with a portrait and an About section.",
       source: "bio-button.tsx",
@@ -477,7 +465,6 @@ export function ComponentGallery({
     },
     {
       id: "balance-card",
-      size: "compact",
       category: "Layout",
       description: "A balance with a masked card number and expiry.",
       source: "dashboard-cards.tsx",
@@ -487,7 +474,6 @@ export function ComponentGallery({
     },
     {
       id: "quick-links",
-      size: "compact",
       category: "Controls",
       description: "Icon tiles for common destinations.",
       source: "dashboard-cards.tsx",
@@ -550,7 +536,6 @@ export function ComponentGallery({
     },
     {
       id: "halo-link",
-      size: "compact",
       category: "Layout",
       description: "A call to action with concentric rings and an arrow.",
       source: "feature-cards.tsx",
@@ -566,7 +551,6 @@ export function ComponentGallery({
       usage: `import { RouteCard } from "@/components/route-card";\n\n<RouteCard {...${JSON.stringify(sampleRoute, null, 2)}} />`,
       explanation: "Choose one of twelve matching SVG markers or pass custom artwork with customMarker. Changing the marker replays the trip. Every marker turns with the road, and reduced motion places it at the destination.",
       preview: <RouteCard {...sampleRoute} />,
-      size: "wide",
     },
     {
       id: "ai-orb",
@@ -585,7 +569,6 @@ export function ComponentGallery({
       usage: 'import { TopographyBackground } from "@/components/topography-background";\n\n<section className="relative isolate min-h-64">\n  <TopographyBackground />\n  <h2>Projects</h2>\n</section>',
       explanation: "Mount inside a positioned container. Pass viewport to keep the background visible as the page scrolls. Touch and reduced-motion settings use the static terrain.",
       preview: <div className="relative isolate h-64 w-full overflow-hidden rounded-xl bg-background"><TopographyBackground /></div>,
-      size: "wide",
     },
     {
       id: "view-transition-loader",
@@ -604,7 +587,6 @@ export function ComponentGallery({
       usage: `import { CodeBlockCommand } from "@/components/code-block-command";\n\n<CodeBlockCommand commands={${JSON.stringify(commandDemo, null, 2)}} />`,
       explanation: "Pass one command per package manager. The tabs support keyboard navigation and the copy button copies the active command.",
       preview: <div className="w-full max-w-xl"><CodeBlockCommand commands={commandDemo} /></div>,
-      size: "wide",
     },
     {
       id: "portfolio-banner",
@@ -630,7 +612,6 @@ export function ComponentGallery({
         </PortfolioBanner>
       ),
       flushPreview: true,
-      size: "full",
     },
   ];
 
@@ -692,7 +673,7 @@ export function ComponentGallery({
       {!visibleDemos.length ? (
         <p className="py-8 text-sm text-muted-foreground">No components to show.</p>
       ) : view === "list" ? (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2">
           {visibleDemos.map((demo) => <ShowcaseCard key={demo.id} demo={demo} list />)}
         </ul>
       ) : (
