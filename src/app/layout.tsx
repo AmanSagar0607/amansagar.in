@@ -11,6 +11,7 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/rare-toast";
 import { SiteChrome } from "@/components/site-chrome";
 import { GlyphBackground } from "@/components/animate-ui/backgrounds/glyph";
+import { SiteCursor } from "@/components/site-cursor";
 import "./globals.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
@@ -170,6 +171,7 @@ export default async function RootLayout({
               <GlyphBackground pointerScope="viewport" fontSize={12} />
             </div>
             <Toaster position="top-center" />
+            <SiteCursor />
             <SiteChrome
               initialView={initialView}
               agentDocument={agentDocument}
