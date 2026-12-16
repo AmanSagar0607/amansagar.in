@@ -1897,3 +1897,22 @@ a.profile-detail-row:hover {
 .tiptap img[data-align="center"] { display: block; margin-inline: auto; }
 .tiptap img[data-align="right"] { display: block; margin-left: auto; }
 .tiptap img.ProseMirror-selectednode { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+.site-back-nav {
+  background: transparent;
+}
+
+@media (min-width: 92rem) {
+  .site-back-nav {
+    position: relative;
+    z-index: 1;
+    height: 0;
+  }
+
+  .site-back-nav > a {
+    position: absolute;
+    top: 2rem;
+    right: calc(100% + 1.5rem);
+    white-space: nowrap;
+  }
+}

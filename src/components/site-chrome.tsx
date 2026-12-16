@@ -1,7 +1,7 @@
 ﻿"use client";
 import { usePathname } from "next/navigation";
 import { BackToTop } from "@/components/back-to-top";
-import { SiteBreadcrumb } from "@/components/site-breadcrumb";
+import { SiteBackLink } from "@/components/site-back-link";
 import { AgentPageFallback, AgentReadableProvider, type AgentPageFallbackData } from "@/components/agent-readable";
 
 /** Keep portfolio navigation and footer outside the private admin workspace. */
@@ -27,7 +27,7 @@ export function SiteChrome({
     <AgentReadableProvider initialView={initialView}>
       {header}
       {sponsor}
-      <SiteBreadcrumb pathname={pathname} />
+      <SiteBackLink pathname={pathname} />
       <AgentPageFallback path={pathname} initial={agentDocument}>{children}</AgentPageFallback>
       {footer}
       <BackToTop key={pathname} />
