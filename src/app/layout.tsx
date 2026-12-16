@@ -132,8 +132,11 @@ export default async function RootLayout({
   const configuredNavigation = settings.navigationItems ?? defaultSiteSettings.navigationItems ?? [];
   const navigationItems = [
     ...normalizeNavigationItems(configuredNavigation),
+    ...(!configuredNavigation.some((item) => item.href === "/designs") ? [{
+      id: "designs", label: "designs", href: "/designs", placement: "more", desktop: true, tablet: true, mobile: true,
+    } satisfies NavigationItem] : []),
     ...(await getPublicPages())
-      .filter((page) => page.showInNavigation && page.slug !== "components" && !configuredNavigation.some((item) => item.href === `/${page.slug}`))
+      .filter((page) => page.showInNavigation && !["components", "designs"].includes(page.slug) && !configuredNavigation.some((item) => item.href === `/${page.slug}`))
       .map((page): NavigationItem => ({
         id: `page-${page.slug}`,
         label: page.navigationTitle?.trim() || page.title,

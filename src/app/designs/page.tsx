@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { DesignCategoryCard } from "@/components/design-category-card";
+import { LayoutDashboard, LayoutGrid, Play } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
+import { getDesignItems } from "@/lib/design-collections";
+import { getPublicApps } from "@/lib/public-apps";
+import { isPagePathVisible } from "@/lib/public-page-visibility";
+import { getPublicSiteSettings } from "@/lib/public-site-settings";
+
+const description = "Interface work across components, landing pages, apps, and motion.";
+
+export const metadata: Metadata = {
+  title: "Designs",
+  description,
+  alternates: { canonical: "/designs" },
+};
+
+export default async function DesignsPage() {
+  const settings = await getPublicSiteSettings();
+  const visible = (path: string) => isPagePathVisible(path, settings.hiddenPages);
+  if (!visible("/designs")) notFound();
+
+  const [landing, motion, apps] = await Promise.all([getDesignItems("landing-pages"), getDesignItems("motion"), visible("/apps") ? getPublicApps() : []]);
+  const app = apps.find((entry) => visible(`/apps/${entry.slug}`) && entry.coverImage);
+  const categories = [
+    { href: "/components", title: "Components", description: "Reusable UI with live previews and code.", preview: "UI components", icon: LayoutGrid, variant: "components" },
+    { href: "/designs/landing-pages", title: "Landing Pages", description: "Web layouts for products, services, and launches.", preview: landing[0]?.title ?? "Landing page studies", icon: LayoutDashboard, variant: "landing", image: landing.find((item) => item.image)?.image },
+    { href: "/apps", title: "Apps", description: "Products and tools you can explore in detail.", preview: app?.title ?? "App and product catalog", icon: LayoutDashboard, variant: "apps", image: app?.coverImage || undefined },
+    { href: "/designs/motion", title: "Motion", description: "Animated transitions and interactive experiments.", preview: motion[0]?.title ?? "Motion experiments", icon: Play, variant: "motion" },
+  ] as const;
+  const visibleCategories = categories.filter(({ href }) => visible(href));
+
+  return (
+    <main className="page-shell">
+      <section className="page-section">
+        <PageHeader title="designs." description={description} illustration="components" />
+        {visibleCategories.length ? (
+          <ul className="grid gap-4 px-4 pt-2 pb-6 sm:grid-cols-2 sm:px-6" aria-label="Design categories">
+            {visibleCategories.map(({ icon: Icon, ...category }) => (
+              <li key={category.href} className="min-w-0">
+                <DesignCategoryCard {...category} icon={<Icon className="size-4" />} />
+              </li>
+            ))}
+          </ul>
+        ) : <p className="px-4 py-6 text-sm text-muted-foreground sm:px-6">No design collections are available.</p>}
+      </section>
+    </main>
+  );
+}

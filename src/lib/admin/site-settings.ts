@@ -54,6 +54,7 @@ export const manageablePages = [
   { path: "/projects", label: "Projects (including project details)" },
   { path: "/apps", label: "Apps (including app pages)" },
   { path: "/components", label: "Components" },
+  { path: "/designs", label: "Designs (including collections)" },
   { path: "/blog", label: "Blog (including articles)" },
   { path: "/skills", label: "Skills (including skill details)" },
   { path: "/journey", label: "Journey (including entries and tracks)" },

@@ -7,18 +7,33 @@ import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SiteBrandMark } from "@/components/site-brand-mark";
-import { NewBadge } from "@/components/navbar/new-badge";
-import { IconArrowUpRight, IconBrandGithub } from "@/components/icons";
-import { ChevronDown } from "@/components/icons";
+import { BookOpen, ChevronDown, FolderOpen, Home, IconArrowUpRight, IconBrandGithub, LayoutGrid, NotebookPen, Sparkles } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { NavigationItem } from "@/lib/admin/site-settings";
+
+const dockIcons = {
+  "/projects": FolderOpen,
+  "/components": LayoutGrid,
+  "/skills": Sparkles,
+  "/blog": NotebookPen,
+  "/designs": LayoutGrid,
+} as const;
+
+const dockItemClass = "group inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground";
+
+function DockLabel({ label }: { label: string }) {
+  return (
+    <span aria-hidden="true" className="grid grid-cols-[0fr] whitespace-nowrap motion-safe:transition-[grid-template-columns] motion-safe:duration-200 group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] group-aria-[current=page]:grid-cols-[1fr] group-data-[state=open]:grid-cols-[1fr]">
+      <span className="overflow-hidden"><span className="ml-2">{label}</span></span>
+    </span>
+  );
+}
 
 export const Navbar = ({
   items,
@@ -48,14 +63,17 @@ export const Navbar = ({
     return true;
   };
 
-  const renderItem = (item: NavigationItem, className: string) => {
+  const renderItem = (item: NavigationItem, className: string, dock = false) => {
     const active = isActive(item.href);
+    const Icon = dockIcons[item.href as keyof typeof dockIcons] ?? BookOpen;
+    const content = dock ? <><Icon aria-hidden="true" className="size-4 shrink-0" /><DockLabel label={item.label} /></> : item.label;
     if (item.href.startsWith("/#")) {
       return (
         <a
           key={item.id}
           href={item.href}
           className={className}
+          aria-label={item.label}
           aria-current={active ? "page" : undefined}
           onClick={(event) => {
             event.preventDefault();
@@ -63,7 +81,7 @@ export const Navbar = ({
             window.location.href = item.href;
           }}
         >
-          {item.label}
+          {content}
         </a>
       );
     }
@@ -71,8 +89,8 @@ export const Navbar = ({
     if (external) {
       return (
         <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className} {...agentAction("open-link", item.label, { href: item.href })}>
-          {item.label}
-          <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" />
+          {content}
+          {!dock && <IconArrowUpRight aria-hidden="true" className="text-muted-foreground h-3.5 w-3.5" />}
         </a>
       );
     }
@@ -80,15 +98,11 @@ export const Navbar = ({
       <Link
         key={item.id}
         href={item.href}
-        target={external ? "_blank" : undefined}
-        rel={external ? "noopener noreferrer" : undefined}
-        className={cn(className, item.href === "/components" && "gap-1.5")}
+        className={className}
         aria-current={active ? "page" : undefined}
         {...agentAction("navigate", item.label, { href: item.href })}
       >
-        {item.label}
-        {item.href === "/components" && <NewBadge />}
-        {external ? <IconArrowUpRight className="text-muted-foreground h-3.5 w-3.5" /> : null}
+        {content}
       </Link>
     );
   };
@@ -97,44 +111,14 @@ export const Navbar = ({
   const moreItems = items.filter((item) => item.desktop && item.placement === "more");
 
   return (
+    <>
     <header className="site-header animate-slide-in slide-in-from-top-10 sticky top-0 z-50 hidden xl:block">
       <div className="site-header-shell">
-        <nav className="site-nav" aria-label="Primary navigation">
+        <div className="site-nav">
           <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="site-nav-link shrink-0 gap-2">
             <SiteBrandMark />
-            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-foreground/10" />
           </Link>
-          {primaryItems.map((item) => renderItem(item, cn("site-nav-link", isActive(item.href) ? "text-foreground" : "text-muted-foreground")))}
-
-          {moreItems.length > 0 && <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                className="site-more-trigger"
-                {...agentAction("open-navigation", "More navigation options")}
-              >
-                more
-                <ChevronDown className="h-3.5 w-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              sideOffset={10}
-              className="border-border bg-card min-w-44 rounded-2xl border p-2 shadow-sm"
-            >
-              {moreItems.map((item) => (
-                <DropdownMenuItem
-                  key={item.id}
-                  asChild
-                  className="rounded-xl px-3 py-2 text-sm"
-                >
-                  {renderItem(item, "text-foreground flex w-full items-center justify-between gap-3")}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>}
-        </nav>
+        </div>
 
         <div className="site-header-actions" aria-label="Header actions">
           <AgentViewSwitch />
@@ -152,5 +136,45 @@ export const Navbar = ({
         </div>
       </div>
     </header>
+
+    <nav aria-label="Primary navigation" className="fixed bottom-5 left-1/2 z-50 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 rounded-full border bg-background/95 p-1.5 shadow-lg backdrop-blur xl:flex">
+          <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className={dockItemClass}>
+            <Home aria-hidden="true" className="size-4 shrink-0" /><DockLabel label="Home" />
+          </Link>
+          <div className="flex min-w-0 items-center gap-1 overflow-x-auto p-1">
+            {primaryItems.filter((item) => item.href !== "/").map((item) => renderItem(item, dockItemClass, true))}
+          </div>
+
+          {moreItems.length > 0 && <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                className={dockItemClass}
+                {...agentAction("open-navigation", "More navigation options")}
+              >
+                <ChevronDown aria-hidden="true" className="size-4 rotate-180 shrink-0" />
+                <DockLabel label="More" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              side="top"
+              sideOffset={14}
+              className="border-border bg-card min-w-44 rounded-2xl border p-2 shadow-sm"
+            >
+              {moreItems.map((item) => (
+                <DropdownMenuItem
+                  key={item.id}
+                  asChild
+                  className="rounded-xl px-3 py-2 text-sm"
+                >
+                  {renderItem(item, "text-foreground flex w-full items-center justify-between gap-3")}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>}
+    </nav>
+    </>
   );
 };
