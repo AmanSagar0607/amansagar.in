@@ -1,4 +1,5 @@
 "use client";
+import { PixelAman } from "@/components/pixel-aman";
 
 import Image from "next/image";
 import { useId, useRef, type PointerEvent, type ReactNode } from "react";
@@ -138,7 +139,10 @@ export function PortfolioBanner({
           <ProfileStatusBadge status={status} />
         </div>
         <div className="flex items-center justify-between gap-2 sm:gap-4">
-          <Heading id={id} className="min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
+          <div className="flex min-w-0 items-center gap-1">
+            <Heading id={id} className="min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-5xl">{name}</Heading>
+            {Heading === "h1" && <PixelAman />}
+          </div>
           {opensFromBio && (
             <BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>
               {children}

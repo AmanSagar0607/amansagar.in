@@ -549,6 +549,10 @@ body {
   padding-top: 0;
 }
 
+.app-frame:has(.writing-index) .site-footer .page-shell {
+  border-inline: none;
+}
+
 .section-note {
   display: flex;
   align-items: center;
