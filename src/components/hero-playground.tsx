@@ -20,7 +20,8 @@ const items = [
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 218 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 635 },
+  { id: "latest-post", title: "Latest Post", detail: "A post from Aman Sagar on X.", side: "right", top: 635 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "right", top: 815 },
   { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 418 },
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 618 },
 ] as const;
@@ -133,13 +134,14 @@ function DesktopItem({ item, onOpen, preview }: { item: Item; onOpen: (trigger: 
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
   music: ReactNode;
   playlist: ReactNode;
   notepad?: NotepadSettings;
+  latestPost: ReactNode;
 }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
@@ -147,7 +149,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const [run, setRun] = useState(0);
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
-  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad";
+  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post";
   const launchers = notepad ? items : items.filter((item) => item.id !== "notepad");
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
@@ -173,7 +175,9 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
       <ScrollProgress className="hidden xl:block" sections={[{ id: "stack", label: "Stack" }, { id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
       <aside className={styles.experiments} aria-label="Interactive experiments">
         {launchers.map((item) => <DesktopItem key={item.id} item={item}
-          preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : undefined}
+          preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
+            <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><span className="text-3xl">𝕏</span><span className="text-xs font-medium">{item.title}</span></span>
+          ) : undefined}
           onOpen={(trigger) => open(item, trigger)} />)}
       </aside>
       <Dialog open={Boolean(active) && !minimized} onOpenChange={(open) => { if (!open) setActive(undefined); }}>
@@ -193,7 +197,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
-                    active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
+                    active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}
               {active?.id === "voice" && <details className="max-w-sm text-sm text-muted-foreground"><summary className="cursor-pointer">Transcript</summary><p className="mt-2">Welcome to Aman Sagar’s portfolio. Explore projects, writing, and small experiments in design and engineering.</p></details>}

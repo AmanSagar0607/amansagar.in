@@ -1,0 +1,21 @@
+export const xProfile = "https://x.com/amansagar0607";
+export const xHandle = "amansagar0607";
+
+export type XPost = {
+  url: string;
+  text: string;
+  date?: string;
+  metrics?: { replies: number; reposts: number; likes: number };
+};
+
+export function validateFeaturedXPost(value: unknown) {
+  if (value === undefined) return undefined;
+  const post = value as Pick<XPost, "url" | "text">;
+  if (!post || typeof post.url !== "string" || typeof post.text !== "string" ||
+    post.url.length > 300 || post.text.length > 1500) throw new Error("Enter valid X post details.");
+  const url = post.url.trim().split("?")[0].replace(/^https:\/\/(?:www\.)?twitter\.com\//i, "https://x.com/");
+  if (!url && !post.text.trim()) return undefined;
+  if (!/^https:\/\/x\.com\/amansagar0607\/status\/\d{1,25}$/i.test(url) || !post.text.trim())
+    throw new Error("Enter a post link from @amansagar0607 and the text to display.");
+  return { url, text: post.text.trim() };
+}

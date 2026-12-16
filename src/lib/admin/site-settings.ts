@@ -7,6 +7,7 @@ import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib
 import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
 import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
 import { validateNotepad, type NotepadSettings } from "@/lib/notepad";
+import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
 
 export interface SiteSettings {
   siteTitle: string;
@@ -45,6 +46,7 @@ export interface SiteSettings {
   skills?: ManagedSkill[];
   photoGallery?: PhotoGallery;
   notepad?: NotepadSettings;
+  featuredXPost?: Pick<XPost, "url" | "text">;
 }
 export interface NavigationItem {
   id: string;
@@ -369,5 +371,6 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     ...(data.skills === undefined ? {} : { skills: validateSkills(data.skills) }),
     ...(data.photoGallery === undefined ? {} : { photoGallery: validatePhotoGallery(data.photoGallery) }),
     notepad: validateNotepad(data.notepad),
+    featuredXPost: validateFeaturedXPost(data.featuredXPost),
   };
 }
