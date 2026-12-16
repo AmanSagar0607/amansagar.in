@@ -66,13 +66,13 @@ it("renders just the track in Music and just the Spotify playlist in its own win
     .toBe("https://open.spotify.com/embed/playlist/abc");
 });
 
-it("shows Last played before the Apple Music artwork request finishes", async () => {
-  const track = { title: "Last song", artist: "Artist", url: "https://music.apple.com/in/search?term=Last+song", provider: "Apple Music", status: "last-played" };
-  global.fetch = jest.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => track })
-    .mockImplementationOnce(() => new Promise(() => {}));
-  render(<PlaybackProvider live><ActivityAvatar activity={defaultActivity} /><Listening activity={defaultActivity} /></PlaybackProvider>);
-  expect(await screen.findByRole("link", { name: /Last played.*Last song/ })).toBeTruthy();
+it("shows the dithered idle card when no track is playing", async () => {
+  global.fetch = jest.fn().mockResolvedValueOnce({ ok: true, json: async () => null });
+  const { container } = render(<PlaybackProvider live><ActivityAvatar activity={defaultActivity} /><Listening activity={defaultActivity} /></PlaybackProvider>);
+  expect(await screen.findByText("Not listening right now")).toBeTruthy();
+  expect(container.querySelector('[data-slot="music-artwork-idle"]')).toBeTruthy();
+  expect(screen.queryByText("Last played")).toBeNull();
+  expect(screen.queryByRole("link")).toBeNull();
   expect(screen.getByRole("button", { name: /Pixel Aman coding/ })).toBeTruthy();
 });
 
@@ -85,7 +85,8 @@ it("shows the next song without reloading even when the previous song's artwork 
     .mockResolvedValueOnce({ ok: true, json: async () => first })
     .mockImplementationOnce(() => new Promise((resolve) => { finishFirstArtwork = resolve; }))
     .mockResolvedValueOnce({ ok: true, json: async () => second })
-    .mockResolvedValueOnce({ ok: true, json: async () => second });
+    .mockResolvedValueOnce({ ok: true, json: async () => second })
+    .mockResolvedValueOnce({ ok: true, json: async () => null });
 
   try {
     const { container } = render(<PlaybackProvider live refreshInterval={5000}><Listening activity={defaultActivity} /></PlaybackProvider>);
@@ -96,6 +97,9 @@ it("shows the next song without reloading even when the previous song's artwork 
     expect(container.querySelector('[data-slot="music-artwork-loading"]')).toBeNull();
     await act(async () => finishFirstArtwork({ ok: true, json: async () => first }));
     expect(screen.queryByRole("link", { name: /First song/ })).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    expect(screen.getByText("Not listening right now")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Second song/ })).toBeNull();
   } finally {
     jest.useRealTimers();
   }

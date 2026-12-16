@@ -19,7 +19,7 @@ export function MusicLauncherPreview() {
   return (
     <span aria-hidden="true" className="grid w-full gap-2.5 rounded-xl border border-white/10 bg-linear-to-br from-[#352238] via-[#24203c] to-[#131628] p-2.5 text-white">
       <span className="relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_30%_20%,#ad647f,#5b427a_50%,#252543)]">
-        <MusicCover key={track?.artwork} src={track?.artwork} sizes="160px" loading={track === undefined || track?.artworkPending} fallback={
+        <MusicCover key={track?.artwork} src={track?.artwork} sizes="160px" idle={track === null} loading={track === undefined || track?.artworkPending} fallback={
           <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-[repeating-radial-gradient(circle,#271d36_0_3px,#382a4b_4px_6px)]">
             <span className="size-5 rounded-full border-[7px] border-[#dc8cae] bg-[#382a4b]" />
           </span>
@@ -28,7 +28,7 @@ export function MusicLauncherPreview() {
       <span className="flex min-w-0 items-center gap-2">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-left text-xs font-semibold">{track?.title ?? "Music"}</span>
-          <span className="block truncate text-left text-[10px] text-white/70">{track?.status === "last-played" ? "Last played" : track?.artist ?? "Open player"}</span>
+          <span className="block truncate text-left text-[10px] text-white/70">{track?.artist ?? (track === null ? "Not listening" : "Checking activity…")}</span>
         </span>
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8a2bf] text-[#251627]"><Play className="size-3" /></span>
       </span>
@@ -57,7 +57,7 @@ export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
         details = null;
       }
       current = result;
-      setTrack(result && details ? { ...details, status: result.status } :
+      setTrack(result && details ? details :
         result && { ...result, artworkPending: result.provider === "Apple Music" && !result.artwork });
       if (result?.provider !== "Apple Music" || details || detailsController) return;
 
@@ -69,7 +69,7 @@ export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
         .then((enriched) => {
           if (request.signal.aborted || !current || !enriched || !sameTrack(current, enriched)) return;
           details = enriched;
-          setTrack({ ...enriched, status: current.status });
+          setTrack(enriched);
         })
         .catch(() => {})
         .finally(() => {
@@ -111,7 +111,7 @@ export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
 
 export function ActivityAvatar({ activity }: { activity: Activity }) {
   const track = useContext(Playback);
-  return <PixelAman listening={activity.reactive && !!track && track.status !== "last-played"} coding={activity.reactive && activity.building} />;
+  return <PixelAman listening={activity.reactive && !!track} coding={activity.reactive && activity.building} />;
 }
 
 export function Listening({ activity }: { activity: Activity }) {
@@ -120,7 +120,7 @@ export function Listening({ activity }: { activity: Activity }) {
   const url = track?.url ?? (pinned ? activity.url : "");
   const title = track?.title ?? (pinned ? activity.pick : "");
   const embed = musicEmbed(url);
-  const label = track ? track.status === "last-played" ? "Last played" : "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
+  const label = track ? "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
 
   return (
     <div className="grid w-full min-w-0 gap-3">
@@ -131,9 +131,13 @@ export function Listening({ activity }: { activity: Activity }) {
           {embed?.provider === "Spotify" && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
             allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
         </MusicPlayerCard>
-      ) : track === undefined ? (
-        <MusicPlayerCard loading><p role="status" className="px-1 text-sm text-muted-foreground">Checking music activity…</p></MusicPlayerCard>
-      ) : <p role="status" className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">No track is shared right now.</p>}
+      ) : (
+        <MusicPlayerCard loading={track === undefined} idle={track === null}>
+          <p role="status" className="px-1 text-sm text-muted-foreground">
+            {track === undefined ? "Checking music activity…" : "Not listening right now"}
+          </p>
+        </MusicPlayerCard>
+      )}
     </div>
   );
 }
