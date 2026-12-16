@@ -19,10 +19,10 @@ import {
   NotebookPen,
   Focus,
 } from "@/components/icons";
-import { GitHubContributions } from "@/components/github-contributions";
+// import { GitHubContributions } from "@/components/github-contributions";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import { SectionNote } from "@/components/section-note";
-import { GitHubContributionsFallback } from "@/components/github-contributions";
+// import { GitHubContributionsFallback } from "@/components/github-contributions";
 import { PortfolioProjectGrid } from "@/components/portfolio-project-grid";
 import {
   WorkExperience,
@@ -272,6 +272,7 @@ export default async function Home() {
       <HeroMobileLaunchers />
       <HomePhotoDisplays gallery={settings.photoGallery} />
 
+      {/* Temporarily hidden; keep the section code for later.
       {contributions && github && (
         <section id="github-activity" aria-labelledby="github-activity-title" className="page-section home-content-section scroll-mt-24">
           <div className="section-bar home-section-heading">
@@ -284,6 +285,7 @@ export default async function Home() {
           </div>
         </section>
       )}
+      */}
 
       <section id="stack" className="page-section home-content-section scroll-mt-24">
         <SectionNote>Tools behind<br />the work</SectionNote>
