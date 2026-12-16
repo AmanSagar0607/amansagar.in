@@ -28,7 +28,7 @@ import { getPublicPosts } from "@/lib/public-posts";
 import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
-import { isPublicPageVisible } from "@/lib/public-page-visibility";
+import { isPagePathVisible, isPublicPageVisible } from "@/lib/public-page-visibility";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -280,6 +280,9 @@ export default async function Home() {
               </p>
             </div>
 
+            {isPagePathVisible("/skills", settings.hiddenPages) && (
+              <p className="text-sm"><span className="text-muted-foreground">Pinned · </span><Link href="/skills/aman-resume-skills" className="link-underline">My resume skills and project guide</Link></p>
+            )}
             <div className="profile-detail-grid">
               {details.map((item) => {
                 const Icon = item.icon;

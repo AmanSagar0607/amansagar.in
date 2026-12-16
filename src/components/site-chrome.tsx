@@ -2,6 +2,7 @@
 import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { BackToTop } from "@/components/back-to-top";
+import { SiteBreadcrumb } from "@/components/site-breadcrumb";
 import { AgentPageFallback, AgentReadableProvider, AgentViewSwitch, type AgentPageFallbackData } from "@/components/agent-readable";
 
 /** Keep portfolio navigation and footer outside the private admin workspace. */
@@ -33,6 +34,7 @@ export function SiteChrome({
       </div>
       {dock}
       <Fragment key={pathname}>{sponsor}</Fragment>
+      <SiteBreadcrumb pathname={pathname} />
       <AgentPageFallback path={pathname} initial={agentDocument}>{children}</AgentPageFallback>
       {footer}
       <BackToTop key={pathname} />

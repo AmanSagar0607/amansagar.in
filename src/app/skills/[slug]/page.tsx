@@ -32,11 +32,6 @@ export default async function SkillPage({ params }: SkillPageProps) {
   return (
     <main className="page-shell min-w-0">
       <article className="space-y-8 px-4 pt-6 pb-12 sm:px-6">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Link href="/skills" className="link-underline">Skills</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page" className="break-all">{skill.slug}</span>
-        </nav>
         <header className="space-y-3 border-b pb-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{skill.title}</h1>

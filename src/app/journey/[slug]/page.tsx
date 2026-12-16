@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import {
   ActivityCard,
-  JourneyBreadcrumbs,
   JourneySection,
   LearningMilestones,
   Technologies,
@@ -55,7 +54,6 @@ export default async function LearningTrackPage({ params }: Props) {
   const progress = trackProgress(track);
   return (
     <main className="page-shell pb-12">
-      <JourneyBreadcrumbs title={track.title} />
       <PageHeader
         illustration="journey"
         eyebrow="Learning track"

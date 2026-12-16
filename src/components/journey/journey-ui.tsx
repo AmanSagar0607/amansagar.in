@@ -299,38 +299,3 @@ export function LearningMilestones({ track }: { track: Track }) {
     </ol>
   );
 }
-
-export function JourneyBreadcrumbs({
-  title,
-  track,
-}: {
-  title: string;
-  track?: { title: string; slug: string };
-}) {
-  return (
-    <nav
-      aria-label="Breadcrumb"
-      className="text-muted-foreground flex flex-wrap items-center gap-2 px-4 pt-6 text-xs"
-    >
-      <Link
-        href="/journey"
-        className="link-underline inline-flex min-h-11 items-center"
-      >
-        Journey
-      </Link>
-      <span aria-hidden>/</span>
-      {track && (
-        <>
-          <Link
-            href={`/journey/${track.slug}`}
-            className="link-underline inline-flex min-h-11 items-center"
-          >
-            {track.title}
-          </Link>
-          <span aria-hidden>/</span>
-        </>
-      )}
-      <span aria-current="page">{title}</span>
-    </nav>
-  );
-}

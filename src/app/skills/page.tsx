@@ -7,7 +7,7 @@ import { getPublicSkills } from "@/lib/public-skills";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { agentAction } from "@/lib/agent-action";
 
-const description = "Reusable instructions for AI coding agents, with installation commands and the source for each skill.";
+const description = "My engineering skills and reusable instructions for working with AI agents.";
 
 export const metadata: Metadata = {
   title: "Skills",
@@ -34,7 +34,7 @@ export default async function SkillsPage() {
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{skill.description}</p>
                   </div>
                 </div>
-                <span className="list-row-meta">View skill <span aria-hidden="true">↗</span></span>
+                <span className="list-row-meta">{skill.slug === "aman-resume-skills" ? "Pinned guide" : "View skill"} <span aria-hidden="true">↗</span></span>
               </Link>
             ))}
           </div>

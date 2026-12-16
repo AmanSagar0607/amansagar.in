@@ -5,7 +5,6 @@ import { ActivityMarkdown } from "@/components/journey/activity-markdown";
 import { PageHeader } from "@/components/page-header";
 import { ShareMenu } from "@/components/share-menu";
 import {
-  JourneyBreadcrumbs,
   Technologies,
 } from "@/components/journey/journey-ui";
 import { getPublicActivities, getPublicTracks } from "@/lib/public-journey";
@@ -75,7 +74,6 @@ export default async function ActivityPage({ params }: Props) {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <JourneyBreadcrumbs title={activity.title} />
       <PageHeader
         illustration="journey"
         eyebrow={activity.type}
