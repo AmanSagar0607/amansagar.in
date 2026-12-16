@@ -15,7 +15,7 @@ function segmentLabel(segment: string) {
 
 export function SiteBreadcrumb({ pathname }: { pathname: string }) {
   const segments = pathname.split("/").filter(Boolean);
-  if (!segments.length) return null;
+  if (segments.length < 2) return null;
 
   const ancestors = segments.slice(0, -1).flatMap<{ label: string; href: string | null }>((segment, index) => {
     if (segments[0] === "journey" && index === 1 && segment === "activity") return [];
@@ -30,8 +30,8 @@ export function SiteBreadcrumb({ pathname }: { pathname: string }) {
     : segmentLabel(current);
 
   return (
-    <nav aria-label="Breadcrumb" className="page-shell px-4 pt-6 text-sm sm:px-6">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+    <nav aria-label="Breadcrumb" className="page-shell px-4 text-sm sm:px-6">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 py-4 text-muted-foreground sm:py-5">
         {links.map(({ label, href }) => (
           <li key={href ?? "omitted"} className="flex items-center gap-2">
             {href === "/" ? (

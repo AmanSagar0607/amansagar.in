@@ -24,7 +24,7 @@ export function ComponentDetails({
   documentation,
 }: ComponentDetailsProps) {
   return (
-    <main className="page-shell min-w-0 space-y-6 px-4 pt-8 pb-12 sm:px-6">
+    <main className="page-shell min-w-0 space-y-6 px-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
         <div className="min-w-0 space-y-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
