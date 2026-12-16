@@ -98,6 +98,7 @@ export function validateManagedPost(input: unknown): ManagedPost {
   if (post.sample !== undefined && typeof post.sample !== "boolean")
     throw new Error("Sample flag must be boolean");
   const meta = record(post.frontmatter, "Frontmatter");
+  optionalUrl(meta.cardImage, "Card cover image", true);
   if (meta.image !== undefined) optionalUrl(meta.image, "Cover image", true);
   if (meta.tags !== undefined) stringList(meta.tags, "Tags");
   if (meta.keywords !== undefined) stringList(meta.keywords, "Keywords");

@@ -9,10 +9,40 @@ const subjects = {
   "aws-s3-bucket-basics": "Storage",
   "future-of-coding": "Tomorrow",
   "building-ai-agents-guide": "Agents",
+  "before-building-next-application-engineering-checklist": "Checklist",
+  "supermemory-mem0-alternatives-ai-memory": "Retrieval",
+  "custom-domain-email-cloudflare-routing": "Mail",
 };
 
 function Drawing({ subject }: { subject: string }) {
   switch (subject) {
+    case "Checklist":
+      return <>
+        <rect x="55" y="24" width="110" height="126" rx="12" fill="white" />
+        <rect x="80" y="13" width="60" height="23" rx="8" fill="currentColor" />
+        {[60, 87, 114].map(y => <g key={y} transform={"translate(0 " + y + ")"}>
+          <rect x="74" y="-8" width="17" height="17" rx="4" fill="currentColor" />
+          <path d="m77 0 4 4 7-8m15 4h40" />
+        </g>)}
+        <path d="M37 51h-9m151 64h12m-6-6v12" />
+      </>;
+    case "Retrieval":
+      return <>
+        <path d="M29 66v58c0 22 116 22 116 0V66" fill="currentColor" />
+        <path d="M29 95c0 22 116 22 116 0" />
+        <ellipse cx="87" cy="66" rx="58" ry="18" fill="white" />
+        <path d="M57 66h60m-39 10h20M165 57l29 28" strokeWidth="9" />
+        <circle cx="149" cy="40" r="28" fill="white" />
+        <path d="M149 25v30m-15-15h30" stroke="currentColor" strokeWidth="7" />
+      </>;
+    case "Mail":
+      return <>
+        <rect x="61" y="39" width="134" height="95" rx="13" fill="white" />
+        <path d="m63 44 53 43q12 10 24 0l53-43M64 129l38-37m52 0 38 37" />
+        <path d="M27 62h23M17 82h33m-21 20h21" />
+        <circle cx="178" cy="42" r="23" fill="currentColor" />
+        <path d="M168 42h19m-7-7 7 7-7 7" />
+      </>;
     case "Memory":
       return <>
         {[0, 1, 2].map(i => <g key={i} transform={"translate(" + (i * -13) + " " + (i * 15) + ")"}>
@@ -55,20 +85,20 @@ function Drawing({ subject }: { subject: string }) {
   }
 }
 
-type Props = { title: string; slug: string; image?: string; hero?: boolean };
+type Props = { title: string; slug: string; image?: string; hero?: boolean; preview?: boolean };
 
-export function WritingCover({ title, slug, image, hero = false }: Props) {
+export function WritingCover({ title, slug, image, hero = false, preview = false }: Props) {
   const [failed, setFailed] = useState("");
   const grid = useId();
   const subject = Object.hasOwn(subjects, slug) ? subjects[slug as keyof typeof subjects] : undefined;
   const word = subject ?? title.split(/\s+/).find(part => part.length >= 4 && part.length <= 10) ?? "Notes";
-  const custom = image && image !== "/images/blog/build-ai-agent.webp" && image !== failed;
+  const custom = image && /^(https?:\/\/[^/]+|\/(?!\/))/.test(image) && image !== "/images/blog/build-ai-agent.webp" && image !== failed;
   return (
-    <div aria-hidden="true" className="relative aspect-video overflow-hidden rounded-2xl bg-[#faf8f3]">
+    <div className="relative aspect-video overflow-hidden rounded-2xl bg-[#faf8f3]">
       {custom ? (
         <Image src={image} alt="" fill priority={hero} unoptimized className="object-contain" onError={() => setFailed(image)} />
       ) : (
-        <svg viewBox="0 0 600 337.5" className="size-full motion-safe:transition-transform motion-safe:group-hover:scale-105">
+        <svg aria-hidden="true" viewBox="0 0 600 337.5" className="size-full motion-safe:transition-transform motion-safe:group-hover:scale-105">
           <defs>
             <pattern id={grid} width="16" height="16" patternUnits="userSpaceOnUse">
               <path d="M16 0H0V16" fill="none" stroke="#25201d" opacity=".09" />
@@ -86,6 +116,9 @@ export function WritingCover({ title, slug, image, hero = false }: Props) {
             <Drawing subject={word} />
           </g>
         </svg>
+      )}
+      {preview && image && !custom && image !== "/images/blog/build-ai-agent.webp" && (
+        <span role="status" className="absolute inset-x-0 bottom-0 bg-black/80 p-2 text-center text-xs text-white">Cannot preview this image. Check the URL.</span>
       )}
     </div>
   );

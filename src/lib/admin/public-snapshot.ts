@@ -28,6 +28,7 @@ const allowedPostFields = [
   "category",
   "readTime",
   "image",
+  "cardImage",
   "tags",
   "seoTitle",
   "seoDescription",

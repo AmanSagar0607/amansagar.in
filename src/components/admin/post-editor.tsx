@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
 import { ActivityMarkdown } from "@/components/journey/activity-markdown";
+import { WritingCover } from "@/components/writing-cover";
 import { MediaPicker } from "./media-picker";
 import type { ManagedPost } from "@/lib/admin/content-types";
 import { SeoAssistant } from "./seo-assistant";
@@ -197,6 +198,39 @@ export function PostEditor({
                 {post.description.length}/1000 characters · Keep it concise for search previews.
               </span>
             </label>
+            <fieldset className="grid gap-5 sm:grid-cols-2">
+              <legend className="mb-3 font-semibold">Blog covers</legend>
+              {(["cardImage", "image"] as const).map(key => {
+                const hero = key === "image";
+                const label = hero ? "Inside article" : "Blog card";
+                const current = post.frontmatter[key] ?? post.frontmatter.image;
+                const url = typeof current === "string" ? current : "";
+                function updateCover(value: string) {
+                  setPost(previous => ({
+                    ...previous,
+                    frontmatter: {
+                      ...previous.frontmatter,
+                      cardImage: previous.frontmatter.cardImage ?? previous.frontmatter.image ?? "",
+                      [key]: value.trim(),
+                    },
+                  }));
+                  setSaved(false);
+                }
+                return (
+                  <div key={key} className="min-w-0 space-y-3" role="group" aria-label={label}>
+                    <h3 className="text-sm font-medium">{label}</h3>
+                    <WritingCover hero={hero} title={post.title} slug={post.slug} image={url} preview />
+                    <FormInput aria-label={label + " image URL"} placeholder="Image URL or local path"
+                      value={url} onChange={event => updateCover(event.target.value)} />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <MediaPicker onSelect={updateCover} />
+                      <button type="button" disabled={!url} onClick={() => updateCover("")}
+                        className="text-xs underline underline-offset-4 disabled:opacity-50">Use illustration</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </fieldset>
             <details className="border-border rounded-md border p-4">
               <summary className="cursor-pointer text-sm font-medium">
                 Metadata and related work
@@ -205,7 +239,6 @@ export function PostEditor({
                 {(
                   [
                     ["author", "Author"],
-                    ["image", "Cover image URL or path"],
                     ["seoTitle", "SEO title"],
                     ["seoDescription", "SEO description"],
                   ] as const
@@ -228,16 +261,6 @@ export function PostEditor({
                         }
                       />
                     </label>
-                    {key === "image" && (
-                      <MediaPicker
-                        onSelect={(url) =>
-                          change("frontmatter", {
-                            ...post.frontmatter,
-                            image: url,
-                          })
-                        }
-                      />
-                    )}
                   </div>
                 ))}
                 <label className="block text-sm font-medium sm:col-span-2">

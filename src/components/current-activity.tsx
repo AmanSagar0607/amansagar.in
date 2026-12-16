@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { SocialSpotifyIcon } from "@thesvg/ui-react/social-spotify";
 import { ArrowUpRight } from "@/components/icons";
 import { isPinnedAudioUrl, type Activity, type Track } from "@/lib/current-activity";
+import { AudioPlayer } from "@/components/ui/audio-player";
 import { PixelAman } from "./pixel-aman";
 
 const Playback = createContext<Track | null>(null);
@@ -49,10 +50,7 @@ export function Listening({ activity }: { activity: Activity }) {
   const track = useContext(Playback);
   const pinned = activity.music === "pick";
   if (pinned && isPinnedAudioUrl(activity.url)) return (
-    <div className="space-y-2 text-sm">
-      <p><span className="text-muted-foreground">Pinned song · </span>{activity.pick}</p>
-      <audio aria-label={activity.pick} controls preload="none" src={activity.url} className="max-w-full" />
-    </div>
+    <AudioPlayer key={activity.url} src={activity.url} title={activity.pick} />
   );
   if (!track && !pinned) return null;
   return (
