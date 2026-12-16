@@ -6,6 +6,7 @@ import { defaultActivity, validateActivity } from "@/lib/current-activity";
 jest.mock("@/components/icons", () => ({ ArrowUpRight: () => null, List: () => null, Play: () => null }));
 jest.mock("../pixel-aman.module.css", () => ({}));
 jest.mock("@/components/ui/music-dither.module.css", () => ({}));
+jest.mock("@thesvg/ui-react/social-spotify", () => ({ SocialSpotifyIcon: () => null }));
 
 const original = global.fetch;
 afterEach(() => { global.fetch = original; });
@@ -49,7 +50,8 @@ it("links to an Apple Music song without embedding the player", () => {
   expect(screen.queryByRole("button", { name: /^(Open|Close) player$/ })).toBeNull();
 });
 
-it("renders just the track in Music and just the Spotify playlist in its own window", () => {
+it("renders just the track in Music and uses a native track list in the playlist window", () => {
+  global.fetch = jest.fn().mockResolvedValue({ ok: false });
   const activity = validateActivity({
     ...defaultActivity,
     music: "pick",
@@ -60,10 +62,13 @@ it("renders just the track in Music and just the Spotify playlist in its own win
   const view = render(<Listening activity={activity} />);
   expect(screen.getByRole("link", { name: /A song/ })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Playlist" })).toBeNull();
-  view.rerender(<SharedPlaylist url={activity.playlistUrl} />);
+  view.rerender(<SharedPlaylist url={activity.playlistUrl} tracks="First pick | Artist | 3:15" />);
   expect(screen.queryByRole("link", { name: /A song/ })).toBeNull();
-  expect(screen.getByTitle("Spotify playlist").getAttribute("src"))
-    .toBe("https://open.spotify.com/embed/playlist/abc");
+  expect(screen.getByRole("link", { name: "Open playlist in Spotify" }).getAttribute("href"))
+    .toBe("https://open.spotify.com/playlist/abc");
+  expect(screen.getByRole("link", { name: /First pick/ }).getAttribute("href"))
+    .toBe("https://open.spotify.com/search/First%20pick%20Artist");
+  expect(screen.queryByTitle("Spotify playlist")).toBeNull();
 });
 
 it("shows the dithered idle card when no track is playing", async () => {

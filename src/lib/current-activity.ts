@@ -7,6 +7,7 @@ export type Activity = {
   pick: string;
   url: string;
   playlistUrl?: string;
+  playlistTracks?: string;
 };
 
 export const defaultActivity: Activity = {
@@ -37,7 +38,7 @@ export function musicEmbed(url: string) {
 export function validateActivity(input: unknown): Activity {
   if (input === undefined) return defaultActivity;
   if (!input || typeof input !== "object") throw new Error("Invalid activity settings.");
-  const { clock, timezone, building, reactive, pick, url, playlistUrl } = input as Activity;
+  const { clock, timezone, building, reactive, pick, url, playlistUrl, playlistTracks } = input as Activity;
   const storedMusic = (input as { music?: unknown }).music;
   // Enable the owner's new live feed for the previous default.
   const music = storedMusic === "off" ? "apple-live" : storedMusic;
@@ -61,7 +62,11 @@ export function validateActivity(input: unknown): Activity {
     throw new Error("Use an Apple Music or Spotify playlist link.");
   if (playlist && !musicEmbed(playlist))
     throw new Error("Use an Apple Music or Spotify playlist link.");
-  return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl, ...(playlist && { playlistUrl: playlist }) };
+  if (playlistTracks !== undefined && (typeof playlistTracks !== "string" || playlistTracks.length > 6000 ||
+    playlistTracks.split("\n").filter((row) => row.trim()).length > 40))
+    throw new Error("Enter up to 40 playlist tracks.");
+  return { clock, timezone, building, reactive, music, pick: pick.trim(), url: cleanUrl,
+    ...(playlist && { playlistUrl: playlist }), ...(playlistTracks !== undefined && { playlistTracks: playlistTracks.trim() }) };
 }
 
 export type Track = { title: string; artist: string; url: string; explicit: boolean; provider?: "Apple Music"; artwork?: string };

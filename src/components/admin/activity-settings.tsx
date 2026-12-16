@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Activity } from "@/lib/current-activity";
+import { playlistTrackText } from "@/lib/shared-playlist";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -85,6 +86,12 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
         <Input type="url" value={value.playlistUrl ?? ""} placeholder="https://music.apple.com/… or https://open.spotify.com/…"
           onChange={e => update({ playlistUrl: e.target.value })} />
       </label>
+      {value.playlistUrl && <label className="block text-sm">Tracks shown in Playlist
+        <textarea rows={4} maxLength={6000} className="mt-1 block w-full rounded-md border bg-background p-2"
+          value={playlistTrackText(value.playlistUrl, value.playlistTracks)}
+          onChange={e => update({ playlistTracks: e.target.value })} />
+        <span className="text-xs text-muted-foreground">One per line: title | artist | duration</span>
+      </label>}
       <p className="text-muted-foreground">Save changes before connecting Spotify. Connecting opens Spotify and leaves this page.</p>
       <div className="flex flex-wrap items-center gap-3">
         <span role="status">Spotify · {status}</span>

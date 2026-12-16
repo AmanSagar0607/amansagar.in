@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, List } from "@/components/icons";
+import { SocialSpotifyIcon } from "@thesvg/ui-react/social-spotify";
+import type { playlistRows } from "@/lib/shared-playlist";
 import styles from "./music-dither.module.css";
 
 // Adapted from OpenSourceUI's music-player-card, music-playlist-card, and
@@ -59,28 +61,49 @@ export function MusicPlayerCard({ artwork, loading, idle, children }: {
   );
 }
 
-export function MusicPlaylistCard({ url, provider, children }: {
+export function MusicPlaylistCard({ url, provider, title, artwork, tracks }: {
   url?: string;
   provider?: string;
-  children?: ReactNode;
+  title?: string;
+  artwork?: string;
+  tracks: ReturnType<typeof playlistRows>;
 }) {
   return (
     <section data-slot="music-playlist-card" className="overflow-hidden rounded-2xl border bg-card">
-      <div className="flex items-center gap-3 p-3">
-        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-linear-to-br from-emerald-300 to-teal-700 text-emerald-950">
-          <List aria-hidden="true" className="size-6" />
+      <div className="flex items-center gap-4 p-4 sm:p-5">
+        <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-muted sm:size-20">
+          {artwork ? <Image unoptimized src={artwork} alt="" fill sizes="80px" className="object-contain" /> :
+            <List aria-hidden="true" className="size-6 text-muted-foreground" />}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold">Playlist</h3>
-          <p className="text-xs text-muted-foreground">{provider ?? "No playlist shared yet"}</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Playlist</p>
+          <h3 className="mt-1 truncate text-lg font-semibold tracking-tight">{title ?? "Shared playlist"}</h3>
+          <p className="text-xs text-muted-foreground">{tracks.length ? `${tracks.length} featured ${tracks.length === 1 ? "track" : "tracks"}` : provider ?? "No playlist shared yet"}</p>
         </div>
         {url && (
-          <a href={url} target="_blank" rel="noreferrer" aria-label={`Open playlist in ${provider}`} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-muted">
-            <ArrowUpRight aria-hidden="true" className="size-4" />
+          <a href={url} target="_blank" rel="noreferrer" aria-label={`Open playlist in ${provider}`} className="flex shrink-0 items-center gap-1.5 rounded-lg border p-2 text-xs hover:bg-muted sm:px-3">
+            {provider === "Spotify" && <SocialSpotifyIcon aria-hidden="true" className="size-4" />}
+            <span className="hidden sm:inline">{provider}</span>
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </a>
         )}
       </div>
-      {children && <div className="border-t p-2">{children}</div>}
+      {tracks.length > 0 && (
+        <ol aria-label="Featured playlist tracks" className="divide-y border-t">
+          {tracks.map((track, index) => (
+            <li key={`${index}-${track.title}`}>
+              <a href={track.url} target="_blank" rel="noreferrer" className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-muted/70 focus-visible:-outline-offset-2 sm:px-5">
+                <span className="font-mono text-xs text-muted-foreground">{index + 1}</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{track.title}</span>
+                  {track.artist && <span className="block truncate text-xs text-muted-foreground">{track.artist}</span>}
+                </span>
+                {track.duration && <span className="font-mono text-xs text-muted-foreground">{track.duration}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Play } from "@/components/icons";
 import { isPinnedAudioUrl, musicEmbed, type Activity, type Track } from "@/lib/current-activity";
+import { playlistRows, playlistTrackText } from "@/lib/shared-playlist";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { MusicCover, MusicPlayerCard, MusicPlaylistCard, NowPlayingBar } from "@/components/ui/music-window";
 import { PixelAman } from "./pixel-aman";
@@ -142,13 +143,24 @@ export function Listening({ activity }: { activity: Activity }) {
   );
 }
 
-export function SharedPlaylist({ url }: { url?: string }) {
-  const playlist = url ? musicEmbed(url) : null;
+export function SharedPlaylist({ url, tracks }: { url?: string; tracks?: string }) {
+  const provider = url ? musicEmbed(url)?.provider : undefined;
+  const [cover, setCover] = useState<{ url: string; title?: string; artwork?: string }>();
+  useEffect(() => {
+    if (provider !== "Spotify" || !url) return;
+    const request = new AbortController();
+    void fetch("/api/playlist-cover", { signal: request.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => {
+        if (!request.signal.aborted && result?.url === url) setCover(result);
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, [provider, url]);
+  const metadata = cover?.url === url ? cover : undefined;
   return (
-    <MusicPlaylistCard url={playlist ? url : undefined} provider={playlist?.provider}>
-      {playlist && <iframe title={`${playlist.provider} playlist`} src={playlist.src}
-        allow="autoplay; encrypted-media" height={playlist.height} className="w-full rounded-xl" />}
-    </MusicPlaylistCard>
+    <MusicPlaylistCard url={provider ? url : undefined} provider={provider} title={metadata?.title} artwork={metadata?.artwork}
+      tracks={provider ? playlistRows(playlistTrackText(url, tracks), provider) : []} />
   );
 }
 
