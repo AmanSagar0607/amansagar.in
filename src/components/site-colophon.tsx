@@ -46,7 +46,7 @@ export function SiteColophon({ links }: { links: SocialLink[] }) {
           </ul>
         </Detail>
         <Detail label="Elsewhere">
-          <AgentReadable as="nav" schema="Action" data={{
+          <AgentReadable as="nav" view="human" schema="Action" data={{
             id: "footer-links", title: "Elsewhere", url: "/", fields: Object.fromEntries(links.map(({ label, href }) => [label, href])),
             structuredData: { "@type": "ItemList", itemListElement: links.map(({ label, href }, index) => ({ "@type": "ListItem", position: index + 1, name: label, url: href })) },
           }}>

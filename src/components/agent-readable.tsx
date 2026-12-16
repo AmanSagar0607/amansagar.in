@@ -305,17 +305,6 @@ function Readable({ data, schema, view: override, as: Tag = "section", className
 }) {
   const context = useContext(ViewContext);
   const view = override ?? context?.view ?? "human";
-  const block = useRef<HTMLElement | null>(null);
-  const height = useRef(0);
-  useEffect(() => {
-    if (view !== "human" || !block.current) return;
-    const element = block.current;
-    const measure = () => { height.current = element.getBoundingClientRect().height; };
-    const observer = new ResizeObserver(measure);
-    measure();
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [view]);
   if (!validData(data, schema)) return <Tag id={data.id} className={className} dateTime={dateTime}>{children}</Tag>;
   const absolute = new URL(data.url, SITE_URL).href;
   const structured = {
@@ -324,8 +313,7 @@ function Readable({ data, schema, view: override, as: Tag = "section", className
     "@id": `${absolute.split("#")[0]}#${data.id}`,
   };
   return (
-    <Tag ref={(element: HTMLElement | null) => { block.current = element; }} id={data.id} dateTime={dateTime} data-agent-id={data.id} data-agent-type={schema} data-state={view}
-      className={className} style={view === "machine" && height.current ? { blockSize: height.current, overflowY: "auto" } : undefined}>
+    <Tag id={data.id} dateTime={dateTime} data-agent-id={data.id} data-agent-type={schema} data-state={view} className={className}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       {view === "machine" && Tag !== "time" ? <MachinePanel data={data} schema={schema} structured={structured} /> : children}
     </Tag>
