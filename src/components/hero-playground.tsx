@@ -129,6 +129,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
       transition={{ duration: reduceMotion ? 0 : 0.25, delay: reduceMotion ? 0 : item.top / 4500, ease: "easeOut" }}>
       <motion.button
         type="button"
+        onDragStartCapture={(event) => event.preventDefault()}
         onPointerDown={(event) => {
           dragged.current = false;
           if (reduceMotion || event.button !== 0 || !constraints.current) return;
