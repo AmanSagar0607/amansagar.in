@@ -25,6 +25,7 @@ type PortfolioProjectGridProps = {
   className?: string;
   featuredCount?: number;
   description?: string;
+  listing?: boolean;
 };
 
 export function PortfolioProjectGrid({
@@ -32,6 +33,7 @@ export function PortfolioProjectGrid({
   className,
   featuredCount = 4,
   description = "Selected work with product screenshots and deployment proof.",
+  listing = false,
 }: PortfolioProjectGridProps) {
   const [view, setView] = useState<"grid" | "list">("grid");
   const featuredProjects = projects.slice(0, featuredCount);
@@ -67,30 +69,30 @@ export function PortfolioProjectGrid({
   }, [handleKeyDown]);
 
   return (
-    <div className={cn(className)}>
-      <div className="section-bar">
+    <div className={cn(listing && "px-4 pb-6 sm:px-6", className)}>
+      <div className={listing ? "mb-4 flex items-center justify-between gap-3" : "section-bar"}>
         <div className="mono-note">
-          {description}
+          {listing ? `${projects.length} ${projects.length === 1 ? "project" : "projects"}` : description}
         </div>
         <ViewToggle value={view} onChange={setView} label="Project view mode" shortcuts />
       </div>
 
       {view === "grid" ? (
-        <div className="portfolio-grid">
-          <div className="portfolio-grid-guides" aria-hidden>
+        <div className={listing ? "grid gap-4 sm:grid-cols-2" : "portfolio-grid"}>
+          {!listing && <div className="portfolio-grid-guides" aria-hidden>
             <div />
             <div className="border-r-0" />
-          </div>
+          </div>}
           {featuredProjects.map((project) => (
             <AgentReadable as="article" schema="Project" data={projectData(project)}
               key={project.title}
-              className="screen-line-bottom project-card"
+              className={listing ? "flex min-w-0 flex-col gap-4 rounded-xl border border-border/70 bg-background p-4" : "screen-line-bottom project-card"}
             >
               <Link
                 href={project.slug ? `/projects/${project.slug}` : project.link}
                 {...agentAction("open-project", project.title, { href: projectData(project).url })}
                 target={project.slug ? undefined : "_blank"}
-                className="project-frame spotlight-veil"
+                className={cn("project-frame spotlight-veil", listing && "block")}
                 aria-label={project.title}
               >
                 {project.src ? <Image
@@ -102,10 +104,14 @@ export function PortfolioProjectGrid({
                 /> : <PortfolioIllustration placement="cover" variant="projects" />}
               </Link>
 
-              <div className="flex flex-col gap-2 px-1">
+              <div className={cn("flex flex-col gap-2 px-1", listing && "flex-1 gap-3")}>
                 <div className="project-meta-row">
                   <div>
-                    <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
+                    {listing ? (
+                      <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
+                    ) : (
+                      <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
+                    )}
                     <p className="project-description text-sm">
                       {project.description}
                     </p>
@@ -135,7 +141,7 @@ export function PortfolioProjectGrid({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className={cn("flex flex-wrap gap-1.5", listing && "mt-auto pt-1")}>
                   {project.technologies.slice(0, 4).map((tech) => (
                     <span
                       key={`${project.title}-${tech.name}`}
@@ -150,12 +156,12 @@ export function PortfolioProjectGrid({
           ))}
         </div>
       ) : (
-        <div className="list-grid">
+        <div className={listing ? "grid gap-3" : "list-grid"}>
           {projects.map((project) => {
             const liveUrl = project.deployment?.url ?? project.link;
 
             return (
-            <AgentReadable as="article" schema="Project" data={projectData(project)} key={project.title} className="screen-line-bottom list-row">
+            <AgentReadable as="article" schema="Project" data={projectData(project)} key={project.title} className={listing ? "flex min-w-0 flex-wrap justify-between gap-3 rounded-xl border border-border/70 bg-background p-4 sm:flex-nowrap" : "screen-line-bottom list-row"}>
               <div className="flex flex-col gap-2">
                 <Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })} className="list-row-title">
                   {project.title}
