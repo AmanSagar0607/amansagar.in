@@ -252,7 +252,7 @@ export default async function Home() {
           activity={contributions && github ? (
             <ActivityReveal>
               <Suspense fallback={<GitHubContributionsFallback />}>
-                <GitHubContributions contributions={contributions} githubProfileUrl={github.href} />
+                <GitHubContributions contributions={contributions} githubProfileUrl={github.href} decorative />
               </Suspense>
             </ActivityReveal>
           ) : undefined}

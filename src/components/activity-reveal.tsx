@@ -9,7 +9,7 @@ export function ActivityReveal({ children }: { children: ReactNode }) {
   const open = hovered || pinned;
 
   return (
-    <div className="relative z-30"
+    <div
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPinned(false); }}
@@ -20,7 +20,7 @@ export function ActivityReveal({ children }: { children: ReactNode }) {
         event.currentTarget.querySelector("button")?.focus();
       }}>
       <button type="button" aria-controls={id} aria-expanded={open}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2"
+        className="relative z-10 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2"
         onClick={() => {
           if (pinned) setHovered(false);
           setPinned(!pinned);
@@ -28,10 +28,12 @@ export function ActivityReveal({ children }: { children: ReactNode }) {
         <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
         GitHub activity
       </button>
-      <div id={id} hidden={!open} className="absolute left-1/2 top-full w-[min(44rem,calc(100vw-2rem))] -translate-x-1/2 pt-1">
-        <div className="rounded-2xl border border-border bg-background/80 p-3 text-left shadow-lg backdrop-blur-xl">
+      <div id={id} hidden={!open} inert aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 opacity-65 blur-[0.45px]">
           {children}
         </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--background)_8%,transparent_76%)]" />
       </div>
     </div>
   );
