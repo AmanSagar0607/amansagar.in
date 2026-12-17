@@ -10,7 +10,6 @@ import { LatestXPost } from "@/components/ui/twitter-post-card";
 import { defaultNotepad } from "@/lib/notepad";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
-import { TechnologyMark } from "@/components/technology-mark";
 import {
   ArrowUpRight,
   Clock3,
@@ -194,7 +193,7 @@ export default async function Home() {
   return (
     <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}
       refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-    <HeroPlayground bio={bio} latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={gallery} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <HeroPlayground stack={displayedStack} bio={bio} latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={gallery} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <PortfolioBanner className="home-ideas-banner bg-transparent" compact name={bio.name} tagline={tagline} avatarSrc={bio.avatar}
         showProfile={false} showIllustration={false} siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")} />
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
@@ -287,42 +286,7 @@ export default async function Home() {
       )}
       */}
 
-      <section id="stack" className="page-section home-content-section scroll-mt-24">
-        <SectionNote>Tools behind<br />the work</SectionNote>
-        <div className="section-bar home-section-heading">
-          <h2 className="section-title">Stack</h2>
-          <span className="mono-note">
-            Tools I use to build digital products.
-          </span>
-        </div>
-        <div className="stack-groups list-grid">
-          {displayedStack.map((group, index) => (
-            <div
-              key={group.label}
-              className="stack-group screen-line-bottom grid gap-4 p-4 sm:grid-cols-[12rem_1fr]"
-            >
-              <div className="text-muted-foreground flex items-center gap-3 transition-opacity duration-150">
-                <span className="font-mono text-sm">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="text-lg">{group.label}</span>
-              </div>
-              <div className="stack-chip-grid">
-                {group.items.map((label) => (
-                  <span key={label} className="stack-chip">
-                    <TechnologyMark
-                      name={label}
-                      className="stack-chip-icon"
-                      fallback={<span className="stack-chip-icon stack-chip-badge" aria-hidden>{label.slice(0, 2)}</span>}
-                    />
-                    <span>{label}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+
 
       <section id="projects" className="page-section home-content-section scroll-mt-24">
         <SectionNote>Things I’m<br />building</SectionNote>

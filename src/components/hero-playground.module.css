@@ -6,7 +6,7 @@
   position: absolute;
   top: 0;
   width: calc((100% - var(--shell-max)) / 2 - 58px);
-  height: 1030px;
+  height: 1190px;
   pointer-events: none;
 }
 .dragArea[data-side="left"] { left: 22px; }

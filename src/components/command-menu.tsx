@@ -14,7 +14,6 @@ import {
   Search,
   Send,
   Share2,
-  Wrench,
   BookOpen,
   Trophy,
   type IconComponent,
@@ -65,7 +64,6 @@ const commandGroups: CommandMenuGroup[] = [
   {
     heading: "Sections",
     items: [
-      { label: "Stack", href: "/#stack", icon: Wrench },
       { label: "Experience", href: "/#experience", icon: BriefcaseBusiness },
       { label: "Socials", href: "/#socials", icon: Share2 },
     ],

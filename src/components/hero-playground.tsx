@@ -12,14 +12,17 @@ import type { GalleryPhoto } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
-import { ChevronLeft, ChevronRight, Github, List, Play } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Code, Github, List, Play } from "@/components/icons";
+import { TechnologyMark } from "@/components/technology-mark";
+import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import styles from "./hero-playground.module.css";
 
 const items = [
   { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
+  { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 218 },
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
-  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 218 },
+  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 995 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
   { id: "latest-post", title: "Latest Post", detail: "A post from Aman Sagar on X.", side: "right", top: 635 },
@@ -51,6 +54,7 @@ function PlaylistLauncherPreview() {
 }
 
 function Artwork({ id, expanded = false }: { id: Item["id"]; expanded?: boolean }) {
+  if (id === "stack") return <Code aria-hidden="true" className="size-10" />;
   if (id === "memes") return expanded ? <MemeGifs /> : (
     <Image src="/meme-one-line-fix.png" alt="" width={320} height={180} className="w-full rounded-md" />
   );
@@ -170,7 +174,28 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio }: {
+function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {groups.map(group => (
+        <section key={group.label} className="min-w-0 rounded-xl border bg-card p-3">
+          <h3 className="mb-2 text-sm font-semibold">{group.label}</h3>
+          <ul className="flex flex-wrap gap-1.5">
+            {group.items.map(label => (
+              <li key={label} className="stack-chip">
+                <TechnologyMark name={label} className="stack-chip-icon"
+                  fallback={<span className="stack-chip-icon stack-chip-badge" aria-hidden>{label.slice(0, 2)}</span>} />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -178,6 +203,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   playlist: ReactNode;
   notepad?: NotepadSettings;
   latestPost: ReactNode;
+  stack: TechnologyGroup[];
   bio: { name: string; avatar: string; description: string; status?: ProfileStatus };
 }) {
   const [active, setActive] = useState<Item>();
@@ -189,8 +215,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const rightBounds = useRef<HTMLDivElement>(null);
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
-  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post" || active?.id === "bio";
-  const launchers = notepad ? items : items.filter((item) => item.id !== "notepad");
+  const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post" || active?.id === "bio" || active?.id === "stack";
+  const launchers = items.filter(item => (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -213,7 +239,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
       </div>}>
         {children}
       </MobileLaunchers.Provider>
-      <ScrollProgress className="hidden xl:block" sections={[{ id: "stack", label: "Stack" }, { id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
+      <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
       <aside className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
@@ -246,13 +272,13 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
             <div className="grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6">
-              <DialogDescription className={wideWindow || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
+              <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "bio" ? <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start">
                     <div className="relative w-fit shrink-0"><Image src={bio.avatar} alt="" unoptimized width={72} height={72} className="size-18 rounded-full object-cover" /><ProfileStatusBadge status={bio.status} /></div>
                     <div><h2 className="text-lg font-semibold">{bio.name}</h2><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{bio.description}</p></div>
-                  </div> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
+                  </div> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}
