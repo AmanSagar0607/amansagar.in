@@ -21,15 +21,15 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
     ]);
   })();
   return (
-    <footer className="site-footer view-container mt-auto animate-slide-in px-0 pt-0 pb-[calc(6rem+env(safe-area-inset-bottom))] xl:pb-8">
+    <footer className="site-footer view-container mt-auto animate-slide-in px-0 pt-0 pb-0">
       <div className="page-shell pt-8">
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
-      <RidgelineDitherFooter />
       <div className="screen-line-top footer-meta">
         <FooterUpdatedDate date={date} />
         <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
       </div>
+      <RidgelineDitherFooter />
     </footer>
   );
 };

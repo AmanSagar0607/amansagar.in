@@ -146,9 +146,9 @@ export function ExperiencePositionItem({
       disabled={!position.description}
     >
       <div className="relative">
-        <div className="site-glass-card overflow-hidden rounded-3xl border">
+        <div className="site-glass-card overflow-hidden rounded-3xl border [&>[data-glass-surface]]:hidden dark:[&>[data-glass-surface]]:block">
           <GlassSurface />
-          <Collapsible.Trigger nativeButton={false} render={<div />} className="cursor-pointer flex w-full items-center gap-3 px-4 py-3 text-left bg-white/65 hover:bg-white/80 dark:bg-white/[.025] dark:hover:bg-white/[.06] focus-visible:outline-offset-[-3px] group">
+          <Collapsible.Trigger nativeButton={false} render={<div />} className="cursor-pointer flex w-full items-center gap-3 px-4 py-3 text-left bg-white dark:bg-white/[.025] dark:hover:bg-white/[.06] focus-visible:outline-offset-[-3px] group">
             <div className="min-w-0 flex-1">
           <div className="relative z-1 mb-1 flex items-start gap-3 text-base">
             <div
@@ -219,7 +219,7 @@ export function ExperiencePositionItem({
           </svg>
         </Collapsible.Trigger>
 
-        <Collapsible.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden bg-white/65 dark:bg-white/[.025] motion-safe:transition-[height] data-[ending-style]:h-0 data-[starting-style]:h-0">
+        <Collapsible.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden bg-white dark:bg-white/[.025] motion-safe:transition-[height] data-[ending-style]:h-0 data-[starting-style]:h-0">
           {position.description && (
             <Prose className="px-5 pb-4 sm:pl-12">
               <ReactMarkdown>{position.description}</ReactMarkdown>

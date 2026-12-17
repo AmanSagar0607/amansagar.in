@@ -7,7 +7,6 @@ import { ActivityAvatar, LocalTime } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
-import PreviewLink from "@/components/preview-link";
 import {
   ArrowUpRight,
   Clock3,
@@ -274,7 +273,7 @@ export default async function Home() {
         </div>
         <div className="list-grid">
           {posts.map((post) => (
-            <PreviewLink
+            <Link
               key={post.slug}
               href={`/writing/${post.slug}`}
               className="screen-line-bottom list-row"
@@ -284,7 +283,7 @@ export default async function Home() {
                 <span className="list-row-title">{post.frontmatter.title}</span>
               </div>
               <span className="list-row-meta">{formatReadMeta(post)}</span>
-            </PreviewLink>
+            </Link>
           ))}
         </div>
         <div className="screen-line-top flex justify-center p-4">
@@ -314,7 +313,7 @@ export default async function Home() {
         <span>Say hello <Link href={`mailto:${settings.contactEmail}`} className="link-underline">{settings.contactEmail}</Link></span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => !href.toLowerCase().startsWith("mailto:")).map((item) => (
-            <PreviewLink
+            <Link
               key={`${item.label}-${item.href}`}
               href={item.href}
               target="_blank"
@@ -322,7 +321,7 @@ export default async function Home() {
               className="link-underline"
             >
               {item.label}
-            </PreviewLink>
+            </Link>
           ))}
         </div>
         {activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}

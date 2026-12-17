@@ -3,7 +3,6 @@
 import { AgentReadable } from "@/components/agent-readable";
 import Image from "next/image";
 import Link from "next/link";
-import PreviewLink from "@/components/preview-link";
 import { agentAction } from "@/lib/agent-action";
 import { ExternalLink, Globe, Github, ChevronDown } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
@@ -116,7 +115,7 @@ export function PortfolioProjectGrid({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {project.link ? <PreviewLink
+                    {project.link ? <Link
                       href={project.link}
                       {...agentAction("open-website", `${project.title} website`, { href: project.link })}
                       target="_blank"
@@ -125,9 +124,9 @@ export function PortfolioProjectGrid({
                     >
                       <Globe className="h-4 w-4" />
                       Live URL
-                    </PreviewLink> : null}
+                    </Link> : null}
                     {project.githubUrl ? (
-                      <PreviewLink
+                      <Link
                         href={project.githubUrl}
                           {...agentAction("open-source", `${project.title} repository`, { href: project.githubUrl })}
                         target="_blank"
@@ -136,7 +135,7 @@ export function PortfolioProjectGrid({
                       >
                         <Github className="h-4 w-4" />
                         GitHub
-                      </PreviewLink>
+                      </Link>
                     ) : null}
                   </div>
                   <ProjectDescription project={project} />
@@ -165,7 +164,7 @@ export function PortfolioProjectGrid({
                   {project.deployment?.platform ?? "Project"}
                 </span>
                 <div className="link-icon-row">
-                  {liveUrl ? <PreviewLink
+                  {liveUrl ? <Link
                     href={liveUrl}
                     {...agentAction("open-website", `${project.title} website`, { href: liveUrl })}
                     target="_blank"
@@ -174,9 +173,9 @@ export function PortfolioProjectGrid({
                     aria-label={`${project.title} live site`}
                   >
                     <ExternalLink className="h-4 w-4" />
-                  </PreviewLink> : null}
+                  </Link> : null}
                   {project.githubUrl ? (
-                    <PreviewLink
+                    <Link
                       href={project.githubUrl}
                           {...agentAction("open-source", `${project.title} repository`, { href: project.githubUrl })}
                       target="_blank"
@@ -185,7 +184,7 @@ export function PortfolioProjectGrid({
                       aria-label={`${project.title} GitHub repository`}
                     >
                       <Github className="h-4 w-4" />
-                    </PreviewLink>
+                    </Link>
                   ) : null}
                 </div>
               </div>
