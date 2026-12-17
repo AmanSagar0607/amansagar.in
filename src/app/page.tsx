@@ -35,7 +35,7 @@ import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { isPagePathVisible, isPublicPageVisible } from "@/lib/public-page-visibility";
-import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { defaultSiteSettings, normalizeHomepageWritingTitle } from "@/lib/admin/site-settings";
 import { SITE_URL } from "@/lib/site-url";
 
 type BlogPostFrontmatter = {
@@ -353,7 +353,7 @@ export default async function Home() {
       <section id="writing" className="page-section home-content-section scroll-mt-24">
         <div className="section-bar home-section-heading">
           <h2 className="section-title">
-            {settings.homepageBlogTitle ?? "Blog"}
+            {normalizeHomepageWritingTitle(settings.homepageBlogTitle)}
           </h2>
           <span className="mono-note">
             {settings.homepageBlogDescription ??

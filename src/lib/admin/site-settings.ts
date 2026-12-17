@@ -121,6 +121,11 @@ export function normalizeNavigationItems(items: readonly NavigationItem[]): Navi
   return ordered;
 }
 
+export function normalizeHomepageWritingTitle(value: unknown) {
+  const title = typeof value === "string" ? value.trim() : "";
+  return !title || /^blog\.?$/i.test(title) ? "Writing" : title;
+}
+
 export const defaultSiteSettings: Readonly<SiteSettings> = {
   siteTitle: "Aman Sagar",
   siteDescription:
@@ -129,7 +134,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
   releaseVersion: "1.0.0",
   homepageProjectsTitle: "Projects",
   homepageProjectsDescription: "Selected work with product screenshots and deployment proof.",
-  homepageBlogTitle: "Blog",
+  homepageBlogTitle: "Writing",
   homepageBlogDescription: "Notes on AI agents, product engineering, and systems thinking.",
   navigationItems: [
     { id: "projects", label: "projects", href: "/projects", placement: "primary", desktop: true, tablet: true, mobile: true },
@@ -350,7 +355,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     releaseVersion: typeof data.releaseVersion === "string" ? data.releaseVersion : defaultSiteSettings.releaseVersion,
     homepageProjectsTitle: typeof data.homepageProjectsTitle === "string" ? data.homepageProjectsTitle.trim() : defaultSiteSettings.homepageProjectsTitle,
     homepageProjectsDescription: typeof data.homepageProjectsDescription === "string" ? data.homepageProjectsDescription.trim() : defaultSiteSettings.homepageProjectsDescription,
-    homepageBlogTitle: typeof data.homepageBlogTitle === "string" ? data.homepageBlogTitle.trim() : defaultSiteSettings.homepageBlogTitle,
+    homepageBlogTitle: normalizeHomepageWritingTitle(data.homepageBlogTitle),
     homepageBlogDescription: typeof data.homepageBlogDescription === "string" ? data.homepageBlogDescription.trim() : defaultSiteSettings.homepageBlogDescription,
     profileTagline: typeof data.profileTagline === "string" ? data.profileTagline.trim() : defaultSiteSettings.profileTagline,
     profileImageUrl,
