@@ -394,7 +394,7 @@ html[data-theme="dark"] .dock-position {
   transition: background-color 200ms, border-color 200ms, color 200ms;
 }
 
-.compact-dock { gap: 2px; }
+.compact-dock { gap: 12px; }
 .dock-tools { gap: 2px; }
 .dock-divider { width: 1px; height: 20px; background: var(--nav-divider); }
 
@@ -441,6 +441,19 @@ html[data-theme="dark"] .dock-position {
 
 @media (max-width: 24rem) {
   .compact-dock .dock-icon { width: 40px; }
+}
+
+@media (min-width: 34rem) {
+  .dock-tools {
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    translate: 0 -50%;
+  }
+}
+
+@media (max-width: 33.999rem) {
+  .dock-space { height: 8rem; }
 }
 
 .glass-more-menu {

@@ -5,7 +5,7 @@ import { createContext, useContext, useRef, useState, type ReactNode, type RefOb
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
-import { BioPortrait, GlassBioCard, type BioProfile } from "@/components/glass-bio-card";
+import { GlassBioPreview, GlassBioCard, type BioProfile } from "@/components/glass-bio-card";
 import type { NotepadSettings } from "@/lib/notepad";
 import type { GalleryPhoto } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
@@ -247,9 +247,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
             <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><span className="text-3xl">𝕏</span><span className="text-xs font-medium">{item.title}</span></span>
-          ) : item.id === "bio" ? <span aria-hidden="true" className="block rounded-[1.25rem] p-1.5">
-            <BioPortrait profile={bio} compact />
-          </span> : undefined}
+          ) : item.id === "bio" ? <GlassBioPreview profile={bio} /> : undefined}
           onOpen={(trigger) => open(item, trigger)} />)}
           </div>;
         })}
