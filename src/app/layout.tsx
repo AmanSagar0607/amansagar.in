@@ -1,3 +1,4 @@
+import { GlobalPlayground } from "@/components/global-playground";
 import { headers } from "next/headers";
 import { isComposedAgentPage } from "@/lib/agent-action";
 import { SITE_URL } from "@/lib/site-url";
@@ -169,6 +170,7 @@ export default async function RootLayout({
               <GlyphBackground pointerScope="viewport" fontSize={12} />
             </div>
             <Toaster position="top-center" />
+            <GlobalPlayground settings={settings}>
             <SiteChrome
               initialView={initialView}
               agentDocument={agentDocument}
@@ -178,6 +180,7 @@ export default async function RootLayout({
             >
               {children}
             </SiteChrome>
+            </GlobalPlayground>
           </div>
         </ThemeProvider>
         {zappaProjectId && zappaWriteKey && zappaEndpoint ? (

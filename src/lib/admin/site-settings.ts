@@ -11,7 +11,10 @@ import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
 
 export const contentWidth = { min: 480, max: 1120, default: 600 } as const;
 
+import { validateWidgetLayout, type WidgetLayout } from "@/lib/hero-widgets";
+
 export interface SiteSettings {
+  heroWidgets?: WidgetLayout;
   contentWidth?: number;
   siteTitle: string;
   siteDescription: string;
@@ -384,6 +387,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     ...(data.skills === undefined ? {} : { skills: validateSkills(data.skills) }),
     ...(data.photoGallery === undefined ? {} : { photoGallery: validatePhotoGallery(data.photoGallery) }),
     notepad: validateNotepad(data.notepad),
+    heroWidgets: validateWidgetLayout(data.heroWidgets),
     featuredXPost: validateFeaturedXPost(data.featuredXPost),
   };
 }

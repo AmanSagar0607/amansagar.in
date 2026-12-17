@@ -55,14 +55,16 @@ describe("admin request client", () => {
     );
     await expect(loadContent()).rejects.toBeInstanceOf(AdminClientError);
   });
-  it("preserves media cursor and sends uploads as multipart FormData", async () => {
+  it("preserves media cursor and sends signed uploads directly to storage", async () => {
     const calls = jest.fn<typeof fetch>(
       async (_url, init) =>
         new Response(
           JSON.stringify(
-            init?.method === "POST"
-              ? { asset: { id: "asset" } }
-              : { assets: [], nextCursor: "next" },
+            String(_url).includes("media-upload")
+              ? { url: "https://api.cloudinary.com/v1_1/test/image/upload", params: { signature: "signed" } }
+              : init?.method === "POST"
+                ? { asset_id: "asset", public_id: "Aman-Portfolio/example", secure_url: "https://res.cloudinary.com/test/image/upload/example.png" }
+                : { assets: [], nextCursor: "next" },
           ),
           { status: 200 },
         ),
@@ -71,9 +73,9 @@ describe("admin request client", () => {
     expect((await listMedia("page+1")).nextCursor).toBe("next");
     expect(String(calls.mock.calls[0][0])).toContain("cursor=page%2B1");
     await uploadMedia(new File(["image"], "image.png", { type: "image/png" }));
-    const init = calls.mock.calls[1][1];
+    const init = calls.mock.calls[2][1];
     expect(init?.body).toBeInstanceOf(FormData);
-    expect(init?.headers).toBeUndefined();
+    expect(init?.headers).toMatchObject({ "Content-Range": "bytes 0-4/5" });
   });
 });
 

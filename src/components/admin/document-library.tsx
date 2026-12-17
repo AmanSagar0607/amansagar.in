@@ -34,7 +34,7 @@ import {
   type AdminDocument,
 } from "@/lib/admin/client";
 
-const maxBytes = 4 * 1024 * 1024;
+const maxBytes = 100 * 1024 * 1024;
 export function DocumentLibrary() {
   const [documents, setDocuments] = useState<AdminDocument[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -180,7 +180,7 @@ export function DocumentLibrary() {
               const file = event.target.files?.[0];
               event.target.value = "";
               if (file && file.size > maxBytes) {
-                setError("Choose a PDF up to 4 MB.");
+                setError("Choose a PDF up to 100 MiB.");
                 return;
               }
               void upload(file);
@@ -190,7 +190,7 @@ export function DocumentLibrary() {
       </div>
       <p className="text-muted-foreground text-xs">
         PDFs are validated by content signature and are never publicly listed.
-        Maximum 4 MB.
+        Maximum 100 MiB.
       </p>
       {loaded && !error && (
         <div className="grid gap-3 sm:grid-cols-2">

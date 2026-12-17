@@ -1,5 +1,6 @@
 "use client";
 
+import { directMediaUpload } from "@/lib/admin/direct-upload";
 import { useEffect, useRef, useState } from "react";
 import type { Activity } from "@/lib/current-activity";
 import { playlistTrackText } from "@/lib/shared-playlist";
@@ -15,18 +16,15 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
   const latest = useRef(value);
   latest.current = value;
   async function uploadAudio(file: File) {
-    if (file.size > 4 * 1024 * 1024) {
-      setUpload("Choose audio up to 4 MiB.");
+    if (file.size > 100 * 1024 * 1024) {
+      setUpload("Choose audio up to 100 MiB.");
       return;
     }
     setUploading(true);
     setUpload("Uploading…");
     try {
-      const body = new FormData();
-      body.set("file", file);
-      const response = await fetch("/api/admin/pinned-audio", { method: "POST", body });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Upload failed.");
+      const stored = await directMediaUpload(file, "audio");
+      const result = { url: stored.secure_url };
       onChange({ ...latest.current, music: "pick", url: result.url,
         pick: latest.current.pick || file.name.replace(/\.[^.]+$/, "").slice(0, 100) });
       setUpload("Uploaded. Save settings to pin this song.");
@@ -72,7 +70,7 @@ export function ActivitySettings({ value, onChange }: { value: Activity; onChang
       {value.music === "pick" && <>
         <label className="block">Title and artist<Input required maxLength={100} value={value.pick} onChange={e => update({ pick: e.target.value })} /></label>
         <label className="block">Apple Music, Spotify, or uploaded audio link<Input required type="url" value={value.url} onChange={e => update({ url: e.target.value })} /></label>
-        <label className="block">Upload audio (MP3, M4A, OGG or WAV, up to 4 MiB)
+        <label className="block">Upload audio (MP3, M4A, OGG or WAV, up to 100 MiB)
           <Input type="file" accept=".mp3,.m4a,.ogg,.wav" disabled={uploading} onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";

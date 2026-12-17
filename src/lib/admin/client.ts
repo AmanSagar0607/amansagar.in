@@ -1,3 +1,4 @@
+import { directMediaUpload } from "./direct-upload";
 ﻿import type { InitialContentSnapshot } from "./content-types";
 import type { ContentKind } from "./revalidation";
 import type { MediaAsset, MediaPage } from "./media-service";
@@ -117,16 +118,10 @@ export async function listMedia(cursor?: string): Promise<MediaPage> {
   };
 }
 export async function uploadMedia(file: File, destination?: string): Promise<MediaAsset> {
-  const body = new FormData();
-  body.set("file", file);
-  const data = await call(destination ? "/api/admin/media?folder=" + encodeURIComponent(destination) : "/api/admin/media", { method: "POST", body });
-  if (
-    !data.asset ||
-    typeof data.asset !== "object" ||
-    Array.isArray(data.asset)
-  )
-    throw new AdminClientError("The server returned invalid media.", 502);
-  return data.asset as MediaAsset;
+  const result = await directMediaUpload(file, "image", destination);
+  return { id: result.asset_id, publicId: result.public_id, url: result.secure_url,
+    displayName: result.display_name, format: result.format, bytes: result.bytes,
+    width: result.width, height: result.height, createdAt: result.created_at };
 }
 
 export async function renameMedia(
@@ -164,9 +159,17 @@ export async function listDocuments(): Promise<AdminDocument[]> {
   return data.documents as AdminDocument[];
 }
 export async function uploadDocument(file: File): Promise<AdminDocument> {
-  const body = new FormData();
-  body.set("file", file);
-  const data = await call("/api/admin/documents", { method: "POST", body });
+  if (file.type !== "application/pdf" || file.size > 100 * 1024 * 1024) throw new Error("Choose a PDF up to 100 MiB.");
+  const ticket = await call("/api/admin/documents/upload", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ size: file.size }),
+  });
+  const response = await fetch(String(ticket.url), { method: "PUT", body: file,
+    headers: { "Content-Type": "application/pdf", "Content-Disposition": "attachment" } });
+  if (!response.ok) throw new Error("Storage upload failed.");
+  const data = await call("/api/admin/documents/upload", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: ticket.id, name: file.name }),
+  });
   if (!data.document || typeof data.document !== "object")
     throw new AdminClientError(
       "The server returned invalid document metadata.",

@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
+import type { WidgetLayout } from "@/lib/hero-widgets";
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
 import { GlassBioPreview, GlassBioCard, type BioProfile } from "@/components/glass-bio-card";
 import type { NotepadSettings } from "@/lib/notepad";
-import type { GalleryPhoto } from "@/lib/photo-gallery";
+import type { GalleryPhoto, PhotoGallery } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
@@ -20,6 +22,8 @@ import styles from "./hero-playground.module.css";
 const items = [
   { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 270 },
+  { id: "polaroid", title: "Polaroid", detail: "A personal photo.", side: "left", top: 470 },
+  { id: "film-strip", title: "Film Strip", detail: "A roll of personal photos.", side: "right", top: 470 },
   { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 470 },
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
@@ -30,7 +34,7 @@ const items = [
   { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 670 },
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 870 },
 ] as const;
-type Item = (typeof items)[number];
+type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const MobileLaunchers = createContext<ReactNode>(null);
 
 export function HeroMobileLaunchers() {
@@ -194,7 +198,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, layout = {}, photos }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -203,7 +207,9 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   notepad?: NotepadSettings;
   latestPost: ReactNode;
   stack: TechnologyGroup[];
+  layout?: WidgetLayout;
   showLibrary?: boolean;
+  photos?: PhotoGallery;
   bio: BioProfile;
 }) {
   const [active, setActive] = useState<Item>();
@@ -216,7 +222,10 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
   const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post" || active?.id === "bio" || active?.id === "stack";
-  const launchers = items.filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
+  const pathname = usePathname();
+  const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
+  const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
+  const launchers = items.filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -228,6 +237,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
     setRun((value) => value + 1);
   }
 
+  if (pathname.startsWith("/admin")) return children;
+
   return (
     <div className={styles.stage}>
       <MobileLaunchers.Provider value={<div className={styles.mobile} data-hero-mobile aria-label="Interactive experiments">
@@ -237,16 +248,29 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           </button>
         ))}
       </div>}>
+        {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
-      <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />
+      {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />}
       <aside className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
-        {launchers.filter((item) => item.side === side).map((item) => <DesktopItem key={item.id} item={item} constraints={bounds}
+        {launchers.filter((item) => item.side === side).map((item) => <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
-          preview={item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
+          preview={item.id === "polaroid" && polaroid ? (
+            <span className="block bg-white p-2 pb-3 text-neutral-900">
+              <span className="relative block aspect-square"><Image src={polaroid.url} alt="" fill sizes="150px" className="object-cover" /></span>
+              <span className="mt-2 block truncate text-center text-xs">{polaroid.alt || "Polaroid"}</span>
+            </span>
+          ) : item.id === "film-strip" && filmStrip ? (
+            <span className="block bg-neutral-900 p-2 text-white">
+              <span className="mb-2 block truncate text-center text-[10px]">{filmStrip.label || "Film Strip"}</span>
+              <span className="flex gap-1 overflow-hidden border-y-4 border-dashed border-neutral-500 py-1">
+                {filmStrip.frames.slice(0, 3).map(frame => <span key={frame.id} className="relative block h-20 w-14 shrink-0"><Image src={frame.url} alt="" fill sizes="56px" className="object-cover" /></span>)}
+              </span>
+            </span>
+          ) : item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
             <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><span className="text-3xl">𝕏</span><span className="text-xs font-medium">{item.title}</span></span>
           ) : item.id === "bio" ? <GlassBioPreview profile={bio} /> : undefined}
           onOpen={(trigger) => open(item, trigger)} />)}
@@ -269,7 +293,9 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
+                  {active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
+                  active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
+                  active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}

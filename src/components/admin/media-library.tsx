@@ -188,7 +188,7 @@ export function MediaLibrary({
       </div>
       <p className="text-muted-foreground text-xs">
         Images uploaded here are publicly accessible. JPEG, PNG, WebP, GIF or
-        AVIF; maximum 4 MB.
+        AVIF; maximum 50 MiB.
       </p>
       <label className="flex items-center gap-3 text-sm">Browse
         <select className="rounded-md border bg-background p-2" value={folderFilter} onChange={event => setFolderFilter(event.target.value)}>

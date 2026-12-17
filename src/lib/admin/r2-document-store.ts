@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -46,6 +47,28 @@ export class R2DocumentStore implements PrivateDocumentStore {
       }),
     );
     return { key, mimeType: "application/pdf", bytes: file.size };
+  }
+
+  async prepareUpload(bytes: number) {
+    await this.authorize();
+    if (!Number.isSafeInteger(bytes) || bytes < 8 || bytes > 100 * 1024 * 1024) throw new Error("Choose a PDF up to 100 MiB.");
+    const id = randomUUID();
+    const key = `private/documents/${id}.pdf`;
+    const url = await getSignedUrl(this.client, new PutObjectCommand({
+      Bucket: this.bucket, Key: key, ContentType: "application/pdf", ContentDisposition: "attachment",
+    }), { expiresIn: 900 });
+    return { id, url };
+  }
+
+  async inspectUpload(id: string) {
+    await this.authorize();
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Invalid document.");
+    const key = `private/documents/${id}.pdf`;
+    const meta = await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
+    if (!meta.ContentLength || meta.ContentLength > 100 * 1024 * 1024 || meta.ContentType !== "application/pdf") throw new Error("Invalid PDF upload.");
+    const header = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: key, Range: "bytes=0-4" }));
+    if (await header.Body?.transformToString() !== "%PDF-") throw new Error("File is not a PDF.");
+    return { key, bytes: meta.ContentLength };
   }
 
   async getPreviewUrl(key: string): Promise<string> {

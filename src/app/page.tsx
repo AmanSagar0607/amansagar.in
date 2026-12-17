@@ -1,13 +1,8 @@
-import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
-import { HeroMobileLaunchers, HeroPlayground } from "@/components/hero-playground";
-import { HomePhotoDisplays } from "@/components/ui/home-photo-displays";
+import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
-import { Suspense } from "react";
-import { ActivityAvatar, PlaybackProvider, Listening, LocalTime, SharedPlaylist } from "@/components/current-activity";
+import { ActivityAvatar, LocalTime } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
-import { LatestXPost } from "@/components/ui/twitter-post-card";
-import { defaultNotepad } from "@/lib/notepad";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
 import {
@@ -27,7 +22,6 @@ import {
   WorkExperience,
   type ExperienceItemType,
 } from "@/components/work-experience";
-import { getCachedContributions } from "@/lib/get-cached-contributions";
 import { type MDXFile } from "@/lib/mdx-utils";
 import { getPublicPosts } from "@/lib/public-posts";
 import { getPublicProjects } from "@/lib/public-projects";
@@ -46,15 +40,6 @@ type BlogPostFrontmatter = {
 type BlogPost = Omit<MDXFile, "frontmatter"> & {
   frontmatter: BlogPostFrontmatter;
 };
-
-const techStack = [
-  { label: "Language", items: ["TypeScript", "JavaScript", "Python"] },
-  { label: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "shadcn/ui", "Radix UI", "Base UI", "Motion", "Expo", "TanStack", "MobX-State-Tree"] },
-  { label: "Backend & Database", items: ["Node.js", "Python", "Bun", "PostgreSQL", "MongoDB", "Redis", "nginx"] },
-  { label: "Workflow & AI", items: ["Cursor", "Claude", "Gemini", "ChatGPT", "Git", "GitHub", "Docker", "Vercel"] },
-  { label: "Analytics", items: ["OpenPanel", "PostHog"] },
-  { label: "Design", items: ["Figma", "Paper", "Photoshop"] },
-];
 
 const experiences: ExperienceItemType[] = [
   {
@@ -149,18 +134,6 @@ export default async function Home() {
     .slice(0, 4);
   const projects = await getPublicProjects();
   const settings = await getPublicSiteSettings();
-  const gallery = settings.photoGallery?.folders
-    .find((folder) => folder.id === settings.photoGallery?.activeFolder)
-    ?.photos.filter((photo) => photo.visible)
-    .map(({ id, url, alt }) => ({ id, url, alt })) ?? [];
-  const github = (
-    settings.socialLinks ??
-    defaultSiteSettings.socialLinks ??
-    []
-  ).find((link) => link.label.toLowerCase() === "github");
-  const githubUsername = github?.href.match(
-    /^https:\/\/github\.com\/([a-z\d](?:[a-z\d-]{0,38}))(?:\/)?$/i,
-  )?.[1];
   const details = profileDetails
     .map((item) => {
       if (item.label === "Focus")
@@ -173,12 +146,7 @@ export default async function Home() {
         return { ...item, value: settings.profileAvailability ?? item.value };
       return item;
     });
-  const displayedStack = settings.technologyStack ?? techStack;
-  const contributions = githubUsername
-    ? getCachedContributions(githubUsername).catch(() => [])
-    : null;
   const activity = settings.activity ?? defaultActivity;
-  const notepad = settings.notepad ?? defaultNotepad;
   const featuredName = settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
   const featuredUrl = settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
   const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
@@ -192,9 +160,7 @@ export default async function Home() {
   };
 
   return (
-    <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}
-      refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-    <HeroPlayground stack={displayedStack} bio={bio} latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={settings.photoGallery?.showLibrary === false ? [] : gallery} showLibrary={settings.photoGallery?.showLibrary !== false} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <main className="page-shell home-page">
       <PortfolioBanner className="home-ideas-banner bg-transparent" compact name={bio.name} tagline={tagline} avatarSrc={bio.avatar}
         showProfile={false} showIllustration={false} siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")} />
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
@@ -270,22 +236,8 @@ export default async function Home() {
       </AgentReadable>
 
       <HeroMobileLaunchers />
-      <HomePhotoDisplays gallery={settings.photoGallery} />
 
-      {/* Temporarily hidden; keep the section code for later.
-      {contributions && github && (
-        <section id="github-activity" aria-labelledby="github-activity-title" className="page-section home-content-section scroll-mt-24">
-          <div className="section-bar home-section-heading">
-            <h2 id="github-activity-title" className="section-title">GitHub Activity</h2>
-          </div>
-          <div className="site-glass-card min-w-0 rounded-2xl border border-border px-3 py-2 sm:px-4">
-            <Suspense fallback={<GitHubContributionsFallback />}>
-              <GitHubContributions contributions={contributions} githubProfileUrl={github.href} />
-            </Suspense>
-          </div>
-        </section>
-      )}
-      */}
+
 
 
 
@@ -378,15 +330,6 @@ export default async function Home() {
         </div>
         {activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}
       </section>
-    </main></HeroPlayground>
-    </PlaybackProvider>
+    </main>
   );
-}
-
-async function HeroGitHubActivity({ data, username }: { data: ReturnType<typeof getCachedContributions>; username?: string }) {
-  const entries = await data.catch(() => []);
-  const contributions: Contribution[] = entries.flatMap(({ date, count, level }) =>
-    level >= 0 && level <= 4 ? [{ date, count, level: level as Contribution["level"] }] : [],
-  );
-  return contributions.length ? <GitHubActivity username={username} contributions={contributions} months={4} /> : <p>GitHub activity is unavailable.</p>;
 }

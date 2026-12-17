@@ -51,7 +51,7 @@ export class DocumentRepository {
       /[\u0000-\u001f\u007f/\\]/.test(input.originalFilename) ||
       !Number.isSafeInteger(input.byteSize) ||
       input.byteSize < 8 ||
-      input.byteSize > 4 * 1024 * 1024
+      input.byteSize > 100 * 1024 * 1024
     )
       throw new Error("Invalid document metadata.");
     const { error } = await this.client

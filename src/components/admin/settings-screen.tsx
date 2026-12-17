@@ -17,6 +17,7 @@ import { NavigationManager } from "./navigation-manager";
 import { ComponentShowcaseManager } from "./component-showcase-settings";
 import { SponsorSettings } from "./sponsor-settings";
 import { NotepadSettings } from "./notepad-settings";
+import { widgetLabels, type WidgetId } from "@/lib/hero-widgets";
 import { defaultNotepad } from "@/lib/notepad";
 import { defaultSponsorSettings } from "@/lib/sponsors";
 import { defaultFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
@@ -38,6 +39,7 @@ const settingsGroups = [
     { title: "Navigation", description: "Menu links, visibility and order", icon: Globe },
     { title: "Components", description: "Gallery visibility, order and badges", icon: LayoutGrid },
     { title: "Sponsors", description: "Sponsor cards and page placement", icon: Link2 },
+    { title: "Widgets", description: "Floating widgets on public pages", icon: LayoutGrid },
     { title: "Footer", description: "Page visibility for the footer details", icon: Settings },
   ] },
 ] as const;
@@ -297,7 +299,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
               >
                 {uploadingProfileImage ? "Uploading image…" : "Upload image"}
               </Button>
-              <span className="text-muted-foreground text-xs">JPEG, PNG, WebP, GIF or AVIF · up to 4 MB</span>
+              <span className="text-muted-foreground text-xs">JPEG, PNG, WebP, GIF or AVIF · up to 50 MiB</span>
             </div>
             {profileImageUploadError && <p role="alert" className="text-destructive text-sm">{profileImageUploadError}</p>}
             <div className="flex items-center gap-3 rounded-md border p-3">
@@ -436,6 +438,24 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           </section>
           <section hidden={activeTab !== "Sponsors"} data-settings-tab="Sponsors">
             <SponsorSettings value={settings.sponsors ?? defaultSponsorSettings} onChange={(sponsors) => change("sponsors", sponsors)} />
+          </section>
+          <section hidden={activeTab !== "Widgets"} data-settings-tab="Widgets" className="space-y-3">
+            <p className="text-sm text-muted-foreground">Choose the side for each floating widget across public pages. Hidden widgets are also removed from mobile launchers.</p>
+            {Object.entries(widgetLabels).map(([id, label]) => (
+              <label key={id} className="flex items-center justify-between gap-4 rounded-xl border p-3 text-sm">
+                {label}
+                <select className="rounded-md border bg-background p-2" value={settings.heroWidgets?.[id as WidgetId] ?? "default"}
+                  onChange={event => {
+                    const next = { ...settings.heroWidgets };
+                    if (event.target.value === "default") delete next[id as WidgetId];
+                    else next[id as WidgetId] = event.target.value as "left" | "right" | "hidden";
+                    change("heroWidgets", next);
+                  }}>
+                  <option value="default">Default position</option><option value="left">Left</option>
+                  <option value="right">Right</option><option value="hidden">Hidden</option>
+                </select>
+              </label>
+            ))}
           </section>
           <section hidden={activeTab !== "Footer"} data-settings-tab="Footer" className="space-y-4">
             <label className="block text-sm font-medium">
