@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import { TOCMinimap, useActiveHeading, type TOCItemType } from "@/components/toc-minimap";
 
@@ -19,6 +20,8 @@ export function ArticleReadingProgress({ title, items }: { title: string; items:
   const readingLabel = items.find(({ url }) => url === `#${activeHeading}`)?.title ?? title;
   const toolbar = useRef<HTMLDivElement>(null);
   const drag = useRef<{ angle: number; percent: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [progress, setProgress] = useState(0);
   const [counter, setCounter] = useState(0);
   const reducedMotion = useReducedMotion();
@@ -92,8 +95,8 @@ export function ArticleReadingProgress({ title, items }: { title: string; items:
     seek(value);
   }
 
-  return (
-    <div ref={toolbar} className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[min(21rem,calc(100vw-2rem))] min-w-0 -translate-x-1/2 items-center rounded-full border bg-background/95 pr-2 shadow-sm backdrop-blur">
+  return <><span ref={toolbar} aria-hidden="true" />{mounted && createPortal(
+    <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[min(21rem,calc(100vw-2rem))] min-w-0 -translate-x-1/2 items-center rounded-full border bg-background/95 pr-2 shadow-sm backdrop-blur">
       <div
         role="slider"
         tabIndex={0}
@@ -118,6 +121,5 @@ export function ArticleReadingProgress({ title, items }: { title: string; items:
       {items.length ? (
         <TOCMinimap items={items} mobile triggerLabel={readingLabel} />
       ) : <p className="min-w-0 truncate pr-3 text-xs font-semibold" title={title}>{title}</p>}
-    </div>
-  );
+    </div>, document.body)} </>;
 }
