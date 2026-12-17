@@ -21,7 +21,7 @@ export function BioPortrait({ profile, compact = false }: { profile: BioProfile;
         sizes={compact ? "150px" : "(max-width: 640px) 85vw, 380px"} className="object-cover object-top" />
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <span className={compact ? "absolute inset-x-2 bottom-3 text-center text-white" : "absolute inset-x-5 bottom-5 text-white"}>
-        <span className={compact ? "block text-sm font-medium leading-tight" : "block text-3xl font-medium tracking-tight"}>{profile.name}</span>
+        <span className={compact ? "block text-sm font-medium leading-tight" : "block text-xl font-medium tracking-tight"}>{profile.name}</span>
         <span className={compact ? "mt-1 block text-[10px] leading-tight text-white/90" : "mt-1 block text-sm text-white/90"}>{profile.role}</span>
       </span>
     </span>
@@ -44,11 +44,9 @@ export function GlassBioCard({ profile }: { profile: BioProfile }) {
     }
   }
   return (
-    <article className="relative mx-auto w-full max-w-sm rounded-[2rem] border border-border bg-[linear-gradient(140deg,#f6d7bd20,#c9c3ef12_55%,#efc3a318)] p-2 shadow-[inset_0_1px_1px_#ffffff80,0_16px_40px_-28px_#0007]">
-      <div className="rounded-[1.5rem]"><BioPortrait profile={profile} /></div>
-      <div className="space-y-4 px-4 py-4">
-        <ProfileStatusBadge status={profile.status} />
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{profile.description}</p>
+    <article className="relative mx-auto w-full max-w-[15rem] rounded-[2rem] border border-border bg-[linear-gradient(140deg,#f6d7bd20,#c9c3ef12_55%,#efc3a318)] p-1.5 shadow-[inset_0_1px_1px_#ffffff80,0_16px_40px_-28px_#0007]">
+      <div className="rounded-[1.65rem]"><BioPortrait profile={profile} /></div>
+      <div className="space-y-2 px-3 pt-2 pb-1.5">
         <button type="button" onClick={share}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/40 bg-blue-600 px-4 text-sm font-medium text-white shadow-[inset_0_1px_1px_#ffffff70] hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
@@ -56,6 +54,13 @@ export function GlassBioCard({ profile }: { profile: BioProfile }) {
           </svg>
           Share profile
         </button>
+        {profile.description && <details className="text-xs text-foreground">
+          <summary className="cursor-pointer rounded-md py-1 text-center focus-visible:outline-2">About {profile.name.split(" ")[0]}</summary>
+          <div className="space-y-2 pt-2 pb-1">
+            <ProfileStatusBadge status={profile.status} />
+            <p className="whitespace-pre-wrap leading-relaxed">{profile.description}</p>
+          </div>
+        </details>}
         {message && <p role="status" className="text-center text-xs">{message}</p>}
       </div>
     </article>
