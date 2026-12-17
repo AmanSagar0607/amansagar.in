@@ -300,11 +300,12 @@ body {
 }
 
 :where(:root, .dark, .light) {
-  --site-glass-tint: color-mix(in oklab, var(--background) 78%, transparent);
+  --site-glass-tint: color-mix(in srgb, var(--background) 96%, transparent);
+  --site-glass-tint-deep: color-mix(in srgb, var(--background) 90%, transparent);
   --site-glass-rim: var(--lq-control-rim);
   --site-glass-sheen: linear-gradient(155deg, color-mix(in oklab, var(--lq-highlight) 32%, transparent), transparent 58%);
-  --site-glass-fill: var(--site-glass-sheen), var(--site-glass-tint);
-  --site-glass-shadow: inset 0 1px 1px var(--lq-rim-lo), 0 20px 48px -36px rgb(0 0 0 / 50%);
+  --site-glass-fill: var(--site-glass-sheen), linear-gradient(135deg, var(--site-glass-tint), var(--site-glass-tint-deep));
+  --site-glass-shadow: inset 0 1px 1px var(--lq-rim-hi), inset 0 -1px 1px var(--lq-rim-lo), 0 16px 40px -20px rgb(0 0 0 / 40%);
 }
 
 .app-frame {
@@ -464,8 +465,8 @@ html[data-theme="dark"] .dock-position {
 }
 
 .glass-more-menu {
-  --lq-tint: color-mix(in srgb, var(--background) 96%, transparent);
-  --lq-tint-deep: color-mix(in srgb, var(--background) 90%, transparent);
+  --lq-tint: var(--site-glass-tint);
+  --lq-tint-deep: var(--site-glass-tint-deep);
   border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
   border-radius: 1.75rem;
   background: transparent;
@@ -751,7 +752,7 @@ main.writing-article {
   box-shadow: var(--site-glass-shadow);
   outline: 1px solid var(--site-glass-rim);
   outline-offset: -1px;
-  backdrop-filter: blur(10px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(135%);
 }
 
 main.page-shell :where(.page-section:not(.home-profile-section)),
@@ -761,7 +762,7 @@ main .page-shell :where(.page-section:not(.home-profile-section)) {
 
 .site-glass-card, [data-slot="card"],
 .hero-cta-card, .colophon-grid, .colophon-cell {
-  background: var(--site-glass-sheen), color-mix(in oklab, var(--card) 84%, transparent);
+  background: var(--site-glass-fill);
   border-color: var(--site-glass-rim);
   box-shadow: var(--site-glass-shadow);
 }
