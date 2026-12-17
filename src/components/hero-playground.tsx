@@ -1,4 +1,5 @@
 "use client";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { IdeasHeroBanner } from "@/components/ideas-hero-banner";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import Image from "next/image";
@@ -66,8 +67,18 @@ export function HeroMobileLaunchers() {
   return useContext(MobileLaunchers);
 }
 
-function GalleryFolder() {
-  return <><span className={styles.folderIcon} aria-hidden="true" /><span>Gallery</span></>;
+function GalleryFolder({ photos = [] }: { photos?: Omit<GalleryPhoto, "visible">[] }) {
+  if (!photos.length) return <><span className={styles.folderIcon} aria-hidden="true" /><span>Gallery</span></>;
+  return <span className={styles.photoFolder}>
+    <span className={styles.photoFolderStack} aria-hidden="true">
+      {photos.slice(0, 3).map((photo, index) => <span key={photo.id} className={styles.photoFolderPrint} style={{ rotate: (index - 1) * 15 + "deg", left: 12 + index * 22 + "%" }}>
+        <Image src={photo.url} alt="" unoptimized fill sizes="72px" className="object-cover" />
+      </span>)}
+      <span className={styles.photoFolderFront}><span>✦</span></span>
+    </span>
+    <span className="mt-2 block text-sm font-semibold">Gallery</span>
+    <span className="mt-1 inline-block rounded-full bg-foreground/5 px-2 py-0.5 text-[10px] text-muted-foreground">{photos.length ? photos.length + " shared photos" : "Personal moments"}</span>
+  </span>;
 }
 
 function PlaylistLauncherPreview() {
@@ -190,9 +201,10 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         onClick={(event) => { if (event.detail === 0 || !dragged.current) onOpen(event.currentTarget); }}
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
-        className={isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
+        className={isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
         style={{ x, y, rotate: item.side === "left" ? -5 : 5 }}
       >
+        {item.id === "music" && <GlassSurface />}
         {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
           <span className={styles.miniBar} aria-hidden="true"><i /><i /><i /><span>{item.title}</span></span>
           <span className={styles.art}><Artwork id={item.id} /></span>
@@ -285,7 +297,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
         {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
-          preview={item.id === "polaroid" && polaroid ? (
+          preview={item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
               <span className="relative block aspect-square"><Image src={polaroid.url} alt="" fill sizes="150px" className="object-cover" /></span>
               <span className="mt-2 block truncate text-center text-xs">{polaroid.alt || "Polaroid"}</span>

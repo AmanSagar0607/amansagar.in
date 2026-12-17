@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSurface } from "@/components/ui/glass-surface";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, List } from "@/components/icons";
@@ -50,7 +51,7 @@ export function MusicPlayerCard({ artwork, loading, children }: {
   children?: ReactNode;
 }) {
   return (
-    <section data-slot="music-player-card" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <section data-slot="music-player-card" className="site-glass-card overflow-hidden rounded-3xl border"><GlassSurface />
       <Artwork src={artwork} large loading={loading} />
       <div className="space-y-3 p-3">{children}</div>
     </section>
@@ -65,7 +66,7 @@ export function MusicPlaylistCard({ url, provider, title, artwork, tracks }: {
   tracks: ReturnType<typeof playlistRows>;
 }) {
   return (
-    <section data-slot="music-playlist-card" className="overflow-hidden rounded-2xl border bg-card">
+    <section data-slot="music-playlist-card" className="site-glass-card overflow-hidden rounded-3xl border"><GlassSurface />
       <div className="flex items-center gap-4 p-4 sm:p-5">
         <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-muted sm:size-20">
           {artwork ? <Image unoptimized src={artwork} alt="" fill sizes="80px" className="object-contain" /> :

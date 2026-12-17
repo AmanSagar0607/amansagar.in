@@ -2200,3 +2200,60 @@ a.profile-detail-row:hover {
     --lq-tint-deep: var(--background);
   }
 }
+
+/* Small glass surfaces keep the backdrop visible without tinting the content. */
+.project-tech-pill {
+  display: inline-flex; align-items: center; min-height: 1.75rem;
+  border: 1px solid var(--site-glass-rim); border-radius: 999px;
+  padding: .2rem .65rem; font-size: .7rem; line-height: 1.3;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--muted-foreground);
+}
+.liquid-music-stage {
+  position: relative; isolation: isolate; width: 100%; overflow: hidden;
+  padding: 1.25rem; border-radius: 2.5rem; background: #123858; color: white;
+}
+.liquid-music-wallpaper {
+  position: absolute; inset: -15%; overflow: hidden;
+  background: radial-gradient(ellipse at 15% 0%, #97dae5, transparent 60%),
+    linear-gradient(130deg, #4c99a9, #133c93 65%, #4235a5);
+}
+.liquid-music-wallpaper img { filter: blur(20px) brightness(.65) saturate(1.6); transform: scale(1.12); }
+.liquid-music-content { padding: 1.25rem; text-shadow: 0 1px 8px #0005; }
+.liquid-music-content i { display: block; width: 3px; height: 14px; border-radius: 9px; background: white; animation: music-glass-level 850ms ease-in-out infinite alternate; }
+.liquid-music-content i:nth-child(even) { height: 23px; animation-delay: -400ms; }
+.liquid-music-content i:nth-child(3) { animation-delay: -200ms; }
+.liquid-audio-player { background: radial-gradient(ellipse at top left, #6eacb4, #204a78 55%, #372d67); }
+@keyframes music-glass-level { to { transform: scaleY(.35); } }
+@media (prefers-reduced-motion: reduce) { .liquid-music-content i { animation: none; } }
+@media (max-width: 380px) {
+  .liquid-music-stage { padding: .65rem; }
+  .liquid-music-content { padding: 1rem; }
+}
+
+.liquid-music-content :is(h3, a) { color: #fff; }
+
+/* Keep DOM refraction on the bevel. A full-panel SVG backdrop filter paints
+   a grey wash in Chromium; the center needs only the transparent blur layer. */
+:is([data-glass-surface], [data-slot="card"]) > .liqui-glass__refract {
+  padding: 6px;
+  opacity: 0.24;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+}
+.app-frame [data-glass-surface], .app-frame [data-slot="card"] {
+  --lq-tint: rgb(245 249 255 / 16%);
+  --lq-tint-deep: rgb(218 228 242 / 4%);
+}
+.dark .app-frame [data-glass-surface], .dark .app-frame [data-slot="card"] {
+  --lq-tint: rgb(220 232 255 / 9%);
+  --lq-tint-deep: rgb(175 198 230 / 2%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-frame [data-glass-surface], .app-frame [data-slot="card"] {
+    --lq-tint: var(--background);
+    --lq-tint-deep: var(--background);
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { Pause, Play } from "@/components/icons";
 
 function timestamp(seconds: number) {
@@ -51,7 +52,7 @@ export function AudioPlayer({ src, title }: { src: string; title: string }) {
 
   const control = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-2 disabled:opacity-40";
   return (
-    <section aria-label={"Pinned song: " + title} className="w-full max-w-md rounded-3xl bg-linear-to-br from-stone-700 via-neutral-900 to-black p-4 text-white shadow-md">
+    <section aria-label={"Pinned song: " + title} className="liquid-audio-player relative isolate w-full max-w-md rounded-3xl p-4 text-white"><GlassSurface />
       <audio ref={ref} src={src} preload="metadata" loop={repeat}
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onError={() => { setFailed(true); setPlaying(false); }}

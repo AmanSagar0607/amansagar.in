@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/ui/glass-surface";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function AppsPage() {
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {apps.map((app) => (
-              <article key={app.slug} className="border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border">
+              <article key={app.slug} className="site-glass-card border-border flex min-w-0 flex-col overflow-hidden rounded-3xl border"><GlassSurface />
                 <Link href={`/apps/${app.slug}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-2">
                   <div className="bg-muted relative aspect-[16/9] overflow-hidden">
                     {app.coverImage ? <Image src={app.coverImage} alt="" fill unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : app.icon ? <div className="flex h-full items-center justify-center"><Image src={app.icon} alt="" width={72} height={72} unoptimized className="size-16 rounded-2xl object-cover" /></div> : <div className="text-muted-foreground flex h-full items-center justify-center text-4xl font-semibold">{app.title.slice(0, 1)}</div>}

@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import Link from "next/link";
@@ -131,7 +132,7 @@ export default async function ProjectPage({ params }: Props) {
 
         <div className="mx-auto mt-6 grid max-w-[46rem] grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
           <div className="space-y-6 md:col-span-4 lg:col-span-8">
-            <div className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="site-glass-card rounded-2xl border p-6 dark:border-neutral-800 "><GlassSurface />
               <div className="mb-4 flex items-center gap-2">
                 <LayoutGrid className="h-5 w-5 text-primary" />
                 <h2 className="text-xl font-semibold">Project Overview</h2>
@@ -142,7 +143,7 @@ export default async function ProjectPage({ params }: Props) {
             </div>
 
             {project.features && project.features.length > 0 && (
-              <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="site-glass-card rounded-2xl border p-5 dark:border-neutral-800 "><GlassSurface />
                 <div className="mb-3 flex items-center gap-2">
                   <Zap className="h-4 w-4 text-blue-500" />
                   <h3 className="font-medium">Key Features</h3>
@@ -163,7 +164,7 @@ export default async function ProjectPage({ params }: Props) {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {project.challenges && project.challenges.length > 0 && (
-                <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="site-glass-card rounded-2xl border p-5 dark:border-neutral-800 "><GlassSurface />
                   <div className="mb-3 flex items-center gap-2">
                     <GitBranch className="h-4 w-4 text-yellow-500" />
                     <h3 className="font-medium">Challenges</h3>
@@ -183,7 +184,7 @@ export default async function ProjectPage({ params }: Props) {
               )}
 
               {project.learnings && project.learnings.length > 0 && (
-                <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="site-glass-card rounded-2xl border p-5 dark:border-neutral-800 "><GlassSurface />
                   <div className="mb-3 flex items-center gap-2">
                     <Lightbulb className="h-4 w-4 text-blue-500" />
                     <h3 className="font-medium">Key Learnings</h3>
@@ -205,7 +206,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
 
           <div className="space-y-4 md:col-span-2 lg:col-span-4">
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="site-glass-card rounded-2xl border p-5 dark:border-neutral-800 "><GlassSurface />
               <h3 className="mb-4 font-medium">Project Details</h3>
               <div className="space-y-4">
                 {project.date && (
@@ -237,7 +238,7 @@ export default async function ProjectPage({ params }: Props) {
               </div>
             </div>
 
-            <div className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="site-glass-card space-y-4 rounded-2xl border p-5"><GlassSurface />
               <h3 className="font-medium">Technology Stack</h3>
               <TechStack
                 technologies={project.technologies}

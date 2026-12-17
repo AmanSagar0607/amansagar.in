@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/ui/glass-surface";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,7 +32,7 @@ export default async function DesignCollectionPage(props: Props) {
           <ul className="grid gap-4 px-4 pt-2 pb-6 sm:grid-cols-2 sm:px-6">
             {items.map(({ href, title, description, image, motion }) => (
               <li key={href} className="min-w-0">
-                <Link href={href} className="group flex h-full flex-col gap-3 rounded-xl border bg-card p-3 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2">
+                <Link href={href} className="site-glass-card group flex h-full flex-col gap-3 rounded-3xl border p-3 hover:bg-muted/10 focus-visible:outline-2 focus-visible:outline-offset-2"><GlassSurface />
                   <DesignItemPreview image={image} motion={motion} />
                   <div className="flex min-w-0 justify-between gap-3 px-2 pb-2">
                     <div className="min-w-0 space-y-2">

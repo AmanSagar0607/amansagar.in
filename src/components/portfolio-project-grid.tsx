@@ -141,16 +141,7 @@ export function PortfolioProjectGrid({
                   <ProjectDescription project={project} />
                 </div>
 
-                <div className={cn("flex flex-wrap gap-1.5", listing && "mt-auto pt-1")}>
-                  {project.technologies.slice(0, 4).map((tech) => (
-                    <span
-                      key={`${project.title}-${tech.name}`}
-                      className="meta-pill"
-                    >
-                      {tech.name}
-                    </span>
-                  ))}
-                </div>
+
               </div>
             </AgentReadable>
           ))}
@@ -214,6 +205,9 @@ function ProjectDescription({ project }: { project: Project }) {
         <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open/description:rotate-180 motion-reduce:transition-none" />
       </summary>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
+      <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-2">
+        {project.technologies.map(({ name }) => <li key={name} className="project-tech-pill">{name}</li>)}
+      </ul>
     </details>
   );
 }

@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils"
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <LiquiGlass
-      material="auto"
+      material="auto" finish="prism" brightness={1} saturation={1.15}
       radius={16}
-      frost={0.12}
+      frost={0.08}
       blur={1}
       refraction={32}
       bezel={14} edgeShade={0.04} hairline={0.18}

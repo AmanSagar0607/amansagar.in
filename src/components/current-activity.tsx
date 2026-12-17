@@ -1,11 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { LiquidMusicCard } from "@/components/ui/liquid-music-card";
 import { Play } from "@/components/icons";
 import { isPinnedAudioUrl, musicEmbed, type Activity, type Track } from "@/lib/current-activity";
 import { playlistRows, playlistTrackText } from "@/lib/shared-playlist";
 import { AudioPlayer } from "@/components/ui/audio-player";
-import { MusicCover, MusicPlayerCard, MusicPlaylistCard, NowPlayingBar } from "@/components/ui/music-window";
+import { MusicCover, MusicPlayerCard, MusicPlaylistCard } from "@/components/ui/music-window";
 import { MusicIdleCard } from "@/components/ui/music-idle-card";
 import { PixelAman } from "./pixel-aman";
 
@@ -20,20 +21,21 @@ export function MusicLauncherPreview() {
   const track = useContext(Playback);
   if (track === null) return <span aria-hidden="true"><MusicIdleCard compact /></span>;
   return (
-    <span aria-hidden="true" className="grid w-full gap-2.5 rounded-xl border border-white/10 bg-linear-to-br from-[#352238] via-[#24203c] to-[#131628] p-2.5 text-white">
-      <span className="relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_30%_20%,#ad647f,#5b427a_50%,#252543)]">
-        <MusicCover key={track?.artwork} src={track?.artwork} sizes="160px" loading={track === undefined || track?.artworkPending} fallback={
-          <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-[repeating-radial-gradient(circle,#271d36_0_3px,#382a4b_4px_6px)]">
-            <span className="size-5 rounded-full border-[7px] border-[#dc8cae] bg-[#382a4b]" />
-          </span>
-        } />
-      </span>
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-left text-xs font-semibold">{track?.title ?? "Music"}</span>
-          <span className="block truncate text-left text-[10px] text-white/70">{track?.artist ?? "Checking activity…"}</span>
+    <span aria-hidden="true" className="block w-full p-4 text-left">
+      <span className="flex items-center gap-3">
+        <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl bg-foreground/5">
+          <MusicCover key={track?.artwork} src={track?.artwork} sizes="56px" loading={track === undefined || track?.artworkPending}
+            fallback={<span className="grid size-full place-items-center text-2xl">♫</span>} />
         </span>
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8a2bf] text-[#251627]"><Play className="size-3" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[9px] uppercase tracking-widest text-muted-foreground">Listening now</span>
+          <span className="mt-1 block truncate text-sm font-semibold">{track?.title ?? "Music"}</span>
+          <span className="block truncate text-xs text-muted-foreground">{track?.artist ?? "Checking activity…"}</span>
+        </span>
+      </span>
+      <span className="mt-4 flex items-center justify-between">
+        <span className="text-[10px] text-muted-foreground">{track?.provider ?? "Live activity"}</span>
+        <span className="grid size-8 place-items-center rounded-full border border-foreground/15 bg-foreground/5"><Play className="size-3.5" /></span>
       </span>
     </span>
   );
@@ -123,17 +125,14 @@ export function Listening({ activity }: { activity: Activity }) {
   const url = track?.url ?? (pinned ? activity.url : "");
   const title = track?.title ?? (pinned ? activity.pick : "");
   const embed = musicEmbed(url);
-  const label = track ? "Listening to" : embed ? `${embed.provider} pick` : "Pinned song";
+
 
   return (
     <div className="grid w-full min-w-0 gap-3">
       {pinned && isPinnedAudioUrl(url) ? <AudioPlayer key={url} src={url} title={title} /> : url ? (
-        <MusicPlayerCard artwork={track?.artwork} loading={track?.artworkPending}>
-          <NowPlayingBar artwork={track?.artwork} title={track?.explicit ? `${title} (Explicit)` : title}
-            artist={[track?.artist, track?.provider].filter(Boolean).join(" · ")} label={label} url={url} />
-          {embed?.provider === "Spotify" && <iframe key={url} title={`${embed.provider} player for ${title}`} src={embed.src}
-            allow="autoplay; encrypted-media" height={embed.height} className="w-full rounded-xl" />}
-        </MusicPlayerCard>
+        <LiquidMusicCard artwork={track?.artwork} loading={track?.artworkPending}
+          title={track?.explicit ? title + " (Explicit)" : title} artist={track?.artist}
+          provider={track?.provider ?? embed?.provider} url={url} listening={Boolean(track)} />
       ) : track === undefined ? (
         <MusicPlayerCard loading>
           <p role="status" className="px-1 text-sm text-muted-foreground">Checking music activity…</p>
