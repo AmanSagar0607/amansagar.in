@@ -444,11 +444,10 @@ html[data-theme="dark"] .dock-position {
 }
 
 @media (min-width: 34rem) {
-  .dock-tools {
-    position: absolute;
-    left: calc(100% + 0.75rem);
-    top: 50%;
-    translate: 0 -50%;
+  .dock-position {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 }
 
