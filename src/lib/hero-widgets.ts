@@ -1,4 +1,5 @@
 export const widgetLabels = {
+  ideas: "Ideas banner",
   music: "Music", folder: "Library", bio: "Bio", "film-strip": "Film Strip",
   polaroid: "Polaroid", playlist: "Playlist", stack: "Stack", notepad: "Notepad",
   contact: "Work together", "latest-post": "Latest post", memes: "Meme GIFs",

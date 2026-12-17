@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { copyWithFeedback } from "@/lib/copy-with-feedback";
 
 import Link, { type LinkProps } from "next/link";
@@ -316,6 +317,7 @@ function Readable({ data, schema, view: override, as: Tag = "section", className
   };
   return (
     <Tag id={data.id} dateTime={dateTime} data-agent-id={data.id} data-agent-type={schema} data-state={view} className={className}>
+      {view === "human" && className?.split(" ").some((name) => name === "site-glass-card" || name === "home-profile-section") && <GlassSurface />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       {view === "machine" && Tag !== "time" ? <MachinePanel data={data} schema={schema} structured={structured} /> : children}
     </Tag>

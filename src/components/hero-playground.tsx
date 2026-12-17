@@ -1,4 +1,5 @@
 "use client";
+import { IdeasHeroBanner } from "@/components/ideas-hero-banner";
 import { GitHubActivityCard } from "@/components/github-activity-card";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -20,6 +21,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import styles from "./hero-playground.module.css";
 
 const items = [
+  { id: "ideas", title: "Ideas banner", detail: "Ideas, built into products.", side: "right", top: 0 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 270 },
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
   { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
@@ -37,6 +39,15 @@ const items = [
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const MobileLaunchers = createContext<ReactNode>(null);
+
+function IdeasHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
+  const reduceMotion = useReducedMotion();
+  return <motion.div className="absolute right-0 w-full max-w-[400px] pointer-events-auto cursor-grab active:cursor-grabbing"
+    aria-label="Ideas banner" style={{ top, touchAction: "none" }} drag={!reduceMotion}
+    dragConstraints={constraints} dragMomentum={false}>
+    <IdeasHeroBanner />
+  </motion.div>;
+}
 
 function ContactHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
   const dragControls = useDragControls();
@@ -240,7 +251,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const pathname = usePathname();
   const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
   const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
-  const sortedItems = [...items].sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : order.length + items.indexOf(a)) - (order.includes(b.id) ? order.indexOf(b.id) : order.length + items.indexOf(b)));
+  const sortedItems = [...items].sort((a, b) => !order.includes("ideas") && a.id === "ideas" ? -1 : !order.includes("ideas") && b.id === "ideas" ? 1 : (order.includes(a.id) ? order.indexOf(a.id) : order.length + items.indexOf(a)) - (order.includes(b.id) ? order.indexOf(b.id) : order.length + items.indexOf(b)));
   const launchers = sortedItems.filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
@@ -272,7 +283,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
-        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
@@ -309,7 +320,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
+                  {active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
                   active?.id === "contact" ? <GitHubActivityCard compact /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}

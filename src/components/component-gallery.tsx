@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSurface } from "@/components/ui/glass-surface";
 import Image from "next/image";
 import Link from "@/components/preview-link";
 import { motion, useReducedMotion } from "motion/react";
@@ -284,6 +285,7 @@ function ShowcaseCard({ demo, list = false }: { demo: GalleryDemo; list?: boolea
       aria-labelledby={`${demo.id}-heading`}
       className="site-glass-card group/card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-xl border border-border/70 p-3 sm:p-4"
     >
+      <GlassSurface />
       <PreviewStage demo={demo} />
       <div className="flex min-h-10 items-center justify-between gap-3 px-1">
         <h2 id={`${demo.id}-heading`} className="min-w-0 text-sm font-medium"><Link href={href} className="hover:underline">{caption}</Link></h2>

@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { Button as GlassButton } from "@/components/liqui/button";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
@@ -152,18 +153,9 @@ export default async function Home() {
   const featuredUrl = settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
   const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
-  const bio = {
-    name: settings.siteTitle,
-    role: settings.profileRole ?? defaultSiteSettings.profileRole,
-    avatar: settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp",
-    description: settings.profileBio ?? defaultSiteSettings.profileBio ?? "",
-    status: settings.profileStatus,
-  };
 
   return (
     <main className="page-shell home-page">
-      <PortfolioBanner className="home-ideas-banner bg-transparent" compact name={bio.name} tagline={tagline} avatarSrc={bio.avatar}
-        showProfile={false} showIllustration={false} siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")} />
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
         fields: {
@@ -243,6 +235,7 @@ export default async function Home() {
 
 
       <section id="projects" className="page-section home-content-section scroll-mt-24">
+        <GlassSurface />
         <SectionNote>Things I’m<br />building</SectionNote>
         <div className="section-bar home-section-heading">
           <h2 className="section-title">
@@ -271,6 +264,7 @@ export default async function Home() {
       </section>
 
       <section id="writing" className="page-section home-content-section scroll-mt-24">
+        <GlassSurface />
         <div className="section-bar home-section-heading">
           <h2 className="section-title">
             {normalizeHomepageWritingTitle(settings.homepageBlogTitle)}
@@ -308,6 +302,7 @@ export default async function Home() {
       </section>
 
       <section id="experience" className="page-section home-content-section scroll-mt-24">
+        <GlassSurface />
         <div className="section-bar home-section-heading">
           <h2 className="section-title">Experience</h2>
         </div>

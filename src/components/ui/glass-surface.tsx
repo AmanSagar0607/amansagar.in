@@ -1,11 +1,11 @@
 "use client";
 
 import { LiquiGlass } from "@liqui-design/glass";
-import type { CSSProperties } from "react";
 
+/** Shared optical layer. Keep content outside so semantic layouts stay intact. */
 export function GlassSurface() {
-  return <LiquiGlass data-glass-surface aria-hidden="true" material="frost" radius={16} frost={0.55}
-    style={{ "--lq-tint": "color-mix(in srgb, var(--background) 94%, transparent)", "--lq-tint-deep": "color-mix(in srgb, var(--background) 88%, transparent)" } as CSSProperties}
+  return <LiquiGlass data-glass-surface aria-hidden="true" material="auto"
+    radius={24} frost={0.12} blur={1} refraction={32} bezel={14} edgeShade={0.04} hairline={0.18}
     className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
     contentClassName="hidden" />;
 }

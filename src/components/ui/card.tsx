@@ -8,13 +8,16 @@ import { cn } from "@/lib/utils"
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <LiquiGlass
-      material="frost"
+      material="auto"
       radius={16}
-      frost={0.4}
+      frost={0.12}
+      blur={1}
+      refraction={32}
+      bezel={14} edgeShade={0.04} hairline={0.18}
       contentClassName="flex flex-col gap-[inherit]"
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+        "text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
         className
       )}
       {...props}
