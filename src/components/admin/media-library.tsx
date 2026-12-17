@@ -197,15 +197,15 @@ export function MediaLibrary({
       </label>
       <Dialog open={!!pendingFile} onOpenChange={open => { if (!open && !uploading) setPendingFile(undefined); }}>
         <DialogContent onEscapeKeyDown={event => { if (uploading) event.preventDefault(); }} onInteractOutside={event => { if (uploading) event.preventDefault(); }}>
-          <DialogHeader><DialogTitle>{uploading ? "Uploading image�" : "Choose where to save"}</DialogTitle>
+          <DialogHeader><DialogTitle>{uploading ? "Uploading image…" : "Choose where to save"}</DialogTitle>
             <DialogDescription>{pendingFile?.name}</DialogDescription></DialogHeader>
           {uploading ? <div role="status" aria-live="polite" className="grid min-h-40 place-content-center justify-items-center gap-4 rounded-2xl border border-dashed bg-muted/40">
             <span className="size-10 rounded-full border-2 border-border border-t-foreground motion-safe:animate-spin" />
-            <p className="text-sm">Uploading to {destination === "main" ? "Main" : "Personal" + (personalFolder ? " / " + personalFolder : "")}�</p>
+            <p className="text-sm">Uploading to {destination === "main" ? "Main" : "Personal" + (personalFolder ? " / " + personalFolder : "")}…</p>
           </div> : <>
             <label className="grid gap-2 text-sm">Save to
               <select className="rounded-md border bg-background p-2" value={destination} onChange={event => setDestination(event.target.value)}>
-                <option value="main">Main � project and website images</option><option value="personal">Personal � personal gallery photos</option>
+                <option value="main">Main · project and website images</option><option value="personal">Personal · personal gallery photos</option>
               </select>
             </label>
             {destination === "personal" && <label className="grid gap-2 text-sm">Personal folder name (optional)
@@ -266,10 +266,10 @@ export function MediaLibrary({
                     {asset.displayName || asset.publicId.split("/").at(-1)}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    {asset.format.toUpperCase()} ·{" "}
+                    {asset.format.toUpperCase()} Â·{" "}
                     {(asset.bytes / 1024).toFixed(0)} KB
                     {asset.width && asset.height
-                      ? ` · ${asset.width} × ${asset.height}`
+                      ? ` Â· ${asset.width} Ã— ${asset.height}`
                       : ""}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -349,7 +349,7 @@ export function MediaLibrary({
           disabled={busy}
           onClick={() => void loadMore()}
         >
-          {busy ? "Loading…" : "Load more"}
+          {busy ? "Loadingâ€¦" : "Load more"}
         </Button>
       )}
       <Dialog
@@ -388,7 +388,7 @@ export function MediaLibrary({
               disabled={busy || !renameName.trim()}
               onClick={() => void rename()}
             >
-              {busy ? "Saving…" : "Save name"}
+              {busy ? "Savingâ€¦" : "Save name"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -437,7 +437,7 @@ export function MediaLibrary({
               disabled={busy}
               onClick={() => void remove()}
             >
-              {busy ? "Deleting…" : "Delete image"}
+              {busy ? "Deletingâ€¦" : "Delete image"}
             </Button>
           </DialogFooter>
         </DialogContent>
