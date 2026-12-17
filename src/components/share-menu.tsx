@@ -2,7 +2,6 @@
 
 import { copyWithFeedback } from "@/lib/copy-with-feedback";
 
-import { Button } from "@/components/ui/button"
 import { agentAction } from "@/lib/agent-action"
 import {
   DropdownMenu,
@@ -31,18 +30,17 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="icon-sm" {...agentAction("open-share-menu", "Share", { url })}>
+        <button type="button" className="article-glass-action w-9" {...agentAction("open-share-menu", "Share", { url })}>
           <ShareIcon
           />
-        </Button>
+        </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        className="w-fit"
-        align="start"
-        alignOffset={-6}
+        className="article-share-menu w-max rounded-3xl p-1.5"
+        align="end"
+        sideOffset={8}
         collisionPadding={16}
-        onCloseAutoFocus={(e) => e.preventDefault()}
       >
         <DropdownMenuItem asChild onSelect={() => { void copyText(absoluteUrl) }}>
           <button type="button" className="w-full" {...agentAction("copy", "Copy link", { url })}>
