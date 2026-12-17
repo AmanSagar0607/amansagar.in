@@ -300,12 +300,17 @@ body {
 }
 
 :where(:root, .dark, .light) {
+  --site-glass-drop: rgb(0 0 0 / 16%);
   --site-glass-tint: color-mix(in srgb, var(--background) 24%, transparent);
   --site-glass-tint-deep: color-mix(in srgb, var(--background) 10%, transparent);
   --site-glass-rim: var(--lq-control-rim);
   --site-glass-sheen: linear-gradient(155deg, color-mix(in oklab, var(--lq-highlight) 32%, transparent), transparent 58%);
   --site-glass-fill: var(--site-glass-sheen), linear-gradient(135deg, var(--site-glass-tint), var(--site-glass-tint-deep));
-  --site-glass-shadow: inset 0 1px 1px var(--lq-rim-hi), inset 0 -1px 1px var(--lq-rim-lo), 0 16px 40px -20px rgb(0 0 0 / 40%);
+  --site-glass-shadow: inset 0 1px 1px var(--lq-rim-hi), inset 0 -1px 1px var(--lq-rim-lo), 0 16px 40px -20px var(--site-glass-drop);
+}
+
+:where(.dark, [data-theme="dark"]) {
+  --site-glass-drop: rgb(0 0 0 / 40%);
 }
 
 .app-frame {

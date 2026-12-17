@@ -261,7 +261,7 @@ export default async function Home() {
         <div className="screen-line-top flex justify-center p-4">
           <GlassButton render={<Link href="/projects" />} nativeButton={false}
 
-            glass={{ radius: 22, bezel: 5, refraction: 18, frost: 0.75 }}
+            glass={{ material: "clear", radius: 22, bezel: 4, refraction: 12, frost: 0.35, specular: 0.55 }}
             className="cursor-pointer text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
           >
             View all projects
@@ -298,7 +298,7 @@ export default async function Home() {
         <div className="screen-line-top flex justify-center p-4">
           <GlassButton render={<Link href="/writing" />} nativeButton={false}
 
-            glass={{ radius: 22, bezel: 5, refraction: 18, frost: 0.75 }}
+            glass={{ material: "clear", radius: 22, bezel: 4, refraction: 12, frost: 0.35, specular: 0.55 }}
             className="cursor-pointer text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
           >
             All posts
