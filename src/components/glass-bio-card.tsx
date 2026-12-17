@@ -67,7 +67,7 @@ export function GlassBioCard({ profile }: { profile: BioProfile }) {
           <ShareIcon />
           Share profile
         </button>
-        {profile.description && <details className="text-xs text-white">
+        {profile.description && <details className="text-xs text-foreground">
           <summary className="cursor-pointer rounded-md py-1 text-center focus-visible:outline-2">About {profile.name.split(" ")[0]}</summary>
           <div className="space-y-2 pt-2 pb-1">
             <ProfileStatusBadge status={profile.status} />
