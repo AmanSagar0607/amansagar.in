@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/preview-link";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";

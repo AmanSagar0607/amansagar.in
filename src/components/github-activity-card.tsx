@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/preview-link";
 import { Button } from "@/components/liqui/button";
 import { ArrowUpRight, Calendar, CalendarDays } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";

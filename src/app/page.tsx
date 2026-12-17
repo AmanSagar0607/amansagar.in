@@ -5,7 +5,7 @@ import { agentAction } from "@/lib/agent-action";
 import { ActivityAvatar, LocalTime } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
 import { PortfolioBanner } from "@/components/portfolio-banner";
-import Link from "next/link";
+import Link from "@/components/preview-link";
 import {
   ArrowUpRight,
   Clock3,

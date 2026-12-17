@@ -2,7 +2,7 @@
 
 import { AgentReadable } from "@/components/agent-readable";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/preview-link";
 import { agentAction } from "@/lib/agent-action";
 import { ExternalLink, Globe, Github, ChevronDown } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
@@ -105,38 +105,40 @@ export function PortfolioProjectGrid({
               </Link>
 
               <div className={cn("flex flex-col gap-2 px-1", listing && "flex-1 gap-3")}>
-                <div className="project-meta-row">
+                <div className="flex min-w-0 flex-col gap-3">
                   <div>
                     {listing ? (
                       <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
                     ) : (
                       <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
                     )}
-                    <ProjectDescription project={project} />
                   </div>
 
-                  <div className="link-icon-row">
+                  <div className="flex flex-wrap items-center gap-2">
                     {project.link ? <Link
                       href={project.link}
                       {...agentAction("open-website", `${project.title} website`, { href: project.link })}
                       target="_blank"
-                      className="icon-action"
+                      className="inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-xs font-medium hover:bg-muted/40"
                       aria-label={`${project.title} website`}
                     >
                       <Globe className="h-4 w-4" />
+                      Live URL
                     </Link> : null}
                     {project.githubUrl ? (
                       <Link
                         href={project.githubUrl}
                           {...agentAction("open-source", `${project.title} repository`, { href: project.githubUrl })}
                         target="_blank"
-                        className="icon-action"
+                        className="inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-xs font-medium hover:bg-muted/40"
                         aria-label={`${project.title} GitHub`}
                       >
                         <Github className="h-4 w-4" />
+                        GitHub
                       </Link>
                     ) : null}
                   </div>
+                  <ProjectDescription project={project} />
                 </div>
 
                 <div className={cn("flex flex-wrap gap-1.5", listing && "mt-auto pt-1")}>
