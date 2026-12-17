@@ -20,7 +20,6 @@ export function BioPortrait({ profile, compact = false }: { profile: BioProfile;
       <Image src={profile.avatar} alt={compact ? "" : profile.name} fill unoptimized
         sizes={compact ? "150px" : "(max-width: 640px) 85vw, 380px"} className="object-cover object-top" />
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-      <span className="absolute inset-x-0 bottom-0 h-1/4 bg-white/5 backdrop-blur-[2px] [mask-image:linear-gradient(transparent,black)]" />
       <span className={compact ? "absolute inset-x-2 bottom-3 text-center text-white" : "absolute inset-x-5 bottom-5 text-white"}>
         <span className={compact ? "block text-sm font-medium leading-tight" : "block text-3xl font-medium tracking-tight"}>{profile.name}</span>
         <span className={compact ? "mt-1 block text-[10px] leading-tight text-white/90" : "mt-1 block text-sm text-white/90"}>{profile.role}</span>
@@ -45,7 +44,7 @@ export function GlassBioCard({ profile }: { profile: BioProfile }) {
     }
   }
   return (
-    <article className="relative mx-auto w-full max-w-sm rounded-[2rem] border border-white/35 bg-[linear-gradient(140deg,#f6d7bd35,#c9c3ef20_55%,#efc3a330)] p-2 shadow-[inset_0_1px_1px_#ffffff80,0_16px_40px_-28px_#0007] backdrop-blur-xl">
+    <article className="relative mx-auto w-full max-w-sm rounded-[2rem] border border-border bg-[linear-gradient(140deg,#f6d7bd20,#c9c3ef12_55%,#efc3a318)] p-2 shadow-[inset_0_1px_1px_#ffffff80,0_16px_40px_-28px_#0007]">
       <div className="rounded-[1.5rem]"><BioPortrait profile={profile} /></div>
       <div className="space-y-4 px-4 py-4">
         <ProfileStatusBadge status={profile.status} />
