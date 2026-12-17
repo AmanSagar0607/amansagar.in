@@ -1,4 +1,5 @@
 "use client"
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
@@ -75,6 +76,7 @@ function SelectContent({
         align={align}
         {...props}
       >
+        <GlassSurface />
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
           className={cn(

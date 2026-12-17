@@ -1,9 +1,12 @@
+"use client";
+
 import * as React from "react";
+import { LiquiGlass } from "@liqui-design/glass";
 import { cn } from "@/lib/utils";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   const checkable = type === "checkbox" || type === "radio";
-  return (
+  const control = (
     <input
       data-slot="input"
       type={type}
@@ -15,6 +18,13 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       )}
       {...props}
     />
+  );
+  if (checkable || type === "file" || type === "hidden" || type === "range" || type === "color") return control;
+  return (
+    <LiquiGlass radius={10} bezel={5} refraction={20} frost={0.45}
+      className="min-w-0 w-full" contentClassName="w-full [&>input]:border-transparent [&>input]:bg-transparent">
+      {control}
+    </LiquiGlass>
   );
 }
 export { Input };

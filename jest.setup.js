@@ -21,3 +21,9 @@ if (typeof window !== 'undefined') {
     cancel() {},
   });
 }
+
+if (typeof CSS !== "undefined" && !CSS.supports) CSS.supports = () => false;
+
+if (typeof Element !== "undefined" && !Element.prototype.getAnimations) {
+  Element.prototype.getAnimations = () => [];
+}

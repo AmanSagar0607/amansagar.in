@@ -7,9 +7,9 @@ import ReactMarkdown from "react-markdown"
 import { cn } from "@/lib/utils"
 import {
   Collapsible,
-  CollapsibleContent,
+  CollapsiblePanel as CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+} from "@/components/liqui/collapsible"
 import { Separator } from "@/components/ui/separator"
 import type { ChevronsUpDownIconHandle } from "@/components/chevrons-up-down-icon"
 import { ChevronsUpDownIcon } from "@/components/chevrons-up-down-icon"
@@ -164,7 +164,6 @@ export function ExperiencePositionItem({
       defaultOpen={position.isExpanded}
       onOpenChange={handleOpenChange}
       disabled={!position.description}
-      asChild
     >
       <div className="relative last:before:absolute last:before:h-full last:before:w-4 last:before:bg-background">
         <CollapsibleTrigger

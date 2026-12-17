@@ -1,4 +1,5 @@
 "use client";
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 import * as React from "react";
 import { XIcon } from "@/components/icons";
@@ -71,6 +72,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <GlassSurface />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

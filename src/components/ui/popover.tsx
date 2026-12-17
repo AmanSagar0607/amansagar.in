@@ -1,4 +1,5 @@
 "use client"
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
@@ -25,6 +26,7 @@ function PopoverClose({
 
 function PopoverContent({
   className,
+  children,
   align = "center",
   sideOffset = 4,
   ...props
@@ -44,7 +46,10 @@ function PopoverContent({
           className
         )}
         {...props}
-      />
+      >
+        <GlassSurface />
+        {children}
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   )
 }

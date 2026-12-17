@@ -1,4 +1,5 @@
 "use client"
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 import * as React from "react"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "@/components/icons"
@@ -34,6 +35,7 @@ function DropdownMenuTrigger({
 
 function DropdownMenuContent({
   className,
+  children,
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
@@ -51,7 +53,10 @@ function DropdownMenuContent({
           className
         )}
         {...props}
-      />
+      >
+        <GlassSurface />
+        {children}
+      </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
   )
 }

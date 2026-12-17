@@ -18,6 +18,7 @@ const publicSources = [
   "components/ui/popover.tsx", "components/ui/portal-theme.tsx", "components/ui/tabs.tsx",
   "components/ui/code-block.tsx", "components/ui/button.tsx", "components/ui/scroll-area.tsx",
   "components/ui/rare-toast.tsx",
+  "components/ui/glass-surface.tsx", "components/liqui/tabs.tsx", "components/liqui/lens.tsx", "components/liqui/button.tsx",
   "lib/profile-status.ts", "lib/sponsor-ad.ts", "lib/agent-action.ts",
 ];
 

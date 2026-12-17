@@ -1,10 +1,17 @@
+"use client"
+
 import * as React from "react"
+import { LiquiGlass } from "@liqui-design/glass"
 
 import { cn } from "@/lib/utils"
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <LiquiGlass
+      material="frost"
+      radius={16}
+      frost={0.4}
+      contentClassName="flex flex-col gap-[inherit]"
       data-slot="card"
       className={cn(
         "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",

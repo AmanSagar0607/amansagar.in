@@ -171,7 +171,7 @@ export const Navbar = ({
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
               className="glass-more-menu w-72 max-w-[calc(100vw-1.5rem)] p-0"
             >
-              <LiquiGlass radius={28} bezel={12} refraction={48} frost={0.65} contentClassName="flex max-h-[min(70dvh,var(--radix-popover-content-available-height))] flex-col overflow-y-auto p-3">
+              <LiquiGlass radius={28} bezel={12} refraction={48} frost={1} contentClassName="flex max-h-[min(70dvh,var(--radix-popover-content-available-height))] flex-col overflow-y-auto p-3">
                 <p className="px-3 pt-1 pb-2 text-xs text-muted-foreground">Explore</p>
                 {moreItems.map((item) => (
                   <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>

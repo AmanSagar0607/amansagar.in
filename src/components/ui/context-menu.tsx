@@ -1,4 +1,5 @@
 "use client";
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@animate-ui/react/primitives/radix-ui";
@@ -21,6 +22,7 @@ function ContextMenuTrigger(
 
 function ContextMenuContent({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
   const forcedDark = useForcedDarkPortal();
@@ -34,9 +36,13 @@ function ContextMenuContent({
           forcedDark && "dark",
           forcedLight && "light",
           className,
+  children,
         )}
         {...props}
-      />
+      >
+        <GlassSurface />
+        {children}
+      </ContextMenuPrimitive.Content>
     </ContextMenuPrimitive.Portal>
   );
 }

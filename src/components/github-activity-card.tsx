@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/liqui/button";
 import { ArrowUpRight, Calendar, CalendarDays } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
@@ -15,14 +16,15 @@ export function GitHubActivityCard() {
           <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
         </p>
         <div className="hero-cta-actions">
-          <Link
-            href={bookingUrl}
-            target="_blank"
-            className="hero-cta-button hero-cta-button-primary"
+          <Button
+            variant="accent"
+            render={<Link href={bookingUrl} target="_blank" rel="noreferrer" />}
+            nativeButton={false}
+            className="cursor-pointer [&_svg]:size-4"
           >
             <CalendarDays className="h-4 w-4" />
             Book an intro call
-          </Link>
+          </Button>
           <Dialog>
             <DialogTrigger asChild>
               <button type="button" className="hero-cta-button">

@@ -1,4 +1,7 @@
+"use client"
+
 import * as React from "react"
+import { Button as LiquiButton } from "@/components/liqui/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
@@ -49,6 +52,29 @@ function Button({
     asChild?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
+
+  if (!asChild && (variant === "outline" || variant === "secondary") && props.type !== "submit" && props.type !== "reset") {
+    return <LiquiButton
+      {...props}
+      variant="glass"
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      glass={{ radius: 18, bezel: 4, refraction: 16, frost: 0.45 }}
+      className={cn(buttonVariants({ variant, size }), "bg-transparent p-0 dark:bg-transparent [&>.liqui-glass__content]:h-full [&>.liqui-glass__content]:w-full", className)}
+    />
+  }
+
+  if (!asChild && (variant === "default" || variant === "destructive")) {
+    return <LiquiButton
+      {...props}
+      variant={variant === "destructive" ? "danger" : "accent"}
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ size }), "bg-[var(--lq-accent)] hover:bg-[var(--lq-accent)]", variant === "destructive" && "bg-[var(--lq-danger)] hover:bg-[var(--lq-danger)]", className)}
+    />
+  }
 
   return (
     <Comp

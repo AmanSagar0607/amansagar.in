@@ -1,4 +1,5 @@
 "use client"
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 import * as React from "react"
 import { HoverCard as HoverCardPrimitive } from "@animate-ui/react/primitives/radix-ui"
@@ -22,6 +23,7 @@ function HoverCardTrigger({
 
 function HoverCardContent({
   className,
+  children,
   align = "center",
   sideOffset = 4,
   ...props
@@ -41,7 +43,10 @@ function HoverCardContent({
           className
         )}
         {...props}
-      />
+      >
+        <GlassSurface />
+        {children}
+      </HoverCardPrimitive.Content>
     </HoverCardPrimitive.Portal>
   )
 }

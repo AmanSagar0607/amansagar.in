@@ -466,19 +466,46 @@ html[data-theme="dark"] .dock-position {
 }
 
 @media (max-width: 33.999rem) {
-  .dock-space { height: 8rem; }
+  .dock-space { height: 5.625rem; }
+  .dock-position {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 4px;
+    max-width: calc(100vw - 1rem);
+    border: 1px solid var(--nav-border);
+    border-radius: 9999px;
+    background: var(--nav-sheen) var(--nav-bg);
+    box-shadow: var(--nav-rim), var(--nav-shadow);
+    backdrop-filter: blur(16px);
+  }
+  .dock-position :is(.compact-dock, .dock-tools) {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .dock-position .dock-icon { width: 40px; height: 44px; }
 }
 
 .glass-more-menu {
-  --lq-tint: var(--site-glass-tint);
-  --lq-tint-deep: var(--site-glass-tint-deep);
+  --lq-tint: color-mix(in srgb, var(--background) 96%, transparent);
+  --lq-tint-deep: color-mix(in srgb, var(--background) 90%, transparent);
   border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
   border-radius: 1.75rem;
   background: transparent;
   box-shadow: 0 16px 40px -20px #0006;
 }
 
+.glass-more-menu > [data-glass-surface] { display: none; }
+
 /* Paint the glass on the surface so text and focus indicators stay sharp. */
+:is([data-slot="dialog-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="hover-card-content"], [data-slot="select-content"]):has(> [data-glass-surface]) {
+  isolation: isolate;
+  background: transparent;
+}
 :where(
   [data-slot="dialog-content"],
   [data-slot="popover-content"]:not(.glass-more-menu),
@@ -2049,4 +2076,22 @@ a.profile-detail-row:hover {
 }
 @media (max-width: 640px) {
   .home-page > .home-content-section { margin-inline: 0.5rem; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, .dark, .light {
+    --site-glass-tint: var(--background);
+    --site-glass-tint-deep: var(--background);
+    --lq-tint: var(--background);
+    --lq-tint-deep: var(--background);
+  }
+  .liqui-glass__backdrop,
+  .liqui-glass__refraction { display: none; }
+  .liqui-glass__tint { background: var(--background); opacity: 1 !important; }
+}
+@media (forced-colors: active) {
+  .liqui-glass { border: 1px solid CanvasText; background: Canvas; }
+  .liqui-glass__backdrop,
+  .liqui-glass__tint,
+  .liqui-glass__shine { display: none; }
 }

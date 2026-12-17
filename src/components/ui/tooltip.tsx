@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { GlassSurface } from "@/components/ui/glass-surface"
 import * as TooltipPrimitive from "@animate-ui/react/primitives/radix-ui/tooltip"
 
 import { cn } from "@/lib/utils"
@@ -50,15 +51,16 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          "bg-primary text-primary-foreground z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance",
+          "isolate bg-transparent text-foreground z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-xl px-3 py-1.5 text-xs text-balance shadow-md",
           forcedDark && "dark",
           forcedLight && "light",
           className
         )}
         {...props}
       >
+        <GlassSurface />
         {children}
-        {showArrow && <TooltipPrimitive.Arrow className="bg-primary fill-primary z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]" />}
+        {showArrow && <TooltipPrimitive.Arrow className="bg-popover fill-popover z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]" />}
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   )
