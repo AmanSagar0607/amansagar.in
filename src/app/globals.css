@@ -501,6 +501,20 @@ html[data-theme="dark"] .dock-position {
 
 .glass-more-menu > [data-glass-surface] { display: none; }
 
+@media (max-width: 33.999rem) {
+  [data-radix-popper-content-wrapper]:has(> .glass-more-menu) {
+    left: 50% !important;
+    top: calc(max(1rem, env(safe-area-inset-top)) + 3.75rem) !important;
+    transform: translateX(-50%) !important;
+  }
+  .glass-more-menu { width: min(17rem, calc(100vw - 2rem)); }
+  .glass-more-menu > .liqui-glass > .liqui-glass__content { padding: 0.5rem; }
+  .glass-more-menu .glass-more-row {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
 /* Paint the glass on the surface so text and focus indicators stay sharp. */
 :is([data-slot="dialog-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="hover-card-content"], [data-slot="select-content"]):has(> [data-glass-surface]) {
   isolation: isolate;

@@ -458,6 +458,21 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             ))}
           </section>
           <section hidden={activeTab !== "Footer"} data-settings-tab="Footer" className="space-y-4">
+            <h3 className="font-semibold">Page appearance</h3>
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" checked={settings.showBackLink !== false} onChange={event => change("showBackLink", event.target.checked)} />
+              Show the back navigation link on public pages
+            </label>
+            <label className="block text-sm font-medium">
+              Site background
+              <select className="mt-1 block w-full rounded-md border bg-background p-2" value={settings.siteBackground ?? "glyph"}
+                onChange={event => change("siteBackground", event.target.value as "glyph" | "plain" | "gradient" | "arc-bands")}>
+                <option value="glyph">Animated characters</option>
+                <option value="plain">Plain theme background</option>
+                <option value="gradient">Soft color gradient</option>
+                <option value="arc-bands">Arc Bands</option>
+              </select>
+            </label>
             <label className="block text-sm font-medium">
               “A peek under the hood” section
               <select className="mt-1 block w-full rounded-md border bg-background p-2"

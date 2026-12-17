@@ -1,3 +1,4 @@
+import { ArcBandsBackground } from "@/components/ui/arc-bands-background";
 import { GlobalPlayground } from "@/components/global-playground";
 import { headers } from "next/headers";
 import { isComposedAgentPage } from "@/lib/agent-action";
@@ -166,12 +167,15 @@ export default async function RootLayout({
         >
           <div className="app-frame bg-background text-foreground min-h-screen" style={{ "--shell-max": `${shellWidth}px` } as CSSProperties}>
             <style>{`@media (min-width: ${desktopCardsFrom}px) { [data-hero-desktop] { display: block; } [data-hero-mobile] { display: none; } }`}</style>
-            <div className="site-glyph-layer" aria-hidden="true">
+            {(!settings.siteBackground || settings.siteBackground === "glyph") && <div className="site-glyph-layer" aria-hidden="true">
               <GlyphBackground pointerScope="viewport" fontSize={12} />
-            </div>
+            </div>}
+            {settings.siteBackground === "arc-bands" && <ArcBandsBackground />}
+            {settings.siteBackground === "gradient" && <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(100,160,220,0.18),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(180,130,200,0.16),transparent_60%)]" />}
             <Toaster position="top-center" />
             <GlobalPlayground settings={settings}>
             <SiteChrome
+              showBackLink={settings.showBackLink !== false}
               initialView={initialView}
               agentDocument={agentDocument}
               header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}

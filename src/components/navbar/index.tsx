@@ -107,7 +107,7 @@ export const Navbar = ({
         </a>
       );
     }
-    const external = item.external === true || !item.href.startsWith("/");
+    const external = item.href === "/resume" || item.href.startsWith("/social/") || item.external === true || !item.href.startsWith("/");
     if (external) {
       return (
         <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className} {...agentAction("open-link", item.label, { href: item.href })}>

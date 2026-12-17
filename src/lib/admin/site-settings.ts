@@ -1,4 +1,4 @@
-﻿import { validateActivity, type Activity } from "@/lib/current-activity";
+import { validateActivity, type Activity } from "@/lib/current-activity";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
 import { validateFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
@@ -14,6 +14,8 @@ export const contentWidth = { min: 480, max: 1120, default: 600 } as const;
 import { validateWidgetLayout, type WidgetLayout } from "@/lib/hero-widgets";
 
 export interface SiteSettings {
+  showBackLink?: boolean;
+  siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   contentWidth?: number;
   siteTitle: string;
@@ -365,6 +367,8 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     profileStatus: profileStatus as ProfileStatus,
     sponsors: validateSponsorSettings(data.sponsors),
     footerVisibility: validateFooterVisibility(data.footerVisibility),
+    showBackLink: data.showBackLink !== false,
+    siteBackground: data.siteBackground === "arc-bands" || data.siteBackground === "plain" || data.siteBackground === "gradient" ? data.siteBackground : "glyph",
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,
     profileBio: typeof data.profileBio === "string" ? data.profileBio.trim() : defaultSiteSettings.profileBio,
     profileFocus: typeof data.profileFocus === "string" ? data.profileFocus.trim() : defaultSiteSettings.profileFocus,

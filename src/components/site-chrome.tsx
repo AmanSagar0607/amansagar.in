@@ -12,6 +12,7 @@ export function SiteChrome({
   footer,
   initialView,
   agentDocument,
+  showBackLink = true,
 }: {
   children: React.ReactNode;
   header: React.ReactNode;
@@ -19,6 +20,7 @@ export function SiteChrome({
   footer: React.ReactNode;
   initialView?: "human" | "machine";
   agentDocument?: AgentPageFallbackData;
+  showBackLink?: boolean;
 }) {
   const pathname = usePathname();
   const admin = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -27,7 +29,7 @@ export function SiteChrome({
     <AgentReadableProvider initialView={initialView}>
       {header}
       {sponsor}
-      <SiteBackLink pathname={pathname} />
+      {showBackLink && <SiteBackLink pathname={pathname} />}
       <AgentPageFallback path={pathname} initial={agentDocument}>{children}</AgentPageFallback>
       {footer}
       <BackToTop key={pathname} />

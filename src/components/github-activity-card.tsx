@@ -12,7 +12,7 @@ export function GitHubActivityCard() {
     <div className="hero-cta-card">
       <div className="hero-cta-footer">
         <p className="text-foreground text-sm font-medium">
-          Interested in working together? View my <Link href="/resume" className="link-underline">resume</Link>
+          Interested in working together? View my <a href="/resume" className="link-underline">resume</a>
           <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
         </p>
         <div className="hero-cta-actions">
