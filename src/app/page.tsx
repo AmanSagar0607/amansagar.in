@@ -133,7 +133,7 @@ export default async function Home() {
         new Date(a.frontmatter.date).getTime(),
     )
     .slice(0, 4);
-  const projects = await getPublicProjects();
+  const projects = (await getPublicProjects()).slice(0, 4);
   const settings = await getPublicSiteSettings();
   const details = profileDetails
     .map((item) => {
