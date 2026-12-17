@@ -38,6 +38,19 @@ const items = [
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const MobileLaunchers = createContext<ReactNode>(null);
 
+function ContactHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
+  const dragControls = useDragControls();
+  const reduceMotion = useReducedMotion();
+  return <motion.div className="absolute left-0 w-full pointer-events-auto cursor-grab active:cursor-grabbing"
+    style={{ top, touchAction: "none" }} drag={!reduceMotion} dragListener={false}
+    dragControls={dragControls} dragConstraints={constraints} dragMomentum={false}
+    onPointerDown={event => {
+      if (!reduceMotion && !(event.target as HTMLElement).closest("a,button,input")) dragControls.start(event);
+    }}>
+    <GitHubActivityCard compact />
+  </motion.div>;
+}
+
 export function HeroMobileLaunchers() {
   return useContext(MobileLaunchers);
 }
@@ -259,7 +272,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
-        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "contact" ? <div key={item.id} className="absolute left-0 w-full pointer-events-auto" style={{ top: 38 + index * 235 }}><GitHubActivityCard compact /></div> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
