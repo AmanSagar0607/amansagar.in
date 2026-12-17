@@ -549,11 +549,11 @@ export function MediaScreen({
           )}
           {view === "images" && (
             <PhotoGalleryManager initial={photoGallery}>
-              {(addPhoto) => <MediaLibrary
+              {(addPhoto, selectLabel) => <MediaLibrary
               initial={images}
               references={references}
               onSelect={addPhoto}
-              selectLabel="Add photo"
+              selectLabel={selectLabel}
               actions={{
                 list: (cursor) => listMedia(cursor),
                 upload: uploadMedia,

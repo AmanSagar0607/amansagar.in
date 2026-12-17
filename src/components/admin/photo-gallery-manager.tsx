@@ -9,15 +9,19 @@ import { savePhotoGallery } from "@/lib/admin/client";
 import type { MediaAsset } from "@/lib/admin/media-service";
 import { emptyPhotoGallery, type GalleryPhoto, type PhotoGallery } from "@/lib/photo-gallery";
 
+const destinations = [["folder", "Library"], ["polaroid", "Polaroid"], ["film-strip", "Film Strip"], ["share", "Share a file"]] as const;
+type Destination = (typeof destinations)[number][0];
+
 export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   initial?: PhotoGallery;
-  children: (addPhoto?: (asset: MediaAsset) => void) => ReactNode;
+  children: (addPhoto?: (asset: MediaAsset) => void, selectLabel?: string) => ReactNode;
 }) {
   const [gallery, setGallery] = useState(initial);
   const [selected, setSelected] = useState(initial.activeFolder || initial.folders[0]?.id || "");
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
-  const [destination, setDestination] = useState("folder");
+  const [destination, setDestination] = useState<Destination>("folder");
+  const [shareUrl, setShareUrl] = useState("");
   const folder = gallery.folders.find((item) => item.id === selected);
   const strip = gallery.filmStrip ?? { label: "", frames: [] };
 
@@ -40,6 +44,10 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   }
 
   function addPhoto(asset: MediaAsset) {
+    if (destination === "share") {
+      setShareUrl(asset.url);
+      return;
+    }
     const photo = { id: asset.id, url: asset.url, alt: "" };
     if (destination === "polaroid") {
       setGallery((current) => ({ ...current, polaroid: photo }));
@@ -57,6 +65,17 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
     }
     updatePhotos((photos) => [...photos, { id: asset.id, url: asset.url, alt: "", visible: false }]);
     toast.success("Photo added. Select it to display it in Gallery.");
+  }
+
+  async function copyShareLink() {
+    try {
+      const url = new URL(shareUrl.trim());
+      if (url.protocol !== "https:" || url.username || url.password) throw new Error();
+      await navigator.clipboard.writeText(url.href);
+      toast.success("Share link copied.");
+    } catch {
+      toast.error("Could not copy. Check that the file has a public HTTPS link, or copy it manually.");
+    }
   }
 
   function setStripFrames(frames: typeof strip.frames) {
@@ -88,19 +107,20 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
     <fieldset disabled={saving} className="mb-6 space-y-4 rounded-xl border p-4">
       <legend className="px-1 font-semibold">Homepage photos</legend>
       <div role="tablist" aria-label="Photo components" className="flex flex-wrap gap-2">
-        {([["folder", "Library"], ["polaroid", "Polaroid"], ["film-strip", "Film Strip"]] as const).map(([id, label]) => (
+        {destinations.map(([id, label]) => (
           <button key={id} type="button" role="tab" id={"tab-" + id} aria-controls={"panel-" + id}
             aria-selected={destination === id} tabIndex={destination === id ? 0 : -1}
             className="rounded-lg border px-4 py-2 text-sm aria-selected:bg-foreground aria-selected:text-background focus-visible:outline-2"
             onClick={() => setDestination(id)}
             onKeyDown={event => {
-              const ids = ["folder", "polaroid", "film-strip"];
-              const index = ids.indexOf(destination);
-              const next = event.key === "ArrowRight" ? (index + 1) % 3 : event.key === "ArrowLeft" ? (index + 2) % 3 : event.key === "Home" ? 0 : event.key === "End" ? 2 : -1;
+              const index = destinations.findIndex(([tab]) => tab === destination);
+              const last = destinations.length - 1;
+              const next = event.key === "ArrowRight" ? (index + 1) % destinations.length : event.key === "ArrowLeft" ? (index + last) % destinations.length : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
               if (next < 0) return;
               event.preventDefault();
-              setDestination(ids[next]);
-              document.getElementById("tab-" + ids[next])?.focus();
+              const [tab] = destinations[next];
+              setDestination(tab);
+              document.getElementById("tab-" + tab)?.focus();
             }}>{label}</button>
         ))}
       </div>
@@ -185,11 +205,19 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
           </li>)}
         </ol>
       </section>
-      <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save homepage photos"}</Button>
+      <section role="tabpanel" id="panel-share" aria-labelledby="tab-share" hidden={destination !== "share"} className="space-y-3">
+        <p className="text-sm text-muted-foreground">Select an image or GIF below, or paste a public link to a video, PDF, or other file. Anyone with the link can access a public file.</p>
+        <label className="block space-y-1 text-sm">
+          <span>Public file link</span>
+          <Input type="url" value={shareUrl} onChange={event => setShareUrl(event.target.value)} placeholder="https://…" />
+        </label>
+        <Button type="button" onClick={() => void copyShareLink()} disabled={!shareUrl.trim()}>Copy share link</Button>
+      </section>
+      {destination !== "share" && <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save homepage photos"}</Button>}
     </fieldset>
-    <p className="mb-3 text-sm text-muted-foreground">
+    {destination !== "share" && <p className="mb-3 text-sm text-muted-foreground">
       {destination === "folder" ? "Select images below to add to the Library folder." : destination === "polaroid" ? "Select one image below for the Polaroid." : "Select images below to add frames to the Film Strip."}
-    </p>
-    {children(!saving && (folder || destination !== "folder") ? addPhoto : undefined)}
+    </p>}
+    {children(!saving && (folder || destination !== "folder") ? addPhoto : undefined, destination === "share" ? "Use share link" : "Add photo")}
   </>;
 }
