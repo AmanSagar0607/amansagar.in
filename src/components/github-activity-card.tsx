@@ -7,15 +7,15 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 
 const bookingUrl = "https://calendly.com/amansagar0307/30min";
 
-export function GitHubActivityCard() {
+export function GitHubActivityCard({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="hero-cta-card">
+    <div className={compact ? "hero-cta-card hero-contact-compact" : "hero-cta-card"}>
       <div className="hero-cta-footer">
         <p className="text-foreground text-sm font-medium">
-          Interested in working together? View my {" "}
+          {compact ? "Let’s work together. " : "Interested in working together? View my "}
           {/* /resume can redirect to Drive, so it requires a document navigation. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/resume" className="link-underline">resume</a>
+          <a href="/resume" className="link-underline">{compact ? "View résumé" : "resume"}</a>
           <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
         </p>
         <div className="hero-cta-actions">
@@ -26,7 +26,7 @@ export function GitHubActivityCard() {
             className="cursor-pointer [&_svg]:size-4"
           >
             <CalendarDays className="h-4 w-4" />
-            Book an intro call
+            {compact ? "Book a call" : "Book an intro call"}
           </Button>
           <Dialog>
             <DialogTrigger asChild>

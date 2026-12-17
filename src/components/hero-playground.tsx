@@ -259,7 +259,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
-        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "contact" ? <div key={item.id} className="absolute left-0 w-full pointer-events-auto" style={{ top: 38 + index * 235 }}><GitHubActivityCard /></div> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "contact" ? <div key={item.id} className="absolute left-0 w-full pointer-events-auto" style={{ top: 38 + index * 235 }}><GitHubActivityCard compact /></div> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
@@ -298,7 +298,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
-                  active?.id === "contact" ? <GitHubActivityCard /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
+                  active?.id === "contact" ? <GitHubActivityCard compact /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}
