@@ -12,7 +12,10 @@ export function GitHubActivityCard() {
     <div className="hero-cta-card">
       <div className="hero-cta-footer">
         <p className="text-foreground text-sm font-medium">
-          Interested in working together? View my <a href="/resume" className="link-underline">resume</a>
+          Interested in working together? View my {" "}
+          {/* /resume can redirect to Drive, so it requires a document navigation. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/resume" className="link-underline">resume</a>
           <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
         </p>
         <div className="hero-cta-actions">
