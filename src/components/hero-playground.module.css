@@ -20,6 +20,10 @@
 .dragArea[data-side="right"] .lane:nth-child(even) { right: 14%; }
 .object { display: block; width: 150px; overflow: hidden; border: 1px solid var(--site-glass-rim, var(--border)); border-radius: 14px; background: var(--site-glass-fill, var(--background)); box-shadow: var(--site-glass-shadow); cursor: grab; touch-action: none; }
 .object:active { cursor: grabbing; }
+.filmObject {
+  width: clamp(200px, calc((100vw - var(--shell-max)) / 2 - 110px), 340px);
+  border-radius: 10px;
+}
 .object:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; }
 .bioObject {
   display: block;

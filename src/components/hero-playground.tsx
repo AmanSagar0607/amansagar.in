@@ -165,7 +165,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         onClick={(event) => { if (event.detail === 0 || !dragged.current) onOpen(event.currentTarget); }}
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
-        className={isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : styles.object}
+        className={isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
         style={{ x, y, rotate: item.side === "left" ? -5 : 5 }}
       >
         {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
@@ -267,7 +267,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
             <span className="block bg-neutral-900 p-2 text-white">
               <span className="mb-2 block truncate text-center text-[10px]">{filmStrip.label || "Film Strip"}</span>
               <span className="flex gap-1 overflow-hidden border-y-4 border-dashed border-neutral-500 py-1">
-                {filmStrip.frames.slice(0, 3).map(frame => <span key={frame.id} className="relative block h-20 w-14 shrink-0"><Image src={frame.url} alt="" fill sizes="56px" className="object-cover" /></span>)}
+                {filmStrip.frames.slice(0, 4).map(frame => <span key={frame.id} className="relative block h-24 min-w-0 flex-1"><Image src={frame.url} alt="" fill sizes="80px" className="object-cover" /></span>)}
               </span>
             </span>
           ) : item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
