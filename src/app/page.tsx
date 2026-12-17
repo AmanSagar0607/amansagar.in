@@ -260,6 +260,17 @@ export default async function Home() {
         </div>
       </section>
 
+      <section id="experience" className="page-section home-content-section scroll-mt-24">
+        <GlassSurface />
+        <div className="section-bar home-section-heading">
+          <h2 className="section-title">Experience</h2>
+        </div>
+        <WorkExperience
+          experiences={settings.workExperience ?? experiences}
+          className="*:screen-line-bottom"
+        />
+      </section>
+
       <section id="writing" className="page-section home-content-section scroll-mt-24">
         <GlassSurface />
         <div className="section-bar home-section-heading">
@@ -271,18 +282,21 @@ export default async function Home() {
               "Notes on AI agents, product engineering, and systems thinking."}
           </span>
         </div>
-        <div className="list-grid">
+        <div className="list-grid gap-4">
           {posts.map((post) => (
             <Link
               key={post.slug}
               href={`/writing/${post.slug}`}
-              className="screen-line-bottom list-row"
+              className="site-glass-card overflow-hidden rounded-3xl border focus-visible:outline-offset-[-3px] [&>[data-glass-surface]]:hidden dark:[&>[data-glass-surface]]:block"
             >
-              <div className="flex items-start gap-3">
-                <NotebookPen className="text-muted-foreground mt-1 h-4 w-4" />
-                <span className="list-row-title">{post.frontmatter.title}</span>
+              <GlassSurface />
+              <div className="list-row">
+                <div className="flex items-start gap-3">
+                  <NotebookPen className="text-muted-foreground mt-1 size-4 shrink-0" />
+                  <span className="list-row-title">{post.frontmatter.title}</span>
+                </div>
+                <span className="list-row-meta">{formatReadMeta(post)}</span>
               </div>
-              <span className="list-row-meta">{formatReadMeta(post)}</span>
             </Link>
           ))}
         </div>
@@ -296,17 +310,6 @@ export default async function Home() {
             <ArrowUpRight className="h-4 w-4" />
           </GlassButton>
         </div>
-      </section>
-
-      <section id="experience" className="page-section home-content-section scroll-mt-24">
-        <GlassSurface />
-        <div className="section-bar home-section-heading">
-          <h2 className="section-title">Experience</h2>
-        </div>
-        <WorkExperience
-          experiences={settings.workExperience ?? experiences}
-          className="*:screen-line-bottom"
-        />
       </section>
 
       <section id="socials" className="home-socials scroll-mt-24" aria-label="Socials">

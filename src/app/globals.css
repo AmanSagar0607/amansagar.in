@@ -2083,11 +2083,11 @@ a.profile-detail-row:hover {
   padding-inline: 1rem;
 }
 .home-content-section .list-row {
-  margin-block: 0.5rem;
-  border-radius: 0.875rem;
-  background: var(--site-glass-fill);
-  box-shadow: inset 0 1px var(--lq-rim-lo);
+  padding-block: .75rem;
+  background: white;
 }
+.dark .home-content-section .list-row { background: rgb(255 255 255 / 2.5%); }
+.dark .home-content-section .list-row:hover { background: rgb(255 255 255 / 6%); }
 .home-content-section #experience,
 .home-content-section > .bg-background {
   background: transparent;
@@ -2161,7 +2161,6 @@ a.profile-detail-row:hover {
 
 .home-page > :is(.home-profile-section, .home-content-section),
 .home-page .profile-detail-row,
-.home-page .list-row,
 .home-page .site-glass-card.project-bio-glass,
 .dark .home-page .site-glass-card.project-bio-glass {
   background: transparent;

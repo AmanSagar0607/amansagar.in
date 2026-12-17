@@ -317,7 +317,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
-      {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />}
+      {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "experience", label: "Experience" }, { id: "writing", label: "Writing" }]} />}
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
