@@ -4,7 +4,7 @@ import { AgentReadable } from "@/components/agent-readable";
 import Image from "next/image";
 import Link from "next/link";
 import { agentAction } from "@/lib/agent-action";
-import { ExternalLink, Globe, Github } from "@/components/icons";
+import { ExternalLink, Globe, Github, ChevronDown } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
 import type { Project } from "@/types/project";
 import { cn } from "@/lib/utils";
@@ -112,9 +112,7 @@ export function PortfolioProjectGrid({
                     ) : (
                       <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
                     )}
-                    <p className="project-description text-sm">
-                      {project.description}
-                    </p>
+                    <ProjectDescription project={project} />
                   </div>
 
                   <div className="link-icon-row">
@@ -166,9 +164,7 @@ export function PortfolioProjectGrid({
                 <Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })} className="list-row-title">
                   {project.title}
                 </Link>
-                <p className="text-muted-foreground text-sm leading-6">
-                  {project.description}
-                </p>
+                <ProjectDescription project={project} />
               </div>
               <div className="flex min-w-[4.75rem] flex-row items-center justify-end gap-3 self-end sm:flex-col sm:items-end sm:self-auto">
                 <span className="list-row-meta">
@@ -205,5 +201,17 @@ export function PortfolioProjectGrid({
         </div>
       )}
     </div>
+  );
+}
+
+function ProjectDescription({ project }: { project: Project }) {
+  return (
+    <details className="group/description mt-2">
+      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-2 text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        <span>Details</span>
+        <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open/description:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
+    </details>
   );
 }
