@@ -1,8 +1,8 @@
 "use client";
-
+import { GitHubActivityCard } from "@/components/github-activity-card";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import type { WidgetLayout } from "@/lib/hero-widgets";
+import type { WidgetId, WidgetLayout } from "@/lib/hero-widgets";
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
@@ -20,14 +20,15 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import styles from "./hero-playground.module.css";
 
 const items = [
-  { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 270 },
-  { id: "polaroid", title: "Polaroid", detail: "A personal photo.", side: "left", top: 470 },
-  { id: "film-strip", title: "Film Strip", detail: "A roll of personal photos.", side: "right", top: 470 },
-  { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 470 },
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
+  { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
+  { id: "film-strip", title: "Film Strip", detail: "A roll of personal photos.", side: "right", top: 470 },
+  { id: "polaroid", title: "Polaroid", detail: "A personal photo.", side: "left", top: 470 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
+  { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 470 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
+  { id: "contact", title: "Work together", detail: "Book a call or view my resume.", side: "left", top: 0 },
   { id: "latest-post", title: "Latest Post", detail: "A post from Aman Sagar on X.", side: "right", top: 635 },
   { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 815 },
   { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "left", top: 1070 },
@@ -198,7 +199,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, layout = {}, photos }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, layout = {}, order = [], photos }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -208,6 +209,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   latestPost: ReactNode;
   stack: TechnologyGroup[];
   layout?: WidgetLayout;
+  order?: WidgetId[];
   showLibrary?: boolean;
   photos?: PhotoGallery;
   bio: BioProfile;
@@ -225,7 +227,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const pathname = usePathname();
   const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
   const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
-  const launchers = items.filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
+  const sortedItems = [...items].sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : order.length + items.indexOf(a)) - (order.includes(b.id) ? order.indexOf(b.id) : order.length + items.indexOf(b)));
+  const launchers = sortedItems.filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -256,7 +259,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
-        {launchers.filter((item) => item.side === side).map((item) => <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "contact" ? <div key={item.id} className="absolute left-0 w-full pointer-events-auto" style={{ top: 38 + index * 235 }}><GitHubActivityCard /></div> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
@@ -295,7 +298,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
                   {active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
-                  active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
+                  active?.id === "contact" ? <GitHubActivityCard /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
                 </div>
               )}

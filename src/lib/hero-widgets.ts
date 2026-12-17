@@ -1,7 +1,7 @@
 export const widgetLabels = {
-  polaroid: "Polaroid", "film-strip": "Film Strip",
-  bio: "Bio", music: "Music", stack: "Stack", folder: "Library", playlist: "Playlist",
-  notepad: "Notepad", "latest-post": "Latest post", memes: "Meme GIFs",
+  music: "Music", folder: "Library", bio: "Bio", "film-strip": "Film Strip",
+  polaroid: "Polaroid", playlist: "Playlist", stack: "Stack", notepad: "Notepad",
+  contact: "Work together", "latest-post": "Latest post", memes: "Meme GIFs",
   github: "GitHub activity", grid: "Ribbon reveal", voice: "Voice note",
 } as const;
 export type WidgetId = keyof typeof widgetLabels;
@@ -16,4 +16,12 @@ export function validateWidgetLayout(input: unknown): WidgetLayout {
     result[id as WidgetId] = side;
   }
   return result;
+}
+
+export function validateWidgetOrder(input: unknown): WidgetId[] {
+  if (input === undefined) return [];
+  if (!Array.isArray(input) || input.length > Object.keys(widgetLabels).length ||
+    input.some(id => typeof id !== "string" || !Object.hasOwn(widgetLabels, id)) ||
+    new Set(input).size !== input.length) throw new Error("Invalid widget order.");
+  return input as WidgetId[];
 }

@@ -441,9 +441,20 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           </section>
           <section hidden={activeTab !== "Widgets"} data-settings-tab="Widgets" className="space-y-3">
             <p className="text-sm text-muted-foreground">Choose the side for each floating widget across public pages. Hidden widgets are also removed from mobile launchers.</p>
-            {Object.entries(widgetLabels).map(([id, label]) => (
-              <label key={id} className="flex items-center justify-between gap-4 rounded-xl border p-3 text-sm">
+            {[...Object.entries(widgetLabels)].sort(([a], [b]) => [...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])].indexOf(a) - [...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])].indexOf(b)).map(([id, label]) => (
+              <label key={id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
                 {label}
+                <select aria-label={label + " order"} className="rounded-md border bg-background p-2"
+                  value={[...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])].indexOf(id)}
+                  onChange={event => {
+                    const sequence = [...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])] as WidgetId[];
+                    const previous = sequence.indexOf(id as WidgetId);
+                    sequence.splice(previous, 1);
+                    sequence.splice(Number(event.target.value), 0, id as WidgetId);
+                    change("heroWidgetOrder", sequence);
+                  }}>
+                  {Object.keys(widgetLabels).map((_, position) => <option key={position} value={position}>{position === 0 ? "Pinned first" : "Position " + (position + 1)}</option>)}
+                </select>
                 <select className="rounded-md border bg-background p-2" value={settings.heroWidgets?.[id as WidgetId] ?? "default"}
                   onChange={event => {
                     const next = { ...settings.heroWidgets };
