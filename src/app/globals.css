@@ -357,7 +357,7 @@ body {
 }
 
 .dock-space {
-  height: 5.625rem;
+  height: 7.25rem;
   flex: none;
 }
 
@@ -466,7 +466,7 @@ html[data-theme="dark"] .dock-position {
 }
 
 @media (max-width: 33.999rem) {
-  .dock-space { height: 5.625rem; }
+  .dock-space { height: 7.25rem; }
   .dock-position {
     display: flex;
     align-items: center;
@@ -799,6 +799,10 @@ main.writing-article {
   outline: 1px solid var(--site-glass-rim);
   outline-offset: -1px;
   backdrop-filter: blur(12px) saturate(135%);
+}
+
+main.page-shell:not(.home-page) {
+  margin-bottom: 2rem;
 }
 
 main.page-shell :where(.page-section:not(.home-profile-section)),
