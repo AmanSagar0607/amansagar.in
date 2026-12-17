@@ -8,6 +8,7 @@ import { playlistRows, playlistTrackText } from "@/lib/shared-playlist";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { MusicCover, MusicPlayerCard, MusicPlaylistCard } from "@/components/ui/music-window";
 import { MusicIdleCard } from "@/components/ui/music-idle-card";
+import { usePathname } from "next/navigation";
 import { PixelAman } from "./pixel-aman";
 
 type DisplayTrack = Track & { artworkPending?: boolean };
@@ -112,6 +113,12 @@ export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
     };
   }, [live, refreshInterval]);
   return <Playback.Provider value={live ? track : null}>{children}</Playback.Provider>;
+}
+
+export function PageAvatar({ activity }: { activity: Activity }) {
+  const path = usePathname();
+  if (path === "/" || path.startsWith("/admin")) return null;
+  return <div className="fixed bottom-5 left-4 z-40"><ActivityAvatar activity={activity} /></div>;
 }
 
 export function ActivityAvatar({ activity }: { activity: Activity }) {

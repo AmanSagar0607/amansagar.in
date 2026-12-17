@@ -5,11 +5,8 @@ import { differenceInMonths, parse } from "date-fns"
 import ReactMarkdown from "react-markdown"
 
 import { cn } from "@/lib/utils"
-import {
-  Collapsible,
-  CollapsiblePanel as CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/liqui/collapsible"
+import { Collapsible } from "@base-ui/react/collapsible"
+import { GlassSurface } from "@/components/ui/glass-surface"
 import { Separator } from "@/components/ui/separator"
 import { BriefcaseBusinessIcon, InfinityIcon } from "@/components/icons"
 
@@ -145,14 +142,14 @@ export function ExperiencePositionItem({
   const duration = formatDuration(start, end)
 
   return (
-    <Collapsible
-      defaultOpen={position.isExpanded}
+    <Collapsible.Root defaultOpen={position.isExpanded}
       disabled={!position.description}
     >
       <div className="relative">
-        <CollapsibleTrigger
-          className="group/experience-position w-full"
-        >
+        <div className="site-glass-card overflow-hidden rounded-3xl border">
+          <GlassSurface />
+          <Collapsible.Trigger nativeButton={false} render={<div />} className="cursor-pointer flex w-full items-center gap-3 px-4 py-3 text-left bg-white/65 hover:bg-white/80 dark:bg-white/[.025] dark:hover:bg-white/[.06] focus-visible:outline-offset-[-3px] group">
+            <div className="min-w-0 flex-1">
           <div className="relative z-1 mb-1 flex items-start gap-3 text-base">
             <div
               className={cn(
@@ -216,15 +213,20 @@ export function ExperiencePositionItem({
               </>
             )}
           </dl>
-        </CollapsibleTrigger>
+          </div>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-data-[panel-open]:rotate-180 motion-safe:transition-transform">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </Collapsible.Trigger>
 
-        <CollapsibleContent className="overflow-hidden">
+        <Collapsible.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden bg-white/65 dark:bg-white/[.025] motion-safe:transition-[height] data-[ending-style]:h-0 data-[starting-style]:h-0">
           {position.description && (
-            <Prose className="pt-2 pl-9">
+            <Prose className="px-5 pb-4 sm:pl-12">
               <ReactMarkdown>{position.description}</ReactMarkdown>
             </Prose>
           )}
-        </CollapsibleContent>
+        </Collapsible.Panel>
+        </div>
 
         {Array.isArray(position.skills) && position.skills.length > 0 && (
           <ul className="not-prose flex flex-wrap gap-2 px-4 pt-3">
@@ -236,7 +238,7 @@ export function ExperiencePositionItem({
           </ul>
         )}
       </div>
-    </Collapsible>
+    </Collapsible.Root>
   )
 }
 

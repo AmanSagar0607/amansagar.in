@@ -1,11 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./pixel-aman.module.css";
+
+type Point = { left: number; top: number };
+const positionKey = "portfolio:pixel-position";
+
+function bounded(left: number, top: number) {
+  return {
+    left: Math.max(0, Math.min(document.documentElement.clientWidth - 48, left)),
+    top: Math.max(0, Math.min(window.innerHeight - 48, top)),
+  };
+}
 
 const actions = ["Wave", "Type on a laptop", "Charge energy", "Power up"];
 
 export function PixelAman({ listening = false, coding = false }: { listening?: boolean; coding?: boolean }) {
+  const lastPosition = useRef<Point | undefined>(undefined);
+  const [position, setPosition] = useState<Point>();
+  const drag = useRef<{ id: number; x: number; y: number; origin: Point } | null>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(positionKey) ?? "null");
+      if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) lastPosition.current = saved;
+    } catch { /* Storage can be disabled. */ }
+    function resize() {
+      if (lastPosition.current) setPosition(bounded(lastPosition.current.left, lastPosition.current.top));
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  function place(point?: Point) {
+    lastPosition.current = point;
+    setPosition(point);
+  }
+  function savePosition() {
+    try {
+      if (lastPosition.current) sessionStorage.setItem(positionKey, JSON.stringify(lastPosition.current));
+      else sessionStorage.removeItem(positionKey);
+    } catch { /* Keep dragging available without storage. */ }
+  }
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (!step || (!coding && !listening)) return;
@@ -18,13 +55,24 @@ export function PixelAman({ listening = false, coding = false }: { listening?: b
   const powered = step === 4;
   const label = "Pixel Aman" + (headphones ? " listening" : typing ? " coding" : "") + " · " + next;
 
-  return (
+  const avatar = (
     <button
       type="button"
       aria-label={label}
-      title={label}
-      onClick={() => setStep((value) => value % actions.length + 1)}
-      className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+      title={label + " · Drag to move · Home to reset"}
+      style={position && { position: "fixed", ...position, zIndex: 75 }}
+      onKeyDown={(event) => {
+        const { left, top } = event.currentTarget.getBoundingClientRect();
+        const offset = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key];
+        if (!offset && event.key !== "Home") return;
+        event.preventDefault();
+        place(offset ? bounded(left + offset[0], top + offset[1]) : undefined);
+        savePosition();
+        requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-pixel-aman]")?.focus({ preventScroll: true }));
+      }}
+      data-pixel-aman=""
+      onClick={(event) => { if (!event.detail || !moved.current) setStep((value) => value % actions.length + 1); }}
+      className="grid size-12 shrink-0 pointer-events-auto touch-none cursor-grab active:cursor-grabbing place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <svg key={step} className={powered ? styles.power : undefined} aria-hidden="true"
         width="48" height="48" viewBox="0 0 48 48" shapeRendering="crispEdges" fill="#15141b">
@@ -77,6 +125,34 @@ export function PixelAman({ listening = false, coding = false }: { listening?: b
         </g>
       </svg>
     </button>
+  );
+
+  // Keep pointer capture on the stable wrapper when the button moves to the body.
+  return (
+    <span className="pointer-events-none inline-flex size-12 shrink-0 touch-none select-none"
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        const button = (event.target as Element).closest("button");
+        if (!button) return;
+        moved.current = false;
+        const { left, top } = button.getBoundingClientRect();
+        drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: { left, top } };
+        button.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current;
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x, dy = event.clientY - start.y;
+        if (!moved.current && Math.hypot(dx, dy) < 5) return;
+        if (!moved.current) event.currentTarget.setPointerCapture(event.pointerId);
+        moved.current = true;
+        place(bounded(start.origin.left + dx, start.origin.top + dy));
+      }}
+      onPointerUp={() => { if (moved.current) savePosition(); drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      {position ? createPortal(avatar, document.body) : avatar}
+    </span>
   );
 }
 

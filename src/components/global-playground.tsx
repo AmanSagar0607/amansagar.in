@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { HeroPlayground } from "@/components/hero-playground";
-import { PlaybackProvider, Listening, SharedPlaylist } from "@/components/current-activity";
+import { PageAvatar, PlaybackProvider, Listening, SharedPlaylist } from "@/components/current-activity";
 import { LatestXPost } from "@/components/ui/twitter-post-card";
 import GitHubActivity, { type Contribution } from "@/components/ui/rare-github-activity";
 import { defaultSiteSettings, type SiteSettings } from "@/lib/admin/site-settings";
@@ -49,6 +49,7 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
         notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />}
         playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />}
         activity={username ? <Suspense fallback={<p>Loading contributions…</p>}><Contributions username={username} /></Suspense> : undefined}>
+        <PageAvatar activity={activity} />
         {children}
       </HeroPlayground>
     </PlaybackProvider>
