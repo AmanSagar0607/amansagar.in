@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@liqui-design/glass/tokens.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -298,12 +299,15 @@ body {
   overflow-x: clip;
 }
 
+:where(:root, .dark, .light) {
+  --site-glass-tint: color-mix(in oklab, var(--background) 78%, transparent);
+  --site-glass-rim: var(--lq-control-rim);
+  --site-glass-sheen: linear-gradient(155deg, color-mix(in oklab, var(--lq-highlight) 32%, transparent), transparent 58%);
+  --site-glass-fill: var(--site-glass-sheen), var(--site-glass-tint);
+  --site-glass-shadow: inset 0 1px 1px var(--lq-rim-lo), 0 20px 48px -36px rgb(0 0 0 / 50%);
+}
+
 .app-frame {
-  --site-glass-tint: color-mix(in oklab, var(--background) 18%, transparent);
-  --site-glass-highlight: color-mix(in oklab, var(--foreground) 6%, transparent);
-  --site-glass-rim: color-mix(in oklab, var(--foreground) 12%, transparent);
-  --site-glass-fill: linear-gradient(155deg, var(--site-glass-highlight), transparent 57%), var(--site-glass-tint);
-  --site-glass-shadow: inset 0 1px color-mix(in oklab, var(--foreground) 12%, transparent), 0 20px 48px -36px #0008;
   position: relative;
   isolation: isolate;
   overflow-x: clip;
@@ -466,6 +470,44 @@ html[data-theme="dark"] .dock-position {
   border-radius: 1.75rem;
   background: transparent;
   box-shadow: 0 16px 40px -20px #0006;
+}
+
+/* Paint the glass on the surface so text and focus indicators stay sharp. */
+:where(
+  [data-slot="dialog-content"],
+  [data-slot="popover-content"]:not(.glass-more-menu),
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="context-menu-content"],
+  [data-slot="hover-card-content"],
+  [data-slot="select-content"],
+  [data-slot="toast"]
+) {
+  background-image: var(--site-glass-sheen);
+  background-color: color-mix(in oklab, var(--popover) 92%, transparent);
+  border-color: var(--site-glass-rim);
+  box-shadow: inset 0 1px var(--lq-rim-lo), 0 16px 36px -20px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+
+:where(
+  [data-slot="input"]:not([type="file"]),
+  [data-slot="textarea"],
+  [data-slot="select-trigger"],
+  [data-slot="button"][data-variant="outline"]:not(:hover),
+  [data-slot="tabs-list"],
+  [data-slot="tabs-trigger"][data-state="active"]
+) {
+  background-image: var(--site-glass-sheen);
+  background-color: color-mix(in oklab, var(--background) 76%, transparent);
+}
+
+:where(
+  [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+  [data-slot="tooltip-content"],
+  [data-slot="checkbox"]
+) {
+  background-image: var(--site-glass-sheen);
 }
 
 .glass-more-row {
@@ -703,14 +745,13 @@ main.writing-article {
   padding-top: clamp(1.5rem, 4vw, 2.25rem);
 }
 
-main.page-shell:not(.home-page),
-main .page-shell {
+:is(main.page-shell:not(.home-page), main .page-shell:not(.site-back-nav), .home-page > .home-profile-section) {
   border-radius: 1.5rem;
   background: var(--site-glass-fill);
   box-shadow: var(--site-glass-shadow);
   outline: 1px solid var(--site-glass-rim);
   outline-offset: -1px;
-  backdrop-filter: blur(2px) saturate(125%);
+  backdrop-filter: blur(10px) saturate(125%);
 }
 
 main.page-shell :where(.page-section:not(.home-profile-section)),
@@ -718,9 +759,9 @@ main .page-shell :where(.page-section:not(.home-profile-section)) {
   background: transparent;
 }
 
-.page-shell :is(.site-glass-card, [data-slot="card"]),
+.site-glass-card, [data-slot="card"],
 .hero-cta-card, .colophon-grid, .colophon-cell {
-  background: var(--site-glass-fill);
+  background: var(--site-glass-sheen), color-mix(in oklab, var(--card) 84%, transparent);
   border-color: var(--site-glass-rim);
   box-shadow: var(--site-glass-shadow);
 }
@@ -1021,11 +1062,6 @@ main .page-shell :where(.page-section:not(.home-profile-section)) {
 
 .home-page > .home-profile-section {
   margin-inline: 0;
-  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
-  border-radius: 1.5rem;
-  background: var(--site-glass-fill);
-  box-shadow: var(--site-glass-shadow);
-  backdrop-filter: blur(2px) saturate(125%);
   padding-bottom: clamp(1rem, 3vw, 1.75rem);
 }
 

@@ -4,7 +4,8 @@
   --wallet-shadow: color-mix(in oklab, var(--foreground) 21%, transparent);
   --wallet-pocket-top: color-mix(in oklab, var(--muted) 84%, var(--foreground));
 
-  box-shadow: 0 1px 0 var(--wallet-edge), 0 14px 24px -20px var(--wallet-shadow);
+  background: var(--site-glass-fill);
+  box-shadow: var(--site-glass-shadow);
 }
 
 .wallet:is(:hover, :focus-visible) {
@@ -16,7 +17,7 @@
 }
 
 .pocket {
-  background: linear-gradient(165deg, var(--wallet-pocket-top), var(--card) 82%);
+  background: var(--site-glass-sheen), linear-gradient(165deg, var(--wallet-pocket-top), var(--card) 82%);
   box-shadow: 0 1px 0 var(--wallet-highlight) inset, 0 -1px 0 var(--wallet-edge) inset;
   clip-path: polygon(0 0, 18% 0, 22% 1.5rem, 46% 1.5rem, 50% 0, 100% 0, 100% 100%, 0 100%);
 }

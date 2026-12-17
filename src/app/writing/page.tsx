@@ -43,7 +43,7 @@ export default async function BlogPage() {
               const date = frontmatter.date;
               return (
                 <li key={slug} className="min-w-0">
-                  <Link href={`/writing/${slug}`} className="group flex h-full min-w-0 flex-col rounded-2xl border bg-muted/35 p-2 shadow-sm hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:transition-shadow hover:shadow-md" {...agentAction("open-post", title, { slug })}>
+                  <Link href={`/writing/${slug}`} className="site-glass-card group flex h-full min-w-0 flex-col rounded-2xl border p-2 focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:transition-shadow" {...agentAction("open-post", title, { slug })}>
                     <WritingCover title={title} slug={slug} image={"cardImage" in frontmatter && typeof frontmatter.cardImage === "string" ? frontmatter.cardImage : typeof frontmatter.image === "string" ? frontmatter.image : undefined} />
                     <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
                     <div className="flex items-start justify-between gap-3">
