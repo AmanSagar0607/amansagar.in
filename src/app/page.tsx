@@ -202,7 +202,7 @@ export default async function Home() {
             {isPagePathVisible("/skills", settings.hiddenPages) && (
               <p className="text-sm"><span className="text-muted-foreground">Pinned · </span><Link href="/skills/aman-resume-skills" className="link-underline">My resume skills and project guide</Link></p>
             )}
-            <div className="profile-detail-grid">
+            <div className="profile-detail-grid" data-hero-mobile>
               {details.map((item) => {
                 const Icon = item.icon;
                 const content = (
@@ -223,7 +223,7 @@ export default async function Home() {
               })}
             </div>
 
-            <GitHubActivityCard />
+            <div data-hero-mobile><GitHubActivityCard /></div>
           </div>
         </div>
       </AgentReadable>

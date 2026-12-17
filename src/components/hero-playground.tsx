@@ -15,13 +15,24 @@ import type { GalleryPhoto, PhotoGallery } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
-import { ChevronLeft, ChevronRight, Code, Github, List, Play } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Code, Github, List, Play, Focus, MapPin, Clock3 } from "@/components/icons";
 import { TechnologyMark } from "@/components/technology-mark";
 import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import styles from "./hero-playground.module.css";
 
+const detailWidgets = {
+  focus: { label: "Focus", icon: Focus }, current: { label: "Current", icon: Code },
+  location: { label: "Location", icon: MapPin }, availability: { label: "Availability", icon: Clock3 },
+};
+type DetailId = keyof typeof detailWidgets;
+function isDetail(id: string): id is DetailId { return Object.hasOwn(detailWidgets, id); }
+
 const items = [
+  { id: "focus", title: "Focus", detail: "Engineering focus.", side: "left", top: 0 },
+  { id: "current", title: "Current role", detail: "Current role.", side: "right", top: 235 },
+  { id: "location", title: "Location", detail: "Based in.", side: "left", top: 235 },
+  { id: "availability", title: "Availability", detail: "Available for collaboration.", side: "right", top: 470 },
   { id: "ideas", title: "Ideas banner", detail: "Ideas, built into products.", side: "right", top: 0 },
   { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 270 },
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
@@ -40,6 +51,19 @@ const items = [
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const MobileLaunchers = createContext<ReactNode>(null);
+
+function ProfileDetailHero({ id, value, top, constraints }: {
+  id: DetailId; value: string; top: number; constraints: RefObject<HTMLDivElement | null>;
+}) {
+  const reduceMotion = useReducedMotion();
+  const { label, icon: Icon } = detailWidgets[id];
+  return <motion.section aria-label={label} className="absolute left-0 w-full max-w-[280px] cursor-grab rounded-3xl border border-border/40 p-5 pointer-events-auto active:cursor-grabbing relative-glass-card"
+    style={{ top, touchAction: "none" }} drag={!reduceMotion} dragConstraints={constraints} dragMomentum={false}>
+    <GlassSurface />
+    <p className="flex items-center gap-2 text-xs text-muted-foreground"><Icon aria-hidden="true" className="size-4" />{label}</p>
+    <p className="mt-3 text-base font-semibold leading-relaxed">{value}</p>
+  </motion.section>;
+}
 
 function IdeasHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
   const reduceMotion = useReducedMotion();
@@ -235,7 +259,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, layout = {}, order = [], photos }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, layout = {}, order = [], photos, profileDetails = {} }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -249,6 +273,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   showLibrary?: boolean;
   photos?: PhotoGallery;
   bio: BioProfile;
+  profileDetails?: Partial<Record<DetailId, string>>;
 }) {
   const [active, setActive] = useState<Item>();
   const [minimized, setMinimized] = useState(false);
@@ -263,8 +288,10 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const pathname = usePathname();
   const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
   const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
-  const sortedItems = [...items].sort((a, b) => !order.includes("ideas") && a.id === "ideas" ? -1 : !order.includes("ideas") && b.id === "ideas" ? 1 : (order.includes(a.id) ? order.indexOf(a.id) : order.length + items.indexOf(a)) - (order.includes(b.id) ? order.indexOf(b.id) : order.length + items.indexOf(b)));
-  const launchers = sortedItems.filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
+  const priority: WidgetId[] = ["ideas", "focus", "current", "location", "availability"];
+  const rank = (id: WidgetId) => order.includes(id) ? order.indexOf(id) : priority.includes(id) ? priority.indexOf(id) - priority.length : order.length + items.findIndex(item => item.id === id);
+  const sortedItems = [...items].sort((a, b) => rank(a.id) - rank(b.id));
+  const launchers = sortedItems.filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
@@ -281,7 +308,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   return (
     <div className={styles.stage}>
       <MobileLaunchers.Provider value={<div className={styles.mobile} data-hero-mobile aria-label="Interactive experiments">
-        {launchers.map((item) => (
+        {launchers.filter(item => !isDetail(item.id)).map((item) => (
           <button key={item.id} type="button" aria-haspopup="dialog" onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
           </button>
@@ -294,8 +321,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
       <aside className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
-          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
-        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} style={{ height: Math.max(1300, launchers.filter(item => item.side === side).length * 235 + 160) }}>
+        {launchers.filter((item) => item.side === side).map((item, index) => isDetail(item.id) ? <ProfileDetailHero key={item.id} id={item.id} value={profileDetails[item.id]!} top={38 + index * 235} constraints={bounds} /> : item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">

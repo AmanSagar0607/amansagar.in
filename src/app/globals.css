@@ -2256,3 +2256,5 @@ a.profile-detail-row:hover {
     --lq-tint-deep: var(--background);
   }
 }
+
+.relative-glass-card { isolation: isolate; }

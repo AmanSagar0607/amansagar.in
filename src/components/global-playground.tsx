@@ -38,7 +38,12 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
   const username = github?.href.match(/^https:\/\/github\.com\/([a-z\d-]+)\/?$/i)?.[1];
   return (
     <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"} refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-      <HeroPlayground order={settings.heroWidgetOrder} photos={settings.photoGallery} layout={settings.heroWidgets} stack={settings.technologyStack ?? fallbackStack} bio={bio}
+      <HeroPlayground profileDetails={{
+        focus: settings.profileFocus ?? defaultSiteSettings.profileFocus ?? "AI systems",
+        current: settings.profileRole ?? defaultSiteSettings.profileRole ?? "Software Engineer",
+        location: settings.profileLocation ?? defaultSiteSettings.profileLocation ?? "India",
+        availability: settings.profileAvailability ?? defaultSiteSettings.profileAvailability ?? "Open to product work",
+      }} order={settings.heroWidgetOrder} photos={settings.photoGallery} layout={settings.heroWidgets} stack={settings.technologyStack ?? fallbackStack} bio={bio}
         latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={gallery}
         showLibrary={settings.photoGallery?.showLibrary !== false}
         notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />}
