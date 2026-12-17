@@ -2134,3 +2134,15 @@ a.profile-detail-row:hover {
   box-shadow: inset 0 1px 1px var(--lq-rim-lo), 0 8px 20px -16px var(--site-glass-drop);
   backdrop-filter: blur(12px) saturate(125%);
 }
+
+.site-glass-card.project-bio-glass {
+  border-radius: 2rem;
+  border-color: var(--border);
+  background: linear-gradient(145deg, #ffffffa6, #f3eaf43b 55%, #f5e7d947), var(--card);
+  box-shadow: inset 0 1px 1px #ffffff50, 0 12px 24px -18px #0007;
+}
+.dark .site-glass-card.project-bio-glass {
+  background: linear-gradient(145deg, #efd7bd18, #a49ab40d 55%, #e7b68c18), var(--card);
+}
+.project-bio-glass .project-frame { border-radius: 1.4rem; }
+.project-bio-glass .project-meta-row > :first-child { min-width: 0; }
