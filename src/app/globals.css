@@ -460,12 +460,12 @@ html[data-theme="dark"] .dock-position {
 }
 
 .glass-more-menu {
+  --lq-tint: color-mix(in srgb, var(--background) 96%, transparent);
+  --lq-tint-deep: color-mix(in srgb, var(--background) 90%, transparent);
   border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
   border-radius: 1.75rem;
-  background: color-mix(in srgb, var(--background) 80%, transparent);
-  backdrop-filter: blur(28px) saturate(140%);
-  -webkit-backdrop-filter: blur(28px) saturate(140%);
-  box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #ffffff26, 0 16px 40px -20px #0006;
+  background: transparent;
+  box-shadow: 0 16px 40px -20px #0006;
 }
 
 .glass-more-row {
