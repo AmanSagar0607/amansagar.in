@@ -19,16 +19,16 @@ import styles from "./hero-playground.module.css";
 
 const items = [
   { id: "bio", title: "Bio", detail: "About me.", side: "left", top: 38 },
-  { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 218 },
+  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 270 },
+  { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 470 },
   { id: "folder", title: "Gallery", detail: "Personal photos.", side: "right", top: 50 },
-  { id: "music", title: "Music", detail: "Listen to the current track or a pinned music pick.", side: "left", top: 995 },
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
   { id: "latest-post", title: "Latest Post", detail: "A post from Aman Sagar on X.", side: "right", top: 635 },
   { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 815 },
-  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "left", top: 815 },
-  { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 418 },
-  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 618 },
+  { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "left", top: 1070 },
+  { id: "grid", title: "Ribbon reveal", detail: "Watch the portfolio mark resolve from a grid.", side: "left", top: 670 },
+  { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 870 },
 ] as const;
 type Item = (typeof items)[number];
 const MobileLaunchers = createContext<ReactNode>(null);
@@ -161,7 +161,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         onClick={(event) => { if (event.detail === 0 || !dragged.current) onOpen(event.currentTarget); }}
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
-        className={isFolder ? styles.desktopFolder : styles.object}
+        className={isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : styles.object}
         style={{ x, y, rotate: item.side === "left" ? -5 : 5 }}
       >
         {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
