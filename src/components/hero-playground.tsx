@@ -67,7 +67,7 @@ function ProfileDetailHero({ id, value, top, constraints }: {
 
 function IdeasHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
   const reduceMotion = useReducedMotion();
-  return <motion.div className="absolute right-0 w-full max-w-[400px] pointer-events-auto cursor-grab active:cursor-grabbing"
+  return <motion.div className="absolute right-0 w-[170px] max-w-full pointer-events-auto cursor-grab active:cursor-grabbing"
     aria-label="Ideas banner" style={{ top, touchAction: "none" }} drag={!reduceMotion}
     dragConstraints={constraints} dragMomentum={false}>
     <IdeasHeroBanner />
