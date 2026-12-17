@@ -69,7 +69,7 @@ export function ThemeToggle({
           {...agentAction("toggle-theme", "Toggle theme", { nextTheme: isDark ? "light" : "dark" })}
         >
           {!hideIcon && (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <g className="dark:hidden">
                 <circle cx="12" cy="12" r="5" />
                 <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />

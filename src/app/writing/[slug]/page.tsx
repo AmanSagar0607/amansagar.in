@@ -154,14 +154,14 @@ export default async function BlogPost({
     const headings = articleHeadings(content);
 
     return (
-      <main className="page-shell min-h-screen px-4 pb-32 pt-6 text-[14px] leading-[22px] text-[#0a0a0a] sm:px-0 dark:text-[#d8d8d8] md:pb-16 md:pt-8">
+      <main className="page-shell writing-article min-h-screen px-5 pb-32 text-[14px] leading-[22px] text-[#0a0a0a] sm:px-8 dark:text-[#d8d8d8] md:pb-16">
         <AgentReadable as="article" schema="BlogPosting" className="w-full min-w-0"
           data={{ id: `post-${slug}`, title: frontmatter.title, description: frontmatter.description,
             url: `/writing/${slug}`, date: frontmatter.date, tags: frontmatter.tags, markdown: content, structuredData: schema }}>
           <ArticleReadingProgress title={frontmatter.title} items={headings} />
           <div>
             <header id="article-start" className="relative scroll-mt-24 pt-2">
-              <h1 className="text-3xl leading-tight font-medium tracking-tight text-foreground sm:text-[34px]">
+              <h1 className="text-pretty text-3xl leading-tight font-medium tracking-tight text-foreground sm:text-[34px]">
                 {frontmatter.title}
               </h1>
               {frontmatter.description ? (
@@ -193,7 +193,7 @@ export default async function BlogPost({
 
           </div>
 
-          <div className="article-body pt-6">
+          <div className="article-body pt-8 sm:pt-10">
             {slug === "why-ai-agents-need-persistent-memory" ? <p>Update: Context-OS is now called TrueMemory.</p> : null}
             {post.format === "trusted-mdx" ? (
               <MDXRemote source={content} components={{ ...baseComponents, a: ArticleLink }} />

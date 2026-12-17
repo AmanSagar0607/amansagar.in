@@ -11,7 +11,7 @@ export function DesignCategoryCard({ href, title, description, preview, image, v
   description: string;
   preview: string;
   image?: string;
-  variant: "components" | "landing" | "apps" | "motion";
+  variant: "components" | "landing" | "apps" | "motion" | "projects";
   icon: ReactNode;
   count?: number;
 }) {

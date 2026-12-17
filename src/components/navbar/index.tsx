@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { DockTip } from "./dock-tip";
-import { Home, ChevronDown, FolderOpen, IconArrowUpRight, IconBrandGithub, ImageIcon, Pencil } from "@/components/icons";
+import { ChevronDown, IconArrowUpRight, IconBrandGithub, BookOpen, Code, FileText, Globe, LayoutGrid, Mail, Sparkles, UserRound } from "@/components/icons";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { NavigationItem } from "@/lib/admin/site-settings";
 
@@ -21,11 +21,37 @@ function visibility(item: NavigationItem) {
   ].filter(Boolean).join(" ");
 }
 
-const dockIcons = {
-  "/projects": FolderOpen,
-  "/designs": ImageIcon,
-  "/writing": Pencil,
+const dockItems = [
+  ["/projects", "Projects", "folder"],
+  ["/designs", "Gallery", "gallery"],
+  ["/writing", "Write", "pen"],
+] as const;
+
+const moreIcons: Record<string, typeof BookOpen> = {
+  "/about": UserRound, "/contact": Mail, "/components": LayoutGrid,
+  "/skills": Code, "/apps": LayoutGrid, "/journey": BookOpen,
+  "/achievements": Sparkles, "/resume": FileText,
 };
+
+const dockPaths: ReadonlySet<string> = new Set(dockItems.map(([path]) => path));
+
+function DockIcon({ name }: { name: "home" | "folder" | "gallery" | "pen" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {name === "home" && <path d="m3 10 9-7 9 7v10h-6v-6H9v6H3Z" />}
+      {name === "folder" && <path d="M3 20V5h6l3 3h9v12ZM3 8h9" />}
+      {name === "gallery" && <>
+        <rect x="6" y="4" width="15" height="13" rx="2" />
+        <path d="M3 8v11a1 1 0 0 0 1 1h13M7 14l4-4 4 4 2-2 3 3" />
+        <circle cx="16.5" cy="8" r="1" />
+      </>}
+      {name === "pen" && <>
+        <path d="m3 21 3-11 7-5 6 6-5 7Zm10-16 3-3 6 6-3 3M3 21l7-7" />
+        <circle cx="11.5" cy="12.5" r="2" />
+      </>}
+    </svg>
+  );
+}
 
 export const Navbar = ({
   items,
@@ -59,7 +85,9 @@ export const Navbar = ({
 
   const renderItem = (item: NavigationItem) => {
     const active = isActive(item.href);
-    const className = visibility(item) + " flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm capitalize hover:bg-muted focus-visible:outline-2 aria-[current=page]:bg-muted";
+    const Icon = moreIcons[item.href] ?? Globe;
+    const content = <><span>{item.label}</span><Icon aria-hidden="true" className="size-5 shrink-0" /></>;
+    const className = visibility(item) + " glass-more-row";
     if (item.href.startsWith("/#")) {
       return (
         <a
@@ -74,7 +102,7 @@ export const Navbar = ({
             window.location.href = item.href;
           }}
         >
-          {item.label}
+          {content}
         </a>
       );
     }
@@ -82,7 +110,7 @@ export const Navbar = ({
     if (external) {
       return (
         <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" className={className} {...agentAction("open-link", item.label, { href: item.href })}>
-          {item.label}
+          {content}
           <IconArrowUpRight aria-hidden="true" className="size-3.5" />
         </a>
       );
@@ -95,60 +123,67 @@ export const Navbar = ({
         aria-current={active ? "page" : undefined}
         {...agentAction("navigate", item.label, { href: item.href })}
       >
-        {item.label}
+        {content}
       </Link>
     );
   };
 
   const navigation = items.filter((item) => item.href !== "/" && (item.mobile || item.tablet || item.desktop));
-  const moreItems = navigation.filter((item) => !Object.hasOwn(dockIcons, item.href));
+  const moreItems = navigation.filter((item) => !dockPaths.has(item.href));
 
   return (
-    <nav aria-label="Primary navigation" className="compact-dock sticky top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto mt-4 mb-5 flex w-fit items-center rounded-full border p-1 backdrop-blur-md">
-      <DockTip label="Home">
-        <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="dock-icon">
-          <Home aria-hidden="true" />
-        </Link>
-      </DockTip>
-      {Object.entries(dockIcons).map(([href, Icon]) => {
-        const item = navigation.find((entry) => entry.href === href);
-        return item && (
-          <DockTip key={href} label={item.label}>
-            <Link href={href} className={"dock-icon " + visibility(item)} aria-current={isActive(href) ? "page" : undefined}
-              {...agentAction("navigate", item.label, { href })}>
-              <Icon aria-hidden="true" />
+    <div className="dock-space">
+      <div className="dock-position">
+        <nav aria-label="Primary navigation" className="compact-dock">
+          <DockTip label="Home">
+            <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="dock-icon">
+              <DockIcon name="home" />
             </Link>
           </DockTip>
-        );
-      })}
-      <Popover>
-        <DockTip label="More">
-          <PopoverTrigger className="dock-icon" {...agentAction("open-navigation", "More navigation options")}>
-            <ChevronDown aria-hidden="true" />
-          </PopoverTrigger>
-        </DockTip>
-        <PopoverContent aria-label="More navigation options" sideOffset={12} className="flex max-h-[70dvh] w-56 flex-col overflow-y-auto rounded-2xl p-2">
-          {moreItems.map((item) => (
-            <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>
-          ))}
-          <div className="flex items-center justify-around border-t pt-1 xl:hidden">
-            <a href={externalLinks.x} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">X</a>
-            <a href={externalLinks.github} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">GitHub</a>
-            <SponsorPopover ads={sponsorsForPage(sponsors, pathname)} />
-          </div>
-          <div className="mt-1 flex items-center justify-between border-t px-2 pt-2">
-            <AgentViewSwitch />
-            <Link href="https://github.com/AmanSagar0607/amansagar.in" target="_blank" rel="noreferrer"
-              className="rounded-full p-2 hover:bg-muted focus-visible:outline-2"
-              {...agentAction("open-source", "View site source on GitHub")}>
-              <IconBrandGithub className="size-5" aria-hidden />
-            </Link>
-          </div>
-        </PopoverContent>
-      </Popover>
-      <span aria-hidden className="mx-1 h-5 w-px bg-foreground/20" />
-      <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
-      <ThemeToggle className="dock-icon border-0" />
-    </nav>
+          {dockItems.map(([href, label, icon]) => {
+            const item = navigation.find((entry) => entry.href === href);
+            return item && (
+              <DockTip key={href} label={label}>
+                <Link href={href} className={"dock-icon " + visibility(item)} aria-current={isActive(href) ? "page" : undefined}
+                  {...agentAction("navigate", label, { href })}>
+                  <DockIcon name={icon} />
+                </Link>
+              </DockTip>
+            );
+          })}
+          <span aria-hidden="true" className="dock-divider" />
+          <ThemeToggle className="dock-icon border-0" />
+        </nav>
+        <div className="dock-tools" role="group" aria-label="More site tools">
+          <Popover>
+            <DockTip label="More">
+              <PopoverTrigger className="dock-icon" {...agentAction("open-navigation", "More navigation options")}>
+                <ChevronDown aria-hidden="true" className="transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+              </PopoverTrigger>
+            </DockTip>
+            <PopoverContent aria-label="More navigation options" sideOffset={12} align="end" collisionPadding={12} className="glass-more-menu flex max-h-[min(70dvh,var(--radix-popover-content-available-height))] w-72 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto p-3">
+              <p className="px-3 pt-1 pb-2 text-xs text-muted-foreground">Explore</p>
+              {moreItems.map((item) => (
+                <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>
+              ))}
+              <div className="flex items-center justify-around border-t pt-1 xl:hidden">
+                <a href={externalLinks.x} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">X</a>
+                <a href={externalLinks.github} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">GitHub</a>
+                <SponsorPopover ads={sponsorsForPage(sponsors, pathname)} />
+              </div>
+              <div className="mt-1 flex items-center justify-between border-t px-2 pt-2">
+                <AgentViewSwitch />
+                <Link href="https://github.com/AmanSagar0607/amansagar.in" target="_blank" rel="noreferrer"
+                  className="rounded-full p-2 hover:bg-muted focus-visible:outline-2"
+                  {...agentAction("open-source", "View site source on GitHub")}>
+                  <IconBrandGithub className="size-5" aria-hidden />
+                </Link>
+              </div>
+            </PopoverContent>
+          </Popover>
+          <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
+        </div>
+      </div>
+    </div>
   );
 };

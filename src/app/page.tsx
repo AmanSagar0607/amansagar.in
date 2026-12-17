@@ -185,6 +185,7 @@ export default async function Home() {
   const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
   const bio = {
     name: settings.siteTitle,
+    role: settings.profileRole ?? defaultSiteSettings.profileRole,
     avatar: settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp",
     description: settings.profileBio ?? defaultSiteSettings.profileBio ?? "",
     status: settings.profileStatus,
