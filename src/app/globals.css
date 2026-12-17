@@ -2236,12 +2236,11 @@ a.profile-detail-row:hover {
 /* Keep DOM refraction on the bevel. A full-panel SVG backdrop filter paints
    a grey wash in Chromium; the center needs only the transparent blur layer. */
 :is([data-glass-surface], [data-slot="card"]) > .liqui-glass__refract {
-  padding: 6px;
   opacity: 0.24;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
+  mask-image:
+    linear-gradient(to bottom, #000, transparent 6px, transparent calc(100% - 6px), #000),
+    linear-gradient(to right, #000, transparent 6px, transparent calc(100% - 6px), #000);
+  mask-composite: add;
 }
 .app-frame [data-glass-surface], .app-frame [data-slot="card"] {
   --lq-tint: rgb(245 249 255 / 16%);
