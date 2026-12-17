@@ -2018,3 +2018,28 @@ a.profile-detail-row:hover {
     white-space: nowrap;
   }
 }
+
+.home-page > .home-content-section {
+  margin-block: 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--site-glass-fill);
+  box-shadow: var(--site-glass-shadow);
+  outline: 1px solid var(--site-glass-rim);
+  outline-offset: -1px;
+}
+.home-content-section .list-grid {
+  padding-inline: 1rem;
+}
+.home-content-section .list-row {
+  margin-block: 0.5rem;
+  border-radius: 0.875rem;
+  background: var(--site-glass-fill);
+  box-shadow: inset 0 1px var(--lq-rim-lo);
+}
+.home-content-section #experience,
+.home-content-section > .bg-background {
+  background: transparent;
+}
+@media (max-width: 640px) {
+  .home-page > .home-content-section { margin-inline: 0.5rem; }
+}

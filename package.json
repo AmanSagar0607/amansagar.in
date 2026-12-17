@@ -15,6 +15,7 @@
     "@animate-ui/react": "^2.5.1",
     "@aws-sdk/client-s3": "3.1161.0",
     "@aws-sdk/s3-request-presigner": "3.1161.0",
+    "@base-ui/react": "^1.9.0",
     "@liqui-design/glass": "0.8.0",
     "@mdx-js/react": "^3.1.0",
     "@next/mdx": "15.5.29",

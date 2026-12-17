@@ -1,3 +1,4 @@
+import { Button as GlassButton } from "@/components/liqui/button";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
@@ -257,13 +258,13 @@ export default async function Home() {
           description=""
         />
         <div className="screen-line-top flex justify-center p-4">
-          <Link
-            href="/projects"
+          <GlassButton render={<Link href="/projects" />} nativeButton={false}
+
             className="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium"
           >
             View all projects
             <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          </GlassButton>
         </div>
       </section>
 
@@ -293,13 +294,13 @@ export default async function Home() {
           ))}
         </div>
         <div className="screen-line-top flex justify-center p-4">
-          <Link
-            href="/writing"
+          <GlassButton render={<Link href="/writing" />} nativeButton={false}
+
             className="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium"
           >
             All posts
             <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          </GlassButton>
         </div>
       </section>
 
