@@ -3,18 +3,28 @@
 }
 .experiments { display: none; }
 .dragArea {
-  --rail-width: clamp(240px, calc((100vw - var(--shell-max)) / 2 - 72px), 280px);
+  --rail-width: clamp(240px, calc((100vw - var(--shell-max)) / 2 - 72px), 440px);
   position: absolute; top: 116px; width: var(--rail-width);
-  display: flex; flex-direction: column; align-items: center; gap: 28px;
+  display: flex; flex-direction: column; align-items: center; gap: 44px; container: rail / inline-size;
   padding-bottom: 32px; pointer-events: none;
 }
 .dragArea[data-side="left"] { right: calc(50% + var(--shell-max) / 2 + 32px); }
 .dragArea[data-side="right"] { left: calc(50% + var(--shell-max) / 2 + 32px); }
-.lane, .specialLane { position: relative; flex: none; pointer-events: auto; animation: hero-object-enter 420ms cubic-bezier(.2,.7,.2,1) backwards; }
+.lane, .specialLane { position: relative; flex: none; pointer-events: auto; }
 .lane { max-width: 100%; }
 .lane button { touch-action: none; user-select: none; }
 .lane button > * { pointer-events: none; }
-@keyframes hero-object-enter { from { opacity: .85; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .experiments:not([data-ready]) :is(.lane, .specialLane) { opacity: .82; translate: 0 12px; rotate: var(--tilt, -2deg); }
+  .experiments[data-ready] :is(.lane, .specialLane) { animation: hero-object-enter 540ms cubic-bezier(.2,.7,.2,1) backwards; }
+}
+.dragArea[data-side="right"] { --tilt: 2deg; top: 138px; }
+@keyframes hero-object-enter {
+  from { opacity: .82; translate: 0 12px; rotate: var(--tilt, -2deg); }
+  72% { opacity: 1; translate: 0 -2px; rotate: 0deg; }
+  to { translate: 0 0; rotate: 0deg; }
+}
 @media (prefers-reduced-motion: reduce) { .lane, .specialLane { animation: none; } }
 .object { display: block; width: 150px; overflow: hidden; border: 1px solid var(--site-glass-rim, var(--border)); border-radius: 14px; background: var(--site-glass-fill, var(--background)); box-shadow: var(--site-glass-shadow); cursor: grab; touch-action: none; }
 .object:active { cursor: grabbing; }
@@ -127,20 +137,28 @@
 
 .detailObject :global(.profile-app-icon) { width: 72px; height: 72px; }
 
-/* Art-directed scatter: stable offsets, with the center and drag bounds protected. */
-.dragArea { --rail-width: clamp(240px, calc((100vw - var(--shell-max)) / 2 - 72px), 440px); gap: 32px; }
-.dragArea > :is(.lane, .specialLane):nth-child(3n + 1) { align-self: flex-start; }
-.dragArea > :is(.lane, .specialLane):nth-child(3n + 2) { align-self: flex-end; margin-top: 8px; }
-.dragArea > :is(.lane, .specialLane):nth-child(3n) { align-self: center; margin-top: 16px; }
-.dragArea > :is(.lane, .specialLane)[data-widget="ideas"] { align-self: center; }
-.dragArea > :is(.lane, .specialLane)[data-widget="bio"] { align-self: flex-start; }
-.dragArea > :is(.lane, .specialLane)[data-widget="music"] { align-self: flex-end; }
-.dragArea > :is(.lane, .specialLane)[data-widget="location"] { align-self: flex-end; }
-.dragArea > :is(.lane, .specialLane)[data-widget="availability"] { align-self: flex-end; }
-.dragArea > :is(.lane, .specialLane)[data-widget="folder"] { align-self: flex-start; }
-.dragArea > :is(.lane, .specialLane)[data-widget="stack"] { align-self: flex-end; }
-.dragArea > :is(.lane, .specialLane)[data-widget="contact"] { align-self: center; max-width: 240px; }
-@media (min-width: 1760px) {
-  .lane[data-widget="music"] + .lane[data-widget="focus"] { align-self: flex-start; margin-top: -116px; margin-bottom: 24px; }
-  .lane[data-widget="folder"] + .lane[data-widget="current"] { align-self: flex-end; margin-top: -112px; margin-bottom: 32px; }
+/* Pair only adjacent objects that fit, including when admin order changes. */
+.lane:nth-child(odd) { align-self: flex-start; }
+.lane:nth-child(even) { align-self: flex-end; }
+.lane[data-widget="bio"] { align-self: flex-start; margin-left: 6%; }
+.lane[data-widget="music"], .lane[data-widget="location"],
+.lane[data-widget="current"], .lane[data-widget="playlist"] { align-self: flex-end; }
+.lane[data-widget="focus"], .lane[data-widget="stack"],
+.lane[data-widget="folder"], .lane[data-widget="availability"] { align-self: flex-start; }
+.lane[data-widget="polaroid"] { align-self: flex-end; margin-right: 6%; }
+.lane[data-widget="film-strip"] { align-self: center; }
+.specialLane[data-widget="contact"] { max-width: 240px; }
+.specialLane[data-widget="ideas"] { margin-left: 12%; }
+@container rail (min-width: 310px) {
+  .lane[data-widget="location"] + .lane[data-widget="stack"] { margin-top: -94px; margin-left: 7%; }
+  .lane[data-widget="github"] + .lane[data-widget="voice"] { margin-top: 12px; }
+}
+@container rail (min-width: 370px) {
+  .lane[data-widget="folder"] + .lane[data-widget="current"] { margin-top: -136px; }
+  .lane[data-widget="availability"] + .lane[data-widget="playlist"] { margin-top: -96px; }
+  .lane[data-widget="notepad"] + .lane[data-widget="latest-post"] { margin-top: -78px; }
+  .lane[data-widget="github"] + .lane[data-widget="voice"] { margin-top: -84px; }
+}
+@container rail (min-width: 414px) {
+  .lane[data-widget="music"] + .lane[data-widget="focus"] { margin-top: -116px; }
 }

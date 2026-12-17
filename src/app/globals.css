@@ -2270,19 +2270,30 @@ a.profile-detail-row:hover {
 
 /* Smoked-silver objects share material tokens, without an app-tile backing. */
 .profile-app-icon {
-  --object-rim-hi: #f6f7f8; --object-silver: #a5abb1; --object-rim-lo: #727980;
+  --object-rim-hi: #f6f7f8; --object-silver: #87919d; --object-rim-lo: #505c68;
   --object-fill-hi: #dce0e3; --object-fill-lo: #8c939b; --object-symbol: #414952;
   display: inline-block; width: 72px; height: 72px; overflow: visible;
   transition: transform 150ms ease-out, filter 150ms ease-out;
 }
 .dark .profile-app-icon {
-  --object-rim-hi: #c9cdd2; --object-silver: #6d747d; --object-rim-lo: #333a43;
-  --object-fill-hi: #333a44; --object-fill-lo: #11161e; --object-symbol: #d1d5da;
+  --object-rim-hi: #c9cdd2; --object-silver: #aab5c2; --object-rim-lo: #596575;
+  --object-fill-hi: #536071; --object-fill-lo: #11161e; --object-symbol: #d1d5da;
 }
 @media (prefers-reduced-motion: reduce) { .profile-app-icon { transition: none; } }
 
-.home-profile-section { animation: hero-profile-enter 420ms cubic-bezier(.2,.7,.2,1) backwards; }
 .hero-window { animation: hero-window-enter 180ms ease-out; }
-@keyframes hero-profile-enter { from { translate: 0 6px; } to { translate: 0 0; } }
 @keyframes hero-window-enter { from { scale: .98; } to { scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .home-profile-section, .hero-window { animation: none; } }
+
+@media (min-width: 1024px) {
+  #projects.home-content-section > .section-note {
+    inset: 1.5rem 1.75rem auto auto;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.05rem;
+    transform: rotate(3deg);
+  }
+  #projects.home-content-section > .section-note svg { transform: none; }
+  #projects.home-content-section .section-title { max-width: calc(100% - 8rem); }
+}

@@ -6,7 +6,7 @@ import { GitHubActivityCard } from "@/components/github-activity-card";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { WidgetId, WidgetLayout } from "@/lib/hero-widgets";
-import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
@@ -271,6 +271,14 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [run, setRun] = useState(0);
+  const desktop = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Start the stagger after hydration has yielded a paint.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => desktop.current?.setAttribute("data-ready", ""));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [front, setFront] = useState<Item["id"]>();
   const leftBounds = useRef<HTMLDivElement>(null);
   const rightBounds = useRef<HTMLDivElement>(null);
@@ -310,7 +318,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {children}
       </MobileLaunchers.Provider>
       {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "writing", label: "Writing" }, { id: "experience", label: "Experience" }]} />}
-      <aside className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
+      <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
