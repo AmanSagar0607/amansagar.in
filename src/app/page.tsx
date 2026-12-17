@@ -256,6 +256,7 @@ export default async function Home() {
         <PortfolioProjectGrid
           projects={projects}
           description=""
+          listing
         />
         <div className="screen-line-top flex justify-center p-4">
           <GlassButton render={<Link href="/projects" />} nativeButton={false}
