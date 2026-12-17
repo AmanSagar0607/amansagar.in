@@ -360,7 +360,9 @@ body {
   display: grid;
   justify-items: center;
   gap: 0.5rem;
-  --nav-bg: rgba(255, 255, 255, 0.9);
+  --nav-bg: rgb(255 255 255 / 74%);
+  --nav-sheen: linear-gradient(180deg, rgb(255 255 255 / 80%), transparent 42%, rgb(0 0 0 / 3%));
+  --nav-rim: inset 0 1px 1px rgb(255 255 255 / 90%), inset 0 -2px 4px rgb(0 0 0 / 5%);
   --nav-icon: #1a1a1a;
   --nav-active-bg: #ededed;
   --nav-active-ring: transparent;
@@ -371,14 +373,16 @@ body {
 }
 
 html[data-theme="dark"] .dock-position {
-  --nav-bg: #111111;
+  --nav-bg: rgb(17 17 17 / 82%);
+  --nav-sheen: linear-gradient(180deg, rgb(255 255 255 / 29%), rgb(255 255 255 / 5%) 28%, transparent 52%, rgb(255 255 255 / 13%));
+  --nav-rim: inset 0 1px 2px rgb(255 255 255 / 62%), inset 0 -1px 3px rgb(255 255 255 / 28%);
   --nav-icon: #f5f5f5;
   --nav-active-bg: transparent;
   --nav-active-ring: rgb(255 255 255 / 65%);
   --nav-active-glow: 0 0 10px rgb(255 255 255 / 25%);
   --nav-divider: rgba(255, 255, 255, 0.2);
   --nav-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
-  --nav-border: rgba(255, 255, 255, 0.15);
+  --nav-border: rgb(255 255 255 / 37%);
 }
 
 .compact-dock, .dock-tools {
@@ -387,9 +391,9 @@ html[data-theme="dark"] .dock-position {
   padding: 4px;
   border: 1px solid var(--nav-border);
   border-radius: 9999px;
-  background: var(--nav-bg);
+  background: var(--nav-sheen) var(--nav-bg);
   color: var(--nav-icon);
-  box-shadow: var(--nav-shadow);
+  box-shadow: var(--nav-rim), var(--nav-shadow);
   backdrop-filter: blur(16px);
   transition: background-color 200ms, border-color 200ms, color 200ms;
 }
