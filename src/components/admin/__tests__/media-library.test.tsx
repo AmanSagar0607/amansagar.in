@@ -51,8 +51,9 @@ describe("media library", () => {
     );
     const file = new File(["image"], "photo.png", { type: "image/png" });
     await user.upload(screen.getByLabelText("Upload image"), file);
-    expect(upload).toHaveBeenCalledWith(file);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    await user.click(screen.getByRole("button", { name: "Upload image", exact: true }));
+    expect(upload).toHaveBeenCalledWith(file, "main");
+    expect((await screen.findAllByRole("alert"))[0]).toHaveTextContent(
       "Upload unavailable",
     );
   });

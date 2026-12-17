@@ -21,7 +21,7 @@ import {
 
 type MediaActions = {
   list: (cursor: string) => Promise<MediaPage>;
-  upload: (file: File) => Promise<MediaAsset>;
+  upload: (file: File, destination?: string) => Promise<MediaAsset>;
   rename?: (id: string, name: string) => Promise<MediaAsset>;
   delete?: (id: string) => Promise<void>;
 };
@@ -41,6 +41,11 @@ export function MediaLibrary({
   compact?: boolean;
   references?: Record<string, string[]>;
 }) {
+  const [destination, setDestination] = useState("main");
+  const [personalFolder, setPersonalFolder] = useState("");
+  const [pendingFile, setPendingFile] = useState<File>();
+  const [uploading, setUploading] = useState(false);
+  const [folderFilter, setFolderFilter] = useState("all");
   const [assets, setAssets] = useState(initial.assets);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [query, setQuery] = useState("");
@@ -50,7 +55,8 @@ export function MediaLibrary({
   const [renameTarget, setRenameTarget] = useState<MediaAsset | null>(null);
   const [renameName, setRenameName] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<MediaAsset | null>(null);
-  const filtered = assets.filter((asset) =>
+  const filtered = assets.filter(asset => folderFilter === "all" ||
+    (folderFilter === "personal" ? asset.publicId.startsWith("Aman-Portfolio/personal/") : !asset.publicId.startsWith("Aman-Portfolio/personal/"))).filter((asset) =>
     `${asset.displayName ?? ""} ${asset.publicId}`
       .toLocaleLowerCase()
       .includes(query.trim().toLocaleLowerCase()),
@@ -81,20 +87,24 @@ export function MediaLibrary({
     setBusy(true);
     setError("");
     setMessage("");
+    setUploading(true);
     try {
-      const asset = await actions.upload(file);
+      const target = destination === "main" ? "main" : "personal" + (personalFolder.trim() ? "/" + personalFolder.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "");
+      const asset = await actions.upload(file, target);
       setAssets((current) => [
         asset,
         ...current.filter((existing) => existing.id !== asset.id),
       ]);
       setMessage("Image uploaded.");
       toast.success("Image uploaded.");
+      setPendingFile(undefined);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not upload this image.",
       );
     } finally {
       setBusy(false);
+      setUploading(false);
     }
   }
   async function copy(asset: MediaAsset) {
@@ -157,7 +167,7 @@ export function MediaLibrary({
             {compact ? "Media library" : "Public images"}
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            Images from the portfolio media folder.
+            Browse Main images and separate personal folders.
           </p>
         </div>
         <label className="bg-primary text-primary-foreground hover:bg-primary/90 focus-within:ring-ring inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium focus-within:ring-2">
@@ -171,7 +181,7 @@ export function MediaLibrary({
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
-              void upload(file);
+              setPendingFile(file);
             }}
           />
         </label>
@@ -180,6 +190,33 @@ export function MediaLibrary({
         Images uploaded here are publicly accessible. JPEG, PNG, WebP, GIF or
         AVIF; maximum 4 MB.
       </p>
+      <label className="flex items-center gap-3 text-sm">Browse
+        <select className="rounded-md border bg-background p-2" value={folderFilter} onChange={event => setFolderFilter(event.target.value)}>
+          <option value="all">All folders</option><option value="main">Main</option><option value="personal">Personal folders</option>
+        </select>
+      </label>
+      <Dialog open={!!pendingFile} onOpenChange={open => { if (!open && !uploading) setPendingFile(undefined); }}>
+        <DialogContent onEscapeKeyDown={event => { if (uploading) event.preventDefault(); }} onInteractOutside={event => { if (uploading) event.preventDefault(); }}>
+          <DialogHeader><DialogTitle>{uploading ? "Uploading image…" : "Choose where to save"}</DialogTitle>
+            <DialogDescription>{pendingFile?.name}</DialogDescription></DialogHeader>
+          {uploading ? <div role="status" aria-live="polite" className="grid min-h-40 place-content-center justify-items-center gap-4 rounded-2xl border border-dashed bg-muted/40">
+            <span className="size-10 rounded-full border-2 border-border border-t-foreground motion-safe:animate-spin" />
+            <p className="text-sm">Uploading to {destination === "main" ? "Main" : "Personal" + (personalFolder ? " / " + personalFolder : "")}…</p>
+          </div> : <>
+            <label className="grid gap-2 text-sm">Save to
+              <select className="rounded-md border bg-background p-2" value={destination} onChange={event => setDestination(event.target.value)}>
+                <option value="main">Main · project and website images</option><option value="personal">Personal · personal gallery photos</option>
+              </select>
+            </label>
+            {destination === "personal" && <label className="grid gap-2 text-sm">Personal folder name (optional)
+              <FormInput value={personalFolder} maxLength={60} placeholder="travel" onChange={event => setPersonalFolder(event.target.value)} />
+            </label>}
+            <Button type="button" disabled={busy} onClick={() => void upload(pendingFile)}>Upload image</Button>
+          </>}
+          {uploading && <p className="text-xs text-muted-foreground">Keep this window open until the upload completes.</p>}
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        </DialogContent>
+      </Dialog>
       {error && (
         <p
           role="alert"

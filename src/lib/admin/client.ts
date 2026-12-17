@@ -116,10 +116,10 @@ export async function listMedia(cursor?: string): Promise<MediaPage> {
       typeof data.nextCursor === "string" ? data.nextCursor : undefined,
   };
 }
-export async function uploadMedia(file: File): Promise<MediaAsset> {
+export async function uploadMedia(file: File, destination?: string): Promise<MediaAsset> {
   const body = new FormData();
   body.set("file", file);
-  const data = await call("/api/admin/media", { method: "POST", body });
+  const data = await call(destination ? "/api/admin/media?folder=" + encodeURIComponent(destination) : "/api/admin/media", { method: "POST", body });
   if (
     !data.asset ||
     typeof data.asset !== "object" ||

@@ -194,7 +194,7 @@ export default async function Home() {
   return (
     <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"}
       refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-    <HeroPlayground stack={displayedStack} bio={bio} latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={gallery} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
+    <HeroPlayground stack={displayedStack} bio={bio} latestPost={<LatestXPost name={bio.name} avatar={bio.avatar} />} gallery={settings.photoGallery?.showLibrary === false ? [] : gallery} showLibrary={settings.photoGallery?.showLibrary !== false} notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />} playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />} activity={contributions && <Suspense fallback={<p>Loading contributions…</p>}><HeroGitHubActivity data={contributions} username={githubUsername} /></Suspense>}><main className="page-shell home-page">
       <PortfolioBanner className="home-ideas-banner bg-transparent" compact name={bio.name} tagline={tagline} avatarSrc={bio.avatar}
         showProfile={false} showIllustration={false} siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")} />
       <AgentReadable schema="Person" className="page-section home-profile-section" data={{

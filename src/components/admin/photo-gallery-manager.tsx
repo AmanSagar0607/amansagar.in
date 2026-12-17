@@ -87,6 +87,29 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   return <>
     <fieldset disabled={saving} className="mb-6 space-y-4 rounded-xl border p-4">
       <legend className="px-1 font-semibold">Homepage photos</legend>
+      <div role="tablist" aria-label="Photo components" className="flex flex-wrap gap-2">
+        {([["folder", "Library"], ["polaroid", "Polaroid"], ["film-strip", "Film Strip"]] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" id={"tab-" + id} aria-controls={"panel-" + id}
+            aria-selected={destination === id} tabIndex={destination === id ? 0 : -1}
+            className="rounded-lg border px-4 py-2 text-sm aria-selected:bg-foreground aria-selected:text-background focus-visible:outline-2"
+            onClick={() => setDestination(id)}
+            onKeyDown={event => {
+              const ids = ["folder", "polaroid", "film-strip"];
+              const index = ids.indexOf(destination);
+              const next = event.key === "ArrowRight" ? (index + 1) % 3 : event.key === "ArrowLeft" ? (index + 2) % 3 : event.key === "Home" ? 0 : event.key === "End" ? 2 : -1;
+              if (next < 0) return;
+              event.preventDefault();
+              setDestination(ids[next]);
+              document.getElementById("tab-" + ids[next])?.focus();
+            }}>{label}</button>
+        ))}
+      </div>
+      <section role="tabpanel" id="panel-folder" aria-labelledby="tab-folder" hidden={destination !== "folder"} className="space-y-4">
+        <h3 className="font-medium">Library</h3>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={gallery.showLibrary !== false} onChange={event => setGallery(current => ({ ...current, showLibrary: event.target.checked }))} />
+          Show Library on homepage
+        </label>
       <div className="flex flex-wrap items-end gap-2">
         <label className="min-w-40 flex-1 text-sm">
           New folder name
@@ -129,15 +152,12 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
           </li>)}
         </ul>
       </>}
-      <label className="grid gap-1 text-sm">
-        Add images from the library to
-        <select value={destination} onChange={(event) => setDestination(event.target.value)} className="rounded-md border bg-background p-2">
-          <option value="folder">Selected Gallery folder</option>
-          <option value="polaroid">Polaroid</option>
-          <option value="film-strip">Film Strip</option>
-        </select>
-      </label>
-      <section className="space-y-2 border-t pt-3" aria-labelledby="admin-polaroid">
+      </section>
+      <section role="tabpanel" id="panel-polaroid" aria-labelledby="tab-polaroid" hidden={destination !== "polaroid"} className="space-y-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={gallery.showPolaroid !== false} onChange={event => setGallery(current => ({ ...current, showPolaroid: event.target.checked }))} />
+          Show Polaroid on homepage
+        </label>
         <h3 id="admin-polaroid" className="font-medium">Polaroid</h3>
         {gallery.polaroid ? <div className="flex items-center gap-3">
           <Image src={gallery.polaroid.url} alt="" width={56} height={56} unoptimized className="size-14 rounded-md object-cover" />
@@ -146,7 +166,11 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
           <Button type="button" variant="ghost" onClick={() => setGallery({ ...gallery, polaroid: undefined })}>Remove Polaroid</Button>
         </div> : <p className="text-sm text-muted-foreground">Select a photo from the library to publish it on the homepage.</p>}
       </section>
-      <section className="space-y-2 border-t pt-3" aria-labelledby="admin-film-strip">
+      <section role="tabpanel" id="panel-film-strip" aria-labelledby="tab-film-strip" hidden={destination !== "film-strip"} className="space-y-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={gallery.showFilmStrip !== false} onChange={event => setGallery(current => ({ ...current, showFilmStrip: event.target.checked }))} />
+          Show Film Strip on homepage
+        </label>
         <h3 id="admin-film-strip" className="font-medium">Film Strip</h3>
         <Input aria-label="Film Strip label" placeholder="Roll label" maxLength={80} value={strip.label}
           onChange={(event) => setGallery({ ...gallery, filmStrip: { ...strip, label: event.target.value } })} />
@@ -163,6 +187,9 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
       </section>
       <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save homepage photos"}</Button>
     </fieldset>
+    <p className="mb-3 text-sm text-muted-foreground">
+      {destination === "folder" ? "Select images below to add to the Library folder." : destination === "polaroid" ? "Select one image below for the Polaroid." : "Select images below to add frames to the Film Strip."}
+    </p>
     {children(!saving && (folder || destination !== "folder") ? addPhoto : undefined)}
   </>;
 }

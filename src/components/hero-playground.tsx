@@ -194,7 +194,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -203,6 +203,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   notepad?: NotepadSettings;
   latestPost: ReactNode;
   stack: TechnologyGroup[];
+  showLibrary?: boolean;
   bio: BioProfile;
 }) {
   const [active, setActive] = useState<Item>();
@@ -215,7 +216,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const controls = useDragControls();
   const reduceMotion = useReducedMotion();
   const wideWindow = active?.id === "music" || active?.id === "playlist" || active?.id === "notepad" || active?.id === "latest-post" || active?.id === "bio" || active?.id === "stack";
-  const launchers = items.filter(item => (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
+  const launchers = items.filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 

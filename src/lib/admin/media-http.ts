@@ -142,7 +142,7 @@ export function createMediaRouteHandlers(dependencies: MediaRouteDependencies) {
       await dependencies.authorize(request);
       const file = await fileFromRequest(request);
       const provider = await dependencies.providerFor(request);
-      return respond({ asset: await provider.upload(file) }, 201);
+      return respond({ asset: await provider.upload(file, request.nextUrl.searchParams.get("folder") || undefined) }, 201);
     } catch (error) {
       return errorResponse(error);
     }

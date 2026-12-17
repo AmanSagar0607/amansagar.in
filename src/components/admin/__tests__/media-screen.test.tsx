@@ -75,11 +75,10 @@ test("publishes a Polaroid and Film Strip with no gallery folder", async () => {
   const user = userEvent.setup();
   render(<MediaScreen initial={{ assets: [] }} />);
   await user.click(screen.getByRole("button", { name: "Public images" }));
-  const destination = screen.getByLabelText("Add images from the library to");
-  await user.selectOptions(destination, "polaroid");
+  await user.click(screen.getByRole("tab", { name: "Polaroid" }));
   await user.click(screen.getByRole("button", { name: "Add photo" }));
   await user.type(screen.getByLabelText("Polaroid caption"), "Mountain view");
-  await user.selectOptions(destination, "film-strip");
+  await user.click(screen.getByRole("tab", { name: "Film Strip" }));
   await user.click(screen.getByRole("button", { name: "Add photo" }));
   await user.type(screen.getByLabelText("Film Strip label"), "Weekend roll");
   await user.click(screen.getByRole("button", { name: "Save homepage photos" }));

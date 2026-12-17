@@ -36,8 +36,8 @@ function FilmStrip({ label, frames }: NonNullable<PhotoGallery["filmStrip"]>) {
 }
 
 export function HomePhotoDisplays({ gallery }: { gallery?: PhotoGallery }) {
-  const polaroid = gallery?.polaroid;
-  const filmStrip = gallery?.filmStrip?.frames.length ? gallery.filmStrip : undefined;
+  const polaroid = gallery?.showPolaroid === false ? undefined : gallery?.polaroid;
+  const filmStrip = gallery?.showFilmStrip !== false && gallery?.filmStrip?.frames.length ? gallery.filmStrip : undefined;
   if (!polaroid && !filmStrip) return null;
 
   return (

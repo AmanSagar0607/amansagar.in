@@ -15,7 +15,7 @@ export type MediaAsset = {
 export type MediaPage = { assets: MediaAsset[]; nextCursor?: string };
 export interface MediaProvider {
   list(cursor?: string): Promise<MediaPage>;
-  upload(file: File): Promise<MediaAsset>;
+  upload(file: File, destination?: string): Promise<MediaAsset>;
   rename?(id: string, name: string): Promise<MediaAsset>;
   delete?(id: string): Promise<void>;
 }
@@ -164,7 +164,8 @@ export class CloudinaryMediaProvider implements MediaProvider {
         typeof data.next_cursor === "string" ? data.next_cursor : undefined,
     };
   }
-  async upload(file: File): Promise<MediaAsset> {
+  async upload(file: File, destination = "main"): Promise<MediaAsset> {
+    if (!/^(main|personal(?:\/[a-z0-9-]{1,60})?)$/.test(destination)) throw new MediaProviderError("Choose a valid image folder.");
     await this.requireAdmin();
     await verifiedImage(file);
     const { cloudName, apiKey, apiSecret } = this.getCredentials();
@@ -172,7 +173,7 @@ export class CloudinaryMediaProvider implements MediaProvider {
       throw new MediaProviderError("Media storage is not configured.");
     const form = new FormData();
     form.set("file", file);
-    form.set("folder", folder);
+    form.set("folder", destination === "main" ? folder : folder + "/" + destination);
     form.set("unique_filename", "true");
     form.set("use_filename", "false");
     form.set("overwrite", "false");

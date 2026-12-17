@@ -4,6 +4,9 @@ export type DisplayPhoto = Omit<GalleryPhoto, "visible">;
 export type PhotoGallery = {
   folders: GalleryFolder[];
   activeFolder: string;
+  showLibrary?: boolean;
+  showPolaroid?: boolean;
+  showFilmStrip?: boolean;
   polaroid?: DisplayPhoto;
   filmStrip?: { label: string; frames: DisplayPhoto[] };
 };
@@ -42,6 +45,12 @@ export function validatePhotoGallery(input: unknown): PhotoGallery {
   });
   if (value.activeFolder && !ids.has(value.activeFolder)) throw new Error("Choose an existing gallery folder.");
   const result: PhotoGallery = { folders, activeFolder: value.activeFolder };
+  for (const key of ["showLibrary", "showPolaroid", "showFilmStrip"] as const) {
+    if (value[key] !== undefined) {
+      if (typeof value[key] !== "boolean") throw new Error("Photo component visibility must be true or false.");
+      result[key] = value[key];
+    }
+  }
   if (value.polaroid !== undefined) result.polaroid = validateDisplayPhoto(value.polaroid);
   if (value.filmStrip !== undefined) {
     const strip = value.filmStrip;
