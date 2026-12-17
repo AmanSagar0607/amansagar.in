@@ -111,3 +111,18 @@
   color: #d2b292;
   box-shadow: inset 0 1px 1px #ffffff26, 0 2px 6px #0005;
 }
+
+/* Shared desktop-object tokens: same scale and spacing as the Gallery folder. */
+.detailLauncher { --object-size: 80px; --object-gap: 8px; display: block; min-width: 112px; padding: 8px 16px; border: 0; background: transparent; border-radius: 16px; cursor: grab; touch-action: none; }
+.detailObject { display: grid; justify-items: center; gap: var(--object-gap); color: var(--foreground); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.detailObject svg { width: var(--object-size); height: var(--object-size); filter: drop-shadow(0 4px 5px #0002); transition: transform 150ms ease-out; }
+.detailLauncher:hover .detailObject svg { transform: translateY(-3px) rotate(-3deg); }
+.detailLauncher:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; }
+.detailLauncher:active { cursor: grabbing; }
+:global(.dark) .detailObject svg { filter: drop-shadow(0 4px 7px #0007); }
+@media (prefers-reduced-motion: reduce) { .detailObject svg { transition: none; } .detailLauncher:hover .detailObject svg { transform: none; } }
+
+.detailObject :global(.profile-app-glyph) { width: 44px; height: 44px; filter: none; transform: none; }
+.detailLauncher:hover :global(.profile-app-icon) { transform: translateY(-3px); }
+.detailLauncher:hover .detailObject :global(.profile-app-glyph) { transform: none; }
+@media (prefers-reduced-motion: reduce) { .detailLauncher:hover :global(.profile-app-icon) { transform: none; } }

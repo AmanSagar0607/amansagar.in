@@ -1,4 +1,5 @@
 "use client";
+import { ProfileDetailIcon } from "@/components/profile-detail-icon";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { IdeasHeroBanner } from "@/components/ideas-hero-banner";
 import { GitHubActivityCard } from "@/components/github-activity-card";
@@ -15,15 +16,15 @@ import type { GalleryPhoto, PhotoGallery } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
-import { ChevronLeft, ChevronRight, Code, Github, List, Play, Focus, MapPin, Clock3 } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Code, Github, List, Play } from "@/components/icons";
 import { TechnologyMark } from "@/components/technology-mark";
 import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import styles from "./hero-playground.module.css";
 
 const detailWidgets = {
-  focus: { label: "Focus", icon: Focus }, current: { label: "Current", icon: Code },
-  location: { label: "Location", icon: MapPin }, availability: { label: "Availability", icon: Clock3 },
+  focus: { label: "Focus" }, current: { label: "Current" },
+  location: { label: "Location" }, availability: { label: "Availability" },
 };
 type DetailId = keyof typeof detailWidgets;
 function isDetail(id: string): id is DetailId { return Object.hasOwn(detailWidgets, id); }
@@ -51,19 +52,6 @@ const items = [
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const MobileLaunchers = createContext<ReactNode>(null);
-
-function ProfileDetailHero({ id, value, top, constraints }: {
-  id: DetailId; value: string; top: number; constraints: RefObject<HTMLDivElement | null>;
-}) {
-  const reduceMotion = useReducedMotion();
-  const { label, icon: Icon } = detailWidgets[id];
-  return <motion.section aria-label={label} className="absolute left-0 w-full max-w-[280px] cursor-grab rounded-3xl border border-border/40 p-5 pointer-events-auto active:cursor-grabbing relative-glass-card"
-    style={{ top, touchAction: "none" }} drag={!reduceMotion} dragConstraints={constraints} dragMomentum={false}>
-    <GlassSurface />
-    <p className="flex items-center gap-2 text-xs text-muted-foreground"><Icon aria-hidden="true" className="size-4" />{label}</p>
-    <p className="mt-3 text-base font-semibold leading-relaxed">{value}</p>
-  </motion.section>;
-}
 
 function IdeasHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
   const reduceMotion = useReducedMotion();
@@ -223,9 +211,15 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         }}
         onLostPointerCapture={() => { pointer.current = null; }}
         onClick={(event) => { if (event.detail === 0 || !dragged.current) onOpen(event.currentTarget); }}
+        onKeyDown={(event) => {
+          if ((isDetail(item.id) || item.id === "stack") && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            onOpen(event.currentTarget);
+          }
+        }}
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
-        className={isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
+        className={isDetail(item.id) || item.id === "stack" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
         style={{ x, y, rotate: item.side === "left" ? -5 : 5 }}
       >
         {item.id === "music" && <GlassSurface />}
@@ -240,10 +234,10 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
 
 function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="stack-window-content grid w-full items-start gap-4 sm:grid-cols-2">
       {groups.map(group => (
-        <section key={group.label} className="min-w-0 rounded-xl border bg-card p-3">
-          <h3 className="mb-2 text-sm font-semibold">{group.label}</h3>
+        <section key={group.label} className="site-glass-card min-w-0 rounded-3xl border border-border/40 p-4"><GlassSurface />
+          <div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">{group.label}</h3><span className="font-mono text-[10px] text-muted-foreground">{String(group.items.length).padStart(2, "0")}</span></div>
           <ul className="flex flex-wrap gap-1.5">
             {group.items.map(label => (
               <li key={label} className="stack-chip">
@@ -322,9 +316,9 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} style={{ height: Math.max(1300, launchers.filter(item => item.side === side).length * 235 + 160) }}>
-        {launchers.filter((item) => item.side === side).map((item, index) => isDetail(item.id) ? <ProfileDetailHero key={item.id} id={item.id} value={profileDetails[item.id]!} top={38 + index * 235} constraints={bounds} /> : item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
-          preview={item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
+          preview={item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
               <span className="relative block aspect-square"><Image src={polaroid.url} alt="" fill sizes="150px" className="object-cover" /></span>
               <span className="mt-2 block truncate text-center text-xs">{polaroid.alt || "Polaroid"}</span>
@@ -348,8 +342,9 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
         }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
-          <motion.div className="overflow-hidden rounded-xl border bg-background shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
-            <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className="flex touch-none items-center gap-2 border-b bg-muted/70 px-3 py-3">
+          <motion.div className={active?.id === "stack" ? "site-glass-card overflow-hidden rounded-3xl border shadow-2xl" : "overflow-hidden rounded-xl border bg-background shadow-2xl"} key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
+            {active?.id === "stack" && <GlassSurface />}
+            <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
               <DialogClose aria-label="Close experiment" className="size-4 rounded-full border border-black/15 bg-red-400 focus-visible:outline-2" />
               <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="size-4 rounded-full border border-black/15 bg-amber-400 focus-visible:outline-2" />
               <button type="button" aria-label={maximized ? "Restore experiment" : "Expand experiment"} onClick={() => setMaximized(!maximized)} className="size-4 rounded-full border border-black/15 bg-emerald-500 focus-visible:outline-2" />
@@ -359,7 +354,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
+                  {active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
                   active?.id === "contact" ? <GitHubActivityCard compact /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
