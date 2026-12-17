@@ -2,7 +2,7 @@
 
 import { GlassSurface } from "@/components/ui/glass-surface";
 import Image from "next/image";
-import Link from "@/components/preview-link";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { AmanSignature } from "@/components/aman-signature";

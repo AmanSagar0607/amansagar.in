@@ -6,7 +6,8 @@ import { agentAction } from "@/lib/agent-action";
 import { ActivityAvatar, LocalTime } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
 import { PortfolioBanner } from "@/components/portfolio-banner";
-import Link from "@/components/preview-link";
+import Link from "next/link";
+import PreviewLink from "@/components/preview-link";
 import {
   ArrowUpRight,
   Clock3,
@@ -29,7 +30,7 @@ import { getPublicPosts } from "@/lib/public-posts";
 import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
-import { isPagePathVisible, isPublicPageVisible } from "@/lib/public-page-visibility";
+import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { defaultSiteSettings, normalizeHomepageWritingTitle } from "@/lib/admin/site-settings";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -199,9 +200,6 @@ export default async function Home() {
               </p>
             </div>}
 
-            {isPagePathVisible("/skills", settings.hiddenPages) && (
-              <p className="text-sm"><span className="text-muted-foreground">Pinned · </span><Link href="/skills/aman-resume-skills" className="link-underline">My resume skills and project guide</Link></p>
-            )}
             <div className="profile-detail-grid" data-hero-mobile>
               {details.map((item) => {
                 const Icon = item.icon;
@@ -276,7 +274,7 @@ export default async function Home() {
         </div>
         <div className="list-grid">
           {posts.map((post) => (
-            <Link
+            <PreviewLink
               key={post.slug}
               href={`/writing/${post.slug}`}
               className="screen-line-bottom list-row"
@@ -286,7 +284,7 @@ export default async function Home() {
                 <span className="list-row-title">{post.frontmatter.title}</span>
               </div>
               <span className="list-row-meta">{formatReadMeta(post)}</span>
-            </Link>
+            </PreviewLink>
           ))}
         </div>
         <div className="screen-line-top flex justify-center p-4">
@@ -316,7 +314,7 @@ export default async function Home() {
         <span>Say hello <Link href={`mailto:${settings.contactEmail}`} className="link-underline">{settings.contactEmail}</Link></span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => !href.toLowerCase().startsWith("mailto:")).map((item) => (
-            <Link
+            <PreviewLink
               key={`${item.label}-${item.href}`}
               href={item.href}
               target="_blank"
@@ -324,7 +322,7 @@ export default async function Home() {
               className="link-underline"
             >
               {item.label}
-            </Link>
+            </PreviewLink>
           ))}
         </div>
         {activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}

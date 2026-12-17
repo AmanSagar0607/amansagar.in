@@ -1,5 +1,5 @@
 import { AgentReadable, AgentLink } from "@/components/agent-readable";
-import Link from "@/components/preview-link";
+import Link from "next/link";
 import packageInfo from "../../package.json";
 import { SectionNote } from "@/components/section-note";
 import { AmanSignature } from "@/components/aman-signature";
