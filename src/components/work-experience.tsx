@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useRef, type ComponentProps } from "react"
+import { type ComponentProps } from "react"
 import { differenceInMonths, parse } from "date-fns"
 import ReactMarkdown from "react-markdown"
 
@@ -11,8 +11,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/liqui/collapsible"
 import { Separator } from "@/components/ui/separator"
-import type { ChevronsUpDownIconHandle } from "@/components/chevrons-up-down-icon"
-import { ChevronsUpDownIcon } from "@/components/chevrons-up-down-icon"
 import { BriefcaseBusinessIcon, InfinityIcon } from "@/components/icons"
 
 export type ExperiencePositionItemType = {
@@ -71,7 +69,7 @@ export function WorkExperience({
   experiences,
 }: WorkExperienceProps) {
   return (
-    <div className={cn("bg-background px-4 text-foreground", className)}>
+    <div className={cn("space-y-6 px-1 text-foreground sm:px-4", className)}>
       {experiences.map((experience) => (
         <ExperienceItem key={experience.id} experience={experience} />
       ))}
@@ -85,7 +83,7 @@ export type ExperienceItemProps = {
 
 export function ExperienceItem({ experience }: ExperienceItemProps) {
   return (
-    <div className="space-y-4 py-4">
+    <div className="space-y-3 py-2">
       <div className="not-prose flex items-center gap-3">
         <div className="flex size-6 shrink-0 items-center justify-center">
           {experience.companyLogo ? (
@@ -126,7 +124,7 @@ export function ExperienceItem({ experience }: ExperienceItemProps) {
         )}
       </div>
 
-      <div className="relative space-y-4 before:absolute before:left-3 before:h-full before:w-px before:bg-border">
+      <div className="space-y-4">
         {experience.positions.map((position) => (
           <ExperiencePositionItem key={position.id} position={position} />
         ))}
@@ -142,19 +140,6 @@ export type ExperiencePositionItemProps = {
 export function ExperiencePositionItem({
   position,
 }: ExperiencePositionItemProps) {
-  const chevronsUpDownIconRef = useRef<ChevronsUpDownIconHandle>(null)
-
-  const handleOpenChange = useCallback((open: boolean) => {
-    const controls = chevronsUpDownIconRef.current
-    if (!controls) return
-
-    if (open) {
-      controls.startAnimation()
-    } else {
-      controls.stopAnimation()
-    }
-  }, [])
-
   const { start, end } = position.employmentPeriod
   const isOngoing = !end
   const duration = formatDuration(start, end)
@@ -162,16 +147,11 @@ export function ExperiencePositionItem({
   return (
     <Collapsible
       defaultOpen={position.isExpanded}
-      onOpenChange={handleOpenChange}
       disabled={!position.description}
     >
-      <div className="relative last:before:absolute last:before:h-full last:before:w-4 last:before:bg-background">
+      <div className="relative">
         <CollapsibleTrigger
-          className={cn(
-            "group/experience-position not-prose block w-full text-left select-none",
-            "relative before:absolute before:-top-1 before:-right-1 before:-bottom-1.5 before:left-7 before:rounded-lg hover:before:bg-muted/30",
-            "data-disabled:before:content-none"
-          )}
+          className="group/experience-position w-full"
         >
           <div className="relative z-1 mb-1 flex items-start gap-3 text-base">
             <div
@@ -192,12 +172,10 @@ export function ExperiencePositionItem({
               {position.title}
             </h4>
 
-            <div className="shrink-0 text-muted-foreground group-disabled/experience-position:hidden [&_svg]:h-lh [&_svg]:w-4">
-              <ChevronsUpDownIcon ref={chevronsUpDownIconRef} duration={0.15} />
-            </div>
+
           </div>
 
-          <dl className="relative z-1 flex items-center gap-2 pl-9 text-sm text-muted-foreground">
+          <dl className="relative z-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-9 text-xs font-normal text-muted-foreground sm:text-sm">
             {position.employmentType && (
               <>
                 <div>
@@ -249,7 +227,7 @@ export function ExperiencePositionItem({
         </CollapsibleContent>
 
         {Array.isArray(position.skills) && position.skills.length > 0 && (
-          <ul className="not-prose flex flex-wrap gap-1.5 pt-3 pl-9">
+          <ul className="not-prose flex flex-wrap gap-2 px-4 pt-3">
             {position.skills.map((skill, index) => (
               <li key={index} className="flex">
                 <Skill>{skill}</Skill>
