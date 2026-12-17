@@ -3,25 +3,23 @@
 }
 .experiments { display: none; }
 .dragArea {
-  position: absolute;
-  top: 0;
-  width: calc((100% - var(--shell-max)) / 2 - 58px);
-  height: 1300px;
-  pointer-events: none;
+  --rail-width: clamp(240px, calc((100vw - var(--shell-max)) / 2 - 72px), 280px);
+  position: absolute; top: 116px; width: var(--rail-width);
+  display: flex; flex-direction: column; align-items: center; gap: 28px;
+  padding-bottom: 32px; pointer-events: none;
 }
-.dragArea[data-side="left"] { left: 22px; }
-.dragArea[data-side="right"] { right: 22px; }
-.lane { position: absolute; pointer-events: auto; }
+.dragArea[data-side="left"] { right: calc(50% + var(--shell-max) / 2 + 32px); }
+.dragArea[data-side="right"] { left: calc(50% + var(--shell-max) / 2 + 32px); }
+.lane, .specialLane { position: relative; flex: none; pointer-events: auto; animation: hero-object-enter 420ms cubic-bezier(.2,.7,.2,1) backwards; }
+.lane { max-width: 100%; }
 .lane button { touch-action: none; user-select: none; }
 .lane button > * { pointer-events: none; }
-.dragArea[data-side="left"] .lane { left: 23%; }
-.dragArea[data-side="right"] .lane { right: 23%; }
-.dragArea[data-side="left"] .lane:nth-child(even) { left: 14%; }
-.dragArea[data-side="right"] .lane:nth-child(even) { right: 14%; }
+@keyframes hero-object-enter { from { opacity: .85; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .lane, .specialLane { animation: none; } }
 .object { display: block; width: 150px; overflow: hidden; border: 1px solid var(--site-glass-rim, var(--border)); border-radius: 14px; background: var(--site-glass-fill, var(--background)); box-shadow: var(--site-glass-shadow); cursor: grab; touch-action: none; }
 .object:active { cursor: grabbing; }
 .filmObject {
-  width: clamp(200px, calc((100vw - var(--shell-max)) / 2 - 110px), 340px);
+  width: min(260px, calc((100vw - var(--shell-max)) / 2 - 80px));
   border-radius: 10px;
 }
 .object:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; }
@@ -126,3 +124,23 @@
 .detailLauncher:hover :global(.profile-app-icon) { transform: translateY(-3px); }
 .detailLauncher:hover .detailObject :global(.profile-app-glyph) { transform: none; }
 @media (prefers-reduced-motion: reduce) { .detailLauncher:hover :global(.profile-app-icon) { transform: none; } }
+
+.detailObject :global(.profile-app-icon) { width: 72px; height: 72px; }
+
+/* Art-directed scatter: stable offsets, with the center and drag bounds protected. */
+.dragArea { --rail-width: clamp(240px, calc((100vw - var(--shell-max)) / 2 - 72px), 440px); gap: 32px; }
+.dragArea > :is(.lane, .specialLane):nth-child(3n + 1) { align-self: flex-start; }
+.dragArea > :is(.lane, .specialLane):nth-child(3n + 2) { align-self: flex-end; margin-top: 8px; }
+.dragArea > :is(.lane, .specialLane):nth-child(3n) { align-self: center; margin-top: 16px; }
+.dragArea > :is(.lane, .specialLane)[data-widget="ideas"] { align-self: center; }
+.dragArea > :is(.lane, .specialLane)[data-widget="bio"] { align-self: flex-start; }
+.dragArea > :is(.lane, .specialLane)[data-widget="music"] { align-self: flex-end; }
+.dragArea > :is(.lane, .specialLane)[data-widget="location"] { align-self: flex-end; }
+.dragArea > :is(.lane, .specialLane)[data-widget="availability"] { align-self: flex-end; }
+.dragArea > :is(.lane, .specialLane)[data-widget="folder"] { align-self: flex-start; }
+.dragArea > :is(.lane, .specialLane)[data-widget="stack"] { align-self: flex-end; }
+.dragArea > :is(.lane, .specialLane)[data-widget="contact"] { align-self: center; max-width: 240px; }
+@media (min-width: 1760px) {
+  .lane[data-widget="music"] + .lane[data-widget="focus"] { align-self: flex-start; margin-top: -116px; margin-bottom: 24px; }
+  .lane[data-widget="folder"] + .lane[data-widget="current"] { align-self: flex-end; margin-top: -112px; margin-bottom: 32px; }
+}

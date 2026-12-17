@@ -116,7 +116,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getPublicSiteSettings();
   const shellWidth = settings.contentWidth ?? contentWidth.default;
-  const desktopCardsFrom = Math.max(1320, shellWidth + 504);
+  const desktopCardsFrom = Math.max(1320, shellWidth + 640);
   const hiddenPages = settings.hiddenPages ?? [];
   const requestHeaders = await headers();
   const initialView = requestHeaders.get("x-portfolio-agent-view-hint") === "machine" ? "machine" : "human";

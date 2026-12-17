@@ -93,11 +93,11 @@ const isDesktopOnServer = () => false;
 const sponsorPreferenceKey = "portfolio:sponsors-dismissed";
 
 function readSponsorPreference() {
-  if (typeof window === "undefined") return true;
+  if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(sponsorPreferenceKey) !== "true";
+    return window.localStorage.getItem(sponsorPreferenceKey) === "false";
   } catch {
-    return true;
+    return false;
   }
 }
 

@@ -53,20 +53,20 @@ const items = [
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const MobileLaunchers = createContext<ReactNode>(null);
 
-function IdeasHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
+function IdeasHero({ delay, constraints }: { delay: number; constraints: RefObject<HTMLDivElement | null> }) {
   const reduceMotion = useReducedMotion();
-  return <motion.div className="absolute right-0 w-[170px] max-w-full pointer-events-auto cursor-grab active:cursor-grabbing"
-    aria-label="Ideas banner" style={{ top, touchAction: "none" }} drag={!reduceMotion}
+  return <motion.div className={`${styles.specialLane} w-[170px] max-w-full pointer-events-auto cursor-grab active:cursor-grabbing`}
+    data-widget="ideas" aria-label="Ideas banner" style={{ animationDelay: `${delay}ms`, touchAction: "none" }} drag={!reduceMotion}
     dragConstraints={constraints} dragMomentum={false}>
     <IdeasHeroBanner />
   </motion.div>;
 }
 
-function ContactHero({ top, constraints }: { top: number; constraints: RefObject<HTMLDivElement | null> }) {
+function ContactHero({ delay, constraints }: { delay: number; constraints: RefObject<HTMLDivElement | null> }) {
   const dragControls = useDragControls();
   const reduceMotion = useReducedMotion();
-  return <motion.div className="absolute left-0 w-full pointer-events-auto cursor-grab active:cursor-grabbing"
-    style={{ top, touchAction: "none" }} drag={!reduceMotion} dragListener={false}
+  return <motion.div data-widget="contact" className={`${styles.specialLane} w-full pointer-events-auto cursor-grab active:cursor-grabbing`}
+    style={{ animationDelay: `${delay}ms`, touchAction: "none" }} drag={!reduceMotion} dragListener={false}
     dragControls={dragControls} dragConstraints={constraints} dragMomentum={false}
     onPointerDown={event => {
       if (!reduceMotion && !(event.target as HTMLElement).closest("a,button,input")) dragControls.start(event);
@@ -181,9 +181,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
   const reduceMotion = useReducedMotion();
   const isFolder = item.id === "folder";
   return (
-    <motion.div className={styles.lane} style={{ top: item.top, zIndex: front ? 2 : undefined }}
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.25, delay: reduceMotion ? 0 : item.top / 4500, ease: "easeOut" }}>
+    <motion.div className={styles.lane} data-widget={item.id} style={{ animationDelay: `${Math.min(item.top, 240)}ms`, zIndex: front ? 2 : undefined }}>
       <motion.button
         type="button"
         onDragStartCapture={(event) => event.preventDefault()}
@@ -220,7 +218,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
         className={isDetail(item.id) || item.id === "stack" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
-        style={{ x, y, rotate: item.side === "left" ? -5 : 5 }}
+        style={{ x, y, rotate: item.id === "bio" || item.id === "music" || item.id === "polaroid" ? (item.side === "left" ? -2 : 2) : 0 }}
       >
         {item.id === "music" && <GlassSurface />}
         {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
@@ -282,8 +280,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const pathname = usePathname();
   const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
   const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
-  const priority: WidgetId[] = ["ideas", "focus", "current", "location", "availability"];
-  const rank = (id: WidgetId) => order.includes(id) ? order.indexOf(id) : priority.includes(id) ? priority.indexOf(id) - priority.length : order.length + items.findIndex(item => item.id === id);
+  const priority: WidgetId[] = ["bio", "ideas", "music", "folder", "focus", "current", "location", "availability", "stack", "playlist"];
+  const rank = (id: WidgetId) => order.includes(id) ? order.indexOf(id) : order.length + (priority.includes(id) ? priority.indexOf(id) : priority.length + items.findIndex(item => item.id === id));
   const sortedItems = [...items].sort((a, b) => rank(a.id) - rank(b.id));
   const launchers = sortedItems.filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
@@ -315,8 +313,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
       <aside className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
-          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} style={{ height: Math.max(1300, launchers.filter(item => item.side === side).length * 235 + 160) }}>
-        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} top={38 + index * 235} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} top={38 + index * 235} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: 38 + launchers.filter(entry => entry.side === side).indexOf(item) * 235 } as Item} constraints={bounds}
+          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
+        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
@@ -342,8 +340,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
         }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
-          <motion.div className={active?.id === "stack" ? "site-glass-card overflow-hidden rounded-3xl border shadow-2xl" : "overflow-hidden rounded-xl border bg-background shadow-2xl"} key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
-            {active?.id === "stack" && <GlassSurface />}
+          <motion.div className="site-glass-card hero-window overflow-hidden rounded-3xl border shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
+            <GlassSurface />
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
               <DialogClose aria-label="Close experiment" className="size-4 rounded-full border border-black/15 bg-red-400 focus-visible:outline-2" />
               <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="size-4 rounded-full border border-black/15 bg-amber-400 focus-visible:outline-2" />
