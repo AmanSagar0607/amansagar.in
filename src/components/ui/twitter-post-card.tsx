@@ -65,13 +65,13 @@ export function LatestXPost() {
       if (cancelled) return;
       return x.widgets.createTimeline({ sourceType: "profile", screenName: xHandle }, host, {
         theme: resolvedTheme === "dark" ? "dark" : "light",
-        chrome: "noheader nofooter noborders transparent", height: 460, dnt: true,
+        chrome: "noheader nofooter noborders transparent", tweetLimit: 1, dnt: true,
       });
     }).then(embed => {
       if (cancelled) return;
       window.clearTimeout(timer);
       if (embed) {
-        embed.setAttribute("title", "Latest posts by Aman Sagar on X");
+        embed.setAttribute("title", "Latest post by Aman Sagar on X");
         setStatus("ready");
       } else setStatus("unavailable");
     }).catch(() => {
@@ -80,9 +80,9 @@ export function LatestXPost() {
     return () => { cancelled = true; window.clearTimeout(timer); host.remove(); };
   }, [visible, resolvedTheme]);
 
-  return <section ref={root} aria-label="Latest posts on X" className="min-w-0 overflow-hidden rounded-2xl border border-border/50 bg-transparent p-4 text-foreground sm:p-5">
+  return <section ref={root} aria-label="Latest post on X" className="min-w-0 overflow-hidden rounded-2xl border border-border/50 bg-transparent p-4 text-foreground sm:p-5">
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-base font-semibold">Latest posts</h2>
+      <h2 className="text-base font-semibold">Latest post</h2>
       <span aria-hidden="true">𝕏</span>
     </div>
     <p role="status" className="text-sm text-muted-foreground">{status === "loading" ? "Loading posts from X…" : status === "unavailable" ? "X posts couldn’t load here. You can read them on X." : ""}</p>
