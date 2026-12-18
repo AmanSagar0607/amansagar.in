@@ -88,7 +88,7 @@ export function PortfolioProjectGrid({
               key={project.title}
               className={listing ? "site-glass-card project-bio-glass flex min-w-0 flex-col gap-4 border p-3" : "site-glass-card project-bio-glass project-card"}
             >
-                  <div>
+                  <div className="px-2 pt-1">
                     {listing ? (
                       <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
                     ) : (
