@@ -436,6 +436,16 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           </section>
           <section hidden={activeTab !== "Widgets"} data-settings-tab="Widgets" className="space-y-3">
             <p className="text-sm text-muted-foreground">Choose a side for each widget. Use the arrows to set the order, then save settings. Hidden widgets are also removed from mobile launchers.</p>
+            <label className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+              Visitor analytics window
+              <select className="rounded-md border bg-background p-2" value={settings.visitorWindowVisibility ?? "hidden"}
+                onChange={event => change("visitorWindowVisibility", event.target.value as SiteSettings["visitorWindowVisibility"])}>
+                <option value="hidden">Hidden</option>
+                <option value="desktop">Desktop hero widths</option>
+                <option value="mobile">Mobile and narrow widths</option>
+                <option value="all">All widths</option>
+              </select>
+            </label>
             <ol aria-label="Widget order" className="divide-y overflow-hidden rounded-lg border">
               {(() => {
                 const ids = Object.keys(widgetLabels) as WidgetId[];

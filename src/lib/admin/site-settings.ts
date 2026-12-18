@@ -18,6 +18,7 @@ export interface SiteSettings {
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
+  visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
   contentWidth?: number;
   siteTitle: string;
   siteDescription: string;
@@ -394,6 +395,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     notepad: validateNotepad(data.notepad),
     heroWidgets: validateWidgetLayout(data.heroWidgets),
     heroWidgetOrder: validateWidgetOrder(data.heroWidgetOrder),
+    visitorWindowVisibility: data.visitorWindowVisibility === "desktop" || data.visitorWindowVisibility === "mobile" || data.visitorWindowVisibility === "all" ? data.visitorWindowVisibility : "hidden",
     featuredXPost: validateFeaturedXPost(data.featuredXPost),
   };
 }

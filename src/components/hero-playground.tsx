@@ -55,6 +55,21 @@ const items = [
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", detail: "Daily visitors over the last seven days. Online counts cover the last five minutes." } as const;
+function VisitorCard({ onOpen }: { onOpen?: (trigger: HTMLButtonElement) => void }) {
+  const reduceMotion = useReducedMotion();
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <motion.div className="relative touch-none cursor-grab active:cursor-grabbing"
+      drag={!reduceMotion} dragMomentum={false}
+      dragConstraints={{ left: -32, right: 32, top: -32, bottom: 32 }}>
+      <TrafficInsights />
+      {onOpen && <motion.button ref={trigger} type="button" aria-label="Open visitor analytics" aria-haspopup="dialog"
+        className="absolute inset-0 z-10 cursor-grab rounded-2xl focus-visible:outline-2 active:cursor-grabbing"
+        onClick={event => { if (event.detail === 0) onOpen(event.currentTarget); }}
+        onTap={event => { if (event instanceof KeyboardEvent) return; if (trigger.current) onOpen(trigger.current); }} />}
+    </motion.div>
+  );
+}
 const MobileLaunchers = createContext<ReactNode>(null);
 
 function IdeasHero({ delay, constraints }: { delay: number; constraints: RefObject<HTMLDivElement | null> }) {
@@ -247,7 +262,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, layout = {}, order = [], photos, profileDetails = {} }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -259,6 +274,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   layout?: WidgetLayout;
   order?: WidgetId[];
   showLibrary?: boolean;
+  visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
   photos?: PhotoGallery;
   bio: BioProfile;
   profileDetails?: Partial<Record<DetailId, string>>;
@@ -317,13 +333,13 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
-      {pathname === "/" && <div data-hero-mobile className="mx-auto my-4 w-fit"><div className="relative"><TrafficInsights /><button type="button" aria-label="Open visitor analytics" aria-haspopup="dialog" className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2" onClick={event => open(visitorsWindow, event.currentTarget)} /></div></div>}
+      {pathname === "/" && <div data-hero-mobile className="mx-auto my-4 w-fit"><VisitorCard onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "mobile" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>}
       {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "experience", label: "Experience" }, { id: "writing", label: "Writing" }]} />}
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
-        {side === "right" && pathname === "/" && <div className={styles.specialLane} data-widget="traffic-insights"><div className="relative"><TrafficInsights /><button type="button" aria-label="Open visitor analytics" aria-haspopup="dialog" className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2" onClick={event => open(visitorsWindow, event.currentTarget)} /></div></div>}
+        {side === "right" && pathname === "/" && <div className={styles.specialLane} data-widget="traffic-insights"><VisitorCard onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "desktop" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>}
         {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "resume" ? <span className={styles.detailObject}><GlassWidgetIcon kind="resume" /><span>Résumé</span></span> : item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
