@@ -110,9 +110,9 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
         </span>
       )}
       {!textOnly && days.length > 0 && (
-        <div className="pointer-events-auto relative z-20 mt-2" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
-          {selected && <div role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-30 mb-1 w-full rounded-xl border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
-            <p className="text-muted-foreground">{selected.date} · UTC</p>
+        <div className="pointer-events-auto relative z-20 mt-2 pb-14" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
+          {selected && <div role="tooltip" className="pointer-events-none absolute bottom-0 left-0 z-30 w-full rounded-lg border border-border bg-popover px-2 py-1 text-[10px] text-popover-foreground shadow-lg">
+            <p className="text-muted-foreground">{selected.date}</p>
             <p className="mt-1 flex justify-between gap-3"><span>Unique visitors</span><strong>{number.format(selected.visitors!)}</strong></p>
             {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && <p className="flex justify-between gap-3"><span>Page views</span><strong>{number.format(selected.pageviews)}</strong></p>}
           </div>}
@@ -123,10 +123,10 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
             : <circle cx={points[0][0]} cy={points[0][1]} r="3" fill="currentColor" />}
           {selectedPoint && <circle cx={selectedPoint[0]} cy={selectedPoint[1]} r="3.5" fill="currentColor" stroke="var(--background)" strokeWidth="2" />}
         </svg>
-          <div className="absolute inset-0 flex">{days.map(day => <button key={day.date} type="button" aria-label={day.date + ", " + number.format(day.visitors!) + " visitors"} className="h-full min-w-0 flex-1 focus-visible:outline-2" onPointerEnter={() => setHovered(day.date)} onFocus={() => setHovered(day.date)} onBlur={() => setHovered(undefined)} onClick={() => setHovered(day.date)} onKeyDown={event => { if (event.key === "Escape") setHovered(undefined); }} />)}</div>
+          <div className="absolute inset-x-0 top-0 flex h-12">{days.map(day => <button key={day.date} type="button" aria-label={day.date + ", " + number.format(day.visitors!) + " visitors"} className="h-full min-w-0 flex-1 focus-visible:outline-2" onPointerEnter={() => setHovered(day.date)} onFocus={() => setHovered(day.date)} onBlur={() => setHovered(undefined)} onClick={() => setHovered(day.date)} onKeyDown={event => { if (event.key === "Escape") setHovered(undefined); }} />)}</div>
         </div>
       )}
-      {!textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 mt-2 block w-fit text-[10px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2">Zappa. ↗</a>}
+      {!textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 mt-2 pb-14 block w-fit text-[10px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2">Zappa. ↗</a>}
       {message && <p role="status" className="mt-2 text-xs text-muted-foreground">{message}</p>}
     </section>
   );
