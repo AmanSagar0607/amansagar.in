@@ -170,6 +170,7 @@ export default async function Home() {
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}
+          status={settings.profileStatus ?? "online"}
           showPortrait
           showBanner
           tagline={tagline}
