@@ -2546,3 +2546,11 @@ a.profile-detail-row:hover {
   .home-banner-hero .profile-hero-actions > div { gap: 6px; }
   .home-banner-hero .profile-hero-actions > div a { padding-inline: 8px; font-size: 10px; }
 }
+
+@media (max-width: 639px) {
+  .home-banner-hero [aria-label^="Profile status:"] {
+    top: auto;
+    bottom: -4px;
+    right: -8px;
+  }
+}
