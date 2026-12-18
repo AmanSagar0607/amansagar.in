@@ -1,3 +1,4 @@
+import { TapSounds } from "@/components/tap-sounds";
 import { Suspense, type ReactNode } from "react";
 import { HeroPlayground } from "@/components/hero-playground";
 import { PageAvatar, PlaybackProvider, Listening, SharedPlaylist } from "@/components/current-activity";
@@ -49,6 +50,7 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
         notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />}
         playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />}
         activity={username ? <Suspense fallback={<p>Loading contributions…</p>}><Contributions username={username} /></Suspense> : undefined}>
+        <TapSounds />
         <PageAvatar activity={activity} />
         {children}
       </HeroPlayground>

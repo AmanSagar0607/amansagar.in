@@ -157,6 +157,7 @@ export const Navbar = ({
           <ThemeToggle className="dock-icon border-0" />
         </nav>
         <div className="dock-tools" role="group" aria-label="More site tools">
+          <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
           <Popover>
             <DockTip label="More">
               <PopoverTrigger className="dock-icon" {...agentAction("open-navigation", "More navigation options")}>
@@ -192,7 +193,7 @@ export const Navbar = ({
               </LiquiGlass>
             </PopoverContent>
           </Popover>
-          <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
+
         </div>
       </div>
     </div>

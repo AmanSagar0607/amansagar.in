@@ -2481,3 +2481,25 @@ a.profile-detail-row:hover {
     min-height: 40px;
   }
 }
+
+/* Keep primary navigation, search and More within one glass surface. */
+.dock-position {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px;
+  max-width: calc(100vw - 1rem);
+  border: 1px solid var(--nav-border);
+  border-radius: 9999px;
+  background: var(--nav-sheen) var(--nav-bg);
+  box-shadow: var(--nav-rim), var(--nav-shadow);
+  backdrop-filter: blur(16px);
+}
+.dock-position :is(.compact-dock, .dock-tools) {
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
