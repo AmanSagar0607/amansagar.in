@@ -3,7 +3,7 @@ import { Button as GlassButton } from "@/components/liqui/button";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
-import { ActivityAvatar, LocalTime } from "@/components/current-activity";
+import { ActivityAvatar } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
 import { PortfolioBanner } from "@/components/portfolio-banner";
 import Link from "next/link";
@@ -334,7 +334,7 @@ export default async function Home() {
             </Link>
           ))}
         </div>
-        {activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}
+
       </section>
     </main>
   );

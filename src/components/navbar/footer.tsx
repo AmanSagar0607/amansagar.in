@@ -1,3 +1,6 @@
+import { LocalTime } from "@/components/current-activity";
+import { getPublicSiteSettings } from "@/lib/public-site-settings";
+import { defaultActivity } from "@/lib/current-activity";
 import { RidgelineDitherFooter } from "@/components/ui/ridgeline-dither-footer";
 import { FooterUpdatedDate } from "@/components/footer-updated-date";
 import { SiteColophon } from "@/components/site-colophon";
@@ -11,6 +14,8 @@ import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicActivities } from "@/lib/public-journey";
 
 export const Footer = async ({ links, visibility }: { links: { label: string; href: string }[]; visibility?: FooterVisibility }) => {
+  const settings = await getPublicSiteSettings();
+  const activity = settings.activity ?? defaultActivity;
   const cms = await getCmsPublicContent();
   const date = cms ? await cms.lastUpdatedAt() : await (async () => {
     const [posts, projects, activities] = await Promise.all([getPublicPosts(), getPublicProjects(), getPublicActivities()]);
@@ -26,7 +31,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
       <div className="screen-line-top footer-meta">
-        <FooterUpdatedDate date={date} />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><FooterUpdatedDate date={date} />{activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}</div>
         <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
       </div>
       <div id="mobile-visitors" data-hero-mobile className="px-4" />
