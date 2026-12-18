@@ -88,7 +88,7 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
   const visitors = data?.metrics?.visitors;
   const pageviews = data?.metrics?.pageviews;
   const hasPageviews = typeof pageviews === "number" && Number.isFinite(pageviews);
-  const days = data?.series?.filter(day => Number.isFinite(day.visitors)) ?? [];
+  const days = (data?.series?.filter(day => Number.isFinite(day.visitors)) ?? []).slice(-60);
   const selected = days.find(day => day.date === hovered);
   const peak = Math.max(1, ...days.map(day => day.visitors!));
   const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);
@@ -136,6 +136,7 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
           {number.format(online)} online
         </span>
       )}
+      {!textOnly && period > 60 && days.length > 0 && <p className="mt-2 text-[10px] text-muted-foreground">Graph · Last 60 days</p>}
       {!textOnly && days.length > 0 && (
         <div className="pointer-events-auto relative z-20 mt-2" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
           {selected && selectedPoint && (
