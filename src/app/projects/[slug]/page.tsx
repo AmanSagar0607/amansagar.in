@@ -238,13 +238,15 @@ export default async function ProjectPage({ params }: Props) {
               </div>
             </div>
 
-            <div className="site-glass-card space-y-4 rounded-2xl border p-5"><GlassSurface />
+            <div className="site-glass-card overflow-hidden rounded-2xl border"><GlassSurface />
+              <div className="space-y-5 px-5 pt-5 pb-7 sm:px-6 sm:pt-6 sm:pb-8">
               <h3 className="font-medium">Technology Stack</h3>
               <TechStack
                 technologies={project.technologies}
                 developmentTools={project.developmentTools}
                 designTools={project.designTools}
               />
+              </div>
 
             </div>
           </div>

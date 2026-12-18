@@ -2376,3 +2376,25 @@ a.profile-detail-row:hover {
 .glass-window-control:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 @media (hover: hover) { .glass-window-control:hover { filter: brightness(1.08); } }
 .glass-window-control:active { filter: brightness(0.94); }
+
+/* Compact overlays use a quiet rim so text remains readable over page artwork. */
+.command-menu-dialog[data-slot="dialog-content"]:has(> [data-glass-surface]) {
+  background: color-mix(in srgb, var(--background) 97%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 64px #0003, inset 0 1px #ffffff40;
+  backdrop-filter: blur(20px);
+}
+.command-menu-dialog > [data-glass-surface],
+[data-slot="tooltip-content"].dock-tip > [data-glass-surface] { display: none; }
+
+.command-menu-dialog [data-slot="command-list"] {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 24%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+.command-menu-dialog [data-slot="command-list"]::-webkit-scrollbar { width: 6px; }
+.command-menu-dialog [data-slot="command-list"]::-webkit-scrollbar-track { background: transparent; }
+.command-menu-dialog [data-slot="command-list"]::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 24%, transparent);
+  border-radius: 999px;
+}
