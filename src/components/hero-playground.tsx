@@ -341,7 +341,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
-        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
+        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : active?.id === "latest-post" && !maximized ? "max-w-[calc(100vw-2rem)] sm:max-w-[24rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
           <motion.div className="site-glass-card hero-window overflow-hidden rounded-3xl border shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
             <GlassSurface />
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
@@ -358,7 +358,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               </div>
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
-            <div className={active?.id === "bio" ? "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center overflow-y-auto p-2" : "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6"}>
+            <div className={active?.id === "latest-post" ? "grid max-h-[calc(85dvh-4rem)] min-h-0 justify-items-center overflow-y-auto p-2" : active?.id === "bio" ? "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center overflow-y-auto p-2" : "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6"}>
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>

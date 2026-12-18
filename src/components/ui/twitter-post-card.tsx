@@ -47,6 +47,7 @@ export function LatestXPost({ postUrl = defaultXPostUrl }: { postUrl?: string })
   useEffect(() => {
     if (!target.current) return;
     if (!tweetId) { setStatus("unavailable"); return; }
+    const embedWidth = Math.min(320, Math.max(250, Math.floor(target.current.clientWidth)));
     let cancelled = false;
     const host = document.createElement("div");
     target.current.replaceChildren(host);
@@ -56,7 +57,7 @@ export function LatestXPost({ postUrl = defaultXPostUrl }: { postUrl?: string })
       if (cancelled) return;
       return x.widgets.createTweet(tweetId, host, {
         theme: resolvedTheme === "dark" ? "dark" : "light",
-        conversation: "none", align: "center", dnt: true,
+        conversation: "none", align: "center", width: embedWidth, dnt: true,
       });
     }).then(embed => {
       if (cancelled) return;
@@ -71,13 +72,13 @@ export function LatestXPost({ postUrl = defaultXPostUrl }: { postUrl?: string })
     return () => { cancelled = true; window.clearTimeout(timer); host.remove(); };
   }, [resolvedTheme, tweetId]);
 
-  return <section aria-label="Latest post on X" className="min-w-0 overflow-hidden rounded-2xl border border-border/50 bg-transparent p-4 text-foreground sm:p-5">
-    <div className="mb-3 flex items-center justify-between gap-3">
+  return <section aria-label="Latest post on X" className="mx-auto w-full max-w-[20rem] min-w-0 overflow-hidden bg-transparent px-1 text-foreground">
+    <div className="sr-only">
       <h2 className="text-base font-semibold">Latest post</h2>
       <span aria-hidden="true">𝕏</span>
     </div>
     <p role="status" className="text-sm text-muted-foreground">{status === "loading" ? "Loading post from X…" : status === "unavailable" ? "X posts couldn’t load here. You can read them on X." : ""}</p>
     <div ref={target} hidden={status === "unavailable"} className="w-full min-w-0 [&_iframe]:max-w-full" />
-    <a href={link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">View post on X <span className="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span></a>
+    <a href={link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">View post on X <span className="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span></a>
   </section>;
 }
