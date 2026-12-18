@@ -417,18 +417,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <div className="flex flex-wrap gap-2">{([ ["patch", 2], ["minor", 1], ["major", 0] ] as const).map(([label, index]) => <Button key={label} type="button" variant="outline" onClick={() => { const parts = (settings.releaseVersion ?? "1.0.0").split(".").map(Number); parts[index] += 1; for (let i = index + 1; i < 3; i++) parts[i] = 0; change("releaseVersion", parts.join(".")); }}>Bump {label}</Button>)}</div>
             <p className="text-muted-foreground text-xs">Release version is shown in admin only and is never included in public page metadata.</p>
             <NotepadSettings value={settings.notepad ?? defaultNotepad} onChange={(note) => change("notepad", note)} />
-            <fieldset className="space-y-3 rounded-xl border p-4">
-              <legend className="px-1 text-sm font-medium">Featured X post</legend>
-              <p className="text-sm text-muted-foreground">Shown when automatic updates from X are unavailable.</p>
-              <label className="grid gap-1 text-sm">Post link
-                <FormInput type="url" maxLength={300} value={settings.featuredXPost?.url ?? ""}
-                  onChange={(event) => change("featuredXPost", { url: event.target.value, text: settings.featuredXPost?.text ?? "" })} />
-              </label>
-              <label className="grid gap-1 text-sm">Post text
-                <FormTextarea rows={4} maxLength={1500} value={settings.featuredXPost?.text ?? ""}
-                  onChange={(event) => change("featuredXPost", { text: event.target.value, url: settings.featuredXPost?.url ?? "" })} />
-              </label>
-            </fieldset>
+            <p className="text-sm text-muted-foreground">Latest Posts uses the official X profile timeline for @amansagar0607. No API key is needed. Visitors can open your profile if X embeds are blocked.</p>
           </section>
           <section hidden={activeTab !== "Navigation"} data-settings-tab="Navigation" className="space-y-4">
             <NavigationManager value={settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []} onChange={(navigationItems) => change("navigationItems", navigationItems)} />

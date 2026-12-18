@@ -38,18 +38,11 @@ export function ProfileDetailIcon({ kind }: { kind: "focus" | "current" | "locat
         <path d="m22 38 9 7-9 7m15 0h13" stroke="var(--object-symbol)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M14 19h49" stroke="white" strokeOpacity=".35" strokeLinecap="round" />
       </> : kind === "location" ? <>
-        <g clipPath={"url(#" + id + "map-clip)"}>
-          <rect x="8" y="8" width="64" height="64" fill={"url(#" + id + "map-green)"} />
-          <path d="M8 44 39 72H8Z" fill="#f985ca" /><path d="m48 58 24 8v6H49Z" fill="#ffe486" />
-          <path d="M15 8 64 72M8 49 72 24" stroke="#d0e8e4" strokeWidth="15" />
-          <path d="M15 8 64 72M8 49 72 24" stroke="#f5fcff" strokeWidth="10" />
-          <path d="M54 4c-3 12 7 18 22 16" stroke="#c5ffbf" strokeWidth="6" strokeOpacity=".8" />
-        </g>
-        <rect x="8.5" y="8.5" width="63" height="63" rx="18.5" stroke="white" strokeOpacity=".65" />
-        <circle cx="40" cy="43" r="22" fill={"url(#" + id + "map-glass)"} stroke="white" strokeOpacity=".85" />
-        <circle cx="40" cy="43" r="17.5" fill={"url(#" + id + "map-blue)"} stroke="#b2eaff" strokeWidth="1.5" />
-        <path d="m40 30-9 25 9-6 9 6Z" fill="#f2fcff" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
-        <path d="M23 35c3-7 10-11 17-11" stroke="white" strokeWidth="2" strokeLinecap="round" strokeOpacity=".9" />
+        <ellipse cx="40" cy="68" rx="16" ry="4" fill="var(--object-symbol)" opacity=".1" />
+        <path d="M40 9c-14 0-25 10.5-25 24 0 18 25 36 25 36s25-18 25-36C65 19.5 54 9 40 9Z" fill={smoke} stroke={silver} strokeWidth="1.5" />
+        <path d="M40 14c-11 0-20 8.5-20 19 0 14 20 30 20 30s20-16 20-30c0-10.5-9-19-20-19Z" fill={"url(#" + id + "map-blue)"} fillOpacity=".8" stroke="#b2eaff" strokeOpacity=".7" />
+        <circle cx="40" cy="33" r="9" fill={"url(#" + id + "map-glass)"} stroke="white" strokeOpacity=".8" strokeWidth="1.5" />
+        <path d="M23 29c1-8 8-14 16-14" stroke="white" strokeWidth="2" strokeLinecap="round" strokeOpacity=".8" />
       </> : kind === "stack" ? <>
         <path d="m10 51 30-13 30 13-30 17Z" fill={smoke} stroke={silver} strokeWidth="1.5" strokeLinejoin="round" />
         <path d="m10 39 30-13 30 13-30 17Z" fill={smoke} stroke={silver} strokeWidth="1.5" strokeLinejoin="round" />
