@@ -1,92 +1,29 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-
-export const alt = "Aman Sagar - Software Engineer building AI tools and products";
-export const size = {
-  width: 1200,
-  height: 630,
-};
-
+export const alt = "Aman Sagar — Ideas, built into products.";
+export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function Image() {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          alignItems: "center",
-          background: "#0d0d0d",
-          color: "#f0f0f0",
-          display: "flex",
-          fontFamily:
-            '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Arial, sans-serif',
-          height: "100%",
-          justifyContent: "center",
-          padding: "72px",
-          width: "100%",
-        }}
-      >
-        <div
-          style={{
-            borderTop: "1px solid #242424",
-            display: "flex",
-            flexDirection: "column",
-            gap: "30px",
-            maxWidth: "900px",
-            paddingTop: "44px",
-          }}
-        >
-          <div
-            style={{
-              color: "#8a8a8a",
-              fontSize: 28,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-            }}
-          >
-            Aman Sagar
-          </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontSize: 76,
-              fontWeight: 600,
-              letterSpacing: "-0.055em",
-              lineHeight: 0.96,
-            }}
-          >
-            <span>Software Engineer</span>
-            <span>building AI tools</span>
-            <span>and products</span>
-          </div>
-          <div
-            style={{
-              color: "#b0b0b0",
-              fontSize: 30,
-              lineHeight: 1.35,
-              maxWidth: "760px",
-            }}
-          >
-            Context-OS, agent memory, retrieval systems, RAG pipelines, and
-            practical GenAI product infrastructure.
-          </div>
-          <div
-            style={{
-              color: "#7a7a7a",
-              display: "flex",
-              fontSize: 24,
-              gap: "18px",
-            }}
-          >
-            <span>amansagar.in</span>
-            <span>·</span>
-            <span>Software Engineer from India</span>
-          </div>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#08090b", color: "#f7f8fa", padding: 48, fontFamily: "Arial" }}>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", border: "1px solid #737983", borderRadius: 40, padding: 48, backgroundImage: "linear-gradient(145deg, #30343b 0%, #101216 32%, #090a0d 75%, #232831 100%)", boxShadow: "inset 0 2px 2px #ffffff66" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: 24, color: "#bec4ce" }}>amansagar.in</span>
+          <span style={{ border: "1px solid #737983", borderRadius: 40, padding: "10px 22px", fontSize: 20 }}>Software Engineer</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ fontSize: 32, color: "#c5cbd5" }}>Aman Sagar</div>
+          <div style={{ display: "flex", fontSize: 70, fontWeight: 700, letterSpacing: -4 }}>Ideas, built into</div>
+          <div style={{ fontSize: 86, fontFamily: "Georgia", fontStyle: "italic", lineHeight: 1 }}>products.</div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: 24, color: "#b5bdc9" }}>Building software, shipping products.</span>
+          <span style={{ fontSize: 22, background: "#f2f4f7", color: "#111318", borderRadius: 32, padding: "14px 24px" }}>Explore my work ↗</span>
         </div>
       </div>
-    ),
+    </div>,
     size
   );
 }
