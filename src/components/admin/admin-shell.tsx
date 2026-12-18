@@ -239,14 +239,14 @@ export function AdminShell({
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="min-w-0 max-w-[48vw] shrink-0 px-2 sm:max-w-48 sm:px-3"
+              <button
+                type="button"
+                className="inline-flex min-h-10 min-w-0 max-w-[48vw] items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 shadow-[inset_0_1px_1px_#ffffff30] backdrop-blur-xl focus-visible:outline-2 focus-visible:outline-offset-2 sm:max-w-64"
                 aria-label="Account menu"
               >
                 <UserRound className="size-4 shrink-0" />
                 <span className="min-w-0 truncate text-xs sm:text-sm">{email}</span>
-              </Button>
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel className="max-w-64 truncate">
