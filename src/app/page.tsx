@@ -293,7 +293,7 @@ export default async function Home() {
               <div className="list-row">
                 <div className="flex items-start gap-3">
                   <NotebookPen className="text-muted-foreground mt-1 size-4 shrink-0" />
-                  <span className="list-row-title">{post.frontmatter.title}</span>
+                  <span className="list-row-title no-underline">{post.frontmatter.title}</span>
                 </div>
                 <span className="list-row-meta">{formatReadMeta(post)}</span>
               </div>

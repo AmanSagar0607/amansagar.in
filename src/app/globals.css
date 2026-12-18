@@ -2436,3 +2436,5 @@ a.profile-detail-row:hover {
   --github-cell-3: #7f8c9c;
   --github-cell-4: #b3bfcc;
 }
+
+#writing .list-row-title { text-decoration: none; }
