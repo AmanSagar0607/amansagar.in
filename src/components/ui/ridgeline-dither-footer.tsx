@@ -235,10 +235,11 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
       ex += (tx - ex) * ease
       ey += (ty - ey) * ease
       clear += ((inside && o.interactive ? 1 : 0) - clear) * slow
-      pe += ((live ? pt : 0) - pe) * slow
+      const autoPan = variant === "banner" && !reduced && !inside ? Math.sin(now / 5000) * .75 : 0
+      pe += ((live && inside ? pt : autoPan) - pe) * slow
       windV *= Math.pow(0.965, dt / 16.7)
       windX += (windV * dt) / 1000
-      const fogT = (reduced ? 0 : (now / 1000) * 0.045 * Math.max(0, o.drift)) + windX
+      const fogT = (reduced ? 0 : (now / 1000) * (variant === "banner" ? 0.16 : 0.045) * Math.max(0, o.drift)) + windX
 
       // The mist: a wide, slow fractal field at half resolution.
       const sx = 9 / cols
