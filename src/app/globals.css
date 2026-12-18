@@ -2504,59 +2504,17 @@ a.profile-detail-row:hover {
   backdrop-filter: none;
 }
 
-.cloud-banner-background {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  color: #8796a6;
-  background: linear-gradient(180deg, #dce4ec55, #eef1f444 60%, transparent);
+.cloud-banner-dither {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; image-rendering: pixelated;
+  background: transparent;
 }
-.dark .cloud-banner-background {
-  color: #aebccb;
-  background: linear-gradient(180deg, #141d2c99, #1b253044 70%, transparent);
-}
-.cloud-banner-texture {
-  position: absolute; inset: -15%; width: 130%; height: 130%;
-  opacity: .32; animation: banner-cloud-drift 42s ease-in-out infinite alternate;
-  mask-image: linear-gradient(180deg, #000, #0009 65%, transparent);
-}
-.cloud-banner-bank {
-  position: absolute; width: 150%; height: 150%; left: -25%; top: -10%;
-  background:
-    radial-gradient(ellipse at 16% 65%, #fff9 0, #fff5 15%, transparent 35%),
-    radial-gradient(ellipse at 47% 80%, #fffb 0, #fff6 20%, transparent 42%),
-    radial-gradient(ellipse at 85% 65%, #fff9 0, #fff4 18%, transparent 38%);
-  filter: blur(8px);
-  animation: banner-cloud-drift 32s ease-in-out infinite alternate;
-}
-.cloud-banner-bank-back { opacity: .55; transform: translateY(-24%); animation-direction: alternate-reverse; animation-duration: 49s; }
-.cloud-banner-bank-front { opacity: .55; top: 18%; }
-.dark .cloud-banner-bank { opacity: .12; }
-@keyframes banner-cloud-drift {
-  from { translate: -5% 2%; }
-  to { translate: 7% -3%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cloud-banner-texture, .cloud-banner-bank { animation: none; }
-}
+.dark .cloud-banner-dither { background: transparent; }
 
-/* Give the cloud banks enough depth to remain visible through the glass. */
-.cloud-banner-background {
-  background: linear-gradient(180deg, #b8c6d373, #e0e7ed70 65%, #f5f7f955);
+.home-banner-hero > div:first-of-type {
+  background: transparent;
 }
-.cloud-banner-texture { opacity: .55; animation-duration: 24s; }
-.cloud-banner-bank {
-  background:
-    radial-gradient(ellipse at 12% 58%, #fff 0 8%, #f5f7fae0 18%, #a9b7c54d 28%, transparent 40%),
-    radial-gradient(ellipse at 48% 73%, #fff 0 12%, #eef2f6e6 23%, #a5b4c452 33%, transparent 46%),
-    radial-gradient(ellipse at 85% 56%, #fff 0 9%, #f0f4f8e6 20%, #a8b7c64d 30%, transparent 43%);
-  filter: blur(5px);
-  animation-duration: 18s;
-}
-.cloud-banner-bank-front { opacity: .85; }
-.cloud-banner-bank-back { opacity: .65; animation-duration: 29s; }
-.dark .cloud-banner-background { background: linear-gradient(180deg, #111b2de6, #253345a6 65%, #121c2b88); }
-.dark .cloud-banner-bank-front { opacity: .22; }
-.dark .cloud-banner-bank-back { opacity: .15; }
-@keyframes banner-cloud-drift {
-  from { translate: -10% 3%; }
-  to { translate: 12% -5%; }
+.home-banner-hero > div:first-of-type > [data-glass-surface] {
+  --lq-tint: transparent;
+  --lq-tint-deep: transparent;
 }
