@@ -2417,3 +2417,7 @@ a.profile-detail-row:hover {
   }
 }
 @keyframes analytics-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* Monochrome contribution window shared by preview and details. */
+.github-glass-preview[data-slot="github-activity"] { width: 100% !important; background: transparent; padding: 8px; border-radius: 16px; }
+.github-glass-preview > p { font-size: 11px; margin-bottom: 10px; padding-inline: 0; }
