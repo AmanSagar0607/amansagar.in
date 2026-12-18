@@ -88,7 +88,7 @@ export const Navbar = ({
     const active = isActive(item.href);
     const Icon = moreIcons[item.href] ?? Globe;
     const content = <><span>{item.label}</span><Icon aria-hidden="true" className="size-5 shrink-0" /></>;
-    const className = visibility(item) + " glass-more-row";
+    const className = visibility(item) + " glass-more-row" + (item.href === "/resume" ? " xl:hidden" : "");
     if (item.href.startsWith("/#")) {
       return (
         <a

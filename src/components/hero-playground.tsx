@@ -1,5 +1,6 @@
 "use client";
 import { ProfileDetailIcon } from "@/components/profile-detail-icon";
+import { GlassWidgetIcon } from "@/components/glass-widget-icon";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { IdeasHeroBanner } from "@/components/ideas-hero-banner";
 import { GitHubActivityCard } from "@/components/github-activity-card";
@@ -16,7 +17,7 @@ import type { GalleryPhoto, PhotoGallery } from "@/lib/photo-gallery";
 import GridReveal from "@/components/ui/rare-grid-reveal";
 import ScrollProgress from "@/components/ui/rare-scroll-progress";
 import VoiceNote from "@/components/ui/rare-voice-note";
-import { ChevronLeft, ChevronRight, Code, Github, List, Play } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Code } from "@/components/icons";
 import { TechnologyMark } from "@/components/technology-mark";
 import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -30,6 +31,7 @@ type DetailId = keyof typeof detailWidgets;
 function isDetail(id: string): id is DetailId { return Object.hasOwn(detailWidgets, id); }
 
 const items = [
+  { id: "resume", title: "Résumé", detail: "Experience, skills, and selected work.", side: "right", top: 235 },
   { id: "focus", title: "Focus", detail: "Engineering focus.", side: "left", top: 0 },
   { id: "current", title: "Current role", detail: "Current role.", side: "right", top: 235 },
   { id: "location", title: "Location", detail: "Based in.", side: "left", top: 235 },
@@ -94,24 +96,16 @@ function GalleryFolder({ photos = [] }: { photos?: Omit<GalleryPhoto, "visible">
 }
 
 function PlaylistLauncherPreview() {
-  return (
-    <span aria-hidden="true" className="grid w-full gap-2 rounded-xl border border-white/10 bg-linear-to-br from-[#1d4335] to-[#101d1a] p-2.5 text-white">
-      <span className="grid aspect-square place-items-center rounded-lg bg-linear-to-br from-emerald-200 to-teal-700 text-emerald-950">
-        <List className="size-12" />
-      </span>
-      <span className="text-left text-xs font-semibold">Playlist</span>
-    </span>
-  );
+  return <span className={styles.detailObject}><GlassWidgetIcon kind="playlist" /><span>Playlist</span></span>;
 }
-
 function Artwork({ id, expanded = false }: { id: Item["id"]; expanded?: boolean }) {
   if (id === "stack") return <Code aria-hidden="true" className="size-10" />;
   if (id === "memes") return expanded ? <MemeGifs /> : (
     <Image src="/meme-one-line-fix.png" alt="" width={320} height={180} className="w-full rounded-md" />
   );
   if (id === "grid") return <GridReveal className="w-full" src="/brand-dark-192.webp" alt="Aman Sagar ribbon mark" aspect={1} />;
-  if (id === "voice") return expanded ? <VoiceNote src="/portfolio-intro.wav" duration={9} size="sm" /> : <Play aria-hidden="true" className="size-10" />;
-  return <Github aria-hidden="true" className="size-10" />;
+  if (id === "voice") return expanded ? <VoiceNote src="/portfolio-intro.wav" duration={9} size="sm" /> : <GlassWidgetIcon kind="voice" />;
+  return <GlassWidgetIcon kind="github" />;
 }
 
 function PhotoCarousel({ photos }: { photos: Omit<GalleryPhoto, "visible">[] }) {
@@ -217,7 +211,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         }}
         aria-label={`Open ${item.title}`}
         aria-haspopup="dialog"
-        className={isDetail(item.id) || item.id === "stack" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
+        className={isDetail(item.id) || item.id === "stack" || item.id === "playlist" || item.id === "resume" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
         style={{ x, y, rotate: item.id === "bio" || item.id === "music" || item.id === "polaroid" ? (item.side === "left" ? -2 : 2) : 0 }}
       >
         {item.id === "music" && <GlassSurface />}
@@ -288,7 +282,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const pathname = usePathname();
   const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
   const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
-  const priority: WidgetId[] = ["bio", "ideas", "music", "folder", "focus", "current", "location", "availability", "stack", "playlist"];
+  const priority: WidgetId[] = ["bio", "ideas", "resume", "music", "folder", "focus", "current", "location", "availability", "stack", "playlist"];
   const rank = (id: WidgetId) => order.includes(id) ? order.indexOf(id) : order.length + (priority.includes(id) ? priority.indexOf(id) : priority.length + items.findIndex(item => item.id === id));
   const sortedItems = [...items].sort((a, b) => rank(a.id) - rank(b.id));
   const launchers = sortedItems.filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
@@ -324,7 +318,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
         {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
-          preview={item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
+          preview={item.id === "resume" ? <span className={styles.detailObject}><GlassWidgetIcon kind="resume" /><span>Résumé</span></span> : item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
               <span className="relative block aspect-square"><Image src={polaroid.url} alt="" fill sizes="150px" className="object-cover" /></span>
               <span className="mt-2 block truncate text-center text-xs">{polaroid.alt || "Polaroid"}</span>
@@ -337,7 +331,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               </span>
             </span>
           ) : item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
-            <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><span className="text-3xl">𝕏</span><span className="text-xs font-medium">{item.title}</span></span>
+            <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><GlassWidgetIcon kind="latest-post" /><span className="text-xs font-medium">{item.title}</span></span>
           ) : item.id === "bio" ? <GlassBioPreview profile={bio} /> : undefined}
           onOpen={(trigger) => open(item, trigger)} />)}
           </div>;
@@ -368,7 +362,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
+                  {active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "resume" ? <ResumeLink /> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
                   active?.id === "contact" ? <GitHubActivityCard compact /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
@@ -383,4 +377,10 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
       {active && minimized && <button ref={restoreButton} type="button" onClick={() => setMinimized(false)} className="fixed bottom-5 left-5 z-40 rounded-full border bg-background px-4 py-2 text-sm shadow-lg">Restore {active.title}</button>}
     </div>
   );
+}
+
+function ResumeLink() {
+  // The resume route can redirect externally and requires document navigation.
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
+  return <a href="/resume" className="inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-medium">View résumé ↗</a>;
 }
