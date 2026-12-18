@@ -97,7 +97,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
     : !hasTotal && !days.length ? "No visitor data available." : "";
 
   return (
-    <section ref={card} aria-label="Daily visitors" className={textOnly ? "visitor-footer-row pointer-events-none grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-2 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-hidden rounded-2xl border p-4"}>
+    <section ref={card} aria-label="Daily visitors" className={textOnly ? "visitor-footer-row pointer-events-none grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-2 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-visible rounded-2xl border p-4"}>
       {!expanded && !textOnly && <GlassSurface />}
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">Visitors</h2>
@@ -125,12 +125,29 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
       )}
       {!textOnly && days.length > 0 && (
         <div className="pointer-events-auto relative z-20 mt-2" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
-          {selected && <div role="tooltip" className="pointer-events-none absolute bottom-1 left-0 z-30 w-full rounded-lg border border-border bg-popover px-2 py-1 text-[10px] text-popover-foreground shadow-lg">
-            <p className="text-muted-foreground">{selected.date}</p>
-            <p className="mt-1 flex justify-between gap-3"><span>Unique visitors</span><strong>{number.format(selected.visitors!)}</strong></p>
-            {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && <p className="flex justify-between gap-3"><span>Page views</span><strong>{number.format(selected.pageviews)}</strong></p>}
-          </div>}
-        <svg viewBox="0 0 200 52" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="h-12 w-full overflow-visible text-foreground">
+          {selected && selectedPoint && (
+            <>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute z-30 -translate-x-1/2 border-l border-dashed border-foreground/45"
+                style={{
+                  left: selectedPoint[0] / 2 + "%",
+                  top: selectedPoint[1] / 52 * 100 + "%",
+                  bottom: expanded ? "-0.75rem" : "-1.75rem",
+                }}
+              >
+                <span className="absolute -bottom-0.5 -left-px size-1.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-background" />
+              </span>
+              <div role="tooltip" className={`pointer-events-none absolute -inset-x-2 top-full z-20 flex flex-wrap items-center justify-between gap-x-2 rounded-xl border border-border bg-popover/95 px-2 py-2 text-[10px] tabular-nums text-popover-foreground shadow-md backdrop-blur-md ${expanded ? "mt-3" : "mt-7"}`}>
+                <time dateTime={selected.date} className="text-muted-foreground">{selected.date}</time>
+                <span>Visitors <strong>{number.format(selected.visitors!)}</strong></span>
+                {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && (
+                  <span>Views <strong>{number.format(selected.pageviews)}</strong></span>
+                )}
+              </div>
+            </>
+          )}
+        <svg viewBox="0 0 200 52" preserveAspectRatio="none" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="h-12 w-full overflow-visible text-foreground">
           {points.length > 1 && <polygon points={"0,52 " + line + " 200,52"} fill="currentColor" opacity=".10" />}
           {points.length > 1
             ? <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
