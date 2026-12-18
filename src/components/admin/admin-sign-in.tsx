@@ -20,6 +20,7 @@ export function AdminSignIn({
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -30,6 +31,7 @@ export function AdminSignIn({
       return;
     }
     setPending(true);
+    setShowPassword(false);
     try {
       await onSignIn(email.trim(), password);
       setPassword("");
@@ -69,18 +71,27 @@ export function AdminSignIn({
                 className={inputClass}
               />
             </label>
-            <label className="block text-sm font-medium">
-              Password
+            <div>
+              <label htmlFor="admin-password" className="block text-sm font-medium">Password</label>
+              <div className="relative">
               <FormInput
-                type="password"
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
                 maxLength={1024}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className={inputClass}
+                className={inputClass + " pr-16"}
               />
-            </label>
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-controls="admin-password" aria-pressed={showPassword}
+                onClick={() => setShowPassword(value => !value)}
+                className="absolute inset-y-0 right-1 my-auto min-h-11 rounded-md px-3 text-xs font-medium text-foreground focus-visible:outline-2">
+                {showPassword ? "Hide" : "Show"}
+              </button>
+              </div>
+            </div>
             <Button
               type="submit"
               className="min-h-11 w-full"
