@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import type { WidgetId, WidgetLayout } from "@/lib/hero-widgets";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
+import { TrafficInsights } from "@/components/traffic-insights";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
 import { GlassBioPreview, GlassBioCard, type BioProfile } from "@/components/glass-bio-card";
@@ -315,11 +316,13 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
+      {pathname === "/" && <div data-hero-mobile className="mx-auto my-4 w-fit"><TrafficInsights /></div>}
       {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "experience", label: "Experience" }, { id: "writing", label: "Writing" }]} />}
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
+        {side === "right" && pathname === "/" && <div className={styles.specialLane} data-widget="traffic-insights"><TrafficInsights /></div>}
         {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "resume" ? <span className={styles.detailObject}><GlassWidgetIcon kind="resume" /><span>Résumé</span></span> : item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (

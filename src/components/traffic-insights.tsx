@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlassSurface } from "@/components/ui/glass-surface";
 
 const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=7";
 const number = new Intl.NumberFormat("en");
-const metrics = [["visitors", "Visitors"], ["pageviews", "Views"]] as const;
 
 type Totals = Partial<Record<(typeof metrics)[number][0], number>>;
 type Insights = {
@@ -18,6 +17,7 @@ type Insights = {
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
 export function TrafficInsights() {
+  const card = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function TrafficInsights() {
 
     async function refresh() {
       stop();
-      if (document.hidden) return;
+      if (document.hidden || !card.current?.getClientRects().length) return;
       const controller = new AbortController();
       request = controller;
       try {
@@ -64,92 +64,48 @@ export function TrafficInsights() {
     }
 
     document.addEventListener("visibilitychange", refresh);
+    const observer = new ResizeObserver(() => {
+      if (card.current?.getClientRects().length && !request) void refresh();
+      if (!card.current?.getClientRects().length) { stop(); request = undefined; }
+    });
+    if (card.current) observer.observe(card.current);
     void refresh();
     return () => {
       stop();
+      observer.disconnect();
       document.removeEventListener("visibilitychange", refresh);
     };
   }, []);
 
   const { data, status } = state;
-  const totals = metrics.filter(([key]) => Number.isFinite(data?.metrics?.[key]));
-  const comparisons = metrics.filter(([key]) => Number.isFinite(data?.previous?.[key]));
-  const active = data?.realtime?.active_visitors;
-  const history = data?.series?.filter(row => metrics.some(([key]) => Number.isFinite(row[key])));
-  const columns = metrics.filter(([key]) => history?.some(row => Number.isFinite(row[key])));
-  const peak = Math.max(1, ...(history ?? []).flatMap(row => columns.flatMap(([key]) => {
-    const value = row[key];
-    return typeof value === "number" && Number.isFinite(value) ? [value] : [];
-  })));
-  const empty = !totals.length && !comparisons.length && !Number.isFinite(active) && !history?.length;
-  const message = status === "loading" ? "Loading traffic insights…"
-    : status === "private" ? "Analytics sharing is private or has been revoked."
-    : status === "error" ? (data ? "Analytics may be stale. The latest refresh failed." : "Traffic insights are temporarily unavailable.")
-    : empty ? "No traffic insights are available for this period." : "";
+  const visitors = data?.metrics?.visitors;
+  const days = data?.series?.filter(day => Number.isFinite(day.visitors)) ?? [];
+  const peak = Math.max(1, ...days.map(day => day.visitors!));
+  const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);
+  const line = points.map(([x, y]) => x + "," + y).join(" ");
+  const hasTotal = typeof visitors === "number" && Number.isFinite(visitors);
+  const message = status === "loading" ? "Loading…"
+    : status === "private" ? "Analytics sharing is private or revoked."
+    : status === "error" ? (data ? "Visitor data may be stale." : "Analytics unavailable.")
+    : !hasTotal && !days.length ? "No visitor data available." : "";
 
   return (
-    <div className="site-glass-card mx-4 space-y-4 overflow-hidden rounded-3xl border p-4 sm:p-5">
+    <section ref={card} aria-label="Daily visitors" className="site-glass-card w-56 max-w-full overflow-hidden rounded-2xl border p-4">
       <GlassSurface />
-      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
-      {data && !empty && (
-        <>
-          <dl className="grid gap-3 min-[380px]:grid-cols-2">
-            {totals.map(([key, label]) => (
-              <div key={key} className="rounded-xl bg-foreground/5 p-3">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">{number.format(data.metrics![key]!)}</dd>
-              </div>
-            ))}
-            {typeof active === "number" && Number.isFinite(active) && (
-              <div className="rounded-xl bg-foreground/5 p-3">
-                <dt className="text-sm text-muted-foreground">Active visitors · last 5 minutes</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">{number.format(active)}</dd>
-              </div>
-            )}
-          </dl>
-          {comparisons.length > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Previous 7 days · {comparisons.map(([key, label]) => label + " " + number.format(data.previous![key]!)).join(" · ")}
-            </p>
-          )}
-          {!!history?.length && (
-            <figure className="space-y-2">
-              <figcaption className="text-sm font-medium">Daily traffic</figcaption>
-              <div aria-hidden="true" className="flex h-24 items-end gap-2 border-b border-border px-1">
-                {history.map(row => (
-                  <div key={row.date} title={row.date} className="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5">
-                    {columns.map(([key, label]) => {
-                      const value = row[key];
-                      return typeof value === "number" && Number.isFinite(value) ? (
-                        <span key={key} title={label + ": " + number.format(value)} className={key === "visitors" ? "w-2.5 rounded-t bg-foreground/75" : "w-2.5 rounded-t bg-foreground/30"} style={{ height: Math.max(0, value / peak * 100) + "%" }} />
-                      ) : null;
-                    })}
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                {columns.map(([key, label]) => <span key={key} className="inline-flex items-center gap-1.5"><span className={key === "visitors" ? "size-2 rounded-full bg-foreground/75" : "size-2 rounded-full bg-foreground/30"} />{label}</span>)}
-              </div>
-            </figure>
-          )}
-          {!!history?.length && (
-            <details className="overflow-hidden rounded-xl border border-border">
-              <summary className="cursor-pointer px-4 py-3 text-sm font-medium hover:bg-foreground/5 focus-visible:outline-offset-[-3px]">View daily data</summary>
-              <div className="overflow-x-auto border-t border-border px-4 py-3">
-                <table className="w-full text-left text-sm tabular-nums">
-                  <thead><tr><th scope="col" className="py-2">Date</th>{columns.map(([key, label]) => <th scope="col" key={key} className="py-2 text-right">{label}</th>)}</tr></thead>
-                  <tbody>{history.map(row => (
-                    <tr key={row.date} className="border-t border-border">
-                      <th scope="row" className="py-2 font-normal">{row.date}</th>
-                      {columns.map(([key]) => <td key={key} className="py-2 text-right">{typeof row[key] === "number" && Number.isFinite(row[key]) ? number.format(row[key]) : "—"}</td>)}
-                    </tr>
-                  ))}</tbody>
-                </table>
-              </div>
-            </details>
-          )}
-        </>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold">Visitors</h2>
+        <span className="text-xs text-muted-foreground">Last 7 days</span>
+      </div>
+      {hasTotal && <p className="mt-1 text-xl font-semibold tabular-nums">{number.format(visitors)}</p>}
+      {days.length > 0 && (
+        <svg viewBox="0 0 200 52" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="mt-2 h-12 w-full overflow-visible text-foreground">
+          {points.length > 1 && <polygon points={"0,52 " + line + " 200,52"} fill="currentColor" opacity=".10" />}
+          {points.length > 1
+            ? <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            : <circle cx={points[0][0]} cy={points[0][1]} r="3" fill="currentColor" />}
+        </svg>
       )}
-    </div>
+      {message && <p role="status" className="mt-2 text-xs text-muted-foreground">{message}</p>}
+    </section>
   );
 }
