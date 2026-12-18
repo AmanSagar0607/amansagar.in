@@ -373,7 +373,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
             widgets.set("traffic-insights", <div className={styles.specialLane} data-widget="traffic-insights"><VisitorCard days={analyticsDays} onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "desktop" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>);
           }
           launchers.filter(item => item.side === side).forEach((item, index) => {
-            widgets.set(item.id, item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
+            widgets.set(item.id, item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "github" ? <span className="block"><span className={styles.miniBar} aria-hidden="true"><i /><i /><i /><span>GitHub activity</span></span><span className="block p-2">{activity ?? <span className="text-xs text-muted-foreground">GitHub activity is unavailable.</span>}</span></span> : item.id === "resume" ? <span className={styles.detailObject}><GlassWidgetIcon kind="resume" /><span>Résumé</span></span> : item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
@@ -389,7 +389,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
             </span>
           ) : item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
             <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><GlassWidgetIcon kind="latest-post" /><span className="text-xs font-medium">{item.title}</span></span>
-          ) : item.id === "bio" ? <GlassBioPreview profile={bio} /> : undefined}
+          ) : undefined}
           onOpen={(trigger) => open(item, trigger)} />);
           });
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
