@@ -164,7 +164,7 @@ export function AdminShell({
     <div className="dark bg-[#080809] text-foreground min-h-screen md:flex">
       <aside
         className={cn(
-          "border-border hidden min-h-screen shrink-0 border-r bg-[#0b0b0c] transition-[width] md:block",
+          "border-border fixed inset-y-0 left-0 z-40 hidden h-dvh shrink-0 border-r bg-[#0b0b0c] transition-[width] md:block",
           collapsed ? "w-16" : "w-60",
         )}
       >
@@ -183,7 +183,7 @@ export function AdminShell({
           <Navigation collapsed={collapsed} />
         </ScrollArea>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className={cn("min-w-0 flex-1 transition-[margin]", collapsed ? "md:ml-16" : "md:ml-60")}>
         <header className="border-border sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-[#0b0b0c] px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Button
