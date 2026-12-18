@@ -18,7 +18,7 @@ type Insights = {
 };
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
-export function TrafficInsights({ expanded = false, textOnly = false, days: period = 60 }: { days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
+export function TrafficInsights({ expanded = false, textOnly = false, days: period = 30 }: { days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
   const url = baseUrl + (period === 60 ? 90 : period);
   const graphId = useId();
   const [hovered, setHovered] = useState<string>();

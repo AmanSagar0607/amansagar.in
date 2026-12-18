@@ -56,7 +56,7 @@ const items = [
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", detail: "Daily visitor totals for the selected reporting period. Online counts cover the last five minutes." } as const;
-function VisitorCard({ onOpen, textOnly = false, days = 60 }: { days?: 7 | 30 | 60 | 90; onOpen?: (trigger: HTMLButtonElement) => void; textOnly?: boolean }) {
+function VisitorCard({ onOpen, textOnly = false, days = 30 }: { days?: 7 | 30 | 60 | 90; onOpen?: (trigger: HTMLButtonElement) => void; textOnly?: boolean }) {
   const reduceMotion = useReducedMotion();
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -289,7 +289,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsDays = 60, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];

@@ -448,11 +448,11 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             </label>
             <label className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
               Analytics reporting period
-              <select className="rounded-md border bg-background p-2" value={settings.analyticsDays ?? 60}
+              <select className="rounded-md border bg-background p-2" value={settings.analyticsDays ?? 30}
                 onChange={event => change("analyticsDays", Number(event.target.value) as 7 | 30 | 60 | 90)}>
                 <option value={7}>Last 7 days</option>
                 <option value={30}>Last 30 days</option>
-                <option value={60}>Last 60 days</option>
+
 
               </select>
             </label>

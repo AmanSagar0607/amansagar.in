@@ -396,7 +396,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     notepad: validateNotepad(data.notepad),
     heroWidgets: validateWidgetLayout(data.heroWidgets),
     heroWidgetOrder: validateWidgetOrder(data.heroWidgetOrder),
-    analyticsDays: data.analyticsDays === 7 || data.analyticsDays === 30 ? data.analyticsDays : 60,
+    analyticsDays: data.analyticsDays === 7 ? 7 : 30,
     visitorWindowVisibility: data.visitorWindowVisibility === "desktop" || data.visitorWindowVisibility === "mobile" || data.visitorWindowVisibility === "all" ? data.visitorWindowVisibility : "hidden",
     featuredXPost: validateFeaturedXPost(data.featuredXPost),
   };
