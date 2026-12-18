@@ -7,6 +7,7 @@ import { GlassSurface } from "@/components/ui/glass-surface";
 
 const baseUrl = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=";
 const number = new Intl.NumberFormat("en");
+const dayLabel = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
 
 type Totals = { visitors?: number; pageviews?: number };
 type Insights = {
@@ -153,7 +154,7 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
                 <span className="absolute -bottom-0.5 -left-px size-1.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-background" />
               </span>
               <div role="tooltip" style={{ marginTop: tooltipOffset }} className="pointer-events-none absolute -inset-x-2 top-full z-20 flex flex-wrap items-center justify-between gap-x-2 rounded-xl border border-border bg-popover/95 px-2 py-2 text-[10px] tabular-nums text-popover-foreground shadow-md backdrop-blur-md">
-                <time dateTime={selected.date} className="text-muted-foreground">{selected.date}</time>
+                <time dateTime={selected.date} className="text-muted-foreground">{dayLabel.format(new Date(selected.date + "T00:00:00Z"))} · {selected.date}</time>
                 <span>Visitors <strong>{number.format(selected.visitors!)}</strong></span>
                 {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && (
                   <span>Views <strong>{number.format(selected.pageviews)}</strong></span>
