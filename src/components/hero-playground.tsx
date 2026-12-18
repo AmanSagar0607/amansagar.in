@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import type { WidgetId, WidgetLayout } from "@/lib/hero-widgets";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
+import { createPortal } from "react-dom";
 import { TrafficInsights } from "@/components/traffic-insights";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
@@ -54,15 +55,15 @@ const items = [
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 870 },
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
-const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", detail: "Daily visitors over the last seven days. Online counts cover the last five minutes." } as const;
-function VisitorCard({ onOpen }: { onOpen?: (trigger: HTMLButtonElement) => void }) {
+const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", detail: "Daily visitors over the last 30 days. Online counts cover the last five minutes." } as const;
+function VisitorCard({ onOpen, textOnly = false }: { onOpen?: (trigger: HTMLButtonElement) => void; textOnly?: boolean }) {
   const reduceMotion = useReducedMotion();
   const trigger = useRef<HTMLButtonElement>(null);
   return (
     <motion.div className="relative touch-none cursor-grab active:cursor-grabbing"
       drag={!reduceMotion} dragMomentum={false}
       dragConstraints={{ left: -32, right: 32, top: -32, bottom: 32 }}>
-      <TrafficInsights />
+      <TrafficInsights textOnly={textOnly} />
       {onOpen && <motion.button ref={trigger} type="button" aria-label="Open visitor analytics" aria-haspopup="dialog"
         className="absolute inset-0 z-10 cursor-grab rounded-2xl focus-visible:outline-2 active:cursor-grabbing"
         onClick={event => { if (event.detail === 0) onOpen(event.currentTarget); }}
@@ -279,6 +280,8 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   bio: BioProfile;
   profileDetails?: Partial<Record<DetailId, string>>;
 }) {
+  const [mobileVisitorsTarget, setMobileVisitorsTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => { setMobileVisitorsTarget(document.getElementById("mobile-visitors")); }, []);
   const [active, setActive] = useState<Item | typeof visitorsWindow>();
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -333,7 +336,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
-      {pathname === "/" && <div data-hero-mobile className="mx-auto my-4 w-fit"><VisitorCard onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "mobile" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>}
+      {pathname === "/" && mobileVisitorsTarget && createPortal(<div className="py-3"><VisitorCard textOnly onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "mobile" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>, mobileVisitorsTarget)}
       {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "experience", label: "Experience" }, { id: "writing", label: "Writing" }]} />}
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {

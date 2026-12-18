@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { GlassSurface } from "@/components/ui/glass-surface";
 
-const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=7";
+const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=30";
 const number = new Intl.NumberFormat("en");
 
-type Totals = { visitors?: number };
+type Totals = { visitors?: number; pageviews?: number };
 type Insights = {
   metrics?: Totals;
   realtime?: { active_visitors?: number };
@@ -15,7 +15,8 @@ type Insights = {
 };
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
-export function TrafficInsights({ expanded = false }: { expanded?: boolean }) {
+export function TrafficInsights({ expanded = false, textOnly = false }: { expanded?: boolean; textOnly?: boolean }) {
+  const [hovered, setHovered] = useState<string>();
   const card = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>({ status: "loading" });
 
@@ -80,6 +81,7 @@ export function TrafficInsights({ expanded = false }: { expanded?: boolean }) {
   const online = data?.realtime?.active_visitors;
   const visitors = data?.metrics?.visitors;
   const days = data?.series?.filter(day => Number.isFinite(day.visitors)) ?? [];
+  const selected = days.find(day => day.date === hovered);
   const peak = Math.max(1, ...days.map(day => day.visitors!));
   const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);
   const line = points.map(([x, y]) => x + "," + y).join(" ");
@@ -90,15 +92,15 @@ export function TrafficInsights({ expanded = false }: { expanded?: boolean }) {
     : !hasTotal && !days.length ? "No visitor data available." : "";
 
   return (
-    <section ref={card} aria-label="Daily visitors" className={expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-hidden rounded-2xl border p-4"}>
-      {!expanded && <GlassSurface />}
+    <section ref={card} aria-label="Daily visitors" className={textOnly ? "pointer-events-none flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-hidden rounded-2xl border p-4"}>
+      {!expanded && !textOnly && <GlassSurface />}
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">Visitors</h2>
-        <span className="text-xs text-muted-foreground">Last 7 days</span>
+        {!textOnly && <span className="text-xs text-muted-foreground">Last 30 days</span>}
       </div>
-      {hasTotal && <p className="mt-1 text-xl font-semibold tabular-nums">{number.format(visitors)}</p>}
+      {hasTotal && <p className={textOnly ? "font-semibold tabular-nums" : "mt-1 text-xl font-semibold tabular-nums"}>{number.format(visitors)}</p>}
       {status === "ready" && typeof online === "number" && Number.isFinite(online) && online > 0 && (
-        <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium">
+        <span className={textOnly ? "inline-flex items-center gap-2 text-xs text-muted-foreground" : "mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium"}>
           <span aria-hidden="true" className="relative size-2">
             <span className="absolute inset-0 rounded-full bg-current opacity-40 motion-safe:animate-ping" />
             <span className="absolute inset-0 rounded-full bg-current" />
@@ -106,23 +108,21 @@ export function TrafficInsights({ expanded = false }: { expanded?: boolean }) {
           {number.format(online)} online
         </span>
       )}
-      {days.length > 0 && (
-        <svg viewBox="0 0 200 52" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="mt-2 h-12 w-full overflow-visible text-foreground">
+      {!textOnly && days.length > 0 && (
+        <div className="pointer-events-auto relative z-20 mt-2" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
+          {selected && <div role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-30 mb-1 w-full rounded-xl border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
+            <p className="text-muted-foreground">{selected.date} · UTC</p>
+            <p className="mt-1 flex justify-between gap-3"><span>Unique visitors</span><strong>{number.format(selected.visitors!)}</strong></p>
+            {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && <p className="flex justify-between gap-3"><span>Page views</span><strong>{number.format(selected.pageviews)}</strong></p>}
+          </div>}
+        <svg viewBox="0 0 200 52" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="h-12 w-full overflow-visible text-foreground">
           {points.length > 1 && <polygon points={"0,52 " + line + " 200,52"} fill="currentColor" opacity=".10" />}
           {points.length > 1
             ? <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
             : <circle cx={points[0][0]} cy={points[0][1]} r="3" fill="currentColor" />}
         </svg>
-      )}
-      {expanded && days.length > 0 && (
-        <ul aria-label="Visitors by day" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {days.map(day => (
-            <li key={day.date} className="rounded-xl border border-border bg-foreground/5 p-3">
-              <time dateTime={day.date} className="block text-xs text-muted-foreground">{day.date}</time>
-              <span className="text-sm font-semibold tabular-nums">{number.format(day.visitors!)}</span>
-            </li>
-          ))}
-        </ul>
+          <div className="absolute inset-0 flex">{days.map(day => <button key={day.date} type="button" aria-label={day.date + ", " + number.format(day.visitors!) + " visitors"} className="h-full min-w-0 flex-1 focus-visible:outline-2" onPointerEnter={() => setHovered(day.date)} onFocus={() => setHovered(day.date)} onBlur={() => setHovered(undefined)} onClick={() => setHovered(day.date)} onKeyDown={event => { if (event.key === "Escape") setHovered(undefined); }} />)}</div>
+        </div>
       )}
       {message && <p role="status" className="mt-2 text-xs text-muted-foreground">{message}</p>}
     </section>
