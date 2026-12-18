@@ -1,5 +1,4 @@
 import { GlassSurface } from "@/components/ui/glass-surface";
-import { Button as GlassButton } from "@/components/liqui/button";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
@@ -256,14 +255,10 @@ export default async function Home() {
           listing
         />
         <div className="screen-line-top flex justify-center p-4">
-          <GlassButton render={<Link href="/projects" />} nativeButton={false}
-
-            glass={{ material: "clear", radius: 22, bezel: 4, refraction: 12, frost: 0.35, specular: 0.55 }}
-            className="cursor-pointer text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
-          >
+          <Link href="/projects" className="site-glass-card relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border/60 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-4"><GlassSurface />
             View all projects
             <ArrowUpRight className="h-4 w-4" />
-          </GlassButton>
+          </Link>
         </div>
       </section>
 
@@ -308,14 +303,10 @@ export default async function Home() {
           ))}
         </div>
         <div className="screen-line-top flex justify-center p-4">
-          <GlassButton render={<Link href="/writing" />} nativeButton={false}
-
-            glass={{ material: "clear", radius: 22, bezel: 4, refraction: 12, frost: 0.35, specular: 0.55 }}
-            className="cursor-pointer text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
-          >
+          <Link href="/writing" className="site-glass-card relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border/60 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-4"><GlassSurface />
             All posts
             <ArrowUpRight className="h-4 w-4" />
-          </GlassButton>
+          </Link>
         </div>
       </section>
 
