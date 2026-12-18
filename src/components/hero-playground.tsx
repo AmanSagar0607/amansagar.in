@@ -351,9 +351,17 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           <motion.div className="site-glass-card hero-window overflow-hidden rounded-3xl border shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
             <GlassSurface />
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
-              <DialogClose aria-label="Close experiment" className="size-4 rounded-full border border-black/15 bg-red-400 focus-visible:outline-2" />
-              <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="size-4 rounded-full border border-black/15 bg-amber-400 focus-visible:outline-2" />
-              <button type="button" aria-label={maximized ? "Restore experiment" : "Expand experiment"} onClick={() => setMaximized(!maximized)} className="size-4 rounded-full border border-black/15 bg-emerald-500 focus-visible:outline-2" />
+              <div className="glass-window-controls" role="group" aria-label="Window controls">
+                <DialogClose aria-label="Close experiment" className="glass-window-control" data-action="close">
+                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+                </DialogClose>
+                <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="glass-window-control" data-action="minimize">
+                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 10h10" /></svg>
+                </button>
+                <button type="button" aria-label={maximized ? "Restore experiment" : "Expand experiment"} onClick={() => setMaximized(!maximized)} className="glass-window-control" data-action="expand">
+                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d={maximized ? "M8 5v3H5m7 7v-3h3" : "M5 9V5h4m6 6v4h-4"} /><path d="m7 13 6-6" /></svg>
+                </button>
+              </div>
               <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
             </header>
             <div className={active?.id === "bio" ? "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center overflow-y-auto p-2" : "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6"}>

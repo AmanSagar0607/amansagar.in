@@ -9,6 +9,10 @@ export function ProfileDetailIcon({ kind }: { kind: "focus" | "current" | "locat
   const smoke = "url(#" + id + "smoke)";
   return <svg className="profile-app-icon" data-kind={kind} viewBox="0 0 80 80" width="72" height="72" fill="none" aria-hidden="true">
     <defs>
+      <clipPath id={id + "map-clip"}><rect x="8" y="8" width="64" height="64" rx="19" /></clipPath>
+      <linearGradient id={id + "map-green"} x1="14" y1="8" x2="66" y2="72" gradientUnits="userSpaceOnUse"><stop stopColor="#72ed9b" /><stop offset="1" stopColor="#12b879" /></linearGradient>
+      <linearGradient id={id + "map-blue"} x1="26" y1="22" x2="59" y2="64" gradientUnits="userSpaceOnUse"><stop stopColor="#59d9ff" /><stop offset=".5" stopColor="#148dff" /><stop offset="1" stopColor="#3866ea" /></linearGradient>
+      <linearGradient id={id + "map-glass"} x1="16" y1="14" x2="65" y2="72" gradientUnits="userSpaceOnUse"><stop stopColor="white" stopOpacity=".95" /><stop offset=".45" stopColor="white" stopOpacity=".25" /><stop offset="1" stopColor="#c7edff" stopOpacity=".8" /></linearGradient>
       <linearGradient id={id + "silver"} x1="12" y1="7" x2="68" y2="75" gradientUnits="userSpaceOnUse">
         <stop stopColor="var(--object-rim-hi)" /><stop offset=".3" stopColor="var(--object-silver)" /><stop offset=".64" stopColor="var(--object-rim-lo)" /><stop offset="1" stopColor="var(--object-rim-hi)" />
       </linearGradient>
@@ -33,10 +37,18 @@ export function ProfileDetailIcon({ kind }: { kind: "focus" | "current" | "locat
         <path d="m22 38 9 7-9 7m15 0h13" stroke="var(--object-symbol)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M14 19h49" stroke="white" strokeOpacity=".35" strokeLinecap="round" />
       </> : kind === "location" ? <>
-        <path d="m9 27 20-7 22 7 20-7v42l-20 7-22-7-20 7Z" fill={smoke} stroke={silver} strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M29 21v40m22-33v40M11 51l17-8 23 10 18-9" stroke={silver} strokeOpacity=".6" />
-        <path d="M46 10a12 12 0 0 0-12 12c0 10 12 22 12 22s12-12 12-22a12 12 0 0 0-12-12Z" fill="#a85d61" stroke="#e2b9b9" />
-        <circle cx="46" cy="22" r="4" fill="#ead5d4" /><path d="M38 19c1-3 3-5 6-6" stroke="white" strokeOpacity=".45" strokeLinecap="round" />
+        <g clipPath={"url(#" + id + "map-clip)"}>
+          <rect x="8" y="8" width="64" height="64" fill={"url(#" + id + "map-green)"} />
+          <path d="M8 44 39 72H8Z" fill="#f985ca" /><path d="m48 58 24 8v6H49Z" fill="#ffe486" />
+          <path d="M15 8 64 72M8 49 72 24" stroke="#d0e8e4" strokeWidth="15" />
+          <path d="M15 8 64 72M8 49 72 24" stroke="#f5fcff" strokeWidth="10" />
+          <path d="M54 4c-3 12 7 18 22 16" stroke="#c5ffbf" strokeWidth="6" strokeOpacity=".8" />
+        </g>
+        <rect x="8.5" y="8.5" width="63" height="63" rx="18.5" stroke="white" strokeOpacity=".65" />
+        <circle cx="40" cy="43" r="22" fill={"url(#" + id + "map-glass)"} stroke="white" strokeOpacity=".85" />
+        <circle cx="40" cy="43" r="17.5" fill={"url(#" + id + "map-blue)"} stroke="#b2eaff" strokeWidth="1.5" />
+        <path d="m40 30-9 25 9-6 9 6Z" fill="#f2fcff" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M23 35c3-7 10-11 17-11" stroke="white" strokeWidth="2" strokeLinecap="round" strokeOpacity=".9" />
       </> : kind === "stack" ? <>
         <path d="m10 51 30-13 30 13-30 17Z" fill={smoke} stroke={silver} strokeWidth="1.5" strokeLinejoin="round" />
         <path d="m10 39 30-13 30 13-30 17Z" fill={smoke} stroke={silver} strokeWidth="1.5" strokeLinejoin="round" />
