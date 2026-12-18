@@ -4,7 +4,7 @@ import { AgentReadable } from "@/components/agent-readable";
 import Image from "next/image";
 import Link from "next/link";
 import { agentAction } from "@/lib/agent-action";
-import { ExternalLink, Globe, Github, ChevronDown } from "@/components/icons";
+import { ExternalLink, Globe, Github } from "@/components/icons";
 import { useState, useEffect, useCallback } from "react";
 import type { Project } from "@/types/project";
 import { cn } from "@/lib/utils";
@@ -88,6 +88,14 @@ export function PortfolioProjectGrid({
               key={project.title}
               className={listing ? "site-glass-card project-bio-glass flex min-w-0 flex-col gap-4 border p-3" : "site-glass-card project-bio-glass project-card"}
             >
+                  <div>
+                    {listing ? (
+                      <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
+                    ) : (
+                      <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
+                    )}
+                  </div>
+
               <Link
                 href={project.slug ? `/projects/${project.slug}` : project.link}
                 {...agentAction("open-project", project.title, { href: projectData(project).url })}
@@ -106,20 +114,12 @@ export function PortfolioProjectGrid({
 
               <div className={cn("flex flex-col gap-2 px-1", listing && "flex-1 gap-3")}>
                 <div className="flex min-w-0 flex-col gap-3">
-                  <div>
-                    {listing ? (
-                      <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
-                    ) : (
-                      <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
                     {project.link ? <Link
                       href={project.link}
                       {...agentAction("open-website", `${project.title} website`, { href: project.link })}
                       target="_blank"
-                      className="inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-xs font-medium hover:bg-muted/40"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border/70 bg-background/20 px-3 text-xs font-medium shadow-sm backdrop-blur-md transition-colors hover:bg-muted/40"
                       aria-label={`${project.title} website`}
                     >
                       <Globe className="h-4 w-4" />
@@ -130,7 +130,7 @@ export function PortfolioProjectGrid({
                         href={project.githubUrl}
                           {...agentAction("open-source", `${project.title} repository`, { href: project.githubUrl })}
                         target="_blank"
-                        className="inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-xs font-medium hover:bg-muted/40"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border/70 bg-background/20 px-3 text-xs font-medium shadow-sm backdrop-blur-md transition-colors hover:bg-muted/40"
                         aria-label={`${project.title} GitHub`}
                       >
                         <Github className="h-4 w-4" />
@@ -138,7 +138,6 @@ export function PortfolioProjectGrid({
                       </Link>
                     ) : null}
                   </div>
-                  <ProjectDescription project={project} />
                 </div>
 
 
@@ -157,7 +156,6 @@ export function PortfolioProjectGrid({
                 <Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })} className="list-row-title">
                   {project.title}
                 </Link>
-                <ProjectDescription project={project} />
               </div>
               <div className="flex min-w-[4.75rem] flex-row items-center justify-end gap-3 self-end sm:flex-col sm:items-end sm:self-auto">
                 <span className="list-row-meta">
@@ -194,20 +192,5 @@ export function PortfolioProjectGrid({
         </div>
       )}
     </div>
-  );
-}
-
-function ProjectDescription({ project }: { project: Project }) {
-  return (
-    <details className="group/description mt-2">
-      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-2 text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-        <span>Details</span>
-        <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open/description:rotate-180 motion-reduce:transition-none" />
-      </summary>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-      <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-2">
-        {project.technologies.map(({ name }) => <li key={name} className="project-tech-pill">{name}</li>)}
-      </ul>
-    </details>
   );
 }
