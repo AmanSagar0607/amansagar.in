@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=7";
 const number = new Intl.NumberFormat("en");
@@ -107,9 +108,10 @@ export function TrafficInsights() {
             </p>
           )}
           {!!history?.length && (
-            <details className="site-glass-card rounded-2xl border p-4">
-              <summary className="cursor-pointer text-sm font-medium">View daily data</summary>
-              <div className="mt-3 overflow-x-auto">
+            <details className="site-glass-card group overflow-hidden rounded-2xl border">
+              <GlassSurface />
+              <summary className="cursor-pointer px-4 py-3 text-sm font-medium hover:bg-foreground/5 focus-visible:outline-offset-[-3px]">View daily data</summary>
+              <div className="overflow-x-auto border-t border-border px-4 py-3">
                 <table className="w-full text-left text-sm tabular-nums">
                   <thead><tr><th scope="col" className="py-2">Date</th>{columns.map(([key, label]) => <th scope="col" key={key} className="py-2 text-right">{label}</th>)}</tr></thead>
                   <tbody>{history.map(row => (
