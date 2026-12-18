@@ -5,7 +5,7 @@
 .dragArea {
   --rail-width: clamp(240px, calc((100vw - var(--shell-max)) / 2 - 72px), 440px);
   position: absolute; top: 116px; width: var(--rail-width);
-  display: flex; flex-direction: column; align-items: center; gap: 44px; container: rail / inline-size;
+  display: flex; flex-direction: column; align-items: center; gap: 40px; container: rail / inline-size;
   padding-bottom: 32px; pointer-events: none;
 }
 .dragArea[data-side="left"] { right: calc(50% + var(--shell-max) / 2 + 32px); }
@@ -16,14 +16,14 @@
 .lane button > * { pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .experiments:not([data-ready]) :is(.lane, .specialLane) { opacity: .82; translate: 0 12px; rotate: var(--tilt, -2deg); }
+  .experiments:not([data-ready]) :is(.lane, .specialLane) { opacity: .82; translate: 0 12px; rotate: calc(var(--tilt) * 1.6); }
   .experiments[data-ready] :is(.lane, .specialLane) { animation: hero-object-enter 540ms cubic-bezier(.2,.7,.2,1) backwards; }
 }
 .dragArea[data-side="right"] { --tilt: 2deg; top: 138px; }
 @keyframes hero-object-enter {
-  from { opacity: .82; translate: 0 12px; rotate: var(--tilt, -2deg); }
-  72% { opacity: 1; translate: 0 -2px; rotate: 0deg; }
-  to { translate: 0 0; rotate: 0deg; }
+  from { opacity: .82; translate: 0 12px; rotate: calc(var(--tilt) * 1.6); }
+  72% { opacity: 1; translate: 0 -2px; rotate: var(--tilt); }
+  to { translate: 0 0; rotate: var(--tilt); }
 }
 @media (prefers-reduced-motion: reduce) { .lane, .specialLane { animation: none; } }
 .object { display: block; width: 150px; overflow: hidden; border: 1px solid var(--site-glass-rim, var(--border)); border-radius: 14px; background: var(--site-glass-fill, var(--background)); box-shadow: var(--site-glass-shadow); cursor: grab; touch-action: none; }
@@ -107,7 +107,7 @@
 .photoFolderFront { position: absolute; inset: 35px 5px 0; border: 1px solid #ffffffb0; border-radius: 12px 14px 20px 20px; background: linear-gradient(145deg, #ffffffb8, #dbe5e466); box-shadow: inset 0 2px 2px #fff9, 0 12px 20px -12px #0005; backdrop-filter: blur(8px); }
 .photoFolderFront span { display: grid; place-items: center; width: 35px; height: 35px; margin: 20px auto; border-radius: 12px; background: #fff9; color: #ae6e46; font-size: 24px; rotate: -12deg; box-shadow: 0 2px 5px #0001; }
 
-.musicObject { width: 245px; position: relative; isolation: isolate; border-radius: 28px; }
+.musicObject { width: min(245px, 100cqi); position: relative; isolation: isolate; border-radius: 28px; }
 
 :global(.dark) .photoFolderFront {
   border-color: rgb(220 230 245 / 22%);
@@ -121,7 +121,7 @@
 }
 
 /* Shared desktop-object tokens: same scale and spacing as the Gallery folder. */
-.detailLauncher { --object-size: 80px; --object-gap: 8px; display: block; min-width: 112px; padding: 8px 16px; border: 0; background: transparent; border-radius: 16px; cursor: grab; touch-action: none; }
+.detailLauncher { --object-size: 80px; --object-gap: 4px; display: block; min-width: 112px; padding: 8px 16px; border: 0; background: transparent; border-radius: 16px; cursor: grab; touch-action: none; }
 .detailObject { display: grid; justify-items: center; gap: var(--object-gap); color: var(--foreground); font-size: 12px; font-weight: 600; line-height: 1.5; }
 .detailObject svg { width: var(--object-size); height: var(--object-size); filter: drop-shadow(0 4px 5px #0002); transition: transform 150ms ease-out; }
 .detailLauncher:hover .detailObject svg { transform: translateY(-3px) rotate(-3deg); }
@@ -137,42 +137,36 @@
 
 .detailObject :global(.profile-app-icon) { width: 72px; height: 72px; }
 
-/* Pair only adjacent objects that fit, including when admin order changes. */
-.lane:nth-child(odd) { align-self: flex-start; }
-.lane:nth-child(even) { align-self: flex-end; }
-.lane[data-widget="bio"] { align-self: flex-start; margin-left: 6%; }
-.lane[data-widget="music"], .lane[data-widget="location"],
-.lane[data-widget="current"], .lane[data-widget="playlist"] { align-self: flex-end; }
-.lane[data-widget="focus"], .lane[data-widget="stack"],
-.lane[data-widget="folder"], .lane[data-widget="availability"] { align-self: flex-start; }
-.lane[data-widget="polaroid"] { align-self: flex-end; margin-right: 6%; }
-.lane[data-widget="film-strip"] { align-self: center; }
-.specialLane[data-widget="contact"] { max-width: 240px; }
-.specialLane[data-widget="ideas"] { margin-left: 12%; }
-@container rail (min-width: 310px) {
-  .lane[data-widget="location"] + .lane[data-widget="stack"] { margin-top: -94px; margin-left: 7%; }
-  .lane[data-widget="github"] + .lane[data-widget="voice"] { margin-top: 12px; }
+/* Each cluster reserves the full height of both objects, including labels. */
+.cluster {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 36px 28px;
 }
-@container rail (min-width: 370px) {
-  .lane[data-widget="folder"] + .lane[data-widget="current"] { margin-top: -136px; }
-  .lane[data-widget="availability"] + .lane[data-widget="playlist"] { margin-top: -96px; }
-  .lane[data-widget="notepad"] + .lane[data-widget="latest-post"] { margin-top: -78px; }
-  .lane[data-widget="github"] + .lane[data-widget="voice"] { margin-top: -84px; }
-}
-@container rail (min-width: 414px) {
-  .lane[data-widget="music"] + .lane[data-widget="focus"] { margin-top: -116px; }
-}
+.cluster:nth-child(even) { flex-direction: row-reverse; }
+.dragArea[data-side="right"] .cluster:nth-child(odd) { flex-direction: row-reverse; }
+.dragArea[data-side="right"] .cluster:nth-child(even) { flex-direction: row; }
+.cluster > * { --tilt: -2.5deg; rotate: var(--tilt); max-width: 100%; }
+.cluster:nth-child(even) > :first-child { --tilt: 2deg; }
+.cluster > :nth-child(2) { --tilt: 3deg; margin-top: 36px; }
+.cluster:nth-child(even) > :nth-child(2) { --tilt: -3deg; margin-top: 0; margin-bottom: 40px; }
+.cluster > [data-widget="contact"] { max-width: 220px; --tilt: -1deg; }
+.cluster > [data-widget="traffic-insights"] { --tilt: 0deg; margin-bottom: 18px; }
+.cluster > [data-widget="traffic-insights"]:is(:hover, :focus-within) { z-index: 3; }
+.cluster > :only-child { margin-inline-end: 8%; }
+.cluster:nth-child(even) > :only-child { margin-inline-end: 0; margin-inline-start: 8%; }
 
-/* Taller cards and smaller launchers sit alongside each other on roomy rails. */
-.specialLane[data-widget="traffic-insights"] { align-self: flex-end; margin-right: 4%; }
-.specialLane[data-widget="traffic-insights"] + .specialLane[data-widget="ideas"] { align-self: flex-start; }
-@container rail (min-width: 436px) {
-  .specialLane[data-widget="traffic-insights"] + .specialLane[data-widget="ideas"] {
-    margin-top: -100px;
-    margin-left: 0;
+/* Wrapped pairs alternate edges without adding the vertical stagger twice. */
+@container rail (max-width: 412px) {
+  .cluster { justify-content: flex-start; }
+  .cluster > :nth-child(2) { margin-inline-start: auto; }
+  .dragArea[data-side="left"] .cluster:nth-child(even) > :nth-child(2),
+  .dragArea[data-side="right"] .cluster:nth-child(odd) > :nth-child(2) {
+    margin-inline: 0 auto;
   }
-  .specialLane[data-widget="ideas"] + .lane[data-widget="resume"] {
-    align-self: flex-end;
-    margin-right: 7%;
-  }
+  .cluster:has(> :only-child) { justify-content: center; }
+  .cluster:nth-child(n) > :nth-child(2) { margin-block: 0; }
 }

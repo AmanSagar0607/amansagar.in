@@ -178,6 +178,32 @@ function MemeGifs() {
   );
 }
 
+// Keep the first member's admin position and pair only within the same rail.
+const companions: Record<string, string> = {
+  bio: "focus", music: "location", polaroid: "stack", github: "voice",
+  "traffic-insights": "resume", ideas: "current", folder: "availability",
+  "film-strip": "playlist", notepad: "latest-post", grid: "memes",
+};
+
+function clusterWidgets(widgets: Map<string, ReactNode>) {
+  const groups: ReactNode[] = [];
+  const used = new Set<string>();
+  for (const id of widgets.keys()) {
+    if (used.has(id)) continue;
+    const anchor = Object.keys(companions).find(key => companions[key] === id && widgets.has(key)) ?? id;
+    const companion = companions[anchor];
+    used.add(anchor);
+    if (companion) used.add(companion);
+    groups.push(
+      <div className={styles.cluster} key={anchor}>
+        {widgets.get(anchor)}
+        {companion && widgets.get(companion)}
+      </div>
+    );
+  }
+  return groups;
+}
+
 function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
   item: Item;
   constraints: RefObject<HTMLDivElement | null>;
@@ -230,7 +256,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
         aria-label={`Open ${item.title}`}
         aria-haspopup={item.id === "resume" ? undefined : "dialog"}
         className={isDetail(item.id) || item.id === "stack" || item.id === "playlist" || item.id === "resume" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
-        style={{ x, y, rotate: item.id === "bio" || item.id === "music" || item.id === "polaroid" ? (item.side === "left" ? -2 : 2) : 0 }}
+        style={{ x, y }}
       >
         {item.id === "music" && <GlassSurface />}
         {preview ?? (isFolder ? <GalleryFolder /> : item.id === "music" ? <MusicLauncherPreview /> : item.id === "playlist" ? <PlaylistLauncherPreview /> : <>
@@ -341,9 +367,12 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
-          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
-        {side === "right" && pathname === "/" && <div className={styles.specialLane} data-widget="traffic-insights"><VisitorCard onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "desktop" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>}
-        {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
+          const widgets = new Map<string, ReactNode>();
+          if (side === "right" && pathname === "/") {
+            widgets.set("traffic-insights", <div className={styles.specialLane} data-widget="traffic-insights"><VisitorCard onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "desktop" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>);
+          }
+          launchers.filter(item => item.side === side).forEach((item, index) => {
+            widgets.set(item.id, item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "resume" ? <span className={styles.detailObject}><GlassWidgetIcon kind="resume" /><span>Résumé</span></span> : item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
             <span className="block bg-white p-2 pb-3 text-neutral-900">
@@ -360,7 +389,10 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           ) : item.id === "notepad" && notepad ? <span className="block p-1.5"><NotepadCard {...notepad} compact /></span> : item.id === "latest-post" ? (
             <span aria-hidden="true" className="grid justify-items-center gap-2 p-4"><GlassWidgetIcon kind="latest-post" /><span className="text-xs font-medium">{item.title}</span></span>
           ) : item.id === "bio" ? <GlassBioPreview profile={bio} /> : undefined}
-          onOpen={(trigger) => open(item, trigger)} />)}
+          onOpen={(trigger) => open(item, trigger)} />);
+          });
+          return <div key={side} ref={bounds} className={styles.dragArea} data-side={side}>
+            {clusterWidgets(widgets)}
           </div>;
         })}
       </aside>
