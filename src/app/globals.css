@@ -2438,3 +2438,31 @@ a.profile-detail-row:hover {
 }
 
 #writing .list-row-title { text-decoration: none; }
+
+/* The homepage banner and portrait share one glass profile surface. */
+.home-page > .home-profile-section { padding-top: 0; }
+.home-banner-hero { overflow: visible; }
+.home-banner-hero > div:first-of-type {
+  margin: 12px 12px 0;
+  border: 1px solid var(--site-glass-rim);
+  border-radius: 20px;
+  min-height: 110px;
+}
+.home-banner-hero > div:first-of-type > .relative.flex {
+  min-height: 110px;
+  padding: 18px 12px 28px;
+}
+.home-banner-hero > div:first-of-type p { font-size: clamp(1.4rem, 5cqi, 2.25rem); }
+.home-banner-hero > div:nth-of-type(2) { padding-inline: 20px; padding-bottom: 12px; }
+.home-banner-hero > div:nth-of-type(2) > .relative {
+  margin-top: -28px;
+  margin-bottom: 14px;
+}
+.home-banner-hero > div:nth-of-type(2) > .relative > .relative { width: 72px; height: 72px; }
+@media (min-width: 640px) {
+  .home-banner-hero > div:first-of-type { margin: 16px 16px 0; min-height: 150px; }
+  .home-banner-hero > div:first-of-type > .relative.flex { min-height: 150px; padding: 22px 24px 36px; }
+  .home-banner-hero > div:nth-of-type(2) { padding-inline: 28px; }
+  .home-banner-hero > div:nth-of-type(2) > .relative { margin-top: -40px; }
+  .home-banner-hero > div:nth-of-type(2) > .relative > .relative { width: 104px; height: 104px; }
+}

@@ -31,7 +31,6 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { defaultSiteSettings, normalizeHomepageWritingTitle } from "@/lib/admin/site-settings";
-import { SITE_URL } from "@/lib/site-url";
 
 type BlogPostFrontmatter = {
   title: string;
@@ -166,16 +165,16 @@ export default async function Home() {
           sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
       }}>
         <PortfolioBanner
-          className="bg-transparent"
+          className="home-banner-hero bg-transparent"
           compact
           avatarAction={<ActivityAvatar activity={activity} />}
           name={settings.siteTitle}
           showIllustration={false}
-          showPortrait={false}
-          showBanner={false}
+          showPortrait
+          showBanner
           tagline={tagline}
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
-          siteLabel={new URL(SITE_URL).hostname.replace(/^www\./, "")}
+
           headingAs="h1"
         />
 

@@ -333,7 +333,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const priority: WidgetId[] = ["bio", "ideas", "resume", "music", "folder", "focus", "current", "location", "availability", "stack", "playlist"];
   const rank = (id: WidgetId) => order.includes(id) ? order.indexOf(id) : order.length + (priority.includes(id) ? priority.indexOf(id) : priority.length + items.findIndex(item => item.id === id));
   const sortedItems = [...items].sort((a, b) => rank(a.id) - rank(b.id));
-  const launchers = sortedItems.filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
+  const launchers = sortedItems.filter(item => item.id !== "bio" && item.id !== "ideas").filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 

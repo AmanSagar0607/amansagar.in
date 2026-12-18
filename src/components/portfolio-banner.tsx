@@ -1,4 +1,5 @@
 "use client";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { PixelAman } from "@/components/pixel-aman";
 
 import Image from "next/image";
@@ -107,6 +108,7 @@ export function PortfolioBanner({
           currentTarget.style.removeProperty("--banner-y");
         }}
       >
+        {className?.includes("home-banner-hero") && <GlassSurface />}
         {showIllustration && (
           <>
             <PortfolioIllustration className="opacity-30 sm:opacity-45" />
