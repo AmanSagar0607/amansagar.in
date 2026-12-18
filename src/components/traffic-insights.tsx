@@ -6,11 +6,9 @@ import { GlassSurface } from "@/components/ui/glass-surface";
 const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=7";
 const number = new Intl.NumberFormat("en");
 
-type Totals = Partial<Record<(typeof metrics)[number][0], number>>;
+type Totals = { visitors?: number };
 type Insights = {
   metrics?: Totals;
-  previous?: Totals;
-  realtime?: { active_visitors?: number };
   series?: (Totals & { date: string })[];
   refresh_interval_seconds?: number;
 };
