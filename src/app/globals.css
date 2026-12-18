@@ -2537,3 +2537,26 @@ a.profile-detail-row:hover {
 @media (prefers-reduced-motion: reduce) {
   .cloud-banner-texture, .cloud-banner-bank { animation: none; }
 }
+
+/* Give the cloud banks enough depth to remain visible through the glass. */
+.cloud-banner-background {
+  background: linear-gradient(180deg, #b8c6d373, #e0e7ed70 65%, #f5f7f955);
+}
+.cloud-banner-texture { opacity: .55; animation-duration: 24s; }
+.cloud-banner-bank {
+  background:
+    radial-gradient(ellipse at 12% 58%, #fff 0 8%, #f5f7fae0 18%, #a9b7c54d 28%, transparent 40%),
+    radial-gradient(ellipse at 48% 73%, #fff 0 12%, #eef2f6e6 23%, #a5b4c452 33%, transparent 46%),
+    radial-gradient(ellipse at 85% 56%, #fff 0 9%, #f0f4f8e6 20%, #a8b7c64d 30%, transparent 43%);
+  filter: blur(5px);
+  animation-duration: 18s;
+}
+.cloud-banner-bank-front { opacity: .85; }
+.cloud-banner-bank-back { opacity: .65; animation-duration: 29s; }
+.dark .cloud-banner-background { background: linear-gradient(180deg, #111b2de6, #253345a6 65%, #121c2b88); }
+.dark .cloud-banner-bank-front { opacity: .22; }
+.dark .cloud-banner-bank-back { opacity: .15; }
+@keyframes banner-cloud-drift {
+  from { translate: -10% 3%; }
+  to { translate: 12% -5%; }
+}
