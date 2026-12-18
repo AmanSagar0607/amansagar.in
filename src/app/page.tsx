@@ -310,23 +310,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="socials" className="home-socials scroll-mt-24" aria-label="Socials">
-        <span>Say hello <Link href={`mailto:${settings.contactEmail}`} className="link-underline">{settings.contactEmail}</Link></span>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {(settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => !href.toLowerCase().startsWith("mailto:")).map((item) => (
-            <Link
-              key={`${item.label}-${item.href}`}
-              href={item.href}
-              target="_blank"
-              rel="noreferrer"
-              className="link-underline"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
 
-      </section>
     </main>
   );
 }

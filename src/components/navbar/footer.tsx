@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LocalTime } from "@/components/current-activity";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { defaultActivity } from "@/lib/current-activity";
@@ -30,6 +31,14 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
       <div className="page-shell pt-8">
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
+      <section id="socials" className="home-socials scroll-mt-24" aria-label="Contact and social links">
+        <span>Say hello <Link href={`mailto:${settings.contactEmail}`} className="link-underline">{settings.contactEmail}</Link></span>
+        <nav aria-label="Social profiles" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {links.filter(({ href }) => !href.toLowerCase().startsWith("mailto:")).map(({ label, href }) => (
+            <Link key={href} href={href} target="_blank" rel="noopener noreferrer" className="link-underline">{label}</Link>
+          ))}
+        </nav>
+      </section>
       <div className="screen-line-top footer-meta">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><FooterUpdatedDate date={date} />{activity.clock && <span className="whitespace-nowrap"><LocalTime timezone={activity.timezone} /></span>}</div>
         <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
