@@ -77,6 +77,10 @@ export function TrafficInsights() {
   const active = data?.realtime?.active_visitors;
   const history = data?.series?.filter(row => metrics.some(([key]) => Number.isFinite(row[key])));
   const columns = metrics.filter(([key]) => history?.some(row => Number.isFinite(row[key])));
+  const peak = Math.max(1, ...(history ?? []).flatMap(row => columns.flatMap(([key]) => {
+    const value = row[key];
+    return typeof value === "number" && Number.isFinite(value) ? [value] : [];
+  })));
   const empty = !totals.length && !comparisons.length && !Number.isFinite(active) && !history?.length;
   const message = status === "loading" ? "Loading traffic insights…"
     : status === "private" ? "Analytics sharing is private or has been revoked."
@@ -84,19 +88,20 @@ export function TrafficInsights() {
     : empty ? "No traffic insights are available for this period." : "";
 
   return (
-    <div className="space-y-4 px-4">
+    <div className="site-glass-card mx-4 space-y-4 overflow-hidden rounded-3xl border p-4 sm:p-5">
+      <GlassSurface />
       {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       {data && !empty && (
         <>
           <dl className="grid gap-3 min-[380px]:grid-cols-2">
             {totals.map(([key, label]) => (
-              <div key={key} className="site-glass-card rounded-2xl border p-4">
+              <div key={key} className="rounded-xl bg-foreground/5 p-3">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
                 <dd className="mt-1 text-2xl font-semibold tabular-nums">{number.format(data.metrics![key]!)}</dd>
               </div>
             ))}
             {typeof active === "number" && Number.isFinite(active) && (
-              <div className="site-glass-card rounded-2xl border p-4">
+              <div className="rounded-xl bg-foreground/5 p-3">
                 <dt className="text-sm text-muted-foreground">Active visitors · last 5 minutes</dt>
                 <dd className="mt-1 text-2xl font-semibold tabular-nums">{number.format(active)}</dd>
               </div>
@@ -108,9 +113,28 @@ export function TrafficInsights() {
             </p>
           )}
           {!!history?.length && (
-            <details className="site-glass-card group overflow-hidden rounded-2xl border">
+            <figure className="space-y-2">
+              <figcaption className="text-sm font-medium">Daily traffic</figcaption>
+              <div aria-hidden="true" className="flex h-24 items-end gap-2 border-b border-border px-1">
+                {history.map(row => (
+                  <div key={row.date} title={row.date} className="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5">
+                    {columns.map(([key, label]) => {
+                      const value = row[key];
+                      return typeof value === "number" && Number.isFinite(value) ? (
+                        <span key={key} title={label + ": " + number.format(value)} className={key === "visitors" ? "w-2.5 rounded-t bg-foreground/75" : "w-2.5 rounded-t bg-foreground/30"} style={{ height: Math.max(0, value / peak * 100) + "%" }} />
+                      ) : null;
+                    })}
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                {columns.map(([key, label]) => <span key={key} className="inline-flex items-center gap-1.5"><span className={key === "visitors" ? "size-2 rounded-full bg-foreground/75" : "size-2 rounded-full bg-foreground/30"} />{label}</span>)}
+              </div>
+            </figure>
+          )}
+          {!!history?.length && (
+            <details className="overflow-hidden rounded-xl border border-border">
               <summary className="cursor-pointer px-4 py-3 text-sm font-medium hover:bg-foreground/5 focus-visible:outline-offset-[-3px]">View daily data</summary>
-              <GlassSurface />
               <div className="overflow-x-auto border-t border-border px-4 py-3">
                 <table className="w-full text-left text-sm tabular-nums">
                   <thead><tr><th scope="col" className="py-2">Date</th>{columns.map(([key, label]) => <th scope="col" key={key} className="py-2 text-right">{label}</th>)}</tr></thead>
