@@ -180,6 +180,13 @@ export default async function Home() {
 
         <div className="page-heading">
           <div className="hero-minimal">
+            <div className="space-y-3">
+              <p className="text-base leading-relaxed sm:text-lg">I’m a <span className="font-semibold text-foreground">{settings.profileRole ?? "Software Engineer"}</span> building software and AI products.</p>
+              <div className="space-y-2">
+                <h2 className="text-sm font-medium">About me</h2>
+                <p className="text-sm leading-7 text-muted-foreground">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
+              </div>
+            </div>
             {activity.building && <div className="hero-current-project">
               <p className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-muted-foreground">Currently building</span>

@@ -2466,3 +2466,18 @@ a.profile-detail-row:hover {
   .home-banner-hero > div:nth-of-type(2) > .relative { margin-top: -40px; }
   .home-banner-hero > div:nth-of-type(2) > .relative > .relative { width: 104px; height: 104px; }
 }
+
+.home-profile-section > .page-heading { padding-inline: 20px; }
+@media (min-width: 640px) {
+  .home-profile-section > .page-heading { padding-inline: 28px; }
+}
+
+.home-banner-hero .profile-hero-actions { margin-top: -4px; }
+@media (min-width: 640px) {
+  .home-banner-hero .profile-hero-actions {
+    margin-left: 120px;
+    margin-top: -64px;
+    margin-bottom: 28px;
+    min-height: 40px;
+  }
+}
