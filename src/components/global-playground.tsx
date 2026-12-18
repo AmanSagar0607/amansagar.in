@@ -44,7 +44,7 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
         location: settings.profileLocation ?? defaultSiteSettings.profileLocation ?? "India",
         availability: settings.profileAvailability ?? defaultSiteSettings.profileAvailability ?? "Open to product work",
       }} order={settings.heroWidgetOrder} photos={settings.photoGallery} layout={settings.heroWidgets} stack={settings.technologyStack ?? fallbackStack} bio={bio}
-        latestPost={<LatestXPost />} gallery={gallery}
+        latestPost={<LatestXPost postUrl={settings.featuredXPost?.url} />} gallery={gallery}
         showLibrary={settings.photoGallery?.showLibrary !== false}
         notepad={notepad.enabled ? notepad : undefined} music={<Listening activity={activity} />}
         playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />}

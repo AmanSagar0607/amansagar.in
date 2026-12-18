@@ -417,7 +417,13 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <div className="flex flex-wrap gap-2">{([ ["patch", 2], ["minor", 1], ["major", 0] ] as const).map(([label, index]) => <Button key={label} type="button" variant="outline" onClick={() => { const parts = (settings.releaseVersion ?? "1.0.0").split(".").map(Number); parts[index] += 1; for (let i = index + 1; i < 3; i++) parts[i] = 0; change("releaseVersion", parts.join(".")); }}>Bump {label}</Button>)}</div>
             <p className="text-muted-foreground text-xs">Release version is shown in admin only and is never included in public page metadata.</p>
             <NotepadSettings value={settings.notepad ?? defaultNotepad} onChange={(note) => change("notepad", note)} />
-            <p className="text-sm text-muted-foreground">Latest Posts uses the official X profile timeline for @amansagar0607. No API key is needed. Visitors can open your profile if X embeds are blocked.</p>
+            <fieldset className="space-y-2 rounded-xl border p-4">
+              <legend className="px-1 text-sm font-medium">Latest X post</legend>
+              <label className="grid gap-1 text-sm">Post link
+                <FormInput type="url" maxLength={300} placeholder="https://x.com/AmanSagar0607/status/2133645856712863953" value={settings.featuredXPost?.url ?? "https://x.com/AmanSagar0607/status/2133645856712863953"} onChange={(event) => change("featuredXPost", { url: event.target.value, text: "" })} />
+              </label>
+              <p className="text-sm text-muted-foreground">Paste a post link from your X account and save settings. Tracking parameters are removed automatically. The official embed loads the post content without an API key.</p>
+            </fieldset>
           </section>
           <section hidden={activeTab !== "Navigation"} data-settings-tab="Navigation" className="space-y-4">
             <NavigationManager value={settings.navigationItems ?? defaultSiteSettings.navigationItems ?? []} onChange={(navigationItems) => change("navigationItems", navigationItems)} />

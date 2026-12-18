@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import { xHandle, xProfile } from "@/lib/x-post";
+import { defaultXPostUrl, xProfile } from "@/lib/x-post";
 
-type Widgets = { widgets: { createTimeline: (source: { sourceType: "profile"; screenName: string }, target: HTMLElement, options: Record<string, string | number | boolean>) => Promise<HTMLElement | undefined> } };
+type Widgets = { widgets: { createTweet: (id: string, target: HTMLElement, options: Record<string, string | number | boolean>) => Promise<HTMLElement | undefined> } };
 let widgetsPromise: Promise<Widgets> | undefined;
 
 function loadWidgets(): Promise<Widgets> {
@@ -35,37 +35,28 @@ function loadWidgets(): Promise<Widgets> {
   return widgetsPromise;
 }
 
-/** Official X profile timeline. No API credentials or feed service. */
-export function LatestXPost() {
-  const root = useRef<HTMLElement>(null);
+/** Official single-post embed. No API credentials or feed service. */
+export function LatestXPost({ postUrl = defaultXPostUrl }: { postUrl?: string }) {
+  const match = postUrl.match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/AmanSagar0607\/status\/(\d{1,25})(?:[?#].*)?$/i);
+  const tweetId = match?.[1];
+  const link = tweetId ? `https://x.com/AmanSagar0607/status/${tweetId}` : xProfile;
   const target = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
-  const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
 
   useEffect(() => {
-    const node = root.current;
-    if (!node) return;
-    if (!("IntersectionObserver" in window)) { setVisible(true); return; }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
-    }, { rootMargin: "150px" });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!visible || !target.current) return;
+    if (!target.current) return;
+    if (!tweetId) { setStatus("unavailable"); return; }
     let cancelled = false;
     const host = document.createElement("div");
     target.current.replaceChildren(host);
     setStatus("loading");
-    const timer = window.setTimeout(() => { if (!cancelled) setStatus("unavailable"); }, 15000);
+    const timer = window.setTimeout(() => { if (!cancelled) setStatus("unavailable"); }, 8000);
     loadWidgets().then(x => {
       if (cancelled) return;
-      return x.widgets.createTimeline({ sourceType: "profile", screenName: xHandle }, host, {
+      return x.widgets.createTweet(tweetId, host, {
         theme: resolvedTheme === "dark" ? "dark" : "light",
-        chrome: "noheader nofooter noborders transparent", tweetLimit: 1, dnt: true,
+        conversation: "none", align: "center", dnt: true,
       });
     }).then(embed => {
       if (cancelled) return;
@@ -78,15 +69,15 @@ export function LatestXPost() {
       if (!cancelled) { window.clearTimeout(timer); setStatus("unavailable"); }
     });
     return () => { cancelled = true; window.clearTimeout(timer); host.remove(); };
-  }, [visible, resolvedTheme]);
+  }, [resolvedTheme, tweetId]);
 
-  return <section ref={root} aria-label="Latest post on X" className="min-w-0 overflow-hidden rounded-2xl border border-border/50 bg-transparent p-4 text-foreground sm:p-5">
+  return <section aria-label="Latest post on X" className="min-w-0 overflow-hidden rounded-2xl border border-border/50 bg-transparent p-4 text-foreground sm:p-5">
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="text-base font-semibold">Latest post</h2>
       <span aria-hidden="true">𝕏</span>
     </div>
-    <p role="status" className="text-sm text-muted-foreground">{status === "loading" ? "Loading posts from X…" : status === "unavailable" ? "X posts couldn’t load here. You can read them on X." : ""}</p>
+    <p role="status" className="text-sm text-muted-foreground">{status === "loading" ? "Loading post from X…" : status === "unavailable" ? "X posts couldn’t load here. You can read them on X." : ""}</p>
     <div ref={target} hidden={status === "unavailable"} className="w-full min-w-0 [&_iframe]:max-w-full" />
-    <a href={xProfile} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">View @{xHandle} on X <span className="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span></a>
+    <a href={link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">View post on X <span className="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span></a>
   </section>;
 }
