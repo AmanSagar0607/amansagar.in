@@ -1,4 +1,5 @@
 "use client";
+import { CloudBannerBackground } from "@/components/ui/cloud-banner-background";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { ProfileHeroActions } from "@/components/profile-hero-actions";
 import { PixelAman } from "@/components/pixel-aman";
@@ -109,7 +110,7 @@ export function PortfolioBanner({
           currentTarget.style.removeProperty("--banner-y");
         }}
       >
-        {className?.includes("home-banner-hero") && <GlassSurface />}
+        {className?.includes("home-banner-hero") && <><CloudBannerBackground /><GlassSurface /></>}
         {showIllustration && (
           <>
             <PortfolioIllustration className="opacity-30 sm:opacity-45" />

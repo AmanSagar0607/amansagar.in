@@ -2503,3 +2503,37 @@ a.profile-detail-row:hover {
   box-shadow: none;
   backdrop-filter: none;
 }
+
+.cloud-banner-background {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  color: #8796a6;
+  background: linear-gradient(180deg, #dce4ec55, #eef1f444 60%, transparent);
+}
+.dark .cloud-banner-background {
+  color: #aebccb;
+  background: linear-gradient(180deg, #141d2c99, #1b253044 70%, transparent);
+}
+.cloud-banner-texture {
+  position: absolute; inset: -15%; width: 130%; height: 130%;
+  opacity: .32; animation: banner-cloud-drift 42s ease-in-out infinite alternate;
+  mask-image: linear-gradient(180deg, #000, #0009 65%, transparent);
+}
+.cloud-banner-bank {
+  position: absolute; width: 150%; height: 150%; left: -25%; top: -10%;
+  background:
+    radial-gradient(ellipse at 16% 65%, #fff9 0, #fff5 15%, transparent 35%),
+    radial-gradient(ellipse at 47% 80%, #fffb 0, #fff6 20%, transparent 42%),
+    radial-gradient(ellipse at 85% 65%, #fff9 0, #fff4 18%, transparent 38%);
+  filter: blur(8px);
+  animation: banner-cloud-drift 32s ease-in-out infinite alternate;
+}
+.cloud-banner-bank-back { opacity: .55; transform: translateY(-24%); animation-direction: alternate-reverse; animation-duration: 49s; }
+.cloud-banner-bank-front { opacity: .55; top: 18%; }
+.dark .cloud-banner-bank { opacity: .12; }
+@keyframes banner-cloud-drift {
+  from { translate: -5% 2%; }
+  to { translate: 7% -3%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-banner-texture, .cloud-banner-bank { animation: none; }
+}
