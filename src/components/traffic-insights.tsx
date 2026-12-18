@@ -109,8 +109,8 @@ export function TrafficInsights() {
           )}
           {!!history?.length && (
             <details className="site-glass-card group overflow-hidden rounded-2xl border">
-              <GlassSurface />
               <summary className="cursor-pointer px-4 py-3 text-sm font-medium hover:bg-foreground/5 focus-visible:outline-offset-[-3px]">View daily data</summary>
+              <GlassSurface />
               <div className="overflow-x-auto border-t border-border px-4 py-3">
                 <table className="w-full text-left text-sm tabular-nums">
                   <thead><tr><th scope="col" className="py-2">Date</th>{columns.map(([key, label]) => <th scope="col" key={key} className="py-2 text-right">{label}</th>)}</tr></thead>
