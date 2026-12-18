@@ -111,7 +111,7 @@ const options = { interactive: true, drift: 0.7, mist: 0.8, radius: 130 };
 const layers = 6;
 const seed = 7;
 
-export function RidgelineDitherFooter() {
+export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "footer" | "banner" } = {}) {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const revealAt = React.useRef<number | null>(null);
@@ -199,7 +199,7 @@ export function RidgelineDitherFooter() {
       img = ctx.createImageData(cols, rows)
       buf = new Uint32Array(img.data.buffer)
       margin = Math.ceil(cols * 0.045) + 3
-      ceil = Math.max(rows * 0.17, 40 / p)
+      ceil = Math.max(rows * 0.17, (variant === "banner" ? 8 : 40) / p)
       fadeTo = Math.max(rows * 0.3, 58 / p)
       tops = []
       pools = []
@@ -441,10 +441,10 @@ export function RidgelineDitherFooter() {
       root.removeEventListener("pointerleave", onLeave)
       root.removeEventListener("pointerdown", onDown)
     }
-  }, [])
+  }, [variant])
 
   return (
-    <div ref={rootRef} className="site-ridgeline-section" aria-hidden="true" data-slot="ridgeline-dither-footer">
+    <div ref={rootRef} className={variant === "banner" ? "banner-ridgeline-scene" : "site-ridgeline-section"} aria-hidden="true" data-slot="ridgeline-dither-footer">
       <canvas ref={canvasRef} className="absolute inset-0 block bg-background text-foreground [image-rendering:pixelated]" />
     </div>
   );
