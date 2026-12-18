@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlassSurface } from "@/components/ui/glass-surface";
@@ -18,6 +18,7 @@ type Insights = {
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
 export function TrafficInsights({ expanded = false, textOnly = false }: { expanded?: boolean; textOnly?: boolean }) {
+  const graphId = useId();
   const [hovered, setHovered] = useState<string>();
   const card = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>({ status: "loading" });
@@ -89,6 +90,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
   const peak = Math.max(1, ...days.map(day => day.visitors!));
   const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);
   const line = points.map(([x, y]) => x + "," + y).join(" ");
+  const tooltipOffset = expanded ? "4px" : "calc(1rem + 5px)"; // Card padding, border and 4px gap.
   const selectedPoint = points[days.findIndex(day => day.date === hovered)];
   const hasTotal = typeof visitors === "number" && Number.isFinite(visitors);
   const message = status === "loading" ? "Loading…"
@@ -109,11 +111,19 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
         {!textOnly && <Skeleton className="analytics-shimmer h-24 w-full" />}
       </div>}
       {textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 col-start-3 row-start-2 inline-flex items-center gap-1 justify-self-end text-xs text-muted-foreground hover:underline"><Image src="https://www.zappa.in/favicon.ico" unoptimized width={12} height={12} alt="" />zappa.in ↗</a>}
-      {hasTotal && <p className={textOnly ? "font-semibold tabular-nums" : "mt-1 text-xl font-semibold tabular-nums"}>{number.format(visitors)}</p>}
-      {hasPageviews && <div className={textOnly ? "col-span-2 row-start-2 flex items-baseline gap-2 text-xs" : "mt-1 flex items-baseline gap-2 text-xs text-muted-foreground"}>
-        <span>Page views</span>
-        <span className="font-semibold tabular-nums text-foreground">{number.format(pageviews)}</span>
-      </div>}
+      {textOnly ? <>
+        {hasTotal && <p className="font-semibold tabular-nums">{number.format(visitors)}</p>}
+        {hasPageviews && <p className="col-span-2 row-start-2 text-xs text-muted-foreground">
+          Page views <strong className="ml-1 tabular-nums text-foreground">{number.format(pageviews)}</strong>
+        </p>}
+      </> : (hasTotal || hasPageviews) && (
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 tabular-nums">
+          {hasTotal && <p className="text-xl font-semibold">{number.format(visitors)}</p>}
+          {hasPageviews && <p className="flex items-baseline gap-1.5 text-xs text-muted-foreground">
+            Page views <strong className="text-sm font-semibold text-foreground">{number.format(pageviews)}</strong>
+          </p>}
+        </div>
+      )}
       {status === "ready" && typeof online === "number" && Number.isFinite(online) && online > 0 && (
         <span className={textOnly ? "col-start-3 row-start-1 inline-flex items-center gap-2 text-xs text-muted-foreground" : "mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium"}>
           <span aria-hidden="true" className="relative size-2">
@@ -133,12 +143,12 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
                 style={{
                   left: selectedPoint[0] / 2 + "%",
                   top: selectedPoint[1] / 52 * 100 + "%",
-                  bottom: expanded ? "-0.75rem" : "-1.75rem",
+                  bottom: "calc(0px - " + tooltipOffset + ")",
                 }}
               >
                 <span className="absolute -bottom-0.5 -left-px size-1.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-background" />
               </span>
-              <div role="tooltip" className={`pointer-events-none absolute -inset-x-2 top-full z-20 flex flex-wrap items-center justify-between gap-x-2 rounded-xl border border-border bg-popover/95 px-2 py-2 text-[10px] tabular-nums text-popover-foreground shadow-md backdrop-blur-md ${expanded ? "mt-3" : "mt-7"}`}>
+              <div role="tooltip" style={{ marginTop: tooltipOffset }} className="pointer-events-none absolute -inset-x-2 top-full z-20 flex flex-wrap items-center justify-between gap-x-2 rounded-xl border border-border bg-popover/95 px-2 py-2 text-[10px] tabular-nums text-popover-foreground shadow-md backdrop-blur-md">
                 <time dateTime={selected.date} className="text-muted-foreground">{selected.date}</time>
                 <span>Visitors <strong>{number.format(selected.visitors!)}</strong></span>
                 {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && (
@@ -148,9 +158,20 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
             </>
           )}
         <svg viewBox="0 0 200 52" preserveAspectRatio="none" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="h-12 w-full overflow-visible text-foreground">
-          {points.length > 1 && <polygon points={"0,52 " + line + " 200,52"} fill="currentColor" opacity=".10" />}
+          <defs>
+            <linearGradient id={graphId} x2="0" y2="1">
+              <stop stopColor="currentColor" stopOpacity=".24" />
+              <stop offset=".5" stopColor="#a5b5ca" stopOpacity=".2" />
+              <stop offset="1" stopColor="#a5b5ca" stopOpacity=".035" />
+            </linearGradient>
+          </defs>
           {points.length > 1
-            ? <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            ? <g strokeLinejoin="round" strokeLinecap="round">
+                <polygon points={"0,52 " + line + " 200,52"} fill={"url(#" + graphId + ")"} stroke="currentColor" strokeOpacity=".12" strokeWidth=".7" />
+                <polyline points={line} fill="none" stroke="#9eafc5" strokeOpacity=".28" strokeWidth="5" />
+                <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" />
+                <polyline points={line} transform="translate(0 -1)" fill="none" stroke="white" strokeOpacity=".65" strokeWidth=".7" />
+              </g>
             : <circle cx={points[0][0]} cy={points[0][1]} r="3" fill="currentColor" />}
           {selectedPoint && <circle cx={selectedPoint[0]} cy={selectedPoint[1]} r="3.5" fill="currentColor" stroke="var(--background)" strokeWidth="2" />}
         </svg>
