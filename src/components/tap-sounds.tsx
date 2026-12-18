@@ -11,27 +11,26 @@ export function TapSounds() {
     window.addEventListener("tap-sounds-change", sync);
     return () => window.removeEventListener("tap-sounds-change", sync);
   }, []);
-  const context = useRef<AudioContext | null>(null);
-  useEffect(() => () => { void context.current?.close(); }, []);
+  const players = useRef<HTMLAudioElement[]>([]);
+  useEffect(() => () => { players.current.forEach(player => player.pause()); }, []);
   useEffect(() => {
     if (!tapSounds || pathname.startsWith("/admin")) return;
     function tap(event: PointerEvent) {
       if (!event.isPrimary || event.button !== 0) return;
       if (event.target instanceof Element && event.target.closest("[data-tap-toggle]")) return;
-      const ctx = context.current ?? new AudioContext();
-      context.current = ctx;
-      void ctx.resume().then(() => {
-        const oscillator = ctx.createOscillator();
-        const gain = ctx.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(1100, ctx.currentTime);
-        oscillator.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + .035);
-        gain.gain.setValueAtTime(.025, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .045);
-        oscillator.connect(gain).connect(ctx.destination);
-        oscillator.start();
-        oscillator.stop(ctx.currentTime + .05);
-      }).catch(() => {});
+      let player = players.current.find(item => item.paused || item.ended);
+      if (!player) {
+        if (players.current.length >= 4) {
+          player = players.current[0];
+          player.pause();
+        } else {
+          player = new Audio("/audio/tap-click.wav");
+          player.volume = .35;
+          players.current.push(player);
+        }
+      }
+      player.currentTime = 0;
+      void player.play().catch(() => {});
     }
     document.addEventListener("pointerdown", tap);
     return () => document.removeEventListener("pointerdown", tap);
