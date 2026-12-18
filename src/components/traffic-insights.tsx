@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlassSurface } from "@/components/ui/glass-surface";
 
-const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=30";
+const baseUrl = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=";
 const number = new Intl.NumberFormat("en");
 
 type Totals = { visitors?: number; pageviews?: number };
@@ -17,13 +17,16 @@ type Insights = {
 };
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
-export function TrafficInsights({ expanded = false, textOnly = false }: { expanded?: boolean; textOnly?: boolean }) {
+export function TrafficInsights({ expanded = false, textOnly = false, days: period = 90 }: { days?: 7 | 30 | 90; expanded?: boolean; textOnly?: boolean }) {
+  const url = baseUrl + period;
   const graphId = useId();
   const [hovered, setHovered] = useState<string>();
   const card = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
+    setState({ status: "loading" });
+    setHovered(undefined);
     let timer: ReturnType<typeof setTimeout>;
     let request: AbortController | undefined;
     let delay = 15_000;
@@ -78,7 +81,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
       observer.disconnect();
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, []);
+  }, [url]);
 
   const { data, status } = state;
   const online = data?.realtime?.active_visitors;
@@ -105,7 +108,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
         <h2 className="text-sm font-semibold">Visitors</h2>
         {!textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2"><Image src="https://www.zappa.in/favicon.ico" unoptimized width={12} height={12} alt="" />zappa.in ↗</a>}
       </div>
-      {!textOnly && <p className="mt-1 text-[10px] text-muted-foreground">Last 30 days</p>}
+      {!textOnly && <p className="mt-1 text-[10px] text-muted-foreground">Last {period} days</p>}
       {status === "loading" && <div aria-hidden="true" className={textOnly ? "flex items-center gap-2" : "mt-2 space-y-3"}>
         <Skeleton className="analytics-shimmer h-6 w-12" />
         {!textOnly && <Skeleton className="analytics-shimmer h-24 w-full" />}

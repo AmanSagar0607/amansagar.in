@@ -446,6 +446,15 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
                 <option value="all">All widths</option>
               </select>
             </label>
+            <label className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+              Analytics reporting period
+              <select className="rounded-md border bg-background p-2" value={settings.analyticsDays ?? 90}
+                onChange={event => change("analyticsDays", Number(event.target.value) as 7 | 30 | 90)}>
+                <option value={7}>Last 7 days</option>
+                <option value={30}>Last 30 days</option>
+                <option value={90}>Last 90 days</option>
+              </select>
+            </label>
             <ol aria-label="Widget order" className="divide-y overflow-hidden rounded-lg border">
               {(() => {
                 const ids = Object.keys(widgetLabels) as WidgetId[];
