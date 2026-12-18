@@ -54,6 +54,7 @@ const items = [
   { id: "voice", title: "Voice note", detail: "A short synthesized introduction to the portfolio.", side: "left", top: 870 },
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
+const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", detail: "Daily visitors over the last seven days. Online counts cover the last five minutes." } as const;
 const MobileLaunchers = createContext<ReactNode>(null);
 
 function IdeasHero({ delay, constraints }: { delay: number; constraints: RefObject<HTMLDivElement | null> }) {
@@ -262,7 +263,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   bio: BioProfile;
   profileDetails?: Partial<Record<DetailId, string>>;
 }) {
-  const [active, setActive] = useState<Item>();
+  const [active, setActive] = useState<Item | typeof visitorsWindow>();
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [run, setRun] = useState(0);
@@ -290,7 +291,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 
-  function open(item: Item, trigger: HTMLButtonElement) {
+  function open(item: Item | typeof visitorsWindow, trigger: HTMLButtonElement) {
     if (item.id === "resume") {
       window.location.assign("/resume");
       return;
@@ -316,13 +317,13 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
-      {pathname === "/" && <div data-hero-mobile className="mx-auto my-4 w-fit"><TrafficInsights /></div>}
+      {pathname === "/" && <div data-hero-mobile className="mx-auto my-4 w-fit"><div className="relative"><TrafficInsights /><button type="button" aria-label="Open visitor analytics" aria-haspopup="dialog" className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2" onClick={event => open(visitorsWindow, event.currentTarget)} /></div></div>}
       {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "experience", label: "Experience" }, { id: "writing", label: "Writing" }]} />}
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           return <div key={side} ref={bounds} className={styles.dragArea} data-side={side} >
-        {side === "right" && pathname === "/" && <div className={styles.specialLane} data-widget="traffic-insights"><TrafficInsights /></div>}
+        {side === "right" && pathname === "/" && <div className={styles.specialLane} data-widget="traffic-insights"><div className="relative"><TrafficInsights /><button type="button" aria-label="Open visitor analytics" aria-haspopup="dialog" className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2" onClick={event => open(visitorsWindow, event.currentTarget)} /></div></div>}
         {launchers.filter((item) => item.side === side).map((item, index) => item.id === "ideas" ? <IdeasHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
           front={front === item.id} onRaise={() => setFront(item.id)}
           preview={item.id === "resume" ? <span className={styles.detailObject}><GlassWidgetIcon kind="resume" /><span>Résumé</span></span> : item.id === "stack" ? <span className={styles.detailObject}><ProfileDetailIcon kind="stack" /><span>Stack</span></span> : isDetail(item.id) ? <span className={styles.detailObject}><ProfileDetailIcon kind={item.id} /><span>{detailWidgets[item.id].label}</span></span> : item.id === "folder" ? <GalleryFolder photos={gallery} /> : item.id === "polaroid" && polaroid ? (
@@ -369,7 +370,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "resume" ? <ResumeLink /> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
+                  {active?.id === "traffic-insights" ? <TrafficInsights expanded /> : active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "resume" ? <ResumeLink /> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
                   active?.id === "contact" ? <GitHubActivityCard compact /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}

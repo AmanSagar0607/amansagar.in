@@ -162,3 +162,17 @@
 @container rail (min-width: 414px) {
   .lane[data-widget="music"] + .lane[data-widget="focus"] { margin-top: -116px; }
 }
+
+/* Taller cards and smaller launchers sit alongside each other on roomy rails. */
+.specialLane[data-widget="traffic-insights"] { align-self: flex-end; margin-right: 4%; }
+.specialLane[data-widget="traffic-insights"] + .specialLane[data-widget="ideas"] { align-self: flex-start; }
+@container rail (min-width: 436px) {
+  .specialLane[data-widget="traffic-insights"] + .specialLane[data-widget="ideas"] {
+    margin-top: -100px;
+    margin-left: 0;
+  }
+  .specialLane[data-widget="ideas"] + .lane[data-widget="resume"] {
+    align-self: flex-end;
+    margin-right: 7%;
+  }
+}

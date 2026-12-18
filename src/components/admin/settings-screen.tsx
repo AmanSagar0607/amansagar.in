@@ -6,7 +6,7 @@ import Image from "next/image";
 import { toast } from "@/components/ui/rare-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
+import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
 import { contentWidth, defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
 import { defaultActivity } from "@/lib/current-activity";
@@ -435,33 +435,42 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <SponsorSettings value={settings.sponsors ?? defaultSponsorSettings} onChange={(sponsors) => change("sponsors", sponsors)} />
           </section>
           <section hidden={activeTab !== "Widgets"} data-settings-tab="Widgets" className="space-y-3">
-            <p className="text-sm text-muted-foreground">Choose the side for each floating widget across public pages. Hidden widgets are also removed from mobile launchers.</p>
-            {[...Object.entries(widgetLabels)].sort(([a], [b]) => [...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])].indexOf(a) - [...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])].indexOf(b)).map(([id, label]) => (
-              <label key={id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
-                {label}
-                <select aria-label={label + " order"} className="rounded-md border bg-background p-2"
-                  value={[...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])].indexOf(id)}
-                  onChange={event => {
-                    const sequence = [...new Set([...(settings.heroWidgetOrder ?? []), ...Object.keys(widgetLabels)])] as WidgetId[];
-                    const previous = sequence.indexOf(id as WidgetId);
-                    sequence.splice(previous, 1);
-                    sequence.splice(Number(event.target.value), 0, id as WidgetId);
-                    change("heroWidgetOrder", sequence);
-                  }}>
-                  {Object.keys(widgetLabels).map((_, position) => <option key={position} value={position}>{position === 0 ? "Pinned first" : "Position " + (position + 1)}</option>)}
-                </select>
-                <select className="rounded-md border bg-background p-2" value={settings.heroWidgets?.[id as WidgetId] ?? "default"}
+            <p className="text-sm text-muted-foreground">Choose a side for each widget. Use the arrows to set the order, then save settings. Hidden widgets are also removed from mobile launchers.</p>
+            <ol aria-label="Widget order" className="divide-y overflow-hidden rounded-lg border">
+              {(() => {
+                const ids = Object.keys(widgetLabels) as WidgetId[];
+                const order = [...new Set([...(settings.heroWidgetOrder ?? []), ...ids])].filter(id => ids.includes(id));
+                function move(index: number, offset: number) {
+                  const target = index + offset;
+                  if (target < 0 || target >= order.length) return;
+                  const next = [...order];
+                  [next[index], next[target]] = [next[target], next[index]];
+                  change("heroWidgetOrder", next);
+                }
+                return order.map((id, index) => {
+                  const label = widgetLabels[id];
+                  return (
+                    <li key={id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                      <span className="font-medium">{label}</span>
+                      <div className="ml-auto flex flex-wrap items-center gap-1">
+                        <select aria-label={label + " placement"} className="rounded-md border bg-background p-2" value={settings.heroWidgets?.[id] ?? "default"}
                   onChange={event => {
                     const next = { ...settings.heroWidgets };
-                    if (event.target.value === "default") delete next[id as WidgetId];
-                    else next[id as WidgetId] = event.target.value as "left" | "right" | "hidden";
+                    if (event.target.value === "default") delete next[id];
+                    else next[id] = event.target.value as "left" | "right" | "hidden";
                     change("heroWidgets", next);
                   }}>
                   <option value="default">Default position</option><option value="left">Left</option>
                   <option value="right">Right</option><option value="hidden">Hidden</option>
                 </select>
-              </label>
-            ))}
+                        <Button type="button" variant="ghost" size="icon" aria-label={"Move " + label + " up"} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden="true" className="size-4" /></Button>
+                        <Button type="button" variant="ghost" size="icon" aria-label={"Move " + label + " down"} disabled={index === order.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden="true" className="size-4" /></Button>
+                      </div>
+                    </li>
+                  );
+                });
+              })()}
+            </ol>
           </section>
           <section hidden={activeTab !== "Footer"} data-settings-tab="Footer" className="space-y-4">
             <h3 className="font-semibold">Page appearance</h3>
