@@ -210,7 +210,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
           }
         }}
         aria-label={`Open ${item.title}`}
-        aria-haspopup="dialog"
+        aria-haspopup={item.id === "resume" ? undefined : "dialog"}
         className={isDetail(item.id) || item.id === "stack" || item.id === "playlist" || item.id === "resume" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
         style={{ x, y, rotate: item.id === "bio" || item.id === "music" || item.id === "polaroid" ? (item.side === "left" ? -2 : 2) : 0 }}
       >
@@ -290,6 +290,10 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const restoreButton = useRef<HTMLButtonElement>(null);
 
   function open(item: Item, trigger: HTMLButtonElement) {
+    if (item.id === "resume") {
+      window.location.assign("/resume");
+      return;
+    }
     launcher.current = trigger;
     setActive(item);
     setMinimized(false);
@@ -303,7 +307,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
     <div className={styles.stage}>
       <MobileLaunchers.Provider value={<div className={styles.mobile} data-hero-mobile aria-label="Interactive experiments">
         {launchers.filter(item => !isDetail(item.id)).map((item) => (
-          <button key={item.id} type="button" aria-haspopup="dialog" onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
+          <button key={item.id} type="button" aria-haspopup={item.id === "resume" ? undefined : "dialog"} onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
           </button>
         ))}
