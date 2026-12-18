@@ -1,3 +1,4 @@
+import { TrafficInsights } from "@/components/traffic-insights";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { Button as GlassButton } from "@/components/liqui/button";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
@@ -310,6 +311,15 @@ export default async function Home() {
             <ArrowUpRight className="h-4 w-4" />
           </GlassButton>
         </div>
+      </section>
+
+      <section id="traffic-insights" className="page-section home-content-section scroll-mt-24" aria-labelledby="traffic-insights-title">
+        <GlassSurface />
+        <div className="section-bar home-section-heading">
+          <h2 id="traffic-insights-title" className="section-title">Traffic insights</h2>
+          <span className="mono-note">Last 7 days · Powered by Zappa</span>
+        </div>
+        <TrafficInsights />
       </section>
 
       <section id="socials" className="home-socials scroll-mt-24" aria-label="Socials">
