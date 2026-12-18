@@ -2421,3 +2421,18 @@ a.profile-detail-row:hover {
 /* Monochrome contribution window shared by preview and details. */
 .github-glass-preview[data-slot="github-activity"] { width: 100% !important; background: transparent; padding: 8px; border-radius: 16px; }
 .github-glass-preview > p { font-size: 11px; margin-bottom: 10px; padding-inline: 0; }
+
+.github-glass-preview {
+  --github-cell-0: #e5e7eb;
+  --github-cell-1: #c5cbd2;
+  --github-cell-2: #9ba5b1;
+  --github-cell-3: #717e8e;
+  --github-cell-4: #495869;
+}
+.dark .github-glass-preview {
+  --github-cell-0: #24282e;
+  --github-cell-1: #3c444e;
+  --github-cell-2: #596674;
+  --github-cell-3: #7f8c9c;
+  --github-cell-4: #b3bfcc;
+}

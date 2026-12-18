@@ -18,8 +18,8 @@ type Insights = {
 };
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
-export function TrafficInsights({ expanded = false, textOnly = false, days: period = 90 }: { days?: 7 | 30 | 90; expanded?: boolean; textOnly?: boolean }) {
-  const url = baseUrl + period;
+export function TrafficInsights({ expanded = false, textOnly = false, days: period = 60 }: { days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
+  const url = baseUrl + (period === 60 ? 90 : period);
   const graphId = useId();
   const [hovered, setHovered] = useState<string>();
   const card = useRef<HTMLElement>(null);
@@ -82,14 +82,18 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
       observer.disconnect();
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [url]);
+  }, [url, period]);
 
   const { data, status } = state;
   const online = data?.realtime?.active_visitors;
-  const visitors = data?.metrics?.visitors;
-  const pageviews = data?.metrics?.pageviews;
+  const visitors = period === 60 ? undefined : data?.metrics?.visitors;
+  const history = data?.series?.slice(-period);
+  const pageviews = period === 60
+    ? history?.length && history.every(day => typeof day.pageviews === "number" && Number.isFinite(day.pageviews))
+      ? history.reduce((total, day) => total + day.pageviews!, 0) : undefined
+    : data?.metrics?.pageviews;
   const hasPageviews = typeof pageviews === "number" && Number.isFinite(pageviews);
-  const days = (data?.series?.filter(day => Number.isFinite(day.visitors)) ?? []).slice(-60);
+  const days = (data?.series?.filter(day => Number.isFinite(day.visitors)) ?? []).slice(-Math.min(period, 60));
   const selected = days.find(day => day.date === hovered);
   const peak = Math.max(1, ...days.map(day => day.visitors!));
   const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);

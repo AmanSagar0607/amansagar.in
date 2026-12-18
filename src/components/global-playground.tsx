@@ -12,7 +12,7 @@ async function Contributions({ username }: { username: string }) {
   const data = await getCachedContributions(username).catch(() => []);
   const contributions: Contribution[] = data.flatMap(({ date, count, level }) =>
     level >= 0 && level <= 4 ? [{ date, count, level: level as Contribution["level"] }] : []);
-  return contributions.length ? <GitHubActivity username={username} contributions={contributions} months={4} cellSize={16} accent={["#e5e7eb", "#c5cbd2", "#9ba5b1", "#717e8e", "#495869"]} className="github-glass-preview" /> : <p>GitHub activity is unavailable.</p>;
+  return contributions.length ? <GitHubActivity username={username} contributions={contributions} months={4} cellSize={16} accent={["var(--github-cell-0)", "var(--github-cell-1)", "var(--github-cell-2)", "var(--github-cell-3)", "var(--github-cell-4)"]} className="github-glass-preview" /> : <p>GitHub activity is unavailable.</p>;
 }
 
 const fallbackStack = [

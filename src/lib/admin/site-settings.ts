@@ -18,7 +18,7 @@ export interface SiteSettings {
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
-  analyticsDays?: 7 | 30 | 90;
+  analyticsDays?: 7 | 30 | 60 | 90;
   visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
   contentWidth?: number;
   siteTitle: string;
@@ -396,7 +396,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     notepad: validateNotepad(data.notepad),
     heroWidgets: validateWidgetLayout(data.heroWidgets),
     heroWidgetOrder: validateWidgetOrder(data.heroWidgetOrder),
-    analyticsDays: data.analyticsDays === 7 || data.analyticsDays === 30 ? data.analyticsDays : 90,
+    analyticsDays: data.analyticsDays === 7 || data.analyticsDays === 30 ? data.analyticsDays : 60,
     visitorWindowVisibility: data.visitorWindowVisibility === "desktop" || data.visitorWindowVisibility === "mobile" || data.visitorWindowVisibility === "all" ? data.visitorWindowVisibility : "hidden",
     featuredXPost: validateFeaturedXPost(data.featuredXPost),
   };
