@@ -85,6 +85,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
   const peak = Math.max(1, ...days.map(day => day.visitors!));
   const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);
   const line = points.map(([x, y]) => x + "," + y).join(" ");
+  const selectedPoint = points[days.findIndex(day => day.date === hovered)];
   const hasTotal = typeof visitors === "number" && Number.isFinite(visitors);
   const message = status === "loading" ? "Loading…"
     : status === "private" ? "Analytics sharing is private or revoked."
@@ -120,10 +121,12 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
           {points.length > 1
             ? <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
             : <circle cx={points[0][0]} cy={points[0][1]} r="3" fill="currentColor" />}
+          {selectedPoint && <circle cx={selectedPoint[0]} cy={selectedPoint[1]} r="3.5" fill="currentColor" stroke="var(--background)" strokeWidth="2" />}
         </svg>
           <div className="absolute inset-0 flex">{days.map(day => <button key={day.date} type="button" aria-label={day.date + ", " + number.format(day.visitors!) + " visitors"} className="h-full min-w-0 flex-1 focus-visible:outline-2" onPointerEnter={() => setHovered(day.date)} onFocus={() => setHovered(day.date)} onBlur={() => setHovered(undefined)} onClick={() => setHovered(day.date)} onKeyDown={event => { if (event.key === "Escape") setHovered(undefined); }} />)}</div>
         </div>
       )}
+      {!textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 mt-2 block w-fit text-[10px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2">Zappa. ↗</a>}
       {message && <p role="status" className="mt-2 text-xs text-muted-foreground">{message}</p>}
     </section>
   );
