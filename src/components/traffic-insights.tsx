@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
 import { GlassSurface } from "@/components/ui/glass-surface";
 
 const url = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=30";
@@ -93,15 +95,21 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
     : !hasTotal && !days.length ? "No visitor data available." : "";
 
   return (
-    <section ref={card} aria-label="Daily visitors" className={textOnly ? "pointer-events-none flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-hidden rounded-2xl border p-4"}>
+    <section ref={card} aria-label="Daily visitors" className={textOnly ? "visitor-footer-row pointer-events-none grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-2 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-hidden rounded-2xl border p-4"}>
       {!expanded && !textOnly && <GlassSurface />}
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">Visitors</h2>
-        {!textOnly && <span className="text-xs text-muted-foreground">Last 30 days</span>}
+        {!textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2"><Image src="https://www.zappa.in/favicon.ico" unoptimized width={12} height={12} alt="" />zappa.in ↗</a>}
       </div>
+      {!textOnly && <p className="mt-1 text-[10px] text-muted-foreground">Last 30 days</p>}
+      {status === "loading" && <div aria-hidden="true" className={textOnly ? "flex items-center gap-2" : "mt-2 space-y-3"}>
+        <Skeleton className="analytics-shimmer h-6 w-12" />
+        {!textOnly && <Skeleton className="analytics-shimmer h-24 w-full" />}
+      </div>}
+      {textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 col-span-3 row-start-2 inline-flex items-center gap-1 justify-self-end text-xs text-muted-foreground hover:underline"><Image src="https://www.zappa.in/favicon.ico" unoptimized width={12} height={12} alt="" />zappa.in ↗</a>}
       {hasTotal && <p className={textOnly ? "font-semibold tabular-nums" : "mt-1 text-xl font-semibold tabular-nums"}>{number.format(visitors)}</p>}
       {status === "ready" && typeof online === "number" && Number.isFinite(online) && online > 0 && (
-        <span className={textOnly ? "inline-flex items-center gap-2 text-xs text-muted-foreground" : "mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium"}>
+        <span className={textOnly ? "col-start-3 row-start-1 inline-flex items-center gap-2 text-xs text-muted-foreground" : "mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium"}>
           <span aria-hidden="true" className="relative size-2">
             <span className="absolute inset-0 rounded-full bg-current opacity-40 motion-safe:animate-ping" />
             <span className="absolute inset-0 rounded-full bg-current" />
@@ -110,7 +118,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
         </span>
       )}
       {!textOnly && days.length > 0 && (
-        <div className="pointer-events-auto relative z-20 mt-2 pb-14" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
+        <div className="pointer-events-auto relative z-20 mt-2 pb-12" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
           {selected && <div role="tooltip" className="pointer-events-none absolute bottom-0 left-0 z-30 w-full rounded-lg border border-border bg-popover px-2 py-1 text-[10px] text-popover-foreground shadow-lg">
             <p className="text-muted-foreground">{selected.date}</p>
             <p className="mt-1 flex justify-between gap-3"><span>Unique visitors</span><strong>{number.format(selected.visitors!)}</strong></p>
@@ -126,7 +134,7 @@ export function TrafficInsights({ expanded = false, textOnly = false }: { expand
           <div className="absolute inset-x-0 top-0 flex h-12">{days.map(day => <button key={day.date} type="button" aria-label={day.date + ", " + number.format(day.visitors!) + " visitors"} className="h-full min-w-0 flex-1 focus-visible:outline-2" onPointerEnter={() => setHovered(day.date)} onFocus={() => setHovered(day.date)} onBlur={() => setHovered(undefined)} onClick={() => setHovered(day.date)} onKeyDown={event => { if (event.key === "Escape") setHovered(undefined); }} />)}</div>
         </div>
       )}
-      {!textOnly && <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 mt-2 pb-14 block w-fit text-[10px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2">Zappa. ↗</a>}
+
       {message && <p role="status" className="mt-2 text-xs text-muted-foreground">{message}</p>}
     </section>
   );

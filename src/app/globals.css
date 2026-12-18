@@ -2398,3 +2398,22 @@ a.profile-detail-row:hover {
   background: color-mix(in srgb, var(--foreground) 24%, transparent);
   border-radius: 999px;
 }
+
+@media (max-width: 767px) {
+  .home-socials { padding-inline: 1rem; row-gap: .875rem; }
+  .footer-meta { padding: 1.25rem 1rem .75rem; gap: .75rem; }
+  #mobile-visitors { padding-inline: 1rem; }
+  #mobile-visitors .visitor-footer-row { width: 100%; }
+}
+
+.analytics-shimmer { position: relative; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .analytics-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--foreground) 8%, transparent), transparent 80%);
+    animation: analytics-shimmer 1.5s ease-in-out infinite;
+  }
+}
+@keyframes analytics-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }

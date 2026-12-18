@@ -60,8 +60,8 @@ function VisitorCard({ onOpen, textOnly = false }: { onOpen?: (trigger: HTMLButt
   const reduceMotion = useReducedMotion();
   const trigger = useRef<HTMLButtonElement>(null);
   return (
-    <motion.div className="relative touch-none cursor-grab active:cursor-grabbing"
-      drag={!reduceMotion} dragMomentum={false}
+    <motion.div className={textOnly ? "relative" : "relative touch-none cursor-grab active:cursor-grabbing"}
+      drag={!reduceMotion && !textOnly} dragMomentum={false}
       dragConstraints={{ left: -32, right: 32, top: -32, bottom: 32 }}>
       <TrafficInsights textOnly={textOnly} />
       {onOpen && <motion.button ref={trigger} type="button" aria-label="Open visitor analytics" aria-haspopup="dialog"
