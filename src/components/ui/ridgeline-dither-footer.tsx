@@ -398,9 +398,10 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
     layout()
     draw(performance.now())
 
-    root.addEventListener("pointermove", onMove)
-    root.addEventListener("pointerleave", onLeave)
-    root.addEventListener("pointerdown", onDown)
+    const interactionRoot = variant === "banner" ? root.parentElement ?? root : root
+    interactionRoot.addEventListener("pointermove", onMove)
+    interactionRoot.addEventListener("pointerleave", onLeave)
+    interactionRoot.addEventListener("pointerdown", onDown)
     const ro = new ResizeObserver(() => {
       layout()
       draw(performance.now())
@@ -438,9 +439,9 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
       io.disconnect()
       themeObserver.disconnect()
       motion.removeEventListener("change", changeMotion)
-      root.removeEventListener("pointermove", onMove)
-      root.removeEventListener("pointerleave", onLeave)
-      root.removeEventListener("pointerdown", onDown)
+      interactionRoot.removeEventListener("pointermove", onMove)
+      interactionRoot.removeEventListener("pointerleave", onLeave)
+      interactionRoot.removeEventListener("pointerdown", onDown)
     }
   }, [variant])
 
