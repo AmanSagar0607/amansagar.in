@@ -40,9 +40,6 @@ export function ProfileHeroActions() {
   }
   const button = "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-background/30 shadow-sm backdrop-blur-xl transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-4";
   return <div className="profile-hero-actions mb-5 flex flex-wrap items-center gap-2">
-    <a href="#projects" aria-label="Explore my projects" className={button}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4"><path strokeLinejoin="round" d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" /></svg>
-    </a>
     <button type="button" onClick={toggleAudio} aria-label={playing ? "Pause introduction" : "Play introduction"} aria-pressed={playing} className={button}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4"><path strokeLinejoin="round" d="m11 4-6 5H2v6h3l6 5V4Z" /><path strokeLinecap="round" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /></svg>
     </button>
