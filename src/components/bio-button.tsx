@@ -10,6 +10,7 @@ type BioProps = {
   tagline: string;
   avatarSrc: string;
   children?: ReactNode;
+  className?: string;
 };
 
 export function BioButton(props: BioProps) {
@@ -30,7 +31,7 @@ export function BioButton(props: BioProps) {
         aria-controls={id}
         aria-expanded={open}
         data-state={open ? "open" : "closed"}
-        className="inline-flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+        className={`inline-flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${props.className ?? ""}`}
       >
         <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-2.5 text-xs font-medium transition-colors hover:bg-accent sm:h-9 sm:px-3 sm:text-sm">
           <UserRound aria-hidden="true" className="size-3.5 sm:size-4" />
