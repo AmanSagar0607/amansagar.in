@@ -176,7 +176,9 @@ export default async function Home() {
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
 
           headingAs="h1"
-        />
+        >
+          <p className="text-sm leading-7">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
+        </PortfolioBanner>
 
         <div className="page-heading">
           <div className="hero-minimal">
@@ -201,10 +203,7 @@ export default async function Home() {
               </p>
             </div>}
 
-            <details className="text-sm">
-              <summary className="w-fit cursor-pointer rounded-sm py-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">About me</summary>
-              <p className="mt-2 max-w-prose leading-7 text-muted-foreground">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
-            </details>
+
             <div className="profile-detail-grid" data-hero-mobile>
               {details.map((item) => {
                 const Icon = item.icon;

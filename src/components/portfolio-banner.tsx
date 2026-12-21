@@ -156,7 +156,7 @@ export function PortfolioBanner({
           )}
           <ProfileStatusBadge status={status} />
         </div>}
-        {className?.includes("home-banner-hero") && <ProfileHeroActions />}
+        {className?.includes("home-banner-hero") && <ProfileHeroActions bio={<BioButton name={name} tagline={tagline} avatarSrc={avatarSrc}>{children}</BioButton>} />}
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-1">
             <Heading id={id} className={cn("min-w-0 text-3xl leading-none font-bold tracking-[-0.055em] [overflow-wrap:anywhere]", compact ? "sm:text-4xl" : "sm:text-5xl")}>{name}</Heading>
