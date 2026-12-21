@@ -2280,7 +2280,13 @@ a.profile-detail-row:hover {
 }
 @media (prefers-reduced-motion: reduce) { .profile-app-icon { transition: none; } }
 
-.hero-window { animation: hero-window-enter 180ms ease-out; }
+/* The dialog owns entry/exit motion; the inner glass stays on one compositor layer. */
+.hero-window-dialog[data-slot="dialog-content"] {
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.hero-window { isolation: isolate; }
 @keyframes hero-window-enter { from { scale: .98; } to { scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .home-profile-section, .hero-window { animation: none; } }
 

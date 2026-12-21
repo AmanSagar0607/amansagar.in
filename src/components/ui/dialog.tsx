@@ -53,9 +53,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  showGlassSurface = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  showGlassSurface?: boolean;
 }) {
   const forcedDark = useForcedDarkPortal();
   const forcedLight = useForcedLightPortal();
@@ -72,7 +74,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <GlassSurface />
+        {showGlassSurface && <GlassSurface />}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

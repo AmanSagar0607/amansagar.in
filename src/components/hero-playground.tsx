@@ -311,6 +311,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   useEffect(() => { setMobileVisitorsTarget(document.getElementById("mobile-visitors")); }, []);
   const [active, setActive] = useState<Item | typeof visitorsWindow>();
   const [minimized, setMinimized] = useState(false);
+  const [windowOpen, setWindowOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [run, setRun] = useState(0);
   const desktop = useRef<HTMLElement>(null);
@@ -344,6 +345,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
     }
     launcher.current = trigger;
     setActive(item);
+    setWindowOpen(true);
     setMinimized(false);
     setMaximized(false);
     setRun((value) => value + 1);
@@ -397,11 +399,11 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           </div>;
         })}
       </aside>
-      <Dialog open={Boolean(active) && !minimized} onOpenChange={(open) => { if (!open) setActive(undefined); }}>
-        <DialogContent showCloseButton={false} onCloseAutoFocus={(event) => {
+      <Dialog open={windowOpen && !minimized} onOpenChange={setWindowOpen}>
+        <DialogContent showCloseButton={false} showGlassSurface={false} onCloseAutoFocus={(event) => {
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
-        }} className={`gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : active?.id === "latest-post" && !maximized ? "max-w-[calc(100vw-2rem)] sm:max-w-[24rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
+        }} className={`hero-window-dialog gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : active?.id === "latest-post" && !maximized ? "max-w-[calc(100vw-2rem)] sm:max-w-[24rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
           <motion.div className="site-glass-card hero-window overflow-hidden rounded-3xl border shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
             <GlassSurface />
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
