@@ -168,7 +168,7 @@ export function PortfolioBanner({
             </BioButton>
           )}
         </div>
-        <p className="mt-2 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>
+        {tagline && <p className="mt-2 font-mono text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{tagline}</p>}
       </div>}
       {opensFromBanner && (
         <BioCard id={`${id}-bio`} dialogRef={dialog} name={name} tagline={tagline} avatarSrc={avatarSrc}>

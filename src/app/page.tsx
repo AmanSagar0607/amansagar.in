@@ -172,7 +172,7 @@ export default async function Home() {
           status={settings.profileStatus ?? "online"}
           showPortrait
           showBanner
-          tagline={tagline}
+          tagline=""
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
 
           headingAs="h1"
@@ -180,13 +180,9 @@ export default async function Home() {
 
         <div className="page-heading">
           <div className="hero-minimal">
-            <div className="space-y-3">
-              <p className="text-base leading-relaxed sm:text-lg">I’m a <span className="font-semibold text-foreground">{settings.profileRole ?? "Software Engineer"}</span> building software and AI products.</p>
-              <div className="space-y-2">
-                <h2 className="text-sm font-medium">About me</h2>
-                <p className="text-sm leading-7 text-muted-foreground">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
-              </div>
-            </div>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {settings.profileRole ?? "Software Engineer"} · {settings.profileLocation ?? "Delhi, India"}
+            </p>
             {activity.building && <div className="hero-current-project">
               <p className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-muted-foreground">Currently building</span>
@@ -205,6 +201,10 @@ export default async function Home() {
               </p>
             </div>}
 
+            <details className="text-sm">
+              <summary className="w-fit cursor-pointer rounded-sm py-2 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">About me</summary>
+              <p className="mt-2 max-w-prose leading-7 text-muted-foreground">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
+            </details>
             <div className="profile-detail-grid" data-hero-mobile>
               {details.map((item) => {
                 const Icon = item.icon;

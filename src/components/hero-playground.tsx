@@ -254,7 +254,7 @@ function DesktopItem({ item, constraints, front, onRaise, onOpen, preview }: {
           }
         }}
         aria-label={`Open ${item.title}`}
-        aria-haspopup={item.id === "resume" ? undefined : "dialog"}
+        data-ui-sound={item.id === "resume" || item.id === "music" || item.id === "playlist" ? undefined : "activate"} aria-haspopup={item.id === "resume" ? undefined : "dialog"}
         className={isDetail(item.id) || item.id === "stack" || item.id === "playlist" || item.id === "resume" ? styles.detailLauncher : isFolder ? styles.desktopFolder : item.id === "bio" ? styles.bioObject : item.id === "music" ? `${styles.object} ${styles.musicObject} site-glass-card` : item.id === "film-strip" ? `${styles.object} ${styles.filmObject}` : styles.object}
         style={{ x, y }}
       >
@@ -355,7 +355,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
     <div className={styles.stage}>
       <MobileLaunchers.Provider value={<div className={styles.mobile} data-hero-mobile aria-label="Interactive experiments">
         {launchers.filter(item => !isDetail(item.id)).map((item) => (
-          <button key={item.id} type="button" aria-haspopup={item.id === "resume" ? undefined : "dialog"} onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
+          <button key={item.id} type="button" data-ui-sound={item.id === "resume" || item.id === "music" || item.id === "playlist" ? undefined : "activate"} aria-haspopup={item.id === "resume" ? undefined : "dialog"} onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
             {item.id === "folder" ? <GalleryFolder /> : <>{item.title} ↗</>}
           </button>
         ))}
@@ -406,7 +406,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
             <GlassSurface />
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
               <div className="glass-window-controls" role="group" aria-label="Window controls">
-                <DialogClose aria-label="Close experiment" className="glass-window-control" data-action="close">
+                <DialogClose data-ui-sound="activate" aria-label="Close experiment" className="glass-window-control" data-action="close">
                   <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8" /></svg>
                 </DialogClose>
                 <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="glass-window-control" data-action="minimize">
