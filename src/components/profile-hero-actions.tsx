@@ -1,9 +1,8 @@
 "use client";
 
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useEffect, useState, type ReactNode } from "react";
 
-export function ProfileHeroActions({ bio, contact }: { bio?: ReactNode; contact?: { email: string; availability: string } }) {
+export function ProfileHeroActions({ bio }: { bio?: ReactNode }) {
   const [tapSounds, setTapSounds] = useState(false);
   useEffect(() => { try { setTapSounds(localStorage.getItem("tap-sounds") === "on"); } catch {} }, []);
   function toggleSounds() {
@@ -21,20 +20,6 @@ export function ProfileHeroActions({ bio, contact }: { bio?: ReactNode; contact?
       </svg>
     </button>
     <div className="profile-contact-actions">
-    <Popover>
-      <PopoverTrigger asChild>
-        <button type="button" className="profile-hire-action inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-background/30 px-3 text-xs font-medium shadow-sm backdrop-blur-xl hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-4">
-          <span aria-hidden="true" className="hire-status-dot" />
-          Hire me
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="max-w-[calc(100vw-2rem)] space-y-3 rounded-2xl">
-        <h2 className="font-semibold">Let’s work together</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{contact?.availability ?? "Open to engineering collaborations"}</p>
-        <a href={`mailto:${contact?.email ?? "amansagar0307@gmail.com"}`} className="flex min-h-11 items-center rounded-xl border px-3 text-sm hover:bg-accent focus-visible:outline-2">Send an email ↗</a>
-        <a href="https://calendly.com/amansagar0307/30min" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center rounded-xl border px-3 text-sm hover:bg-accent focus-visible:outline-2">Book an intro call ↗</a>
-      </PopoverContent>
-    </Popover>
     {bio}
     </div>
   </div>;

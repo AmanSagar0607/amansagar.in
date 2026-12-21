@@ -11,8 +11,9 @@ export function GitHubActivityCard({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? "hero-cta-card hero-contact-compact" : "hero-cta-card"}>
       <div className="hero-cta-footer">
+        {compact && <div className="space-y-1.5"><h2 className="flex items-center gap-2 text-sm font-semibold"><span aria-hidden="true" className="hire-status-dot" />Hire me</h2><p className="text-xs leading-relaxed text-muted-foreground">Have a project in mind? Let’s talk.</p></div>}
         <p className="text-foreground text-sm font-medium">
-          {compact ? "Let’s work together. " : "Interested in working together? View my "}
+          {!compact && "Interested in working together? View my "}
           {/* /resume can redirect to Drive, so it requires a document navigation. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/resume" className="link-underline">{compact ? "View résumé" : "resume"}</a>

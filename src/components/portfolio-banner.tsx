@@ -30,7 +30,6 @@ export interface PortfolioBannerProps {
   siteLabel?: string;
   headingAs?: "h1" | "h2" | "h3";
   avatarAction?: ReactNode;
-  contact?: { email: string; availability: string };
   children?: ReactNode;
 }
 
@@ -59,7 +58,6 @@ export function PortfolioBanner({
   headingAs: Heading = "h2",
   avatarAction,
   children,
-  contact,
 }: PortfolioBannerProps) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -159,7 +157,7 @@ export function PortfolioBanner({
           )}
           <ProfileStatusBadge status={status} />
         </div>}
-        {className?.includes("home-banner-hero") && <ProfileHeroActions contact={contact} bio={<BioButton className="profile-bio-action" name={name} tagline={tagline} avatarSrc={avatarSrc}>{children}</BioButton>} />}
+        {className?.includes("home-banner-hero") && <ProfileHeroActions bio={<BioButton className="profile-bio-action" name={name} tagline={tagline} avatarSrc={avatarSrc}>{children}</BioButton>} />}
         </div>
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-1">

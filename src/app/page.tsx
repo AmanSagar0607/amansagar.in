@@ -175,7 +175,6 @@ export default async function Home() {
           tagline=""
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
 
-          contact={{ email: settings.contactEmail, availability: settings.profileAvailability ?? "Open to collaborations" }}
           headingAs="h1"
         >
           <p className="text-sm leading-7">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>

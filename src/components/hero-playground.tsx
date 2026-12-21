@@ -47,7 +47,7 @@ const items = [
   { id: "playlist", title: "Playlist", detail: "Browse and play the shared playlist.", side: "right", top: 235 },
   { id: "stack", title: "Stack", detail: "Tools I use to build digital products.", side: "left", top: 470 },
   { id: "notepad", title: "Notepad", detail: "A note from Aman Sagar.", side: "right", top: 435 },
-  { id: "contact", title: "Work together", detail: "Book a call or view my resume.", side: "left", top: 0 },
+  { id: "contact", title: "Hire me", detail: "Book a call or view my resume.", side: "left", top: 0 },
   { id: "latest-post", title: "Latest Post", detail: "A post from Aman Sagar on X.", side: "right", top: 635 },
   { id: "memes", title: "Meme GIFs", detail: "Two reactions for a day of shipping code.", side: "right", top: 815 },
   { id: "github", title: "GitHub activity", detail: "Recent contributions from GitHub.", side: "left", top: 1070 },
