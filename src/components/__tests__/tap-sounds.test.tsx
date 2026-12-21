@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
 import { fireEvent, render, cleanup } from "@testing-library/react";
+import Link from "next/link";
 import { TapSounds } from "@/components/tap-sounds";
 
 jest.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -12,7 +13,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 function setup() {
-  return render(<><TapSounds /><p>Plain text</p><a href="/writing">Writing</a><button data-ui-sound="activate">Open widget</button></>);
+  return render(<><TapSounds /><p>Plain text</p><Link href="/writing">Writing</Link><button data-ui-sound="activate">Open widget</button></>);
 }
 test("sound is off until explicitly enabled", () => {
   const view = setup();
