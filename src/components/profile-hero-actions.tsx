@@ -24,7 +24,7 @@ export function ProfileHeroActions({ bio, contact }: { bio?: ReactNode; contact?
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" className="profile-hire-action inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-background/30 px-3 text-xs font-medium shadow-sm backdrop-blur-xl hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-4">
-          <span aria-hidden="true" className="grid size-3 shrink-0 place-items-center"><span className="block size-1.5 rounded-full bg-current" /></span>
+          <span aria-hidden="true" className="hire-status-dot" />
           Hire me
         </button>
       </PopoverTrigger>

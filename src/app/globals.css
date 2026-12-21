@@ -2286,16 +2286,7 @@ a.profile-detail-row:hover {
   backdrop-filter: none;
   box-shadow: none;
 }
-.hero-window-dialog[data-slot="dialog-content"] .hero-window.site-glass-card {
-  isolation: isolate;
-  background-color: color-mix(in srgb, var(--popover) 94%, transparent);
-  color: var(--popover-foreground);
-  backdrop-filter: blur(20px) saturate(115%);
-  box-shadow: inset 0 1px 0 var(--lq-rim-hi), 0 20px 60px -24px rgb(0 0 0 / 45%);
-}
-.hero-window-dialog .hero-window > header {
-  background-color: color-mix(in srgb, var(--muted) 85%, transparent);
-}
+.hero-window { isolation: isolate; }
 @keyframes hero-window-enter { from { scale: .98; } to { scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .home-profile-section, .hero-window { animation: none; } }
 
@@ -2554,11 +2545,41 @@ a.profile-detail-row:hover {
   flex-direction: column;
   align-items: stretch;
   justify-self: end;
-  gap: 6px;
-  width: 88px;
+  gap: 8px;
+  width: 96px;
   max-width: 100%;
 }
 .profile-hire-action, .profile-bio-action { width: 100%; min-height: 36px; justify-content: center; }
+.profile-contact-actions .profile-hire-action {
+  height: 36px;
+  padding: 0 12px;
+  gap: 8px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.hire-status-dot {
+  position: relative;
+  display: block;
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hire-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: hire-status-pulse 2s ease-out infinite;
+}
+@keyframes hire-status-pulse {
+  0% { transform: scale(.5); opacity: .5; }
+  75%, 100% { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hire-status-dot::after { animation: none; } }
 .profile-bio-action > span { width: 100%; height: 36px; justify-content: center; font-size: 12px; }
 .profile-hero-actions > [data-tap-toggle] { width: 36px; height: 36px; margin-top: 12px; }
 .profile-hero-actions > [data-tap-toggle] svg { width: 14px; height: 14px; }
