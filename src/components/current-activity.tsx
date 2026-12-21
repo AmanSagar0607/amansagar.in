@@ -18,9 +18,6 @@ function sameTrack(a: Track | null | undefined, b: Track | null | undefined) {
   return Boolean(a && b && a.title === b.title && a.artist === b.artist && a.provider === b.provider);
 }
 
-export function useHasMusic(pinned = false) {
-  return Boolean(useContext(Playback)) || pinned;
-}
 
 export function MusicLauncherPreview() {
   const track = useContext(Playback);

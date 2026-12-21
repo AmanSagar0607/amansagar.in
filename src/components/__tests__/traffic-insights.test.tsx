@@ -5,22 +5,20 @@ jest.mock("next/image", () => ({ __esModule: true, default: () => null }));
 jest.mock("@/components/ui/glass-surface", () => ({ GlassSurface: () => null }));
 beforeEach(() => { jest.useRealTimers(); });
 afterEach(() => { cleanup(); jest.useRealTimers(); });
-test("hides unavailable analytics rather than showing a public error", async () => {
+test("keeps analytics visible and explains when data is unavailable", async () => {
   global.fetch = jest.fn().mockRejectedValue(new Error("offline"));
-  const available = jest.fn();
-  render(<TrafficInsights onAvailabilityChange={available} />);
-  await waitFor(() => expect(screen.queryByLabelText("Daily visitors")).not.toBeInTheDocument());
-  expect(screen.queryByText("Analytics unavailable.")).not.toBeInTheDocument();
-  expect(available).toHaveBeenCalledWith(false);
+  render(<TrafficInsights />);
+  await waitFor(() => expect(screen.getByText("Analytics unavailable.")).toBeInTheDocument());
+  expect(screen.getByLabelText("Daily visitors")).toBeInTheDocument();
+
 });
 test("checks again after failure and restores valid visitor data", async () => {
   jest.useFakeTimers();
   global.fetch = jest.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ ok: true, json: async () => ({ metrics: { visitors: 12 }, series: [] }) });
-  const available = jest.fn();
-  render(<TrafficInsights onAvailabilityChange={available} />);
+  render(<TrafficInsights />);
   await act(async () => {});
-  expect(available).toHaveBeenLastCalledWith(false);
+  expect(screen.getByText("Analytics unavailable.")).toBeInTheDocument();
   await act(async () => { jest.advanceTimersByTime(15000); });
-  expect(available).toHaveBeenLastCalledWith(true);
+  expect(screen.queryByText("Analytics unavailable.")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Daily visitors")).toBeInTheDocument();
 });
