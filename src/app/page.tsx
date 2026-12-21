@@ -1,7 +1,7 @@
+import { ProjectLinkPreview } from "@/components/project-link-preview";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
-import { agentAction } from "@/lib/agent-action";
 import { ActivityAvatar } from "@/components/current-activity";
 import { defaultActivity } from "@/lib/current-activity";
 import { PortfolioBanner } from "@/components/portfolio-banner";
@@ -175,6 +175,7 @@ export default async function Home() {
           tagline=""
           avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
 
+          contact={{ email: settings.contactEmail, availability: settings.profileAvailability ?? "Open to collaborations" }}
           headingAs="h1"
         >
           <p className="text-sm leading-7">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
@@ -188,15 +189,7 @@ export default async function Home() {
             {activity.building && <div className="hero-current-project">
               <p className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-muted-foreground">Currently building</span>
-                <Link
-                  href={featuredUrl}
-                  {...agentAction("open-project", featuredName ?? "Open project", { href: featuredUrl })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-current-project-link"
-                >
-                  {featuredName}
-                </Link>
+                <ProjectLinkPreview href={featuredUrl} name={featuredName ?? "Zappa"} image={projects.find(project => project.slug === "zappa" || project.title.toLowerCase().includes("zappa"))?.src} />
               </p>
               <p className="font-sans text-muted-foreground">
                 {featuredDescription}

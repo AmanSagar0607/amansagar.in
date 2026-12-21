@@ -18,6 +18,10 @@ function sameTrack(a: Track | null | undefined, b: Track | null | undefined) {
   return Boolean(a && b && a.title === b.title && a.artist === b.artist && a.provider === b.provider);
 }
 
+export function useHasMusic(pinned = false) {
+  return Boolean(useContext(Playback)) || pinned;
+}
+
 export function MusicLauncherPreview() {
   const track = useContext(Playback);
   if (track === null) return <span aria-hidden="true"><MusicIdleCard compact /></span>;
@@ -42,8 +46,9 @@ export function MusicLauncherPreview() {
   );
 }
 
-export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
+export function PlaybackProvider({ live, refreshInterval = 30_000, pinnedTrack, children }: {
   live: boolean;
+  pinnedTrack?: Track;
   refreshInterval?: number;
   children: ReactNode;
 }) {
@@ -112,7 +117,7 @@ export function PlaybackProvider({ live, refreshInterval = 30_000, children }: {
       clearTimeout(timer);
     };
   }, [live, refreshInterval]);
-  return <Playback.Provider value={live ? track : null}>{children}</Playback.Provider>;
+  return <Playback.Provider value={live ? track : pinnedTrack ?? null}>{children}</Playback.Provider>;
 }
 
 export function PageAvatar({ activity }: { activity: Activity }) {

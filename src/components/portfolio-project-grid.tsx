@@ -20,6 +20,15 @@ function projectData(project: Project) {
   };
 }
 
+function projectOutcome(project: Project) {
+  const title = project.title.toLowerCase();
+  if (title.includes("zappa")) return "See traffic and AI referrals with privacy-first web analytics.";
+  if (title.includes("truememory") || title.includes("context-os")) return "Keep useful context available across AI conversations and projects.";
+  if (title.includes("tool hunt")) return "Find tools for your next design or development project.";
+  if (title.includes("fig pro")) return "Create and edit designs together in a real-time collaborative canvas.";
+  return project.description;
+}
+
 type PortfolioProjectGridProps = {
   projects: Project[];
   className?: string;
@@ -113,6 +122,8 @@ export function PortfolioProjectGrid({
               </Link>
 
               <div className={cn("flex flex-col gap-2 px-1", listing && "flex-1 gap-3")}>
+                <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{projectOutcome(project)}</p>
+                <Link href={project.slug ? `/projects/${project.slug}` : project.link} className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">View project <span aria-hidden="true">↗</span></Link>
                 <div className="flex min-w-0 flex-col gap-3">
                   <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
                     {project.link ? <Link

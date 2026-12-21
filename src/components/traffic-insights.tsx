@@ -18,7 +18,7 @@ type Insights = {
 };
 type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
 
-export function TrafficInsights({ expanded = false, textOnly = false, days: period = 30 }: { days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
+export function TrafficInsights({ expanded = false, textOnly = false, days: period = 30, onAvailabilityChange }: { onAvailabilityChange?: (available: boolean) => void; days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
   const url = baseUrl + (period === 60 ? 90 : period);
   const graphId = useId();
   const [hovered, setHovered] = useState<string>();
@@ -39,7 +39,7 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
 
     async function refresh() {
       stop();
-      if (document.hidden || !card.current?.getClientRects().length) return;
+      if (document.hidden) return;
       const controller = new AbortController();
       request = controller;
       try {
@@ -71,15 +71,10 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
     }
 
     document.addEventListener("visibilitychange", refresh);
-    const observer = new ResizeObserver(() => {
-      if (card.current?.getClientRects().length && !request) void refresh();
-      if (!card.current?.getClientRects().length) { stop(); request = undefined; }
-    });
-    if (card.current) observer.observe(card.current);
     void refresh();
     return () => {
       stop();
-      observer.disconnect();
+
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [url, period]);
@@ -101,10 +96,14 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
   const tooltipOffset = expanded ? "4px" : "calc(1rem + 5px)"; // Card padding, border and 4px gap.
   const selectedPoint = points[days.findIndex(day => day.date === hovered)];
   const hasTotal = typeof visitors === "number" && Number.isFinite(visitors);
+  const hasData = hasTotal || Boolean(days.length);
+  useEffect(() => { onAvailabilityChange?.(hasData); }, [hasData, onAvailabilityChange]);
   const message = status === "loading" ? "Loading…"
     : status === "private" ? "Analytics sharing is private or revoked."
     : status === "error" ? (data ? "Visitor data may be stale." : "Analytics unavailable.")
     : !hasTotal && !days.length ? "No visitor data available." : "";
+
+  if (!expanded && status !== "loading" && !hasData) return null;
 
   return (
     <section ref={card} aria-label="Daily visitors" className={textOnly ? "visitor-footer-row pointer-events-none grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-2 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-visible rounded-2xl border p-4"}>

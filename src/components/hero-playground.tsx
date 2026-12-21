@@ -11,7 +11,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
 import { TrafficInsights } from "@/components/traffic-insights";
-import { MusicLauncherPreview } from "@/components/current-activity";
+import { MusicLauncherPreview, useHasMusic } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
 import { GlassBioPreview, GlassBioCard, type BioProfile } from "@/components/glass-bio-card";
 import type { NotepadSettings } from "@/lib/notepad";
@@ -59,11 +59,12 @@ const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", det
 function VisitorCard({ onOpen, textOnly = false, days = 30 }: { days?: 7 | 30 | 60 | 90; onOpen?: (trigger: HTMLButtonElement) => void; textOnly?: boolean }) {
   const reduceMotion = useReducedMotion();
   const trigger = useRef<HTMLButtonElement>(null);
+  const [available, setAvailable] = useState(false);
   return (
-    <motion.div className={textOnly ? "relative" : "relative touch-none cursor-grab active:cursor-grabbing"}
+    <motion.div className={!available ? "hidden" : textOnly ? "relative" : "relative touch-none cursor-grab active:cursor-grabbing"}
       drag={!reduceMotion && !textOnly} dragMomentum={false}
       dragConstraints={{ left: -32, right: 32, top: -32, bottom: 32 }}>
-      <TrafficInsights days={days} textOnly={textOnly} />
+      <TrafficInsights days={days} textOnly={textOnly} onAvailabilityChange={setAvailable} />
       {onOpen && <motion.button ref={trigger} type="button" aria-label="Open visitor analytics" aria-haspopup="dialog"
         className="absolute inset-0 z-10 cursor-grab rounded-2xl focus-visible:outline-2 active:cursor-grabbing"
         onClick={event => { if (event.detail === 0) onOpen(event.currentTarget); }}
@@ -289,7 +290,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, pinnedMusic = false, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -301,6 +302,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   layout?: WidgetLayout;
   order?: WidgetId[];
   showLibrary?: boolean;
+  pinnedMusic?: boolean;
   analyticsDays?: 7 | 30 | 60 | 90;
   visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
   photos?: PhotoGallery;
@@ -330,10 +332,11 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   const pathname = usePathname();
   const polaroid = photos?.showPolaroid !== false ? photos?.polaroid : undefined;
   const filmStrip = photos?.showFilmStrip !== false ? photos?.filmStrip : undefined;
+  const hasMusic = useHasMusic(pinnedMusic);
   const priority: WidgetId[] = ["bio", "ideas", "resume", "music", "folder", "focus", "current", "location", "availability", "stack", "playlist"];
   const rank = (id: WidgetId) => order.includes(id) ? order.indexOf(id) : order.length + (priority.includes(id) ? priority.indexOf(id) : priority.length + items.findIndex(item => item.id === id));
   const sortedItems = [...items].sort((a, b) => rank(a.id) - rank(b.id));
-  const launchers = sortedItems.filter(item => item.id !== "bio" && item.id !== "ideas").filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
+  const launchers = sortedItems.filter(item => item.id !== "music" || hasMusic).filter(item => item.id !== "bio" && item.id !== "ideas").filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
 

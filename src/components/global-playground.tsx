@@ -38,8 +38,8 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
   const github = (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).find(link => link.label.toLowerCase() === "github");
   const username = github?.href.match(/^https:\/\/github\.com\/([a-z\d-]+)\/?$/i)?.[1];
   return (
-    <PlaybackProvider live={activity.music === "live" || activity.music === "apple-live"} refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-      <HeroPlayground profileDetails={{
+    <PlaybackProvider pinnedTrack={activity.music === "pick" && activity.url ? { title: activity.pick, artist: "Pinned pick", url: activity.url, explicit: false } : undefined} live={activity.music === "live" || activity.music === "apple-live"} refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
+      <HeroPlayground pinnedMusic={activity.music === "pick" && Boolean(activity.url)} profileDetails={{
         focus: settings.profileFocus ?? defaultSiteSettings.profileFocus ?? "AI systems",
         current: settings.profileRole ?? defaultSiteSettings.profileRole ?? "Software Engineer",
         location: settings.profileLocation ?? defaultSiteSettings.profileLocation ?? "India",
