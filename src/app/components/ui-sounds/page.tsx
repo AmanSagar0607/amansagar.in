@@ -15,7 +15,7 @@ export default async function UiSoundsPage() {
   const settings = await getPublicSiteSettings();
   if (!isPagePathVisible("/components", settings.hiddenPages)) notFound();
   return (
-    <main className="page-shell space-y-8 px-4 py-10 sm:px-6 sm:py-14">
+    <main className="page-shell ui-sounds-page space-y-8 px-4 sm:px-6">
       <header className="space-y-3">
         <h1 className="text-4xl font-semibold tracking-tight">UI Sound Effects</h1>
         <p className="max-w-lg text-muted-foreground">

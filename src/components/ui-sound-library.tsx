@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { uiSounds, renderUiSound } from "@/lib/ui-sounds";
+import { Play, Pause } from "@/components/icons";
 
 const categories = ["All", ...new Set(uiSounds.map(sound => sound.category))];
 const pageSize = 24;
@@ -12,7 +13,7 @@ export function UiSoundLibrary() {
   const [page, setPage] = useState(1);
   const [playing, setPlaying] = useState("");
   const [error, setError] = useState("");
-  const player = useRef<{ audio: HTMLAudioElement; url: string } | null>(null);
+  const player = useRef<{ id: string; audio: HTMLAudioElement; url: string } | null>(null);
 
   function stop() {
     const current = player.current;
@@ -26,13 +27,30 @@ export function UiSoundLibrary() {
   useEffect(() => stop, []);
 
   async function preview(sound: (typeof uiSounds)[number]) {
+    const current = player.current;
+    if (current?.id === sound.id) {
+      setError("");
+      if (!current.audio.paused) {
+        current.audio.pause();
+        setPlaying("");
+      } else {
+        setPlaying(sound.id);
+        try { await current.audio.play(); }
+        catch {
+          if (player.current !== current) return;
+          stop();
+          setPlaying("");
+          setError("Could not preview this sound. You can still download it.");
+        }
+      }
+      return;
+    }
     stop();
     setError("");
     setPlaying("");
-    if (playing === sound.id) return;
     const url = URL.createObjectURL(renderUiSound(sound));
     const audio = new Audio(url);
-    player.current = { audio, url };
+    player.current = { id: sound.id, audio, url };
     setPlaying(sound.id);
     function finish(message = "") {
       if (player.current?.audio !== audio) return;
@@ -79,8 +97,10 @@ export function UiSoundLibrary() {
               <p className="text-xs text-muted-foreground">{sound.category} · {Math.round(sound.duration * 1000)} ms</p>
             </div>
             <div className="flex flex-wrap gap-1 text-sm">
-              <button type="button" onClick={() => void preview(sound)} className="rounded-md px-2 py-2 hover:bg-muted"
-                aria-label={(playing === sound.id ? "Stop " : "Preview ") + sound.name}>{playing === sound.id ? "Stop" : "Play"}</button>
+              <button type="button" onClick={() => void preview(sound)} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border/60 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-label={(playing === sound.id ? "Pause " : "Play ") + sound.name} aria-pressed={playing === sound.id}>
+                {playing === sound.id ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="ml-0.5 size-4" />}
+              </button>
               <button type="button" onClick={() => download(sound)} className="rounded-md px-2 py-2 hover:bg-muted"
                 aria-label={"Download " + sound.name + " WAV"}>WAV</button>
             </div>

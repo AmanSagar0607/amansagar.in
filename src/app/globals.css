@@ -805,6 +805,14 @@ main.page-shell:not(.home-page) {
   margin-bottom: 2rem;
 }
 
+main.ui-sounds-page {
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+main.components-page > .page-shell:first-child {
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
+}
+
 main.page-shell :where(.page-section:not(.home-profile-section)),
 main .page-shell :where(.page-section:not(.home-profile-section)) {
   background: transparent;
