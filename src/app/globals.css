@@ -2286,7 +2286,12 @@ a.profile-detail-row:hover {
   backdrop-filter: none;
   box-shadow: none;
 }
-.hero-window { isolation: isolate; }
+.hero-window-dialog[data-slot="dialog-content"] .hero-window {
+  isolation: isolate;
+  background-color: color-mix(in srgb, var(--popover) 45%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+  backdrop-filter: blur(24px) saturate(115%);
+}
 @keyframes hero-window-enter { from { scale: .98; } to { scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .home-profile-section, .hero-window { animation: none; } }
 
