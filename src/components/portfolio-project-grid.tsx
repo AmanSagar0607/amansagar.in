@@ -97,13 +97,7 @@ export function PortfolioProjectGrid({
               key={project.title}
               className={listing ? "site-glass-card project-bio-glass flex min-w-0 flex-col gap-4 border p-3" : "site-glass-card project-bio-glass project-card"}
             >
-                  <div className="px-2 pt-1">
-                    {listing ? (
-                      <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
-                    ) : (
-                      <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
-                    )}
-                  </div>
+
 
               <Link
                 href={project.slug ? `/projects/${project.slug}` : project.link}
@@ -122,9 +116,15 @@ export function PortfolioProjectGrid({
               </Link>
 
               <div className={cn("flex flex-col gap-2 px-1", listing && "flex-1 gap-3")}>
+                  <div>
+                    {listing ? (
+                      <h2 className="text-lg leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><Link href={`/projects/${project.slug}`} className="hover:underline" {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h2>
+                    ) : (
+                      <h3 className="project-title"><Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })}>{project.title}</Link></h3>
+                    )}
+                  </div>
                 <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{projectOutcome(project)}</p>
-                <Link href={project.slug ? `/projects/${project.slug}` : project.link} className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">View project <span aria-hidden="true">↗</span></Link>
-                <div className="flex min-w-0 flex-col gap-3">
+                <div className="mt-auto flex min-w-0 flex-col gap-3 pt-2">
                   <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
                     {project.link ? <Link
                       href={project.link}
@@ -163,10 +163,13 @@ export function PortfolioProjectGrid({
 
             return (
             <AgentReadable as="article" schema="Project" data={projectData(project)} key={project.title} className={listing ? "site-glass-card flex min-w-0 flex-wrap justify-between gap-3 rounded-xl border border-border/70 p-4 sm:flex-nowrap" : "site-glass-card screen-line-bottom list-row"}>
-              <div className="flex flex-col gap-2">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <Link href={`/projects/${project.slug}`} {...agentAction("open-project", project.title, { href: projectData(project).url })} className="list-row-title">
                   {project.title}
                 </Link>
+                <p className="line-clamp-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                  {projectOutcome(project)}
+                </p>
               </div>
               <div className="flex min-w-[4.75rem] flex-row items-center justify-end gap-3 self-end sm:flex-col sm:items-end sm:self-auto">
                 <span className="list-row-meta">

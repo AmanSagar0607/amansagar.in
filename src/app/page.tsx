@@ -1,4 +1,5 @@
-import { ProjectLinkPreview } from "@/components/project-link-preview";
+import { FeaturedStudioProject } from "@/components/featured-studio-project";
+import studioStyles from "@/components/product-first-studio.module.css";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
 import { AgentReadable } from "@/components/agent-readable";
@@ -29,7 +30,10 @@ import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
-import { defaultSiteSettings, normalizeHomepageWritingTitle } from "@/lib/admin/site-settings";
+import {
+  defaultSiteSettings,
+  normalizeHomepageWritingTitle,
+} from "@/lib/admin/site-settings";
 
 type BlogPostFrontmatter = {
   title: string;
@@ -132,37 +136,70 @@ export default async function Home() {
         new Date(a.frontmatter.date).getTime(),
     )
     .slice(0, 4);
-  const projects = (await getPublicProjects()).slice(0, 4);
+  const allProjects = await getPublicProjects();
+  const spotlight = allProjects.find(
+    (project) =>
+      project.src &&
+      (project.slug === "zappa" ||
+        project.title.toLowerCase().includes("zappa")),
+  );
+  const projects = allProjects.slice(0, 4);
   const settings = await getPublicSiteSettings();
-  const details = profileDetails
-    .map((item) => {
-      if (item.label === "Focus")
-        return { ...item, value: settings.profileFocus ?? item.value };
-      if (item.label === "Current")
-        return { ...item, value: settings.profileRole ?? item.value };
-      if (item.label === "Location")
-        return { ...item, value: settings.profileLocation ?? item.value };
-      if (item.label === "Availability")
-        return { ...item, value: settings.profileAvailability ?? item.value };
-      return item;
-    });
+  const details = profileDetails.map((item) => {
+    if (item.label === "Focus")
+      return { ...item, value: settings.profileFocus ?? item.value };
+    if (item.label === "Current")
+      return { ...item, value: settings.profileRole ?? item.value };
+    if (item.label === "Location")
+      return { ...item, value: settings.profileLocation ?? item.value };
+    if (item.label === "Availability")
+      return { ...item, value: settings.profileAvailability ?? item.value };
+    return item;
+  });
   const activity = settings.activity ?? defaultActivity;
-  const featuredName = settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
-  const featuredUrl = settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
-  const featuredDescription = settings.featuredProjectDescription ?? defaultSiteSettings.featuredProjectDescription;
-  const tagline = settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
+  const featuredName =
+    settings.featuredProjectName ?? defaultSiteSettings.featuredProjectName;
+  const featuredUrl =
+    settings.featuredProjectUrl ?? defaultSiteSettings.featuredProjectUrl!;
+  const featuredDescription =
+    settings.featuredProjectDescription ??
+    defaultSiteSettings.featuredProjectDescription;
+  const tagline =
+    settings.profileTagline ?? defaultSiteSettings.profileTagline ?? "";
 
   return (
-    <main className="page-shell home-page">
-      <AgentReadable schema="Person" className="page-section home-profile-section" data={{
-        id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio ?? defaultSiteSettings.profileBio,
-        fields: {
-          Tagline: tagline, Building: featuredName, "Project URL": featuredUrl, "Project description": featuredDescription,
-          ...Object.fromEntries(details.map(({ label, value }) => [label, value])),
-        },
-        structuredData: { email: settings.contactEmail, jobTitle: settings.profileRole, image: settings.profileImageUrl,
-          sameAs: (settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href) },
-      }}>
+    <main className={`page-shell home-page ${studioStyles.studio}`}>
+      <AgentReadable
+        schema="Person"
+        className="page-section home-profile-section"
+        data={{
+          id: "about",
+          title: settings.siteTitle,
+          url: "/",
+          description: settings.profileBio ?? defaultSiteSettings.profileBio,
+          fields: {
+            Tagline: tagline,
+            Building: featuredName,
+            "Project URL": featuredUrl,
+            "Project description": featuredDescription,
+            ...Object.fromEntries(
+              details.map(({ label, value }) => [label, value]),
+            ),
+          },
+          structuredData: {
+            email: settings.contactEmail,
+            jobTitle: settings.profileRole,
+            image: settings.profileImageUrl,
+            sameAs: (
+              settings.socialLinks ??
+              defaultSiteSettings.socialLinks ??
+              []
+            )
+              .filter(({ href }) => href.startsWith("https://"))
+              .map(({ href }) => href),
+          },
+        }}
+      >
         <PortfolioBanner
           className="home-banner-hero bg-transparent"
           compact
@@ -173,87 +210,113 @@ export default async function Home() {
           showPortrait
           showBanner
           tagline=""
-          avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"}
-
+          avatarSrc={
+            settings.profileImageUrl ??
+            defaultSiteSettings.profileImageUrl ??
+            "/aman-avatar.webp"
+          }
           headingAs="h1"
         >
-          <p className="text-sm leading-7">{settings.profileBio ?? defaultSiteSettings.profileBio}</p>
+          <p className="text-sm leading-7">
+            {settings.profileBio ?? defaultSiteSettings.profileBio}
+          </p>
         </PortfolioBanner>
 
         <div className="page-heading">
           <div className="hero-minimal">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {settings.profileRole ?? "Software Engineer"} · {settings.profileLocation ?? "Delhi, India"}
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {settings.profileRole ?? "Software Engineer"} ·{" "}
+              {settings.profileLocation ?? "Delhi, India"}
             </p>
-            {activity.building && <div className="hero-current-project">
-              <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-muted-foreground">Currently building</span>
-                <ProjectLinkPreview href={featuredUrl} name={featuredName ?? "Zappa"} image={projects.find(project => project.slug === "zappa" || project.title.toLowerCase().includes("zappa"))?.src} />
-              </p>
-              <p className="font-sans text-muted-foreground">
-                {featuredDescription}
-              </p>
-            </div>}
-
-
-            <div className="profile-detail-grid" data-hero-mobile>
-              {details.map((item) => {
-                const Icon = item.icon;
-                const content = (
-                  <>
-                    <span className="profile-detail-icon" aria-hidden="true">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="sr-only">{item.label}: </span>
-                    <span className="profile-detail-value">{item.value}</span>
-                  </>
-                );
-
-                return (
-                  <div key={item.label} className="profile-detail-row">
-                    {content}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div data-hero-mobile><GitHubActivityCard /></div>
+            {spotlight && <FeaturedStudioProject project={spotlight} />}
           </div>
         </div>
       </AgentReadable>
 
-      <HeroMobileLaunchers />
+      <details data-hero-mobile className="page-section px-5 py-4">
+        <summary className="cursor-pointer py-2 text-sm font-medium">
+          Around the studio · About, music, and more
+        </summary>
+        <div className="mt-4 space-y-5">
+          <div className="profile-detail-grid" data-hero-mobile>
+            {details.map((item) => {
+              const Icon = item.icon;
+              const content = (
+                <>
+                  <span className="profile-detail-icon" aria-hidden="true">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="sr-only">{item.label}: </span>
+                  <span className="profile-detail-value">{item.value}</span>
+                </>
+              );
 
+              return (
+                <div key={item.label} className="profile-detail-row">
+                  {content}
+                </div>
+              );
+            })}
+          </div>
+          <div data-hero-mobile>
+            <GitHubActivityCard />
+          </div>
+          <HeroMobileLaunchers />
+        </div>
+      </details>
 
-
-
-
-      <section id="projects" className="page-section home-content-section scroll-mt-24">
+      <div className={studioStyles.projectAnnotation}>
+        <SectionNote>
+          Things I’m
+          <br />
+          building
+        </SectionNote>
+      </div>
+      <section
+        id="projects"
+        className="page-section home-content-section scroll-mt-24"
+      >
         <GlassSurface />
-        <SectionNote>Things I’m<br />building</SectionNote>
         <div className="section-bar home-section-heading">
           <h2 className="section-title">
             {settings.homepageProjectsTitle ?? "Projects"}
           </h2>
           <span className="mono-note">
-            {settings.homepageProjectsDescription ??
-              "Selected work with product screenshots and deployment proof."}
+            {(
+              settings.homepageProjectsDescription ??
+              "Selected work with product screenshots and deployment proof."
+            ).replace(
+              "Selected work with product screenshots and deployment proof.",
+              "Selected projects, shipped.",
+            )}
           </span>
         </div>
-        <PortfolioProjectGrid
-          projects={projects}
-          description=""
-          listing
-        />
+        <PortfolioProjectGrid projects={projects} description="" listing />
         <div className="screen-line-top flex justify-center p-4">
-          <Link href="/projects" className="site-glass-card relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border/60 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-4"><GlassSurface />
+          <Link
+            href="/projects"
+            className="site-glass-card border-border/60 text-foreground hover:bg-foreground/5 relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <GlassSurface />
             View all projects
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      <section id="experience" className="page-section home-content-section scroll-mt-24">
+      <div
+        className={`${studioStyles.projectAnnotation} ${studioStyles.annotationLeft}`}
+      >
+        <SectionNote>
+          Where I’ve
+          <br />
+          been
+        </SectionNote>
+      </div>
+      <section
+        id="experience"
+        className="page-section home-content-section scroll-mt-24"
+      >
         <GlassSurface />
         <div className="section-bar home-section-heading">
           <h2 className="section-title">Experience</h2>
@@ -264,15 +327,30 @@ export default async function Home() {
         />
       </section>
 
-      <section id="writing" className="page-section home-content-section scroll-mt-24">
+      <div className={studioStyles.projectAnnotation}>
+        <SectionNote>
+          Notes I’m
+          <br />
+          sharing
+        </SectionNote>
+      </div>
+      <section
+        id="writing"
+        className="page-section home-content-section scroll-mt-24"
+      >
         <GlassSurface />
         <div className="section-bar home-section-heading">
           <h2 className="section-title">
             {normalizeHomepageWritingTitle(settings.homepageBlogTitle)}
           </h2>
           <span className="mono-note">
-            {settings.homepageBlogDescription ??
-              "Notes on AI agents, product engineering, and systems thinking."}
+            {(
+              settings.homepageBlogDescription ??
+              "Notes on AI agents, product engineering, and systems thinking."
+            ).replace(
+              "Notes on AI agents, product engineering, and systems thinking.",
+              "Notes on AI, engineering, and systems.",
+            )}
           </span>
         </div>
         <div className="list-grid gap-4">
@@ -286,7 +364,9 @@ export default async function Home() {
               <div className="list-row">
                 <div className="flex items-start gap-3">
                   <NotebookPen className="text-muted-foreground mt-1 size-4 shrink-0" />
-                  <span className="list-row-title no-underline">{post.frontmatter.title}</span>
+                  <span className="list-row-title no-underline">
+                    {post.frontmatter.title}
+                  </span>
                 </div>
                 <span className="list-row-meta">{formatReadMeta(post)}</span>
               </div>
@@ -294,14 +374,16 @@ export default async function Home() {
           ))}
         </div>
         <div className="screen-line-top flex justify-center p-4">
-          <Link href="/writing" className="site-glass-card relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border/60 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-4"><GlassSurface />
+          <Link
+            href="/writing"
+            className="site-glass-card border-border/60 text-foreground hover:bg-foreground/5 relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <GlassSurface />
             All posts
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
-
-
     </main>
   );
 }
