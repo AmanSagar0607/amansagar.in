@@ -23,3 +23,13 @@ export function zappaInsightsUrl(sharingUrl: string, days: number): string {
   url.searchParams.set("days", String(days === 60 ? 90 : days));
   return url.toString();
 }
+
+export function zappaEmbedUrl(sharingUrl: string, days: number, theme: "light" | "dark" | "system"): string {
+  const insights = zappaInsightsUrl(sharingUrl, days);
+  if (!insights) return "";
+  const url = new URL(insights);
+  url.pathname = "/embed/insights";
+  url.searchParams.set("theme", theme);
+  url.searchParams.set("format", "card");
+  return url.toString();
+}

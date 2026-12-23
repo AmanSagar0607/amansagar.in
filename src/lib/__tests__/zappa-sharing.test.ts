@@ -1,8 +1,20 @@
 import { defaultSiteSettings, validateSiteSettings } from "../admin/site-settings";
-import { normalizeZappaSharingUrl, zappaInsightsUrl } from "../zappa-sharing";
+import { normalizeZappaSharingUrl, zappaInsightsUrl, zappaEmbedUrl } from "../zappa-sharing";
 
 describe("Zappa analytics sharing settings", () => {
   const link = "https://zappa.in/api/public/insights?token=public-share&days=7&utm_source=copy";
+
+  it("saves the selected card and derives the official embed using the existing share token", () => {
+    const settings = validateSiteSettings({ ...defaultSiteSettings, zappaAnalyticsSharingUrl: link, zappaAnalyticsCardStyle: "embed" });
+    expect(settings.zappaAnalyticsCardStyle).toBe("embed");
+    const embed = new URL(zappaEmbedUrl(settings.zappaAnalyticsSharingUrl!, 30, "dark"));
+    expect(embed.origin + embed.pathname).toBe("https://www.zappa.in/embed/insights");
+    expect(Object.fromEntries(embed.searchParams)).toEqual({ token: "public-share", days: "30", theme: "dark", format: "card" });
+  });
+
+  it("rejects unsupported card choices", () => {
+    expect(() => validateSiteSettings({ ...defaultSiteSettings, zappaAnalyticsCardStyle: "arbitrary" })).toThrow(/Choose custom/);
+  });
 
   it("preserves the configured link through settings validation and uses the selected period", () => {
     const settings = validateSiteSettings({ ...defaultSiteSettings, zappaAnalyticsSharingUrl: link });

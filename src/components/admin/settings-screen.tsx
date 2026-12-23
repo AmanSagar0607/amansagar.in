@@ -438,12 +438,20 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <p className="text-sm text-muted-foreground">Choose a side for each widget. Use the arrows to set the order, then save settings. Hidden widgets are also removed from mobile launchers.</p>
             <fieldset className="space-y-2 rounded-xl border p-4">
               <legend className="px-1 text-sm font-medium">Zappa visitor analytics</legend>
+              <label className="grid gap-1 text-sm font-medium">Analytics card style
+                <select className="rounded-md border bg-background p-2" value={settings.zappaAnalyticsCardStyle ?? "custom"}
+                  onChange={event => change("zappaAnalyticsCardStyle", event.target.value as "custom" | "embed")}>
+                  <option value="custom">Custom portfolio glass card</option>
+                  <option value="embed">Official Zappa embed</option>
+                </select>
+              </label>
+              <p className="text-xs text-muted-foreground">The custom card matches this portfolio. The official embed uses Zappa’s own card and follows your portfolio’s light or dark theme. Both use the sharing link below.</p>
               <label className="grid gap-1 text-sm font-medium">Public analytics sharing link
                 <FormInput type="url" maxLength={4096} placeholder="https://www.zappa.in/api/public/insights?token=…"
                   value={settings.zappaAnalyticsSharingUrl ?? defaultSiteSettings.zappaAnalyticsSharingUrl ?? ""}
                   onChange={event => change("zappaAnalyticsSharingUrl", event.target.value)} aria-describedby="zappa-sharing-help" />
               </label>
-              <p id="zappa-sharing-help" className="text-sm text-muted-foreground">Enable public sharing in Zappa, then paste the public insights link containing ?token= and save settings. This updates the Visitors card and expanded analytics view on desktop and mobile. Leave blank to disconnect. Use only a public sharing link, never an API key.</p>
+              <p id="zappa-sharing-help" className="text-sm text-muted-foreground">Enable public sharing in Zappa, then paste the public insights or official embed URL containing ?token= and save settings. This updates the Visitors card and expanded analytics view on desktop and mobile. Leave blank to disconnect. Use only a public sharing link, never an API key.</p>
             </fieldset>
             <label className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
               Visitor analytics window

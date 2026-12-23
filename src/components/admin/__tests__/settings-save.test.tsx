@@ -19,8 +19,9 @@ test("saves an updated Zappa sharing link from Widgets settings", async () => {
   await user.click(screen.getByRole("button", { name: /^Widgets/ }));
   const link = "https://www.zappa.in/api/public/insights?token=new-public-share";
   fireEvent.change(screen.getByLabelText("Public analytics sharing link"), { target: { value: link } });
+  fireEvent.change(screen.getByLabelText("Analytics card style"), { target: { value: "embed" } });
   await user.click(screen.getByRole("button", { name: "Save settings" }));
-  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({ zappaAnalyticsSharingUrl: link }), "site"));
+  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({ zappaAnalyticsSharingUrl: link, zappaAnalyticsCardStyle: "embed" }), "site"));
 });
 
 test("saves updated profile and work experience with existing settings intact", async () => {

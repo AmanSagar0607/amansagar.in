@@ -20,6 +20,7 @@ export interface SiteSettings {
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
   zappaAnalyticsSharingUrl?: string;
+  zappaAnalyticsCardStyle?: "custom" | "embed";
   analyticsDays?: 7 | 30 | 60 | 90;
   visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
   contentWidth?: number;
@@ -138,6 +139,7 @@ export function normalizeHomepageWritingTitle(value: unknown) {
 
 export const defaultSiteSettings: Readonly<SiteSettings> = {
   zappaAnalyticsSharingUrl: defaultZappaSharingUrl,
+  zappaAnalyticsCardStyle: "custom",
   siteTitle: "Aman Sagar",
   siteDescription:
     "Software Engineer from India building Context-OS, AI agents, RAG pipelines, retrieval systems, and GenAI product infrastructure.",
@@ -194,6 +196,8 @@ export function validateSiteSettings(input: unknown): SiteSettings {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new Error("Settings must be an object.");
   const data = input as Record<string, unknown>;
+  if (data.zappaAnalyticsCardStyle !== undefined && data.zappaAnalyticsCardStyle !== "custom" && data.zappaAnalyticsCardStyle !== "embed") throw new Error("Choose custom glass or official Zappa embed for analytics.");
+
   const width = data.contentWidth;
   if (width !== undefined && (typeof width !== "number" || !Number.isInteger(width) || width < contentWidth.min || width > contentWidth.max)) {
     throw new Error(`Content width must be a whole number from ${contentWidth.min} to ${contentWidth.max} px.`);
@@ -399,6 +403,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     notepad: validateNotepad(data.notepad),
     heroWidgets: validateWidgetLayout(data.heroWidgets),
     heroWidgetOrder: validateWidgetOrder(data.heroWidgetOrder),
+    zappaAnalyticsCardStyle: data.zappaAnalyticsCardStyle === "embed" ? "embed" : "custom",
     zappaAnalyticsSharingUrl: data.zappaAnalyticsSharingUrl === undefined ? defaultZappaSharingUrl : normalizeZappaSharingUrl(data.zappaAnalyticsSharingUrl),
     analyticsDays: data.analyticsDays === 7 ? 7 : 30,
     visitorWindowVisibility: data.visitorWindowVisibility === "desktop" || data.visitorWindowVisibility === "mobile" || data.visitorWindowVisibility === "all" ? data.visitorWindowVisibility : "hidden",

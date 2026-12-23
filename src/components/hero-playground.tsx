@@ -10,7 +10,7 @@ import type { WidgetId, WidgetLayout } from "@/lib/hero-widgets";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
-import { TrafficInsights } from "@/components/traffic-insights";
+import { AnalyticsCard } from "@/components/analytics-card";
 import { MusicLauncherPreview } from "@/components/current-activity";
 import { NotepadCard } from "@/components/ui/notepad-card";
 import { GlassBioPreview, GlassBioCard, type BioProfile } from "@/components/glass-bio-card";
@@ -56,14 +56,14 @@ const items = [
 ] as const;
 type Item = Omit<(typeof items)[number], "side" | "top"> & { side: "left" | "right"; top: number };
 const visitorsWindow = { id: "traffic-insights", title: "Visitor analytics", detail: "Daily visitor totals for the selected reporting period. Online counts cover the last five minutes." } as const;
-function VisitorCard({ onOpen, textOnly = false, days = 30, sharingUrl }: { sharingUrl?: string; days?: 7 | 30 | 60 | 90; onOpen?: (trigger: HTMLButtonElement) => void; textOnly?: boolean }) {
+function VisitorCard({ onOpen, textOnly = false, days = 30, sharingUrl, cardStyle }: { cardStyle?: "custom" | "embed"; sharingUrl?: string; days?: 7 | 30 | 60 | 90; onOpen?: (trigger: HTMLButtonElement) => void; textOnly?: boolean }) {
   const reduceMotion = useReducedMotion();
   const trigger = useRef<HTMLButtonElement>(null);
   return (
     <motion.div className={textOnly ? "relative" : "relative touch-none cursor-grab active:cursor-grabbing"}
       drag={!reduceMotion && !textOnly} dragMomentum={false}
       dragConstraints={{ left: -32, right: 32, top: -32, bottom: 32 }}>
-      <TrafficInsights sharingUrl={sharingUrl} days={days} textOnly={textOnly} />
+      <AnalyticsCard cardStyle={cardStyle} sharingUrl={sharingUrl} days={days} textOnly={textOnly} />
       {onOpen && <motion.button ref={trigger} type="button" aria-label="Open visitor analytics" aria-haspopup="dialog"
         className="absolute inset-0 z-10 cursor-grab rounded-2xl focus-visible:outline-2 active:cursor-grabbing"
         onClick={event => { if (event.detail === 0) onOpen(event.currentTarget); }}
@@ -289,7 +289,7 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsSharingUrl, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
+export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsCardStyle, analyticsSharingUrl, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -301,6 +301,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
   layout?: WidgetLayout;
   order?: WidgetId[];
   showLibrary?: boolean;
+  analyticsCardStyle?: "custom" | "embed";
   analyticsSharingUrl?: string;
   analyticsDays?: 7 | 30 | 60 | 90;
   visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
@@ -366,14 +367,14 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
         {pathname !== "/" && <HeroMobileLaunchers />}
         {children}
       </MobileLaunchers.Provider>
-      {pathname === "/" && mobileVisitorsTarget && createPortal(<div className="py-3"><VisitorCard sharingUrl={analyticsSharingUrl} days={analyticsDays} textOnly onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "mobile" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>, mobileVisitorsTarget)}
+      {pathname === "/" && mobileVisitorsTarget && createPortal(<div className="py-3"><VisitorCard cardStyle={analyticsCardStyle} sharingUrl={analyticsSharingUrl} days={analyticsDays} textOnly onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "mobile" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>, mobileVisitorsTarget)}
       {pathname === "/" && <ScrollProgress className="hidden xl:block" sections={[{ id: "projects", label: "Projects" }, { id: "experience", label: "Experience" }, { id: "writing", label: "Writing" }]} />}
       <aside ref={desktop} className={styles.experiments} data-hero-desktop aria-label="Interactive experiments">
         {(["left", "right"] as const).map((side) => {
           const bounds = side === "left" ? leftBounds : rightBounds;
           const widgets = new Map<string, ReactNode>();
           if (side === "right" && pathname === "/") {
-            widgets.set("traffic-insights", <div className={styles.specialLane} data-widget="traffic-insights"><VisitorCard sharingUrl={analyticsSharingUrl} days={analyticsDays} onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "desktop" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>);
+            widgets.set("traffic-insights", <div className={styles.specialLane} data-widget="traffic-insights"><VisitorCard cardStyle={analyticsCardStyle} sharingUrl={analyticsSharingUrl} days={analyticsDays} onOpen={visitorWindowVisibility === "all" || visitorWindowVisibility === "desktop" ? trigger => open(visitorsWindow, trigger) : undefined} /></div>);
           }
           launchers.filter(item => item.side === side).forEach((item, index) => {
             widgets.set(item.id, item.id === "contact" ? <ContactHero key={item.id} delay={Math.min(index * 40, 240)} constraints={bounds} /> : <DesktopItem key={item.id} item={{ ...item, top: index * 40 } as Item} constraints={bounds}
@@ -425,7 +426,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>
               {active?.id === "folder" ? <PhotoCarousel photos={gallery} /> : (
                 <div className={wideWindow ? "w-full min-w-0" : "flex min-h-56 w-full min-w-0 justify-center overflow-auto"} key={run}>
-                  {active?.id === "traffic-insights" ? <TrafficInsights sharingUrl={analyticsSharingUrl} days={analyticsDays} expanded /> : active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "resume" ? <ResumeLink /> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
+                  {active?.id === "traffic-insights" ? <AnalyticsCard cardStyle={analyticsCardStyle} sharingUrl={analyticsSharingUrl} days={analyticsDays} expanded /> : active && isDetail(active.id) ? <section className="grid w-full content-center justify-items-center gap-4 p-4 text-center"><ProfileDetailIcon kind={active.id} /><p className="max-w-sm text-lg font-semibold leading-relaxed">{profileDetails[active.id]}</p></section> : active?.id === "resume" ? <ResumeLink /> : active?.id === "ideas" ? <IdeasHeroBanner /> : active?.id === "bio" ? <GlassBioCard profile={bio} /> : active?.id === "polaroid" && polaroid ? <PhotoCarousel photos={[polaroid]} /> :
                   active?.id === "film-strip" && filmStrip ? <PhotoCarousel photos={filmStrip.frames} /> :
                   active?.id === "contact" ? <GitHubActivityCard compact /> : active?.id === "stack" ? <StackPanel groups={stack} /> : active?.id === "github" ? activity : active?.id === "music" ? music : active?.id === "playlist" ? playlist :
                     active?.id === "latest-post" ? latestPost : active?.id === "notepad" && notepad ? <NotepadCard {...notepad} /> : active && <Artwork id={active.id} expanded />}
