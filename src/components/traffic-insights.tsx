@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { defaultZappaSharingUrl, zappaInsightsUrl } from "@/lib/zappa-sharing";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlassSurface } from "@/components/ui/glass-surface";
 
 
 const number = new Intl.NumberFormat("en");
-const dayLabel = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
+const VisitorChart = dynamic(() => import("./visitor-chart").then(module => module.VisitorChart), { ssr: false, loading: () => <Skeleton className="h-28 w-full" /> });
 
 type Totals = { visitors?: number; pageviews?: number };
 type Insights = {
@@ -22,15 +23,11 @@ type State = { status: "loading" | "ready" | "private" | "error" | "unconfigured
 export function TrafficInsights({ expanded = false, textOnly = false, days: period = 30, sharingUrl = defaultZappaSharingUrl }: { sharingUrl?: string; days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
   let url = "";
   try { url = zappaInsightsUrl(sharingUrl, period); } catch { /* Invalid settings must not trigger a request. */ }
-  const graphId = useId();
-  const [hovered, setHovered] = useState<string>();
-  const card = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
     if (!url) { setState({ status: "unconfigured" }); return; }
     setState({ status: "loading" });
-    setHovered(undefined);
     let timer: ReturnType<typeof setTimeout>;
     let request: AbortController | undefined;
     let delay = 15_000;
@@ -92,12 +89,6 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
     : data?.metrics?.pageviews;
   const hasPageviews = typeof pageviews === "number" && Number.isFinite(pageviews);
   const days = (data?.series?.filter(day => Number.isFinite(day.visitors)) ?? []).slice(-Math.min(period, 60));
-  const selected = days.find(day => day.date === hovered);
-  const peak = Math.max(1, ...days.map(day => day.visitors!));
-  const points = days.map((day, index) => [days.length === 1 ? 100 : index * 200 / (days.length - 1), 49 - day.visitors! / peak * 45]);
-  const line = points.map(([x, y]) => x + "," + y).join(" ");
-  const tooltipOffset = expanded ? "4px" : "calc(1rem + 5px)"; // Card padding, border and 4px gap.
-  const selectedPoint = points[days.findIndex(day => day.date === hovered)];
   const hasTotal = typeof visitors === "number" && Number.isFinite(visitors);
   const message = status === "loading" ? "Loading…"
     : status === "unconfigured" ? "Visitor analytics aren’t configured."
@@ -107,7 +98,7 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
 
 
   return (
-    <section ref={card} aria-label="Daily visitors" className={textOnly ? "visitor-footer-row pointer-events-none grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-2 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-visible rounded-2xl border p-4"}>
+    <section aria-label="Daily visitors" className={textOnly ? "visitor-footer-row pointer-events-none grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-2 text-sm" : expanded ? "w-full min-w-0 space-y-3" : "site-glass-card pointer-events-none w-56 max-w-full overflow-visible rounded-2xl border p-4"}>
       {!expanded && !textOnly && <GlassSurface />}
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">Visitors</h2>
@@ -142,51 +133,8 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
         </span>
       )}
       {!textOnly && period > 60 && days.length > 0 && <p className="mt-2 text-[10px] text-muted-foreground">Graph · Last 60 days</p>}
-      {!textOnly && days.length > 0 && (
-        <div className="pointer-events-auto relative z-20 mt-2" onPointerDown={event => event.stopPropagation()} onPointerLeave={() => setHovered(undefined)}>
-          {selected && selectedPoint && (
-            <>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute z-30 -translate-x-1/2 border-l border-dashed border-foreground/45"
-                style={{
-                  left: selectedPoint[0] / 2 + "%",
-                  top: selectedPoint[1] / 52 * 100 + "%",
-                  bottom: "calc(0px - " + tooltipOffset + ")",
-                }}
-              >
-                <span className="absolute -bottom-0.5 -left-px size-1.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-background" />
-              </span>
-              <div role="tooltip" style={{ marginTop: tooltipOffset }} className="pointer-events-none absolute -inset-x-2 top-full z-20 flex flex-wrap items-center justify-between gap-x-2 rounded-xl border border-border bg-popover/95 px-2 py-2 text-[10px] tabular-nums text-popover-foreground shadow-md backdrop-blur-md">
-                <time dateTime={selected.date} className="text-muted-foreground">{dayLabel.format(new Date(selected.date + "T00:00:00Z"))} · {selected.date}</time>
-                <span>Visitors <strong>{number.format(selected.visitors!)}</strong></span>
-                {typeof selected.pageviews === "number" && Number.isFinite(selected.pageviews) && (
-                  <span>Views <strong>{number.format(selected.pageviews)}</strong></span>
-                )}
-              </div>
-            </>
-          )}
-        <svg viewBox="0 0 200 52" preserveAspectRatio="none" role="img" aria-label={days.map(day => day.date + ": " + number.format(day.visitors!) + " visitors").join(", ")} className="h-12 w-full overflow-visible text-foreground">
-          <defs>
-            <linearGradient id={graphId} x2="0" y2="1">
-              <stop stopColor="currentColor" stopOpacity=".24" />
-              <stop offset=".5" stopColor="#a5b5ca" stopOpacity=".2" />
-              <stop offset="1" stopColor="#a5b5ca" stopOpacity=".035" />
-            </linearGradient>
-          </defs>
-          {points.length > 1
-            ? <g strokeLinejoin="round" strokeLinecap="round">
-                <polygon points={"0,52 " + line + " 200,52"} fill={"url(#" + graphId + ")"} stroke="currentColor" strokeOpacity=".12" strokeWidth=".7" />
-                <polyline points={line} fill="none" stroke="#9eafc5" strokeOpacity=".28" strokeWidth="5" />
-                <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" />
-                <polyline points={line} transform="translate(0 -1)" fill="none" stroke="white" strokeOpacity=".65" strokeWidth=".7" />
-              </g>
-            : <circle cx={points[0][0]} cy={points[0][1]} r="3" fill="currentColor" />}
-          {selectedPoint && <circle cx={selectedPoint[0]} cy={selectedPoint[1]} r="3.5" fill="currentColor" stroke="var(--background)" strokeWidth="2" />}
-        </svg>
-          <div className="absolute inset-x-0 top-0 flex h-12">{days.map(day => <button key={day.date} type="button" aria-label={day.date + ", " + number.format(day.visitors!) + " visitors"} className="h-full min-w-0 flex-1 focus-visible:outline-2" onPointerEnter={() => setHovered(day.date)} onFocus={() => setHovered(day.date)} onBlur={() => setHovered(undefined)} onClick={() => setHovered(day.date)} onKeyDown={event => { if (event.key === "Escape") setHovered(undefined); }} />)}</div>
-        </div>
-      )}
+      {!textOnly && days.length > 0 && <VisitorChart days={days} expanded={expanded} period={period} />}
+
 
       {message && <p role="status" className="mt-2 text-xs text-muted-foreground">{message}</p>}
     </section>
