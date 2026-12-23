@@ -1,3 +1,4 @@
+import { defaultZappaSharingUrl, normalizeZappaSharingUrl } from "@/lib/zappa-sharing";
 import { validateActivity, type Activity } from "@/lib/current-activity";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
@@ -18,6 +19,7 @@ export interface SiteSettings {
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
+  zappaAnalyticsSharingUrl?: string;
   analyticsDays?: 7 | 30 | 60 | 90;
   visitorWindowVisibility?: "hidden" | "desktop" | "mobile" | "all";
   contentWidth?: number;
@@ -135,6 +137,7 @@ export function normalizeHomepageWritingTitle(value: unknown) {
 }
 
 export const defaultSiteSettings: Readonly<SiteSettings> = {
+  zappaAnalyticsSharingUrl: defaultZappaSharingUrl,
   siteTitle: "Aman Sagar",
   siteDescription:
     "Software Engineer from India building Context-OS, AI agents, RAG pipelines, retrieval systems, and GenAI product infrastructure.",
@@ -396,6 +399,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     notepad: validateNotepad(data.notepad),
     heroWidgets: validateWidgetLayout(data.heroWidgets),
     heroWidgetOrder: validateWidgetOrder(data.heroWidgetOrder),
+    zappaAnalyticsSharingUrl: data.zappaAnalyticsSharingUrl === undefined ? defaultZappaSharingUrl : normalizeZappaSharingUrl(data.zappaAnalyticsSharingUrl),
     analyticsDays: data.analyticsDays === 7 ? 7 : 30,
     visitorWindowVisibility: data.visitorWindowVisibility === "desktop" || data.visitorWindowVisibility === "mobile" || data.visitorWindowVisibility === "all" ? data.visitorWindowVisibility : "hidden",
     featuredXPost: validateFeaturedXPost(data.featuredXPost),

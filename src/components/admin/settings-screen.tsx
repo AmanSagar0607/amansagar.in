@@ -436,6 +436,15 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           </section>
           <section hidden={activeTab !== "Widgets"} data-settings-tab="Widgets" className="space-y-3">
             <p className="text-sm text-muted-foreground">Choose a side for each widget. Use the arrows to set the order, then save settings. Hidden widgets are also removed from mobile launchers.</p>
+            <fieldset className="space-y-2 rounded-xl border p-4">
+              <legend className="px-1 text-sm font-medium">Zappa visitor analytics</legend>
+              <label className="grid gap-1 text-sm font-medium">Public analytics sharing link
+                <FormInput type="url" maxLength={4096} placeholder="https://www.zappa.in/api/public/insights?token=…"
+                  value={settings.zappaAnalyticsSharingUrl ?? defaultSiteSettings.zappaAnalyticsSharingUrl ?? ""}
+                  onChange={event => change("zappaAnalyticsSharingUrl", event.target.value)} aria-describedby="zappa-sharing-help" />
+              </label>
+              <p id="zappa-sharing-help" className="text-sm text-muted-foreground">Enable public sharing in Zappa, then paste the public insights link containing ?token= and save settings. This updates the Visitors card and expanded analytics view on desktop and mobile. Leave blank to disconnect. Use only a public sharing link, never an API key.</p>
+            </fieldset>
             <label className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
               Visitor analytics window
               <select className="rounded-md border bg-background p-2" value={settings.visitorWindowVisibility ?? "hidden"}

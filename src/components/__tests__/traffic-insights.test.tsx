@@ -22,3 +22,18 @@ test("checks again after failure and restores valid visitor data", async () => {
   expect(screen.queryByText("Analytics unavailable.")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Daily visitors")).toBeInTheDocument();
 });
+
+test("uses an updated sharing link and reporting period", async () => {
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ metrics: { visitors: 24 }, series: [] }) });
+  const { rerender } = render(<TrafficInsights sharingUrl="https://zappa.in/api/public/insights?token=first-share" />);
+  await screen.findByText("24");
+  rerender(<TrafficInsights sharingUrl="https://zappa.in/api/public/insights?token=new-share" days={7} />);
+  await waitFor(() => expect(fetch).toHaveBeenLastCalledWith("https://www.zappa.in/api/public/insights?token=new-share&days=7", expect.objectContaining({ credentials: "omit" })));
+});
+
+test("does not fetch analytics after the admin clears the link", () => {
+  global.fetch = jest.fn();
+  render(<TrafficInsights sharingUrl="" />);
+  expect(screen.getByText("Visitor analytics aren’t configured.")).toBeInTheDocument();
+  expect(fetch).not.toHaveBeenCalled();
+});

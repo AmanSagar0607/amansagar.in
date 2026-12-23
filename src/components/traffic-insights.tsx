@@ -2,10 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
+import { defaultZappaSharingUrl, zappaInsightsUrl } from "@/lib/zappa-sharing";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlassSurface } from "@/components/ui/glass-surface";
 
-const baseUrl = "https://www.zappa.in/api/public/insights?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4NGMyMDIzZC05NWIxLTQ2ZWUtYTZkMi0zYzNlYmYxNjIzZWUiLCJvd25lciI6InVzZXJfM01LMTU2WTdIdlc2Tjh5U3R6NDFweHY3SHFzIiwic2lkIjoiMGY1ZTU4ZjItNjc0Ny00NzMxLWI1MjgtMTk5MmEwMmU4N2YxIiwiYXVkIjoiemFwcGEtaW5zaWdodHMifQ.xbqRubsNpqji-HdYLiaaPe-rKS8YI3ZCiAMbnQoebMw&days=";
+
 const number = new Intl.NumberFormat("en");
 const dayLabel = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
 
@@ -16,16 +17,18 @@ type Insights = {
   series?: (Totals & { date: string })[];
   refresh_interval_seconds?: number;
 };
-type State = { status: "loading" | "ready" | "private" | "error"; data?: Insights };
+type State = { status: "loading" | "ready" | "private" | "error" | "unconfigured"; data?: Insights };
 
-export function TrafficInsights({ expanded = false, textOnly = false, days: period = 30 }: { days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
-  const url = baseUrl + (period === 60 ? 90 : period);
+export function TrafficInsights({ expanded = false, textOnly = false, days: period = 30, sharingUrl = defaultZappaSharingUrl }: { sharingUrl?: string; days?: 7 | 30 | 60 | 90; expanded?: boolean; textOnly?: boolean }) {
+  let url = "";
+  try { url = zappaInsightsUrl(sharingUrl, period); } catch { /* Invalid settings must not trigger a request. */ }
   const graphId = useId();
   const [hovered, setHovered] = useState<string>();
   const card = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
+    if (!url) { setState({ status: "unconfigured" }); return; }
     setState({ status: "loading" });
     setHovered(undefined);
     let timer: ReturnType<typeof setTimeout>;
@@ -97,6 +100,7 @@ export function TrafficInsights({ expanded = false, textOnly = false, days: peri
   const selectedPoint = points[days.findIndex(day => day.date === hovered)];
   const hasTotal = typeof visitors === "number" && Number.isFinite(visitors);
   const message = status === "loading" ? "Loading…"
+    : status === "unconfigured" ? "Visitor analytics aren’t configured."
     : status === "private" ? "Analytics sharing is private or revoked."
     : status === "error" ? (data ? "Visitor data may be stale." : "Analytics unavailable.")
     : !hasTotal && !days.length ? "No visitor data available." : "";

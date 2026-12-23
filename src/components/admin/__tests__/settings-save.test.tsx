@@ -12,6 +12,17 @@ global.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 
 beforeEach(() => jest.clearAllMocks());
 
+test("saves an updated Zappa sharing link from Widgets settings", async () => {
+  const user = userEvent.setup();
+  jest.mocked(saveContent).mockImplementation(async (_kind, record) => ({ record, revalidated: true }));
+  render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
+  await user.click(screen.getByRole("button", { name: /^Widgets/ }));
+  const link = "https://www.zappa.in/api/public/insights?token=new-public-share";
+  fireEvent.change(screen.getByLabelText("Public analytics sharing link"), { target: { value: link } });
+  await user.click(screen.getByRole("button", { name: "Save settings" }));
+  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({ zappaAnalyticsSharingUrl: link }), "site"));
+});
+
 test("saves updated profile and work experience with existing settings intact", async () => {
   const user = userEvent.setup();
   jest.mocked(saveContent).mockImplementation(async (_kind, record) => ({ record, revalidated: true }));
