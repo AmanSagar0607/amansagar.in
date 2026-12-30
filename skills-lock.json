@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "skills": {
     "animate-ui": {
       "commit": "6659948381592860f8ae780e4cc009b0df6424f2",
@@ -6,7 +7,12 @@
       "skillPath": "skills/animate-ui/SKILL.md",
       "source": "imskyleen/animate-ui",
       "sourceType": "github"
+    },
+    "stageshow": {
+      "source": "benjitaylor/skills",
+      "sourceType": "github",
+      "skillPath": "stageshow/SKILL.md",
+      "computedHash": "e61d752c729645bd4b96fb8dd6e31769aaaf0c4b409fd4bfc7ef8be79af84774"
     }
-  },
-  "version": 2
+  }
 }
