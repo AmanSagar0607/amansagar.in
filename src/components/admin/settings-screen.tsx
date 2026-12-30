@@ -6,7 +6,7 @@ import Image from "next/image";
 import { toast } from "@/components/ui/rare-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, UserRound } from "@/components/icons";
+import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, ChevronRight, Code, Globe, Home, InfoIcon, LayoutGrid, Link2, Settings, Sparkles, UserRound } from "@/components/icons";
 import { listDocuments, saveContent, uploadMedia, type AdminDocument } from "@/lib/admin/client";
 import { contentWidth, defaultSiteSettings, normalizeNavigationItems, profileStatusLabels, type ProfileStatus, type SiteSettings } from "@/lib/admin/site-settings";
 import { defaultActivity } from "@/lib/current-activity";
@@ -18,6 +18,8 @@ import { ComponentShowcaseManager } from "./component-showcase-settings";
 import { SponsorSettings } from "./sponsor-settings";
 import { NotepadSettings } from "./notepad-settings";
 import { widgetLabels, type WidgetId } from "@/lib/hero-widgets";
+import { WinterSettings } from "./winter-settings";
+import { defaultWinterTheme } from "@/lib/winter-theme";
 import { defaultNotepad } from "@/lib/notepad";
 import { defaultSponsorSettings } from "@/lib/sponsors";
 import { defaultFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
@@ -40,6 +42,7 @@ const settingsGroups = [
     { title: "Components", description: "Gallery visibility, order and badges", icon: LayoutGrid },
     { title: "Sponsors", description: "Sponsor cards and page placement", icon: Link2 },
     { title: "Widgets", description: "Floating widgets on public pages", icon: LayoutGrid },
+    { title: "Winter theme", description: "Snow, Santa caps and fairy lights", icon: Sparkles },
     { title: "Footer", description: "Page visibility for the footer details", icon: Settings },
   ] },
 ] as const;
@@ -508,6 +511,9 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
                 });
               })()}
             </ol>
+          </section>
+          <section hidden={activeTab !== "Winter theme"} data-settings-tab="Winter theme">
+            {activeTab === "Winter theme" && <WinterSettings value={settings.winterTheme ?? defaultWinterTheme} avatarSrc={settings.profileImageUrl ?? defaultSiteSettings.profileImageUrl ?? "/aman-avatar.webp"} onChange={(theme) => change("winterTheme", theme)} />}
           </section>
           <section hidden={activeTab !== "Footer"} data-settings-tab="Footer" className="space-y-4">
             <h3 className="font-semibold">Page appearance</h3>

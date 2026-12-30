@@ -1,3 +1,5 @@
+import { ChevronDown } from "@/components/icons";
+import { SantaCap } from "@/components/winter/decorations";
 import { FeaturedStudioProject } from "@/components/featured-studio-project";
 import studioStyles from "@/components/product-first-studio.module.css";
 import { GlassSurface } from "@/components/ui/glass-surface";
@@ -210,6 +212,7 @@ export default async function Home() {
           showPortrait
           showBanner
           tagline=""
+          portraitOverlay={<SantaCap className="winter-photo" />}
           avatarSrc={
             settings.profileImageUrl ??
             defaultSiteSettings.profileImageUrl ??
@@ -233,11 +236,17 @@ export default async function Home() {
         </div>
       </AgentReadable>
 
-      <details data-hero-mobile className="page-section px-5 py-4">
-        <summary className="cursor-pointer py-2 text-sm font-medium">
-          Around the studio · About, music, and more
+      <details data-hero-mobile className={studioStyles.studioDetails}>
+        <summary>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold">Around the studio</span>
+            <span className="text-muted-foreground block text-sm">About, music, and more</span>
+          </span>
+          <span aria-hidden="true" className={studioStyles.studioChevron}>
+            <ChevronDown className="size-4" />
+          </span>
         </summary>
-        <div className="mt-4 space-y-5">
+        <div className="space-y-5 px-5 pt-1 pb-5">
           <div className="profile-detail-grid" data-hero-mobile>
             {details.map((item) => {
               const Icon = item.icon;

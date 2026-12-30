@@ -74,3 +74,19 @@ test("opens the section containing an invalid required field", async () => {
   expect(screen.getByRole("alert").textContent).toMatch(/.+: .+/);
   expect(saveContent).not.toHaveBeenCalled();
 });
+
+test("saves winter snow speed, decorations and schedule", async () => {
+  const user = userEvent.setup();
+  jest.mocked(saveContent).mockImplementation(async (_kind, record) => ({ record, revalidated: true }));
+  jest.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
+  await user.click(screen.getByRole("button", { name: /^Winter theme/ }));
+  await user.click(screen.getByRole("button", { name: /^Christmas/ }));
+  fireEvent.change(screen.getByLabelText("Fall speed"), { target: { value: "50" } });
+  await user.click(screen.getByLabelText("Santa cap on profile photo"));
+  fireEvent.change(screen.getByLabelText("When to show it"), { target: { value: "always" } });
+  await user.click(screen.getByRole("button", { name: "Save settings" }));
+  await waitFor(() => expect(saveContent).toHaveBeenCalledWith("settings", expect.objectContaining({
+    winterTheme: expect.objectContaining({ schedule: "always", speed: 50, lights: true, photoCap: false, characterCap: true }),
+  }), "site"));
+}, 20000);

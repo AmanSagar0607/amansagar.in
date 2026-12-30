@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "./pixel-aman.module.css";
 
@@ -16,7 +16,7 @@ function bounded(left: number, top: number) {
 
 const actions = ["Wave", "Type on a laptop", "Charge energy", "Power up"];
 
-export function PixelAman({ listening = false, coding = false }: { listening?: boolean; coding?: boolean }) {
+export function PixelAman({ listening = false, coding = false, hat }: { listening?: boolean; coding?: boolean; hat?: ReactNode }) {
   const lastPosition = useRef<Point | undefined>(undefined);
   const [position, setPosition] = useState<Point>();
   const drag = useRef<{ id: number; x: number; y: number; origin: Point } | null>(null);
@@ -75,7 +75,7 @@ export function PixelAman({ listening = false, coding = false }: { listening?: b
       className="grid size-12 shrink-0 pointer-events-auto touch-none cursor-grab active:cursor-grabbing place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <svg key={step} className={powered ? styles.power : undefined} aria-hidden="true"
-        width="48" height="48" viewBox="0 0 48 48" shapeRendering="crispEdges" fill="#15141b">
+        width="48" height="48" viewBox="0 0 48 48" overflow="visible" shapeRendering="crispEdges" fill="#15141b">
         <path fill="currentColor" opacity=".15" d="M11 45h26v2H11z" />
         {powered && (
           <g className={styles.aura}>
@@ -94,6 +94,7 @@ export function PixelAman({ listening = false, coding = false }: { listening?: b
           {!typing && step !== 3 && <Hand x={32} y={32} />}
           <g className={headphones ? styles.listening : undefined}>
             <Portrait powered={powered} />
+            {!headphones && hat}
             {headphones && (
               <g>
                 <path fill="#5948ac" d="M8 19V8h2V5h4V3h5V1h12v2h4v2h4v4h2v10h-2V9h-2V6h-4V5H15v2h-3v3h-2v9z" />
@@ -156,7 +157,7 @@ export function PixelAman({ listening = false, coding = false }: { listening?: b
   );
 }
 
-function Portrait({ powered }: { powered: boolean }) {
+export function Portrait({ powered }: { powered: boolean }) {
   return (
     <g>
       <path d="M9 8h2V6h3V4h5V3h12v1h4v2h2v3h2v11h-3v3h-3v2h-3v2h-4v1h-5v-1h-4v-2h-2v-2h-2v-3h-2v-7H9z" />

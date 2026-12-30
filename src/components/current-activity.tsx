@@ -10,6 +10,7 @@ import { MusicCover, MusicPlayerCard, MusicPlaylistCard } from "@/components/ui/
 import { MusicIdleCard } from "@/components/ui/music-idle-card";
 import { usePathname } from "next/navigation";
 import { PixelAman } from "./pixel-aman";
+import { PixelSantaCap } from "./winter/decorations";
 
 type DisplayTrack = Track & { artworkPending?: boolean };
 const Playback = createContext<DisplayTrack | null | undefined>(null);
@@ -125,7 +126,7 @@ export function PageAvatar({ activity }: { activity: Activity }) {
 
 export function ActivityAvatar({ activity }: { activity: Activity }) {
   const track = useContext(Playback);
-  return <PixelAman listening={activity.reactive && !!track} coding={activity.reactive && activity.building} />;
+  return <PixelAman hat={<PixelSantaCap />} listening={activity.reactive && !!track} coding={activity.reactive && activity.building} />;
 }
 
 export function Listening({ activity }: { activity: Activity }) {

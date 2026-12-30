@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { LiquiGlass } from "@liqui-design/glass";
 import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { MenuSnow, SantaCap } from "@/components/winter/decorations";
 import { DockTip } from "./dock-tip";
 import { ChevronDown, IconArrowUpRight, IconBrandGithub, BookOpen, Code, FileText, Globe, LayoutGrid, Mail, Sparkles, UserRound } from "@/components/icons";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -135,10 +136,11 @@ export const Navbar = ({
   return (
     <div className="dock-space">
       <div className="dock-position">
+        <MenuSnow />
         <nav aria-label="Primary navigation" className="compact-dock">
           <DockTip label="Home">
             <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="dock-icon">
-              <DockIcon name="home" />
+              <span className="winter-home-anchor"><DockIcon name="home" /><SantaCap className="winter-home" /></span>
             </Link>
           </DockTip>
           {dockItems.map(([href, label, icon]) => {

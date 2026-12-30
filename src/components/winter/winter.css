@@ -1,0 +1,54 @@
+/* Decorations stay hidden until an ancestor lists them in data-winter. */
+.winter-item { display: none; pointer-events: none; }
+[data-winter~="photo"] .winter-photo,
+[data-winter~="character"] .winter-character,
+[data-winter~="home"] .winter-home,
+[data-winter~="lights"] .winter-lights,
+[data-winter~="menu"] .winter-menu { display: block; }
+
+.winter-photo {
+  position: absolute;
+  z-index: 1;
+  top: -31%;
+  left: -3%;
+  width: 82%;
+  height: auto;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%));
+}
+
+.winter-home-anchor { position: relative; display: grid; place-items: center; }
+.winter-home {
+  position: absolute;
+  bottom: calc(100% - 7px);
+  left: 50%;
+  width: 18px !important;
+  height: auto !important;
+  transform: translateX(-56%) rotate(-8deg);
+}
+
+.winter-lights {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0;
+}
+.winter-lights svg { display: inline-block; max-width: none; }
+
+.winter-menu {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 7px);
+  left: 18px;
+  width: calc(100% - 36px);
+  height: 13px;
+  filter: drop-shadow(0 1px 1px rgb(70 100 140 / 45%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter-bulb { animation: winter-twinkle 2.4s ease-in-out infinite; }
+  .winter-bulb:nth-of-type(even) { animation-delay: -1.2s; }
+}
+@keyframes winter-twinkle { 50% { opacity: .35; } }

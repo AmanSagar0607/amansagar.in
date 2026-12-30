@@ -12,10 +12,12 @@ import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
 
 export const contentWidth = { min: 480, max: 1120, default: 600 } as const;
 
+import { validateWinterTheme, type WinterTheme } from "@/lib/winter-theme";
 import { validateWidgetOrder, validateWidgetLayout, type WidgetId, type WidgetLayout } from "@/lib/hero-widgets";
 
 export interface SiteSettings {
   showBackLink?: boolean;
+  winterTheme?: WinterTheme;
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
@@ -378,6 +380,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     sponsors: validateSponsorSettings(data.sponsors),
     footerVisibility: validateFooterVisibility(data.footerVisibility),
     showBackLink: data.showBackLink !== false,
+    winterTheme: validateWinterTheme(data.winterTheme),
     siteBackground: data.siteBackground === "arc-bands" || data.siteBackground === "plain" || data.siteBackground === "gradient" ? data.siteBackground : "glyph",
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,
     profileBio: typeof data.profileBio === "string" ? data.profileBio.trim() : defaultSiteSettings.profileBio,

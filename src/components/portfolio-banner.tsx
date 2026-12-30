@@ -16,6 +16,7 @@ export interface PortfolioBannerProps {
   name: string;
   tagline: string;
   avatarSrc: string;
+  portraitOverlay?: ReactNode;
   status?: ProfileStatus;
   bannerText?: string;
   showIllustration?: boolean;
@@ -43,6 +44,7 @@ export function PortfolioBanner({
   name,
   tagline,
   avatarSrc,
+  portraitOverlay,
   status,
   bannerText = "Ideas, built into products.",
   showIllustration = true,
@@ -151,9 +153,10 @@ export function PortfolioBanner({
           {opensFromBanner ? (
             <button type="button" onClick={openProfile} aria-label={`Open profile photo and details for ${name}`} aria-haspopup="dialog" className={cn(avatarClasses, "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2")}>
               {portrait}
+              {portraitOverlay}
             </button>
           ) : (
-            <div className={avatarClasses}>{portrait}</div>
+            <div className={avatarClasses}>{portrait}{portraitOverlay}</div>
           )}
           <ProfileStatusBadge status={status} />
         </div>}

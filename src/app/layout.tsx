@@ -1,5 +1,7 @@
 import { ArcBandsBackground } from "@/components/ui/arc-bands-background";
-import { Snowfall } from "@/components/ui/snowfall";
+import { WinterTheme } from "@/components/winter/winter-theme";
+import { defaultWinterTheme } from "@/lib/winter-theme";
+import "@/components/winter/winter.css";
 import { GlobalPlayground } from "@/components/global-playground";
 import { headers } from "next/headers";
 import { isComposedAgentPage } from "@/lib/agent-action";
@@ -173,7 +175,7 @@ export default async function RootLayout({
             </div>}
             {settings.siteBackground === "arc-bands" && <ArcBandsBackground />}
             {settings.siteBackground === "gradient" && <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(100,160,220,0.18),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(180,130,200,0.16),transparent_60%)]" />}
-            <Snowfall />
+            <WinterTheme theme={settings.winterTheme ?? defaultWinterTheme} />
             <Toaster position="top-center" />
             <GlobalPlayground settings={settings}>
             <SiteChrome

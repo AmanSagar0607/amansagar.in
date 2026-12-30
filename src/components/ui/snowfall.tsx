@@ -2,11 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import type { SnowOptions } from "@/lib/winter-theme";
+import { cn } from "@/lib/utils";
 
 // Winter snowfall, adapted from https://ritesh-xyz.vercel.app/
-const WINTER_MONTHS = [12, 1, 2];
 const AREA_PER_FLAKE = 22000;
 const MAX_FLAKES = 45;
+const CONTAINED_FLAKES = 16;
 const SIZE = [8, 20] as const;
 const FALL_SPEED = [16, 50] as const;
 const SWAY = 12;
@@ -82,24 +84,24 @@ function measureContent(): Rect[] {
   return rects;
 }
 
-/** Runs December to February. Add ?season=winter to preview it at any time. */
-export function Snowfall() {
+/** Fills the viewport, or its positioned parent when contained. */
+export function Snowfall({ speed = 100, amount = 100, size = 100, wind = 0, contained = false }: Partial<SnowOptions> & { contained?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pathname = usePathname();
-  const isAdmin = pathname.startsWith("/admin");
+  // Read on every frame so admin sliders apply without restarting the snow.
+  const options = useRef({ speed, amount, size, wind });
+  useEffect(() => { options.current = { speed, amount, size, wind }; }, [speed, amount, size, wind]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const preview = new URLSearchParams(location.search).get("season") === "winter";
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!preview && !WINTER_MONTHS.includes(new Date().getMonth() + 1)) return;
     if (connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const shapes = SHAPES.map(drawShape);
-    let flakes: { x: number; y: number; near: number; turn: number; spin: number; show: number }[] = [];
+    const flakes: { x: number; y: number; near: number; turn: number; spin: number; show: number }[] = [];
     let content: Rect[] = [];
     let width = 0;
     let height = 0;
@@ -110,7 +112,7 @@ export function Snowfall() {
     let lastScroll = scrollY;
 
     const measure = () => {
-      content = measureContent();
+      if (!contained) content = measureContent();
       const nextScale = Math.min(devicePixelRatio || 1, 2);
       if (canvas.clientWidth === width && canvas.clientHeight === height && nextScale === scale) return;
       width = canvas.clientWidth;
@@ -118,14 +120,22 @@ export function Snowfall() {
       scale = nextScale;
       canvas.width = width * scale;
       canvas.height = height * scale;
-      flakes = Array.from({ length: Math.min(MAX_FLAKES, Math.round((width * height) / AREA_PER_FLAKE)) }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        near: mix([0.3, 0.9], Math.random()),
-        turn: Math.random() * Math.PI * 2,
-        spin: Math.random() - 0.5,
-        show: 0,
-      }));
+      flakes.length = 0;
+    };
+    const matchAmount = (percent: number) => {
+      const base = contained ? CONTAINED_FLAKES : Math.min(MAX_FLAKES, (width * height) / AREA_PER_FLAKE);
+      const count = Math.round((base * percent) / 100);
+      if (flakes.length > count) flakes.length = count;
+      while (flakes.length < count) {
+        flakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          near: mix([0.3, 0.9], Math.random()),
+          turn: Math.random() * Math.PI * 2,
+          spin: Math.random() - 0.5,
+          show: 0,
+        });
+      }
     };
     const scheduleMeasure = () => {
       cancelAnimationFrame(measureFrame);
@@ -135,7 +145,9 @@ export function Snowfall() {
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw);
       const seconds = Math.max(0, Math.min(0.05, (time - lastTime) / 1000));
-      const scrolled = scrollY - lastScroll;
+      const scrolled = contained ? 0 : scrollY - lastScroll;
+      const { speed, amount, size: sizePercent, wind } = options.current;
+      matchAmount(amount);
       lastTime = time;
       lastScroll = scrollY;
       const { rgb, strength } = COLORS[document.documentElement.classList.contains("dark") ? "dark" : "light"];
@@ -145,11 +157,11 @@ export function Snowfall() {
       context.lineCap = "round";
 
       flakes.forEach((flake, index) => {
-        const size = Math.round(mix(SIZE, flake.near));
+        const size = Math.round((mix(SIZE, flake.near) * sizePercent) / 100);
         const radius = size / 2;
         flake.turn += seconds * 0.7;
-        flake.x += Math.sin(flake.turn) * SWAY * seconds;
-        flake.y += mix(FALL_SPEED, flake.near) * seconds - scrolled * mix([0.35, 0.8], flake.near);
+        flake.x += (Math.sin(flake.turn) * SWAY + wind * mix([0.5, 1], flake.near)) * seconds;
+        flake.y += ((mix(FALL_SPEED, flake.near) * speed) / 100) * seconds - scrolled * mix([0.35, 0.8], flake.near);
 
         if (flake.y > height + size) {
           flake.y = ((flake.y - height - size) % height) - size;
@@ -179,7 +191,7 @@ export function Snowfall() {
 
     measure();
     const observer = new ResizeObserver(scheduleMeasure);
-    observer.observe(document.body);
+    observer.observe(contained ? canvas : document.body);
     addEventListener("resize", scheduleMeasure);
     frame = requestAnimationFrame(draw);
     canvas.style.opacity = "1";
@@ -192,15 +204,16 @@ export function Snowfall() {
       canvas.style.opacity = "0";
     };
     // Restart on navigation so the text boxes match the new page.
-  }, [pathname]);
+  }, [pathname, contained]);
 
-  if (isAdmin) return null;
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 h-lvh w-full opacity-0 transition-opacity duration-[1200ms] ease-out"
-      style={{ zIndex: -1 }}
+      className={cn(
+        "pointer-events-none inset-x-0 top-0 w-full opacity-0 transition-opacity duration-[1200ms] ease-out",
+        contained ? "absolute h-full" : "fixed -z-1 h-lvh",
+      )}
     />
   );
 }
