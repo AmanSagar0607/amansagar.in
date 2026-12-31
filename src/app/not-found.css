@@ -1,0 +1,31 @@
+/* A full-screen night sky, whatever the site theme */
+.lost {
+  position: fixed; inset: 0; z-index: 60; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 24px; padding: 32px 20px; text-align: center; color: #ededed;
+  background-color: #0a0a0a;
+  background-image: radial-gradient(1.5px 1.5px at 20px 30px, #ffffff70, transparent), radial-gradient(1px 1px at 130px 90px, #ffffff50, transparent), radial-gradient(1px 1px at 210px 190px, #ffffff40, transparent);
+  background-size: 260px 260px, 310px 310px, 370px 370px;
+}
+.lost-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lost-code { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 3vw, 40px); }
+.lost-code > span { font-size: clamp(96px, 24vw, 420px); font-weight: 400; line-height: 1; }
+.lost-planet { width: clamp(150px, 30vw, 460px); aspect-ratio: 1; color: #f4f4f4; cursor: pointer; border-radius: 50%; }
+.lost-planet svg { width: 100%; height: 100%; overflow: visible; }
+.lost-planet:focus-visible { outline: 2px solid #ff86ac; outline-offset: 4px; }
+.lost-world, .lost-clouds { transform-origin: 200px 200px; animation: lost-turn 48s linear infinite reverse; }
+.lost-clouds { animation: lost-turn 80s linear infinite; }
+.lost-legs path { transform-box: fill-box; transform-origin: top center; animation: lost-trot .5s ease-in-out infinite alternate; }
+.lost-legs path:nth-child(even) { animation-direction: alternate-reverse; }
+.lost-deer { animation: lost-bob .5s ease-in-out infinite alternate; }
+.lost-planet[data-fast] .lost-world { animation-duration: 10s; }
+.lost-planet[data-fast] :is(.lost-legs path, .lost-deer) { animation-duration: .2s; }
+.lost p { max-width: 36ch; color: #a6a6a6; font-size: 17px; line-height: 1.6; }
+.lost nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lost nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #171717; font-size: 14px; font-weight: 500; }
+.lost nav a:hover { background: #262626; }
+.lost nav a:focus-visible { outline: 2px solid #ff86ac; outline-offset: 2px; }
+@keyframes lost-turn { to { rotate: 360deg; } }
+@keyframes lost-trot { from { rotate: -20deg; } to { rotate: 20deg; } }
+@keyframes lost-bob { to { translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) { .lost * { animation: none !important; } }
+/* Covers the whole window, past the width every other page is held to */
+html .app-frame main.lost.lost.lost.lost.lost.lost { width: 100%; max-width: none; margin: 0; padding-inline: 20px; }

@@ -30,7 +30,7 @@ export default async function SkillPage({ params }: SkillPageProps) {
   const markdown = skill.markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
 
   return (
-    <main className="page-shell min-w-0">
+    <main className="studio-read page-shell min-w-0">
       <article className="space-y-8 px-4 pt-6 pb-12 sm:px-6">
         <header className="space-y-3 pb-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

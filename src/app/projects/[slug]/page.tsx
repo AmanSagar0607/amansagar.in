@@ -66,7 +66,7 @@ export default async function ProjectPage({ params }: Props) {
   const relatedTracks = (await getPublicTracks()).filter(t => t.projectSlugs.includes(slug) || relatedActivities.some(a => a.trackSlugs.includes(t.slug)));
 
   return (
-    <main className="page-shell min-h-screen px-4 py-12 md:px-8 md:py-14">
+    <main className="studio-read page-shell min-h-screen px-4 py-12 md:px-8 md:py-14">
         <AgentReadable as="article" schema="Project" className="mx-auto max-w-[46rem]" data={{
           id: `project-${slug}`, title: projectDetail(project)?.heading ?? project.title, url: `/projects/${slug}`,
           description: project.description, date: project.date, markdown: project.overview,

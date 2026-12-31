@@ -37,7 +37,7 @@ export default async function ContactPage() {
   const { contactEmail } = await getPublicSiteSettings();
   const description = "Reach out for software engineering roles, AI product work, referrals, or just to talk through an interesting system problem.";
   return (
-    <main className="page-shell">
+    <main className="studio-read page-shell">
       <AgentReadable schema="ContactPage" className="page-section" data={{ id: "contact", title: "Contact", url: "/contact", description, fields: { Email: contactEmail, "Contact form": contactFormUrl }, structuredData: { email: contactEmail } }}>
         <PageHeader
           eyebrow="Contact"

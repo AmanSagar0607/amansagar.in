@@ -32,7 +32,7 @@ export default async function QuickCutPage() {
   if (!(await isPublicPageVisible(url))) notFound();
   return (
     <main className="qc">
-      <AgentReadable schema="Project" data={{ id: "quickcut", title: "QuickCut", url, description: quickCut.overview, fields: { Status: "In development", Role: "Founder, Product Designer & Engineer", Category: "AI, Creative Tools, Desktop Software, Applied AI", "Target public launch": "February 1, 2027, subject to product readiness" } }}>
+      <AgentReadable schema="Project" data={{ id: "quickcut", title: "QuickCut", url, description: quickCut.overview, fields: { Status: "In development", Role: "Founder, Product Designer & Engineer", Category: "AI, Creative Tools, Desktop Software, Applied AI", "Target public launch": "Early 2027, subject to product readiness" } }}>
         <header>
           <Image src="/projects/quickcut/icon-red.svg" alt="QuickCut app icon: a ring whose tail is a strip of film, forming a Q" width={72} height={72} />
           <h1>QuickCut</h1>
@@ -41,7 +41,7 @@ export default async function QuickCutPage() {
             <div><dt>Status</dt><dd>In development</dd></div>
             <div><dt>Role</dt><dd>Founder, Product Designer &amp; Engineer</dd></div>
             <div><dt>Category</dt><dd>AI, creative tools, desktop software</dd></div>
-            <div><dt>Target launch</dt><dd>1 February 2027, if the product is ready</dd></div>
+            <div><dt>Target launch</dt><dd>Early 2027, if the product is ready</dd></div>
           </dl>
         </header>
         <figure>
@@ -104,7 +104,7 @@ export default async function QuickCutPage() {
           <ol className="qc-roadmap">
             <li><span className="qc-status" data-status="Designed">Designed</span>Brand identity, specifications and interactive design prototypes.</li>
             <li><span className="qc-status" data-status="In development">In development</span>The product itself. The production editing engine is not yet verified.</li>
-            <li><span className="qc-status" data-status="Planned">Planned</span>Verified editing engine, commercial integrations, then a public launch targeted for 1 February 2027.</li>
+            <li><span className="qc-status" data-status="Planned">Planned</span>Verified editing engine, commercial integrations, then a public launch targeted for early 2027.</li>
           </ol>
           <p><Link href="/projects">All projects</Link></p>
         </Section>

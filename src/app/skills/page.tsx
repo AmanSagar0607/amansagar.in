@@ -20,7 +20,7 @@ export default async function SkillsPage() {
   const skills = await getPublicSkills();
 
   return (
-    <main className="page-shell">
+    <main className="studio-read page-shell">
       <section className="page-section">
         <PageHeader eyebrow="Skills" title="skills." description={description} illustration="blog" meta={`${skills.length} ${skills.length === 1 ? "skill" : "skills"}`} />
         {skills.length ? (

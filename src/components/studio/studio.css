@@ -465,3 +465,19 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 .qc-palette span { width: 120px; height: 80px; border: 1px solid var(--border); border-radius: 12px; }
 .qc-palette code { color: var(--muted-foreground); font-size: 13px; }
 @media (max-width: 720px) { .qc-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 28px; } .qc-crew li, .qc-flow li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Reading pages sit in a centred column. Grids keep the full frame. */
+html[data-design="studio"] .app-frame :is(.studio-read, .writing-article, .studio-about, .qc):is(*, .a.b.c.d.e) { width: min(760px, var(--studio-width)); max-width: min(760px, var(--studio-width)); margin-inline: auto; }
+html[data-design="studio"] .app-frame :is(.studio-about, .qc):is(*, .a.b.c.d.e) { width: min(920px, var(--studio-width)); max-width: min(920px, var(--studio-width)); }
+html[data-design="studio"] .app-frame:has(.studio-read, .writing-article) .site-back-nav.page-shell { width: min(760px, var(--studio-width)); max-width: min(760px, var(--studio-width)); }
+
+/* Writing artwork uses the site accent rather than yellow or coral */
+html[data-design="studio"] svg g[stroke="#171614"] { color: var(--studio-pink); }
+html[data-design="studio"] .article-cover svg g[stroke="#171614"] { color: #b3174f; }
+html[data-design="studio"] .article-cover svg text { fill: #b3174f; }
+
+/* "Building" sits in the quiet corner, and steps aside for the caption */
+@media (hover: hover) {
+  .studio-tile > .studio-building { top: auto; bottom: 10px; transition: opacity .2s; }
+  .studio-tile:is(:hover, :focus-visible) > .studio-building { opacity: 0; }
+}

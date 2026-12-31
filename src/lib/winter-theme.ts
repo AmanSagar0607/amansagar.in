@@ -60,6 +60,11 @@ export function isWinterActive(schedule: WinterTheme["schedule"], date = new Dat
   return [11, 0, 1].includes(date.getMonth());
 }
 
+/** Snow falls in December only; the other winter decorations run through February. */
+export function isSnowSeason(schedule: WinterTheme["schedule"], date = new Date()) {
+  return schedule === "always" || date.getMonth() === 11;
+}
+
 /** Space-separated tokens matched by the [data-winter~="…"] rules in winter.css. */
 export function winterDecorations(theme: WinterTheme) {
   return [

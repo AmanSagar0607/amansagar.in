@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Snowfall } from "@/components/ui/snowfall";
-import { isWinterActive, snowPreference, winterDecorations, type WinterTheme as Theme } from "@/lib/winter-theme";
+import { isSnowSeason, isWinterActive, snowPreference, winterDecorations, type WinterTheme as Theme } from "@/lib/winter-theme";
 import { FairyLights } from "./decorations";
 
 /** Add ?season=winter to a public page to preview the theme at any time. */
@@ -24,7 +24,8 @@ export function WinterTheme({ theme }: { theme: Theme }) {
     const preview = new URLSearchParams(location.search).get("season") === "winter";
     setActive(!isAdmin && (preview || choice === "on" || (choice !== "off" && isWinterActive(theme.schedule))));
   }, [isAdmin, pathname, theme.schedule, choice]);
-  const snowing = active && (theme.snow || choice === "on");
+  const preview = typeof location !== "undefined" && new URLSearchParams(location.search).get("season") === "winter";
+  const snowing = active && ((theme.snow && (preview || isSnowSeason(theme.schedule))) || choice === "on");
   useEffect(() => {
     document.documentElement.toggleAttribute("data-snowing", snowing);
     window.dispatchEvent(new Event("snowing-change"));
