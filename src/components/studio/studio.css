@@ -481,3 +481,51 @@ html[data-design="studio"] .article-cover svg text { fill: #b3174f; }
   .studio-tile > .studio-building { top: auto; bottom: 10px; transition: opacity .2s; }
   .studio-tile:is(:hover, :focus-visible) > .studio-building { opacity: 0; }
 }
+
+/* One compact 592px column for every page. The wall layout on the home page keeps the wide frame. */
+html[data-design="studio"] { --studio-width: min(592px, 100vw - 40px); }
+@media (min-width: 1024px) { html[data-design="studio"] { --studio-width: min(592px, 100vw - 240px); } }
+html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 40px); }
+@media (min-width: 1024px) { html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 240px); } }
+
+/* Tabs sit on the column. On wide screens the tools move out to the right of it. */
+html[data-design="studio"] .studio-bar-inner { flex-wrap: wrap; }
+@media (min-width: 1280px) {
+  html[data-design="studio"] .studio-bar-inner { position: relative; justify-content: flex-start; }
+  html[data-design="studio"] .studio-bar:not([data-home]) .studio-tools { position: absolute; left: calc(100% + 24px); top: 16px; }
+  html[data-design="studio"] .studio-bar[data-home] .studio-bar-inner { justify-content: flex-end; }
+}
+
+/* Listings read as short rows: picture, title, one line */
+html[data-design="studio"] .app-frame main ul.studio-cards[aria-label="Writing posts"],
+html[data-design="studio"] .app-frame main div.studio-cards:has(.project-frame) { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-inline: 0; }
+html[data-design="studio"] .app-frame main ul[aria-label="Writing posts"] > li > a,
+html[data-design="studio"] .app-frame main div.studio-cards > article:has(.project-frame) { flex-direction: row; align-items: center; gap: 14px; margin-inline: -10px; padding: 10px; border: 0; border-radius: var(--studio-corner); background: none; box-shadow: none; backdrop-filter: none; }
+html[data-design="studio"] .app-frame main ul[aria-label="Writing posts"] > li > a:hover,
+html[data-design="studio"] .app-frame main div.studio-cards > article:has(.project-frame):hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+html[data-design="studio"] ul[aria-label="Writing posts"] > li > a > div.aspect-video { flex: none; width: 104px; border-radius: 10px; }
+html[data-design="studio"] ul[aria-label="Writing posts"] > li > a > div:last-child { gap: 2px; padding: 0; min-width: 0; }
+html[data-design="studio"] ul[aria-label="Writing posts"] h2 { font-size: 15px; font-weight: 500; }
+html[data-design="studio"] ul[aria-label="Writing posts"] p { -webkit-line-clamp: 1; line-clamp: 1; }
+html[data-design="studio"] ul[aria-label="Writing posts"] div.mt-auto { padding-top: 0; }
+html[data-design="studio"] div.studio-cards > article .project-frame { position: relative; flex: none; width: 104px; aspect-ratio: 16 / 10; height: auto; min-height: 0; border-radius: 10px; overflow: hidden; }
+html[data-design="studio"] div.studio-cards > article:has(.project-frame) > div { gap: 2px; min-width: 0; padding: 0; }
+html[data-design="studio"] div.studio-cards > article:has(.project-frame) h2 { font-size: 15px; font-weight: 500; }
+html[data-design="studio"] div.studio-cards > article:has(.project-frame) p { -webkit-line-clamp: 1; line-clamp: 1; }
+html[data-design="studio"] div.studio-cards > article:has(.project-frame) > div > div:last-child { display: none; }
+
+/* The column home lists projects the same way */
+html[data-design="studio"] .studio-two .studio-case { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
+.studio-two .studio-case-text { gap: 2px; }
+.studio-two .studio-case-text strong { font-family: inherit; font-size: 15px; font-weight: 500; }
+.studio-two .studio-case-text em { font-size: 14px; color: var(--muted-foreground); }
+.studio-two .studio-case-text > span:not(.studio-building) { display: none; }
+.studio-two #projects { display: grid; gap: 16px; }
+
+/* Label-and-text rows stack inside the narrow column */
+html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 24px; }
+.studio-about-row > p:only-child { grid-column: 1; }
+.qc-crew li, .qc-flow li { grid-template-columns: 130px minmax(0, 1fr); }
+.qc dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.studio-two .studio-views article { margin-top: 0; padding-top: 0; border-top: 0; }
+.studio-two #projects { margin-top: 28px; }

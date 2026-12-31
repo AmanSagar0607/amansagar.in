@@ -47,7 +47,7 @@ const Icon = ({ children }: { children: ReactNode }) => (
 );
 
 function LayoutToggle() {
-  const wall = useStudioLayout("wall") === "wall";
+  const wall = useStudioLayout("focus") === "wall";
   useShortcut("l", toggleLayout);
   const label = wall ? "Switch to classic layout" : "Switch to wall layout";
   return (
