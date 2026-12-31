@@ -17,19 +17,6 @@ html[data-design="studio"].sky {
   --muted-foreground: #3f566b; --border: #bfd3e4; --line: #bfd3e4; --input: #a9c2d6; --surface: #e6f1f9; --ring: #a01347; --studio-pink: #a01347;
 }
 
-/* Page margins: design on the left, product on the right */
-.studio-garden { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.studio-garden svg { position: absolute; top: 0; width: 190px; height: 100vh; fill: none; stroke: color-mix(in oklab, var(--foreground) 22%, transparent); stroke-width: 1.25; }
-.studio-garden svg[data-side="left"] { left: 0; }
-.studio-garden svg[data-side="right"] { right: 0; }
-.studio-rule { stroke-width: 1; opacity: .7; }
-.studio-draw { stroke-dasharray: 1; animation: studio-draw 1.6s var(--studio-ease) backwards; }
-.studio-branch { stroke: var(--studio-pink); opacity: .6; animation-delay: .5s; }
-.studio-anchor rect, .studio-anchor circle, .studio-commit circle { fill: var(--background); }
-.studio-anchor { stroke: var(--studio-pink); opacity: .7; }
-.studio-commit circle[data-branch] { stroke: var(--studio-pink); }
-@media (max-width: 1023px) { .studio-garden { display: none; } }
-
 /* Tabs and tools */
 .studio-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .studio-tab {
@@ -332,8 +319,8 @@ html[data-theme-reveal]::view-transition-new(root) { animation: studio-reveal .6
   to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-tile *, .studio-tab, .studio-garden svg, .studio-viewer::backdrop, .studio-layout-line, .studio-scribble path, .studio-themes span { transition: none; }
-  .studio-tab .studio-tab-icon path, .dock-icon:hover svg, .studio-garden .studio-draw { animation: none !important; }
+  .studio-tile *, .studio-tab, .studio-viewer::backdrop, .studio-layout-line, .studio-scribble path, .studio-themes span { transition: none; }
+  .studio-tab .studio-tab-icon path, .dock-icon:hover svg { animation: none !important; }
   .studio-tile:is(:hover, :focus-visible) .studio-media > :is(img, div) { scale: 1; }
 }
 

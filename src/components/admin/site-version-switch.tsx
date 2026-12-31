@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { SiteDesign } from "@/lib/site-design";
 
 const versions: { design: SiteDesign; name: string; text: string }[] = [
-  { design: "studio", name: "Version 2 · Studio", text: "Work wall, margin sketches and the Design & Product Engineer introduction." },
+  { design: "studio", name: "Version 2 · Studio", text: "Work wall, the Design & Product Engineer introduction." },
   { design: "classic", name: "Version 1 · Classic", text: "The previous site: centre column with floating widgets." },
 ];
 
