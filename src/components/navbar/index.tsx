@@ -11,6 +11,8 @@ import { CommandMenu } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { MenuSnow, SantaCap } from "@/components/winter/decorations";
 import { DockTip } from "./dock-tip";
+import { StudioBar } from "@/components/studio/studio-bar";
+import { StudioWidgetRows } from "@/components/studio/studio-widgets";
 import { ChevronDown, IconArrowUpRight, IconBrandGithub, BookOpen, Code, FileText, Globe, LayoutGrid, Mail, Sparkles, UserRound } from "@/components/icons";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { NavigationItem } from "@/lib/admin/site-settings";
@@ -60,11 +62,17 @@ export const Navbar = ({
   externalLinks,
   hiddenPages,
   sponsors = [],
+  studio = false,
+  year,
+  stars,
 }: {
   items: NavigationItem[];
   externalLinks: { github: string; x: string; resume: string };
   hiddenPages?: string[];
   sponsors?: PlacedSponsorAd[];
+  studio?: boolean;
+  year?: number;
+  stars?: number;
 }) => {
   const pathname = usePathname();
   const isActive = (href: string) => {
@@ -133,32 +141,8 @@ export const Navbar = ({
   const navigation = items.filter((item) => item.href !== "/" && (item.mobile || item.tablet || item.desktop));
   const moreItems = navigation.filter((item) => !dockPaths.has(item.href));
 
-  return (
-    <div className="dock-space">
-      <div className="dock-position">
-        <MenuSnow />
-        <nav aria-label="Primary navigation" className="compact-dock">
-          <DockTip label="Home">
-            <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="dock-icon">
-              <span className="winter-home-anchor"><DockIcon name="home" /><SantaCap className="winter-home" /></span>
-            </Link>
-          </DockTip>
-          {dockItems.map(([href, label, icon]) => {
-            const item = navigation.find((entry) => entry.href === href);
-            return item && (
-              <DockTip key={href} label={label}>
-                <Link href={href} className={"dock-icon " + visibility(item)} aria-current={isActive(href) ? "page" : undefined}
-                  {...agentAction("navigate", label, { href })}>
-                  <DockIcon name={icon} />
-                </Link>
-              </DockTip>
-            );
-          })}
-
-          <span aria-hidden="true" className="dock-divider" />
-          <ThemeToggle className="dock-icon border-0" />
-        </nav>
-        <div className="dock-tools" role="group" aria-label="More site tools">
+  const tools = (
+    <div className="dock-tools" role="group" aria-label="More site tools">
           <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
           <Popover>
             <DockTip label="More">
@@ -184,6 +168,7 @@ export const Navbar = ({
                   <a href={externalLinks.github} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">GitHub</a>
                   <SponsorPopover ads={sponsorsForPage(sponsors, pathname)} />
                 </div>
+                {studio && <StudioWidgetRows />}
                 <div className="mt-1 flex items-center justify-between border-t px-2 pt-2">
                   <AgentViewSwitch />
                   <Link href="https://github.com/AmanSagar0607/amansagar.in" target="_blank" rel="noreferrer"
@@ -197,6 +182,36 @@ export const Navbar = ({
           </Popover>
 
         </div>
+  );
+
+  if (studio) return <StudioBar items={navigation} pathname={pathname} tools={tools} year={year} stars={stars} />;
+
+  return (
+    <div className="dock-space">
+      <div className="dock-position">
+        <MenuSnow />
+        <nav aria-label="Primary navigation" className="compact-dock">
+          <DockTip label="Home">
+            <Link href="/" {...agentAction("navigate", "Home", { href: "/" })} aria-current={pathname === "/" ? "page" : undefined} className="dock-icon">
+              <span className="winter-home-anchor"><DockIcon name="home" /><SantaCap className="winter-home" /></span>
+            </Link>
+          </DockTip>
+          {dockItems.map(([href, label, icon]) => {
+            const item = navigation.find((entry) => entry.href === href);
+            return item && (
+              <DockTip key={href} label={label}>
+                <Link href={href} className={"dock-icon " + visibility(item)} aria-current={isActive(href) ? "page" : undefined}
+                  {...agentAction("navigate", label, { href })}>
+                  <DockIcon name={icon} />
+                </Link>
+              </DockTip>
+            );
+          })}
+
+          <span aria-hidden="true" className="dock-divider" />
+          <ThemeToggle className="dock-icon border-0" />
+        </nav>
+        {tools}
       </div>
     </div>
   );

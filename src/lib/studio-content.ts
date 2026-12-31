@@ -1,0 +1,71 @@
+import "server-only";
+import { cache } from "react";
+import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { getDesignItems } from "@/lib/design-collections";
+import { getRepoStars } from "@/lib/github-stars";
+import { defaultNotepad } from "@/lib/notepad";
+import { projectData } from "@/lib/project-agent-data";
+import { getPublicPosts } from "@/lib/public-posts";
+import { getPublicProjects } from "@/lib/public-projects";
+import { isPagePathVisible } from "@/lib/public-page-visibility";
+import { getPublicSiteSettings } from "@/lib/public-site-settings";
+import { studioCopy } from "@/lib/studio-copy";
+import { placements, studioProjects } from "@/lib/studio-curation";
+import type { WallItem } from "@/lib/work-wall";
+
+const icons: Record<string, string> = { zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
+const yearOf = (date: unknown) => new Date(String(date)).getFullYear() || undefined;
+
+/** Everything the studio pages list, read once per request from the existing content sources. */
+export const getStudioContent = cache(async () => {
+  const settings = { ...studioCopy, ...defaultSiteSettings, ...(await getPublicSiteSettings()) };
+  const visible = (path: string) => isPagePathVisible(path, settings.hiddenPages);
+  const [allProjects, allPosts, motion] = await Promise.all([
+    getPublicProjects(), getPublicPosts(), visible("/designs") ? getDesignItems("motion") : [],
+  ]);
+  const placed = allProjects.map((project) => ({ project, placement: placements[project.slug ?? ""] }));
+  const stars = new Map(await Promise.all([...allProjects.map(({ githubUrl }) => githubUrl), ...studioProjects.map(({ source }) => source)]
+    .map(async (url) => [url, await getRepoStars(url)] as const)));
+  const toItem = ({ project, placement }: (typeof placed)[number]): WallItem => ({
+    kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
+    label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined,
+    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark,
+    href: `/projects/${project.slug}`, site: project.link || undefined, source: project.githubUrl, agent: projectData(project),
+    icon: icons[project.slug ?? ""], stars: stars.get(project.githubUrl), year: yearOf(project.date),
+  });
+  const extra = visible("/projects") ? studioProjects.filter(({ slug }) => !allProjects.some((project) => project.slug === slug)).map((entry): WallItem => ({
+    kind: entry.tier === "craft" ? "craft" : "products", id: `project-${entry.slug}`, title: entry.title, text: entry.text, label: entry.label,
+    image: entry.image, imageDark: entry.imageDark, href: entry.href, site: entry.site, source: entry.source, stars: stars.get(entry.source), year: entry.year,
+    icon: icons[entry.slug],
+  })) : [];
+  const curated = [...placed.filter(({ placement }) => placement).map(toItem), ...extra].sort((a, b) => Number(b.size === "flagship") - Number(a.size === "flagship"));
+  const products = curated.filter(({ kind }) => kind === "products");
+  const archive = placed.filter(({ placement }) => !placement).map(toItem);
+  const writing = [...allPosts]
+    .sort((a, b) => Date.parse(String(b.frontmatter.date)) - Date.parse(String(a.frontmatter.date)))
+    .map((post): WallItem => ({
+      kind: "writing", id: `post-${post.slug}`, title: String(post.frontmatter.title), label: "Article", slug: post.slug, href: `/writing/${post.slug}`,
+      image: typeof post.frontmatter.image === "string" ? post.frontmatter.image : undefined, year: yearOf(post.frontmatter.date),
+    }));
+  const craft = [...curated.filter(({ kind }) => kind === "craft"), ...motion.map((item): WallItem => ({
+    kind: "craft", id: `design-${item.motion}`, title: item.title, label: "Interface experiment", href: item.href, motion: item.motion,
+  }))];
+  const gallery = settings.photoGallery;
+  const allPhotos = [
+    ...(gallery?.showLibrary !== false ? gallery?.folders.find((folder) => folder.id === gallery.activeFolder)?.photos.filter((photo) => photo.visible) ?? [] : []),
+    ...(gallery?.showPolaroid !== false && gallery?.polaroid ? [gallery.polaroid] : []),
+    ...(gallery?.showFilmStrip !== false ? gallery?.filmStrip?.frames ?? [] : []),
+  ];
+  const photos = allPhotos.filter((photo, index) => allPhotos.findIndex(({ url }) => url === photo.url) === index)
+    .map((photo): WallItem => ({ kind: "photos", id: `photo-${photo.id}`, title: photo.alt || "Personal photo", image: photo.url }));
+  const notepad = settings.notepad ?? defaultNotepad;
+  const note: WallItem | undefined = notepad.enabled && notepad.note ? { kind: "note", id: "notepad", title: notepad.title, text: notepad.note } : undefined;
+  return { settings, visible, products, craft, archive, writing, photos, note };
+});
+
+/** The most recent year with dated work, for the year link in the header. */
+export async function getLatestWorkYear() {
+  const { products, craft, writing } = await getStudioContent();
+  const years = [...products, ...craft, ...writing].flatMap(({ year }) => year ?? []);
+  return years.length ? Math.max(...years) : undefined;
+}

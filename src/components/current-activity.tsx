@@ -20,6 +20,12 @@ function sameTrack(a: Track | null | undefined, b: Track | null | undefined) {
 }
 
 
+/** The current track as a short line of text. */
+export function MusicStatus() {
+  const track = useContext(Playback);
+  return <>{track ? track.title : track === null ? "nothing playing" : "checking"}</>;
+}
+
 export function MusicLauncherPreview() {
   const track = useContext(Playback);
   if (track === null) return <span aria-hidden="true"><MusicIdleCard compact /></span>;

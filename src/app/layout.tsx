@@ -2,8 +2,13 @@ import { ArcBandsBackground } from "@/components/ui/arc-bands-background";
 import { WinterTheme } from "@/components/winter/winter-theme";
 import { defaultWinterTheme } from "@/lib/winter-theme";
 import "@/components/winter/winter.css";
+import { Garden } from "@/components/studio/garden";
+import { resolveSiteDesign } from "@/lib/site-design";
 import { GlobalPlayground } from "@/components/global-playground";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { getRepoStars } from "@/lib/github-stars";
+import { getLatestWorkYear } from "@/lib/studio-content";
+import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
 import { isComposedAgentPage } from "@/lib/agent-action";
 import { SITE_URL } from "@/lib/site-url";
 import type { Metadata, Viewport } from "next";
@@ -17,6 +22,7 @@ import { Toaster } from "@/components/ui/rare-toast";
 import { SiteChrome } from "@/components/site-chrome";
 import { GlyphBackground } from "@/components/animate-ui/backgrounds/glyph";
 import "./globals.css";
+import "@/components/studio/studio.css";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getPublicPages } from "@/lib/public-pages";
 import { contentWidth, defaultSiteSettings, normalizeNavigationItems, type NavigationItem } from "@/lib/admin/site-settings";
@@ -118,6 +124,10 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getPublicSiteSettings();
+  const studio = resolveSiteDesign(settings) === "studio";
+  const layout = parseStudioLayout((await cookies()).get(studioLayoutCookie)?.value);
+  const [workYear, siteStars] = studio
+    ? await Promise.all([getLatestWorkYear(), getRepoStars("https://github.com/AmanSagar0607/amansagar.in")]) : [];
   const shellWidth = settings.contentWidth ?? contentWidth.default;
   const desktopCardsFrom = Math.max(1320, shellWidth + 640);
   const hiddenPages = settings.hiddenPages ?? [];
@@ -158,7 +168,7 @@ export default async function RootLayout({
     ? { ...item, href: externalLinks.resume, external: true }
     : item).filter((item) => isPublicLinkVisible(item.href, hiddenPages));
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth">
+    <html lang="en" suppressHydrationWarning className="scroll-smooth" data-design={studio ? "studio" : undefined} data-layout={studio ? layout : undefined}>
       <body
         className={`app-body ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
         suppressHydrationWarning
@@ -167,22 +177,24 @@ export default async function RootLayout({
           attribute={["class", "data-theme"]}
           defaultTheme="system"
           enableSystem
+          themes={studio ? ["light", "dark", "sky"] : undefined}
         >
           <div className="app-frame bg-background text-foreground min-h-screen" style={{ "--shell-max": `${shellWidth}px` } as CSSProperties}>
-            <style>{`@media (min-width: ${desktopCardsFrom}px) { [data-hero-desktop] { display: block; } [data-hero-mobile] { display: none; } }`}</style>
-            {(!settings.siteBackground || settings.siteBackground === "glyph") && <div className="site-glyph-layer" aria-hidden="true">
+            {!studio && <style>{`@media (min-width: ${desktopCardsFrom}px) { [data-hero-desktop] { display: block; } [data-hero-mobile] { display: none; } }`}</style>}
+            {studio && <Garden />}
+            {!studio && (!settings.siteBackground || settings.siteBackground === "glyph") && <div className="site-glyph-layer" aria-hidden="true">
               <GlyphBackground pointerScope="viewport" fontSize={12} />
             </div>}
             {settings.siteBackground === "arc-bands" && <ArcBandsBackground />}
             {settings.siteBackground === "gradient" && <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(100,160,220,0.18),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(180,130,200,0.16),transparent_60%)]" />}
             <WinterTheme theme={settings.winterTheme ?? defaultWinterTheme} />
             <Toaster position="top-center" />
-            <GlobalPlayground settings={settings}>
+            <GlobalPlayground settings={settings} studio={studio}>
             <SiteChrome
               showBackLink={settings.showBackLink !== false}
               initialView={initialView}
               agentDocument={agentDocument}
-              header={<Navbar items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
+              header={<Navbar studio={studio} year={workYear} stars={siteStars} items={navigationItems} externalLinks={externalLinks} hiddenPages={hiddenPages} sponsors={settings.sponsors?.ads} />}
               sponsor={settings.sponsors?.ads.length ? <DesktopSponsorPopover ads={settings.sponsors.ads} placement={settings.sponsors.placement} /> : null}
               footer={<Footer links={settings.socialLinks ?? defaultSiteSettings.socialLinks ?? []} visibility={settings.footerVisibility} />}
             >

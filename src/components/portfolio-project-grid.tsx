@@ -1,6 +1,7 @@
 "use client";
 
 import { AgentReadable } from "@/components/agent-readable";
+import { projectData } from "@/lib/project-agent-data";
 import Image from "next/image";
 import Link from "next/link";
 import { agentAction } from "@/lib/agent-action";
@@ -10,15 +11,6 @@ import type { Project } from "@/types/project";
 import { cn } from "@/lib/utils";
 import { ViewToggle } from "@/components/view-toggle";
 import { PortfolioIllustration } from "@/components/portfolio-illustration";
-
-function projectData(project: Project) {
-  return {
-    id: `project-${project.slug}`, title: project.title, url: `/projects/${project.slug}`,
-    description: project.description, date: project.date, tags: project.technologies.map(({ name }) => name),
-    fields: { Website: project.link, Repository: project.githubUrl },
-    structuredData: { "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork", codeRepository: project.githubUrl, image: project.src },
-  };
-}
 
 function projectOutcome(project: Project) {
   const title = project.title.toLowerCase();

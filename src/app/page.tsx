@@ -1,6 +1,8 @@
 import { ChevronDown } from "@/components/icons";
 import { SantaCap } from "@/components/winter/decorations";
 import { FeaturedStudioProject } from "@/components/featured-studio-project";
+import { StudioHome } from "@/components/studio/studio-home";
+import { resolveSiteDesign } from "@/lib/site-design";
 import studioStyles from "@/components/product-first-studio.module.css";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { HeroMobileLaunchers } from "@/components/hero-playground";
@@ -131,6 +133,8 @@ function formatReadMeta(post: BlogPost) {
 
 export default async function Home() {
   if (!(await isPublicPageVisible("/"))) notFound();
+  const design = resolveSiteDesign(await getPublicSiteSettings());
+  if (design === "studio") return <StudioHome fallbackExperience={experiences} />;
   const posts = ((await getPublicPosts()) as unknown as BlogPost[])
     .sort(
       (a, b) =>

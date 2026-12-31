@@ -9,7 +9,7 @@ import { defaultActivity } from "@/lib/current-activity";
 import { defaultNotepad } from "@/lib/notepad";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
 
-async function Contributions({ username }: { username: string }) {
+export async function Contributions({ username }: { username: string }) {
   const data = await getCachedContributions(username).catch(() => []);
   const contributions: Contribution[] = data.flatMap(({ date, count, level }) =>
     level >= 0 && level <= 4 ? [{ date, count, level: level as Contribution["level"] }] : []);
@@ -25,7 +25,7 @@ const fallbackStack = [
   { label: "Design", items: ["Figma", "Paper", "Photoshop"] },
 ];
 
-export function GlobalPlayground({ settings, children }: { settings: SiteSettings; children: ReactNode }) {
+export function GlobalPlayground({ settings, studio = false, children }: { settings: SiteSettings; studio?: boolean; children: ReactNode }) {
   const activity = settings.activity ?? defaultActivity;
   const notepad = settings.notepad ?? defaultNotepad;
   const gallery = settings.photoGallery?.folders.find(folder => folder.id === settings.photoGallery?.activeFolder)
@@ -39,7 +39,7 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
   const username = github?.href.match(/^https:\/\/github\.com\/([a-z\d-]+)\/?$/i)?.[1];
   return (
     <PlaybackProvider pinnedTrack={activity.music === "pick" && activity.url ? { title: activity.pick, artist: "Pinned pick", url: activity.url, explicit: false } : undefined} live={activity.music === "live" || activity.music === "apple-live"} refreshInterval={activity.music === "apple-live" ? 5000 : undefined}>
-      <HeroPlayground profileDetails={{
+      <HeroPlayground studio={studio} profileDetails={{
         focus: settings.profileFocus ?? defaultSiteSettings.profileFocus ?? "AI systems",
         current: settings.profileRole ?? defaultSiteSettings.profileRole ?? "Software Engineer",
         location: settings.profileLocation ?? defaultSiteSettings.profileLocation ?? "India",
@@ -51,7 +51,7 @@ export function GlobalPlayground({ settings, children }: { settings: SiteSetting
         playlist={<SharedPlaylist url={activity.playlistUrl} tracks={activity.playlistTracks} />}
         activity={username ? <Suspense fallback={<p>Loading contributions…</p>}><Contributions username={username} /></Suspense> : undefined}>
         <TapSounds />
-        <PageAvatar activity={activity} />
+        {!studio && <PageAvatar activity={activity} />}
         {children}
       </HeroPlayground>
     </PlaybackProvider>

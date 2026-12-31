@@ -1,6 +1,6 @@
 import { Caveat } from "next/font/google";
 
-const handwriting = Caveat({ subsets: ["latin"], weight: "500" });
+export const handwriting = Caveat({ subsets: ["latin"], weight: "500" });
 
 export function SectionNote({ children }: { children: React.ReactNode }) {
   return (

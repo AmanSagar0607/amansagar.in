@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { bookingUrl } from "@/lib/booking";
 import { Button } from "@/components/liqui/button";
 import { ArrowUpRight, Calendar, CalendarDays } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const bookingUrl = "https://calendly.com/amansagar0307/30min";
 
 export function GitHubActivityCard({ compact = false }: { compact?: boolean }) {
   return (

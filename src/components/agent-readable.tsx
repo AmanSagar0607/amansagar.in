@@ -218,6 +218,8 @@ export function AgentReadableProvider({ children, initialView = "human" }: { chi
   );
 }
 
+export const useAgentView = () => useContext(ViewContext);
+
 export function AgentViewSwitch({ className }: { className?: string }) {
   const context = useContext(ViewContext);
   if (!context) return null;

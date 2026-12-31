@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { StudioAbout } from "@/components/studio/studio-about";
+import { resolveSiteDesign } from "@/lib/site-design";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 
@@ -18,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   if (!(await isPublicPageVisible("/about"))) notFound();
   const settings = await getPublicSiteSettings();
+  if (resolveSiteDesign(settings) === "studio") return <StudioAbout />;
   return (
     <main className="page-shell">
       <section className="page-section">

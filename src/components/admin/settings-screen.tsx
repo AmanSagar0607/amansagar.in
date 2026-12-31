@@ -1,4 +1,5 @@
 "use client";
+import { studioCopy } from "@/lib/studio-copy";
 import { Input as FormInput } from "@/components/ui/input";
 import { Textarea as FormTextarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from "react";
@@ -521,6 +522,20 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
               <input type="checkbox" checked={settings.showBackLink !== false} onChange={event => change("showBackLink", event.target.checked)} />
               Show the back navigation link on public pages
             </label>
+            <label className="block text-sm font-medium">
+              Site design
+              <select className="mt-1 block w-full rounded-md border bg-background p-2" value={settings.siteDesign ?? "studio"}
+                onChange={event => change("siteDesign", event.target.value as "classic" | "studio")}>
+                <option value="classic">Classic (centre column with floating widgets)</option>
+                <option value="studio">Studio (work wall with hanging flowers)</option>
+              </select>
+            </label>
+            {settings.siteDesign !== "classic" && ([["studioRole", "Studio headline"], ["studioIntro", "Studio introduction"], ["studioBuilding", "What you are building, in a few words"]] as const).map(([key, label]) => (
+              <label key={key} className="block text-sm font-medium">
+                {label}
+                <input className={inputClass} maxLength={500} value={settings[key] ?? studioCopy[key]} onChange={event => change(key, event.target.value)} />
+              </label>
+            ))}
             <label className="block text-sm font-medium">
               Site background
               <select className="mt-1 block w-full rounded-md border bg-background p-2" value={settings.siteBackground ?? "glyph"}

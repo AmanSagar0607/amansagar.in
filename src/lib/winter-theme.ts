@@ -52,6 +52,9 @@ export const winterPresets: { name: string; description: string; values: Omit<Wi
     values: { ...noDecorations, menuSnow: true, snow: true, speed: 240, amount: 280, size: 80, wind: 50 } },
 ];
 
+/** Storage key and event name for a visitor's own snow choice. */
+export const snowPreference = "snow-preference";
+
 export function isWinterActive(schedule: WinterTheme["schedule"], date = new Date()) {
   if (schedule !== "winter") return schedule === "always";
   return [11, 0, 1].includes(date.getMonth());

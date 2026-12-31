@@ -12,12 +12,17 @@ import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
 
 export const contentWidth = { min: 480, max: 1120, default: 600 } as const;
 
+import type { SiteDesign } from "@/lib/site-design";
 import { validateWinterTheme, type WinterTheme } from "@/lib/winter-theme";
 import { validateWidgetOrder, validateWidgetLayout, type WidgetId, type WidgetLayout } from "@/lib/hero-widgets";
 
 export interface SiteSettings {
   showBackLink?: boolean;
   winterTheme?: WinterTheme;
+  siteDesign?: SiteDesign;
+  studioRole?: string;
+  studioIntro?: string;
+  studioBuilding?: string;
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
@@ -225,7 +230,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contactEmail)
   )
     throw new Error("Enter a valid contact email.");
-  for (const key of ["profileTagline", "profileRole", "profileBio", "profileFocus", "profileLocation", "profileAvailability", "featuredProjectName", "featuredProjectDescription", "aboutDescription", "homepageProjectsTitle", "homepageProjectsDescription", "homepageBlogTitle", "homepageBlogDescription"] as const) {
+  for (const key of ["studioRole", "studioIntro", "studioBuilding", "profileTagline", "profileRole", "profileBio", "profileFocus", "profileLocation", "profileAvailability", "featuredProjectName", "featuredProjectDescription", "aboutDescription", "homepageProjectsTitle", "homepageProjectsDescription", "homepageBlogTitle", "homepageBlogDescription"] as const) {
     if (data[key] !== undefined && (typeof data[key] !== "string" || !(data[key] as string).trim() || (data[key] as string).length > 500))
       throw new Error(`Invalid ${key}.`);
   }
@@ -381,6 +386,10 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     footerVisibility: validateFooterVisibility(data.footerVisibility),
     showBackLink: data.showBackLink !== false,
     winterTheme: validateWinterTheme(data.winterTheme),
+    ...(typeof data.studioRole === "string" ? { studioRole: data.studioRole.trim() } : {}),
+    ...(typeof data.studioIntro === "string" ? { studioIntro: data.studioIntro.trim() } : {}),
+    ...(typeof data.studioBuilding === "string" ? { studioBuilding: data.studioBuilding.trim() } : {}),
+    siteDesign: data.siteDesign === "classic" ? "classic" : "studio",
     siteBackground: data.siteBackground === "arc-bands" || data.siteBackground === "plain" || data.siteBackground === "gradient" ? data.siteBackground : "glyph",
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,
     profileBio: typeof data.profileBio === "string" ? data.profileBio.trim() : defaultSiteSettings.profileBio,

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Snowfall } from "@/components/ui/snowfall";
-import { isWinterActive, winterDecorations, type WinterTheme as Theme } from "@/lib/winter-theme";
+import { isWinterActive, snowPreference, winterDecorations, type WinterTheme as Theme } from "@/lib/winter-theme";
 import { FairyLights } from "./decorations";
 
 /** Add ?season=winter to a public page to preview the theme at any time. */
@@ -12,10 +12,23 @@ export function WinterTheme({ theme }: { theme: Theme }) {
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   // The date is checked in the browser because pages can be cached for longer than a season.
   const [active, setActive] = useState(false);
+  // Visitors can turn the snow on or off from the studio theme picker.
+  const [choice, setChoice] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => { try { setChoice(localStorage.getItem(snowPreference)); } catch { /* Storage can be disabled. */ } };
+    read();
+    window.addEventListener(snowPreference, read);
+    return () => window.removeEventListener(snowPreference, read);
+  }, []);
   useEffect(() => {
     const preview = new URLSearchParams(location.search).get("season") === "winter";
-    setActive(!isAdmin && (preview || isWinterActive(theme.schedule)));
-  }, [isAdmin, pathname, theme.schedule]);
+    setActive(!isAdmin && (preview || choice === "on" || (choice !== "off" && isWinterActive(theme.schedule))));
+  }, [isAdmin, pathname, theme.schedule, choice]);
+  const snowing = active && (theme.snow || choice === "on");
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-snowing", snowing);
+    window.dispatchEvent(new Event("snowing-change"));
+  }, [snowing]);
 
   const decorations = active ? winterDecorations(theme) : "";
   useEffect(() => {
@@ -28,7 +41,7 @@ export function WinterTheme({ theme }: { theme: Theme }) {
   if (!active) return null;
   return (
     <>
-      {theme.snow && <Snowfall speed={theme.speed} amount={theme.amount} size={theme.size} wind={theme.wind} />}
+      {snowing && <Snowfall speed={theme.speed} amount={theme.amount} size={theme.size} wind={theme.wind} />}
       <FairyLights />
     </>
   );

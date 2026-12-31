@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { agentAction } from "@/lib/agent-action";
 import { Button } from "@/components/ui/button";
+import { revealTheme } from "@/lib/theme-reveal";
 
 type ThemeToggleProps = {
   className?: string;
@@ -43,7 +44,7 @@ export function ThemeToggle({
       }
 
       event.preventDefault();
-      setTheme(resolvedTheme === "dark" ? "light" : "dark");
+      revealTheme(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"));
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -59,7 +60,7 @@ export function ThemeToggle({
           type="button"
           variant="ghost"
           size="icon"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
+          onClick={(event) => revealTheme(() => setTheme(isDark ? "light" : "dark"), event.currentTarget)}
           className={cn(
             "border-border text-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex items-center justify-center rounded-full border bg-transparent transition-colors focus-visible:ring-2 focus-visible:outline-none",
             className,

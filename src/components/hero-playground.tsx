@@ -23,6 +23,7 @@ import { ChevronLeft, ChevronRight, Code } from "@/components/icons";
 import { TechnologyMark } from "@/components/technology-mark";
 import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { StudioWidgetsProvider } from "@/components/studio/studio-widgets";
 import styles from "./hero-playground.module.css";
 
 const detailWidgets = {
@@ -289,7 +290,9 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   );
 }
 
-export function HeroPlayground({ children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsCardStyle, analyticsSharingUrl, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
+export function HeroPlayground({ studio = false, children, activity, gallery, music, playlist, notepad, latestPost, bio, stack, showLibrary = true, analyticsCardStyle, analyticsSharingUrl, analyticsDays = 30, visitorWindowVisibility = "hidden", layout = {}, order = [], photos, profileDetails = {} }: {
+  /** Widgets open from the page and the More menu instead of floating in the margins. */
+  studio?: boolean;
   children: ReactNode;
   activity?: ReactNode;
   gallery: Omit<GalleryPhoto, "visible">[];
@@ -355,8 +358,16 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
 
   if (pathname.startsWith("/admin")) return children;
 
+  const visitorsOpen = visitorWindowVisibility !== "hidden";
+  const studioItems = [...launchers, ...(visitorsOpen ? [visitorsWindow] : [])];
+
   return (
     <div className={styles.stage}>
+      {studio ? <StudioWidgetsProvider value={{
+        widgets: studioItems.map(({ id, title }) => ({ id, title })),
+        open: (id, trigger) => { const item = studioItems.find(entry => entry.id === id); if (item) open(item as Item | typeof visitorsWindow, trigger); },
+        analytics: { sharingUrl: analyticsSharingUrl, days: analyticsDays },
+      }}>{children}</StudioWidgetsProvider> : <>
       <MobileLaunchers.Provider value={<div className={styles.mobile} data-hero-mobile aria-label="Interactive experiments">
         {launchers.filter(item => !isDetail(item.id)).map((item) => (
           <button key={item.id} type="button" data-ui-sound={item.id === "resume" || item.id === "music" || item.id === "playlist" ? undefined : "activate"} aria-haspopup={item.id === "resume" ? undefined : "dialog"} onClick={(event) => open(item, event.currentTarget)} className={item.id === "folder" ? styles.mobileFolder : "rounded-full border px-3 py-2 text-xs"}>
@@ -401,6 +412,7 @@ export function HeroPlayground({ children, activity, gallery, music, playlist, n
           </div>;
         })}
       </aside>
+      </>}
       <Dialog open={windowOpen && !minimized} onOpenChange={setWindowOpen}>
         <DialogContent showCloseButton={false} showGlassSurface={false} onCloseAutoFocus={(event) => {
           event.preventDefault();
