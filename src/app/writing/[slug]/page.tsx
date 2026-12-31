@@ -186,7 +186,7 @@ export default async function BlogPost({
                   <ShareMenu title={frontmatter.title} url={`/writing/${slug}`} />
                 </div>
               </div>
-              <div className="mt-6">
+              <div className="article-cover mt-6">
                 <WritingCover hero title={frontmatter.title} slug={slug} image={frontmatter.image} />
               </div>
             </header>

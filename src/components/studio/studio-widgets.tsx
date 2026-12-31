@@ -46,10 +46,7 @@ export function StudioWidgetRows() {
   );
 }
 
-/** Smaller totals are left off the homepage. */
-const minimumVisitors = 100;
-
-/** One line of real visitor data. Nothing is shown when the number is unavailable or small. */
+/** One line of real visitor data. Nothing is shown when the number is unavailable. */
 export function VisitorLine() {
   const context = useContext(Context);
   const days = context?.analytics.days ?? 30;
@@ -71,7 +68,7 @@ export function VisitorLine() {
   }, [sharingUrl, days]);
   return (
     <p className="studio-visitors">
-      {visitors !== undefined && visitors >= minimumVisitors && <WidgetButton id="traffic-insights">{new Intl.NumberFormat("en").format(visitors)} visitors in the last {days} days</WidgetButton>}
+      {visitors !== undefined && <WidgetButton id="traffic-insights">{new Intl.NumberFormat("en").format(visitors)} {visitors === 1 ? "visitor" : "visitors"} in the last {days} days</WidgetButton>}
     </p>
   );
 }

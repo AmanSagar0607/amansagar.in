@@ -13,6 +13,8 @@ import { showGardenWalk } from "@/lib/studio-copy";
 import { CopyEmail } from "./copy-email";
 import { PlainPage } from "./plain-page";
 import { TwoViews } from "./two-views";
+import { Reindeer } from "./reindeer";
+import { RoleLine } from "./role-line";
 import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
@@ -56,7 +58,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         <h1>
           <WordPreview href="/about" plain card={<div className="studio-pixel"><ActivityAvatar activity={activity} /></div>}>{settings.siteTitle}</WordPreview>
         </h1>
-        <p className="studio-role">{settings.studioRole}</p>
+        <RoleLine role={settings.studioRole} />
         <div className="studio-bio">
           <p>{settings.studioIntro}</p>
           {employer && position && <p>{position} at <a href="#experience" className="studio-word">{employer.companyName}</a>.</p>}
@@ -102,6 +104,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           <WorkExperience experiences={experience} />
         </section>
       </TwoViews>
+      <Reindeer />
     </main>
     </ViewSplit>
   );

@@ -172,7 +172,7 @@ html[data-design="studio"] .studio-experience h3 { font-size: 16px; font-weight:
   .studio-links { display: flex; flex-wrap: wrap; column-gap: 20px; margin-top: 14px; }
   .studio-links :is(a, button) { min-height: 44px; align-items: center; }
   .studio-links .studio-hint { margin-left: 6px; }
-  .studio-wide-only, .studio-visitors { display: none; }
+  .studio-wide-only { display: none; }
     html[data-layout="wall"] .studio-work > .studio-tabs { position: sticky; top: 0; z-index: 10; margin-inline: -20px; padding: 6px 20px; background: var(--background); }
 }
 @media (min-width: 1024px) {
@@ -321,15 +321,13 @@ html[data-design="studio"] .page-header { grid-template-columns: minmax(0, 1fr);
 html[data-design="studio"] .page-header::after { display: none; }
 html[data-design="studio"] .page-header-title::first-letter { text-transform: uppercase; }
 
-/* Listing pages use the width of the homepage wall */
-html[data-design="studio"] .page-shell:has(.page-header-wide) { max-width: min(1040px, var(--studio-width)); }
 @media (min-width: 1024px) { html[data-design="studio"] .studio-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* All five section tabs fit a phone */
 @media (max-width: 439px) { html[data-design="studio"] .studio-bar .studio-tab { padding-inline: 8px; } html[data-design="studio"] .studio-bar .studio-tab-icon { display: none; } }
 
 /* Homepage: one centred column, the same work told two ways */
-html[data-design="studio"] .studio-home.studio-two { display: block; width: min(960px, 100vw - 40px); max-width: none; padding-top: 40px; }
+html[data-design="studio"] .studio-home.studio-two { display: block; width: var(--studio-width); max-width: none; padding-top: 40px; }
 html[data-design="studio"] .studio-two .studio-identity { position: static; }
 html[data-design="studio"] .studio-two .studio-identity h1 { font-family: var(--font-serif), Georgia, serif; font-size: 30px; }
 html[data-design="studio"] .studio-two .studio-links { display: flex; flex-wrap: wrap; column-gap: 20px; margin: 18px 0 0; }
@@ -356,3 +354,61 @@ html[data-design="studio"] .studio-two .studio-bio { display: block; }
 .studio-two .studio-bio p { display: inline; }
 .studio-two .studio-bio p + p::before { content: " "; }
 .studio-two .studio-views { margin-top: 44px; }
+
+/* One frame for every page: the width of the top bar. Long text keeps a readable measure inside it. */
+html[data-design="studio"] .app-frame :is(main, main .page-shell, .page-shell:not(.site-back-nav), .studio-about, .studio-year, .studio-game):not(.studio-home):not(main main) {
+  width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0;
+}
+html[data-design="studio"] .app-frame main:has(> .page-shell) > :not(.page-shell) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0; }
+html[data-design="studio"] .app-frame main :is(.page-header, .page-section, .page-section > *) { max-width: none; margin-inline: 0; padding-inline: 0; }
+html[data-design="studio"] .app-frame main :is(p, li, .page-header-title) { max-width: 72ch; }
+html[data-design="studio"] .app-frame main :is(.studio-cards, .studio-rows) > li, html[data-design="studio"] .app-frame main :is(.studio-cards, .studio-rows) p { max-width: none; }
+html[data-design="studio"] .app-frame .site-footer :is(.page-shell, .home-socials, .footer-meta) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0; }
+
+/* About: a large opening line, then labelled rows */
+html[data-design="studio"] .studio-about .studio-statement { max-width: 24ch; margin-block: 40px 48px; font-family: var(--font-serif), Georgia, serif; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.15; }
+html[data-design="studio"] .studio-about .studio-about-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; margin-top: 0; padding-block: 32px; border-top: 1px solid var(--border); }
+.studio-about-row > h2 { color: var(--muted-foreground); font-size: 15px; font-weight: 400; }
+.studio-about-row > p { font-size: 19px; line-height: 1.7; }
+.studio-about-row > p:only-child { grid-column: 2; }
+html[data-design="studio"] .studio-about .studio-about-row .studio-rows { margin: -10px 0 0; }
+@media (max-width: 720px) { html[data-design="studio"] .studio-about .studio-about-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 24px; } .studio-about-row > p { font-size: 17px; } .studio-about-row > p:only-child { grid-column: 1; } }
+
+/* The footer and project pages sit in the same frame */
+html[data-design="studio"] .site-footer { width: 100%; max-width: none; }
+html[data-design="studio"] .app-frame main :is(article, article > div)[class*="max-w-[46rem]"] { max-width: none; }
+html[data-design="studio"] .app-frame main article > div[class*="grid-cols-2"][class*="max-w-"] { max-width: 36rem; margin-inline: 0; }
+html[data-design="studio"] .app-frame main article > div[class*="h-64"] { height: auto; aspect-ratio: 2 / 1; }
+
+/* Visitor line under the intro links */
+.studio-two .studio-visitors { margin-top: 10px; }
+
+/* A wider measure, so the intro wraps the same before and after the font loads */
+.studio-two .studio-bio { max-width: 40rem; }
+
+/* Article artwork stays a comfortable size in the wide frame */
+html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
+
+/* Role words: a small sketch draws itself above each on hover or focus */
+.studio-two .studio-role { position: relative; width: max-content; max-width: 100%; }
+.studio-role-word { cursor: default; border-bottom: 1px dashed var(--muted-foreground); }
+.studio-role-word svg { position: absolute; left: calc(100% + 16px); bottom: -6px; width: 56px; height: 38px; translate: -6px 0; overflow: visible; fill: none; stroke: var(--studio-pink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; pointer-events: none; transition: opacity .2s, translate .3s var(--studio-ease); }
+.studio-role-word svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s var(--studio-ease); }
+.studio-role-word:is(:hover, :focus-visible) svg { opacity: 1; translate: 0 0; }
+.studio-role-word:is(:hover, :focus-visible) svg path { stroke-dashoffset: 0; }
+
+/* Reindeer */
+.studio-deer { position: fixed; left: 0; bottom: 6px; z-index: 20; width: 76px; height: 64px; translate: 24px 0; color: var(--foreground); cursor: pointer; }
+.studio-deer svg { width: 100%; height: 100%; overflow: visible; }
+.studio-deer[data-facing="left"] svg { scale: -1 1; }
+.studio-deer-nose { fill: var(--studio-pink); }
+.studio-deer-legs path { transform-box: fill-box; transform-origin: top center; }
+.studio-deer[data-walking] .studio-deer-legs path { animation: studio-trot .42s ease-in-out infinite alternate; }
+.studio-deer[data-walking] .studio-deer-legs path:nth-child(even) { animation-direction: alternate-reverse; }
+@keyframes studio-trot { from { rotate: -18deg; } to { rotate: 18deg; } }
+.studio-deer[data-jumping] svg { animation: studio-jump .55s var(--studio-ease); }
+@keyframes studio-jump { 45% { transform: translateY(-22px); } }
+.studio-deer-says { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; white-space: nowrap; font-family: var(--studio-hand), cursive; font-size: 19px; color: var(--studio-pink); }
+.studio-deer:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .studio-deer svg { animation: none !important; } }
+@media (max-width: 639px) { .studio-deer { width: 52px; height: 44px; } }
