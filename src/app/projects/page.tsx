@@ -42,7 +42,7 @@ export default async function ProjectsPage() {
             description="Software, AI tools, and product systems I’ve built."
           />
           <div className="px-4 pb-6 sm:px-6">
-            <WorkList heading={`${projects.length} ${projects.length === 1 ? "project" : "projects"}`} label="Projects" action="open-project" schema="Project"
+            <WorkList icon="products" heading={`${projects.length} ${projects.length === 1 ? "project" : "projects"}`} label="Projects" action="open-project" schema="Project"
               items={projects.map((project) => ({
                 id: project.slug ?? project.title, title: project.title, text: project.description,
                 href: project.slug ? `/projects/${project.slug}` : project.link,

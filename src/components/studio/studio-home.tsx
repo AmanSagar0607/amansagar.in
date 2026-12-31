@@ -17,6 +17,7 @@ import { HomeLayout } from "./home-layout";
 import { WorkWall } from "./work-wall";
 import { arrangeWall } from "@/lib/work-wall";
 import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
+import { TabIcon } from "./tab-icon";
 import { TwoViews } from "./two-views";
 import { RoleLine } from "./role-line";
 import { ViewSplit } from "./view-split";
@@ -103,7 +104,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
       focus={
       <TwoViews products={products} craft={[...craft, ...photos]}>
         {writing.length > 0 && <section className="studio-section">
-          <div className="studio-heading"><h2>Writing</h2></div>
+          <div className="studio-heading"><h2><TabIcon name="writing" />Writing</h2></div>
           <ul className="studio-posts">
             {writing.slice(0, 4).map((post) => <li key={post.id}><Link href={post.href!}><span>{post.title}</span>{post.year && <span className="studio-row-meta">{post.year}</span>}</Link></li>)}
           </ul>

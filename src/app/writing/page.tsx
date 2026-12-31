@@ -36,7 +36,7 @@ export default async function BlogPage() {
 
         {posts.length ? (
           <div className="px-4 sm:px-6">
-            <WorkList heading="Posts" label="Writing posts" action="open-post" items={posts.map(({ slug, frontmatter }) => {
+            <WorkList heading="Posts" icon="writing" label="Writing posts" action="open-post" items={posts.map(({ slug, frontmatter }) => {
               const title = frontmatter.title || slug;
               const date = frontmatter.date;
               const image = "cardImage" in frontmatter && typeof frontmatter.cardImage === "string" ? frontmatter.cardImage : typeof frontmatter.image === "string" ? frontmatter.image : undefined;

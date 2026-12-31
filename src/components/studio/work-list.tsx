@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
+import { TabIcon, type TabIconName } from "./tab-icon";
 import "./work-list.css";
 
 export type ListItem = {
@@ -26,8 +27,8 @@ type Shape = "list" | "grid";
 const shapes = [["list", "List view"], ["grid", "Grid view"]] as const;
 
 /** A list or grid of work. A row opens a small fan of previews; a grid picture opens large. */
-export function WorkList({ heading, items, label, schema, action, below, footer, id }: {
-  heading: string; items: ListItem[]; label: string; schema?: "Project"; action: "open-project" | "open-post";
+export function WorkList({ heading, icon, items, label, schema, action, below, footer, id }: {
+  heading: string; icon: TabIconName; items: ListItem[]; label: string; schema?: "Project"; action: "open-project" | "open-post";
   below?: ReactNode; footer?: ReactNode; id?: string;
 }) {
   const [shape, setShape] = useState<Shape>("list");
@@ -44,7 +45,7 @@ export function WorkList({ heading, items, label, schema, action, below, footer,
   return (
     <div className="work-list">
       <div className="work-list-head">
-        <h2>{heading}</h2>
+        <h2><TabIcon name={icon} />{heading}</h2>
         <div role="group" aria-label={`${heading} layout`} className="work-shape">
           {shapes.map(([key, name]) => (
             <button key={key} type="button" aria-label={name} aria-pressed={shape === key} data-ui-sound="activate" onClick={() => choose(key)}>

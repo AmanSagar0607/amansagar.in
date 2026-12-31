@@ -507,3 +507,19 @@ html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-templ
 
 /* Two wallet cards to a row on Design */
 @media (min-width: 640px) { html[data-design="studio"] .app-frame main ul.studio-cards[aria-label="Design categories"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Column home: a mosaic. A wide tile, two squares beside a tall one, then pairs broken by wide tiles. */
+html[data-design="studio"] .studio-two .studio-wall { --cols: 2; grid-auto-rows: calc((100cqw - 12px) / 2); }
+html[data-design="studio"] .studio-two .studio-wall > .studio-cell { grid-column: auto; grid-row: auto; }
+html[data-design="studio"] .studio-two .studio-wall > .studio-cell:is(:nth-child(9n+1), :nth-child(9n+7)) { grid-column: 1 / -1; }
+html[data-design="studio"] .studio-two .studio-wall > .studio-cell:nth-child(3) { grid-row: span 2; }
+/* The transition tile's caption stays above its corner hatching */
+.studio-media [data-view-transition-loader] p { position: relative; z-index: 2; width: max-content; margin-inline: auto; padding-inline: 8px; border-radius: 6px; background: var(--card, var(--background)); }
+
+/* "See more" and "All writing": one centred outlined button */
+.studio-all { display: flex; justify-content: center; margin-top: 20px; }
+html[data-design="studio"] .studio-all a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 12px; font-weight: 500; text-decoration: none; transition: background-color .2s; }
+html[data-design="studio"] .studio-all a::after { content: "\2192"; transition: translate .2s var(--studio-ease); }
+html[data-design="studio"] .studio-all a:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.studio-all a:hover::after { translate: 3px 0; }
+.studio-heading h2, .work-list-head h2 { display: flex; align-items: center; gap: 8px; }
