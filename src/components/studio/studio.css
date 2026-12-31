@@ -385,16 +385,10 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 
 /* Reindeer */
 .studio-ledge { position: relative; z-index: 5; height: 0; }
-.studio-deer { position: absolute; left: 0; bottom: -2px; width: 40px; height: 34px; color: var(--foreground); cursor: pointer; }
+.studio-deer { position: absolute; left: 0; bottom: -2px; width: 52px; height: 43px; color: var(--foreground); cursor: pointer; }
 .studio-deer[data-walking]::after { content: "\2726  \00b7"; position: absolute; right: 100%; bottom: 4px; white-space: pre; font-size: 8px; color: var(--muted-foreground); }
 .studio-deer[data-walking][data-facing="left"]::after { content: "\00b7  \2726"; right: auto; left: 100%; }
 .studio-deer svg { width: 100%; height: 100%; overflow: visible; }
-.studio-deer[data-facing="left"] svg { scale: -1 1; }
-.studio-deer-nose { fill: var(--studio-pink); }
-.studio-deer-legs path { transform-box: fill-box; transform-origin: top center; }
-.studio-deer[data-walking] .studio-deer-legs path { animation: studio-trot .42s ease-in-out infinite alternate; }
-.studio-deer[data-walking] .studio-deer-legs path:nth-child(even) { animation-direction: alternate-reverse; }
-@keyframes studio-trot { from { rotate: -18deg; } to { rotate: 18deg; } }
 .studio-deer[data-jumping] svg { animation: studio-jump .55s var(--studio-ease); }
 @keyframes studio-jump { 45% { transform: translateY(-22px); } }
 .studio-deer-says { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; white-space: nowrap; font-family: var(--studio-hand), cursive; font-size: 17px; color: var(--studio-pink); }
