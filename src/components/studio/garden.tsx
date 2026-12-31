@@ -35,6 +35,20 @@ export function Garden() {
     };
   }, [admin]);
 
+  // The plants rest in dithered grey and take colour on the side the pointer is near.
+  useEffect(() => {
+    if (admin) return;
+    const near = (event: PointerEvent) => {
+      for (const canvas of [left.current, right.current]) {
+        if (!canvas) continue;
+        const box = canvas.getBoundingClientRect();
+        canvas.toggleAttribute("data-near", event.clientX >= box.left && event.clientX <= box.right);
+      }
+    };
+    window.addEventListener("pointermove", near, { passive: true });
+    return () => window.removeEventListener("pointermove", near);
+  }, [admin]);
+
   if (admin) return null;
   return (
     <div className="studio-garden" aria-hidden="true">

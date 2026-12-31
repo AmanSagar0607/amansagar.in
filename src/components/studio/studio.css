@@ -104,8 +104,6 @@ a:is(:hover, :focus-visible) .studio-scribble path { stroke-dashoffset: 0; opaci
 .studio-wall-frame { container-type: inline-size; }
 .studio-wall { --cols: 3; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 12px * (var(--cols) - 1)) / var(--cols) / 1.6); grid-auto-flow: dense; gap: 12px; }
 .studio-experience[hidden] { display: none; }
-.studio-shape-flagship { grid-column: span 2; grid-row: span 2; }
-.studio-shape-photo { grid-row: span 2; }
 .studio-tile { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; cursor: pointer; text-align: start; border-radius: var(--studio-corner); corner-shape: squircle; }
 .studio-media { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; background: var(--muted); border-radius: inherit; corner-shape: inherit; }
 .studio-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
@@ -196,11 +194,8 @@ html[data-design="studio"] .studio-experience h3 { font-size: 16px; font-weight:
 /* On a phone, products take the full width with their names underneath; smaller work pairs up. */
 @media (max-width: 639px) {
   .studio-wall { --cols: 2; grid-auto-rows: auto; gap: 20px 12px; }
-    .studio-cell, .studio-shape-flagship { grid-row: auto; }
-  .studio-shape-flagship, .studio-shape-screen:has(.studio-media > img) { grid-column: span 2; }
   .studio-tile { overflow: visible; }
   .studio-media { flex: none; aspect-ratio: 16 / 10; border-radius: var(--studio-corner); }
-  .studio-shape-photo .studio-media { flex: 1; aspect-ratio: 1; }
   .studio-caption { position: static; opacity: 1; translate: 0 0; padding: 8px 2px 0; background: none; color: inherit; }
   .studio-caption svg { display: none; }
   .studio-note { min-height: 130px; font-size: 20px; }
@@ -336,18 +331,8 @@ html[data-design="studio"] .studio-two .studio-links { display: flex; flex-wrap:
 .studio-switch { display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border: 1px solid var(--border); border-radius: 99px; }
 .studio-switch button { min-height: 40px; padding: 0 18px; border-radius: 99px; font-size: 14px; cursor: pointer; transition: background-color .25s, color .25s; }
 .studio-switch button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
-.studio-views article { margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--border); }
-.studio-case { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; align-items: center; }
-.studio-case-art { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--border); border-radius: var(--studio-corner); corner-shape: squircle; }
-.studio-case-art img { object-fit: cover; object-position: top; transition: scale .4s var(--studio-ease); }
-.studio-case:hover .studio-case-art img { scale: 1.02; }
-.studio-case-text { display: grid; gap: 10px; }
-.studio-case-text strong { font-family: var(--font-serif), Georgia, serif; font-size: 28px; font-weight: 400; }
-.studio-case-text > span { color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
-.studio-case-text em { font-style: normal; font-size: 18px; line-height: 1.5; animation: studio-line .35s var(--studio-ease); }
 @keyframes studio-line { from { opacity: 0; translate: 0 6px; } }
-@media (max-width: 720px) { .studio-case { grid-template-columns: minmax(0, 1fr); gap: 16px; } .studio-views { margin-top: 44px; } }
-@media (prefers-reduced-motion: reduce) { .studio-case-text em { animation: none; } .studio-case-art img { transition: none; } }
+@media (max-width: 720px) { .studio-views { margin-top: 44px; } }
 
 /* The intro reads as one paragraph, so the work starts sooner */
 html[data-design="studio"] .studio-two .studio-bio { display: block; }
@@ -496,36 +481,29 @@ html[data-design="studio"] .studio-bar-inner { flex-wrap: wrap; }
   html[data-design="studio"] .studio-bar[data-home] .studio-bar-inner { justify-content: flex-end; }
 }
 
-/* Listings read as short rows: picture, title, one line */
 html[data-design="studio"] .app-frame main ul.studio-cards[aria-label="Writing posts"],
-html[data-design="studio"] .app-frame main div.studio-cards:has(.project-frame) { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-inline: 0; }
-html[data-design="studio"] .app-frame main ul[aria-label="Writing posts"] > li > a,
-html[data-design="studio"] .app-frame main div.studio-cards > article:has(.project-frame) { flex-direction: row; align-items: center; gap: 14px; margin-inline: -10px; padding: 10px; border: 0; border-radius: var(--studio-corner); background: none; box-shadow: none; backdrop-filter: none; }
-html[data-design="studio"] .app-frame main ul[aria-label="Writing posts"] > li > a:hover,
-html[data-design="studio"] .app-frame main div.studio-cards > article:has(.project-frame):hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
-html[data-design="studio"] ul[aria-label="Writing posts"] > li > a > div.aspect-video { flex: none; width: 104px; border-radius: 10px; }
-html[data-design="studio"] ul[aria-label="Writing posts"] > li > a > div:last-child { gap: 2px; padding: 0; min-width: 0; }
-html[data-design="studio"] ul[aria-label="Writing posts"] h2 { font-size: 15px; font-weight: 500; }
-html[data-design="studio"] ul[aria-label="Writing posts"] p { -webkit-line-clamp: 1; line-clamp: 1; }
-html[data-design="studio"] ul[aria-label="Writing posts"] div.mt-auto { padding-top: 0; }
-html[data-design="studio"] div.studio-cards > article .project-frame { position: relative; flex: none; width: 104px; aspect-ratio: 16 / 10; height: auto; min-height: 0; border-radius: 10px; overflow: hidden; }
-html[data-design="studio"] div.studio-cards > article:has(.project-frame) > div { gap: 2px; min-width: 0; padding: 0; }
-html[data-design="studio"] div.studio-cards > article:has(.project-frame) h2 { font-size: 15px; font-weight: 500; }
-html[data-design="studio"] div.studio-cards > article:has(.project-frame) p { -webkit-line-clamp: 1; line-clamp: 1; }
-html[data-design="studio"] div.studio-cards > article:has(.project-frame) > div > div:last-child { display: none; }
 
-/* The column home lists projects the same way */
-html[data-design="studio"] .studio-two .studio-case { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
-.studio-two .studio-case-text { gap: 2px; }
-.studio-two .studio-case-text strong { font-family: inherit; font-size: 15px; font-weight: 500; }
-.studio-two .studio-case-text em { font-size: 14px; color: var(--muted-foreground); }
-.studio-two .studio-case-text > span:not(.studio-building) { display: none; }
-.studio-two #projects { display: grid; gap: 16px; }
 
 /* Label-and-text rows stack inside the narrow column */
 html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 24px; }
 .studio-about-row > p:only-child { grid-column: 1; }
 .qc-crew li, .qc-flow li { grid-template-columns: 130px minmax(0, 1fr); }
 .qc dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.studio-two .studio-views article { margin-top: 0; padding-top: 0; border-top: 0; }
-.studio-two #projects { margin-top: 28px; }
+
+/* Resting plants are grey and dithered like the footer. Colour returns near the pointer. */
+@property --garden-gap { syntax: "<number>"; inherits: false; initial-value: .15; }
+.studio-garden canvas {
+  --garden-gap: .15; filter: grayscale(.9) brightness(.9);
+  mask-image: repeating-conic-gradient(#000 0 25%, rgb(0 0 0 / var(--garden-gap)) 0 50%); mask-size: 4px 4px;
+  transition: opacity .8s ease-out, filter .5s ease-out, --garden-gap .5s ease-out;
+}
+.studio-garden canvas[data-near] { --garden-gap: 1; filter: none; }
+
+/* Column home: a Projects list or grid, then design tiles */
+.studio-views > .studio-heading { display: flex; align-items: center; justify-content: space-between; }
+.studio-two .studio-views { margin-top: 56px; }
+.studio-two .studio-switch { margin-top: 8px; scale: .85; transform-origin: left center; }
+.studio-see-more { text-align: center; }
+
+/* Two wallet cards to a row on Design */
+@media (min-width: 640px) { html[data-design="studio"] .app-frame main ul.studio-cards[aria-label="Design categories"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

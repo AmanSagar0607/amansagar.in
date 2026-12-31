@@ -101,7 +101,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
       </AgentReadable>
       }
       focus={
-      <TwoViews products={products} craft={craft}>
+      <TwoViews products={products} craft={[...craft, ...photos]}>
         {writing.length > 0 && <section className="studio-section">
           <div className="studio-heading"><h2>Writing</h2></div>
           <ul className="studio-posts">
