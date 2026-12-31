@@ -358,8 +358,8 @@ export function HeroPlayground({ studio = false, children, activity, gallery, mu
 
   if (pathname.startsWith("/admin")) return children;
 
-  const visitorsOpen = visitorWindowVisibility !== "hidden";
-  const studioItems = [...launchers, ...(visitorsOpen ? [visitorsWindow] : [])];
+  // The studio visitor line is the only way into its window, so it does not follow the classic card setting.
+  const studioItems = [...launchers, visitorsWindow];
 
   return (
     <div className={styles.stage}>

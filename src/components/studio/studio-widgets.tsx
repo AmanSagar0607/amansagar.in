@@ -46,29 +46,60 @@ export function StudioWidgetRows() {
   );
 }
 
-/** One line of real visitor data. Nothing is shown when the number is unavailable. */
+/** Real visitor data from Zappa. Nothing is shown when a number is unavailable. */
 export function VisitorLine() {
   const context = useContext(Context);
   const days = context?.analytics.days ?? 30;
   const sharingUrl = context?.analytics.sharingUrl ?? defaultZappaSharingUrl;
   const [visitors, setVisitors] = useState<number>();
+  const [online, setOnline] = useState<number>();
   useEffect(() => {
     let url = "";
     try { url = zappaInsightsUrl(sharingUrl, days); } catch { /* Invalid settings make no request. */ }
     if (!url || days === 60) return;
     const request = new AbortController();
-    fetch(url, { credentials: "omit", signal: request.signal })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
+    let timer: ReturnType<typeof setTimeout>;
+    let delay = 15_000;
+    async function refresh() {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      try {
+        const response = await fetch(url, { credentials: "omit", cache: "no-store", signal: request.signal });
+        const data = response.ok ? await response.json() : null;
+        if (request.signal.aborted) return;
         const total = data?.metrics?.visitors;
-        if (!request.signal.aborted && Number.isFinite(total)) setVisitors(total);
-      })
-      .catch(() => {});
-    return () => request.abort();
+        const active = data?.realtime?.active_visitors;
+        const interval = data?.refresh_interval_seconds;
+        if (Number.isFinite(total)) setVisitors(total);
+        setOnline(Number.isFinite(active) && active > 0 ? active : undefined);
+        if (Number.isFinite(interval) && interval > 0) delay = Math.max(1000, interval * 1000);
+      } catch {
+        // A stale "online" count would be misleading.
+        if (!request.signal.aborted) setOnline(undefined);
+      }
+      if (!request.signal.aborted) {
+        clearTimeout(timer);
+        timer = setTimeout(refresh, delay);
+      }
+    }
+    document.addEventListener("visibilitychange", refresh);
+    void refresh();
+    return () => {
+      request.abort();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [sharingUrl, days]);
+  const format = new Intl.NumberFormat("en");
   return (
-    <p className="studio-visitors">
-      {visitors !== undefined && <WidgetButton id="traffic-insights">{new Intl.NumberFormat("en").format(visitors)} {visitors === 1 ? "visitor" : "visitors"} in the last {days} days</WidgetButton>}
-    </p>
+    <div className="studio-visitors">
+      {visitors !== undefined && <>
+        <p><WidgetButton id="traffic-insights">{format.format(visitors)} {visitors === 1 ? "visitor" : "visitors"} in the last {days} days</WidgetButton></p>
+        <p className="studio-live">
+          {online !== undefined && <span><i aria-hidden="true" />{format.format(online)} online now</span>}
+          <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer">by zappa.in ↗</a>
+        </p>
+      </>}
+    </div>
   );
 }

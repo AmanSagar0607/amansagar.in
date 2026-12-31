@@ -128,7 +128,9 @@ export function VisitorChart({
           "Hover or drag to explore daily visitors"
         )}
       </p>
-      <table className="sr-only">
+      {/* A table ignores the 1px clamp, so the hidden copy is clipped by a wrapper. */}
+      <div className="sr-only">
+      <table>
         <caption>Daily visitor totals</caption>
         <thead>
           <tr>
@@ -147,6 +149,7 @@ export function VisitorChart({
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
