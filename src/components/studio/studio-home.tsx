@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Suspense, type CSSProperties } from "react";
+import { cookies } from "next/headers";
+import { Fragment, Suspense, type CSSProperties } from "react";
 import { AgentReadable } from "@/components/agent-readable";
 import { ActivityAvatar, MusicStatus } from "@/components/current-activity";
 import { Contributions } from "@/components/global-playground";
@@ -12,6 +13,10 @@ import { getStudioContent } from "@/lib/studio-content";
 import { showGardenWalk } from "@/lib/studio-copy";
 import { CopyEmail } from "./copy-email";
 import { PlainPage } from "./plain-page";
+import { HomeLayout } from "./home-layout";
+import { WorkWall } from "./work-wall";
+import { arrangeWall } from "@/lib/work-wall";
+import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
 import { TwoViews } from "./two-views";
 import { Reindeer } from "./reindeer";
 import { RoleLine } from "./role-line";
@@ -19,11 +24,11 @@ import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
 
-const sentence = (text: string) => /[.!?]$/.test(text) ? text : `${text}.`;
-
 export async function StudioHome({ fallbackExperience }: { fallbackExperience: ExperienceItemType[] }) {
-  const { settings, visible, products, craft, archive, writing } = await getStudioContent();
+  const { settings, visible, products, craft, archive, writing, photos, note } = await getStudioContent();
   const activity = settings.activity ?? defaultActivity;
+  const initialLayout = parseStudioLayout((await cookies()).get(studioLayoutCookie)?.value);
+  const items = arrangeWall([...products, ...craft, ...writing, ...photos, ...(note ? [note] : [])]);
   const experience = settings.workExperience ?? fallbackExperience;
   const employer = experience.find((entry) => entry.isCurrentEmployer);
   const position = employer?.positions[0]?.title;
@@ -32,8 +37,8 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   const github = social("github")?.href;
   const x = social("x");
   const username = github?.match(/^https:\/\/github\.com\/([a-z\d-]+)\/?$/i)?.[1];
-  const building = products.find((project) => project.title.toLowerCase() === settings.featuredProjectName?.toLowerCase());
-  const buildingHref = building?.href ?? settings.featuredProjectUrl!;
+  // KnockMail first, then the rest of what is in progress.
+  const building = products.filter((project) => project.building).sort((a, b) => Number(b.title === "KnockMail") - Number(a.title === "KnockMail"));
   const location = settings.profileLocation ?? "India";
 
   const pages = ([["Home", "/"], ["About", "/about"], ["Projects", "/projects"], ["Writing", "/writing"], ["Designs", "/designs"], ["Components", "/components"], ["Journey", "/journey"], ["Contact", "/contact"]] as [string, string][])
@@ -42,11 +47,13 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
 
   return (
     <ViewSplit plain={<PlainPage settings={settings} pages={pages} projects={[...products, ...craft.filter((item) => item.image), ...archive]} writing={writing} experience={experience} />}>
-    <main className="studio-home studio-two home-page" style={{ "--studio-hand": handwriting.style.fontFamily } as CSSProperties}>
+    <>
+    <HomeLayout initial={initialLayout} style={{ "--studio-hand": handwriting.style.fontFamily } as CSSProperties}
+      identity={
       <AgentReadable schema="Person" className="studio-identity" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio,
         fields: {
-          Tagline: settings.profileTagline, Building: settings.featuredProjectName, "Project URL": settings.featuredProjectUrl,
+          Tagline: settings.profileTagline, Building: building.map(({ title }) => title).join(", "), "Project URL": settings.featuredProjectUrl,
           "Project description": settings.featuredProjectDescription, Focus: settings.profileFocus, Current: settings.profileRole,
           Location: location, Availability: settings.profileAvailability,
         },
@@ -62,10 +69,12 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         <div className="studio-bio">
           <p>{settings.studioIntro}</p>
           {employer && position && <p>{position} at <a href="#experience" className="studio-word">{employer.companyName}</a>.</p>}
-          {settings.featuredProjectName && <p>
+          {building.length > 0 && <p>
             Currently building{" "}
-            <WordPreview href={buildingHref} card={<PreviewCard image={building?.image} imageDark={building?.imageDark} title={settings.featuredProjectName} text={building?.text ?? settings.featuredProjectDescription} />}>{settings.featuredProjectName}</WordPreview>
-            {settings.studioBuilding && <>, {sentence(settings.studioBuilding)}</>}
+            {building.map((item, index) => <Fragment key={item.id}>
+              {index > 0 && (index === building.length - 1 ? " and " : ", ")}
+              <WordPreview href={item.href!} card={<PreviewCard image={item.image} imageDark={item.imageDark} title={item.title} text={item.text} />}>{item.title}</WordPreview>
+            </Fragment>)}.
           </p>}
           <p>
             Based in <WidgetButton id="location" className="studio-word">{location}</WidgetButton>.
@@ -85,12 +94,14 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
               {settings.featuredProjectName && <p>Building {settings.featuredProjectName}</p>}</div>
           </div>}><span className="studio-scribble">X<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C9 3 12 3 10 12s4 9 9-2 7-5 5 3 5 8 13-6" pathLength="1" /></svg></span></WordPreview></li>}
           <li><a href={bookingUrl} target="_blank" rel="noopener noreferrer">book a call</a></li>
-          <li className="studio-simple-only"><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
+          <li><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
           <li><CopyEmail email={settings.contactEmail} /></li>
           <li className="studio-wide-only"><WidgetButton id="music">music <span className="studio-hand"><MusicStatus quiet /></span></WidgetButton></li>
         </ul>
         <VisitorLine />
       </AgentReadable>
+      }
+      focus={
       <TwoViews products={products} craft={craft}>
         {writing.length > 0 && <section className="studio-section">
           <div className="studio-heading"><h2>Writing</h2></div>
@@ -104,8 +115,19 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           <WorkExperience experiences={experience} />
         </section>
       </TwoViews>
+      }
+      wall={
+      <WorkWall items={items} archive={archive} links={{
+        ...(visible("/writing") && { writing: ["All writing", "/writing"] }),
+        ...(visible("/components") && { craft: ["Browse the component library", "/components"] }),
+      }}>
+        <h2>Experience</h2>
+        <WorkExperience experiences={experience} />
+      </WorkWall>
+      }
+    />
       <Reindeer />
-    </main>
+    </>
     </ViewSplit>
   );
 }

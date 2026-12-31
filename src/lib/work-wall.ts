@@ -10,6 +10,8 @@ export type WallItem = {
   /** A short description of what kind of thing it is. */
   label?: string;
   size?: "flagship";
+  /** Being built now. */
+  building?: boolean;
   image?: string;
   imageDark?: string;
   href?: string;

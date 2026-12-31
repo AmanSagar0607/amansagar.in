@@ -2,19 +2,20 @@
  * Where each project sits in the studio design. Titles, descriptions and links of CMS projects still come from the CMS;
  * this file only decides size, label and artwork. Projects not named here go to the archive and keep their pages.
  */
-export type Placement = { tier: "flagship" | "product" | "craft"; label: string; image?: string; imageDark?: string };
+export type Placement = { tier: "flagship" | "product" | "craft"; label: string; image?: string; imageDark?: string; building?: boolean };
 
 const art = (name: string) => ({ image: `/studio/${name}-light.webp`, imageDark: `/studio/${name}-dark.webp` });
 
 export const placements: Record<string, Placement> = {
-  zappa: { tier: "flagship", label: "Flagship product", ...art("zappa") },
+  quickcut: { tier: "flagship", label: "AI video studio", building: true, image: "/projects/quickcut/cover.webp" },
+  zappa: { tier: "product", label: "Web analytics", ...art("zappa") },
   truememory: { tier: "product", label: "Applied AI", ...art("truememory") },
 };
 
 /** Public repositories that have no CMS entry yet. */
 export const studioProjects: (Placement & { slug: string; title: string; text: string; href: string; site?: string; source: string; year: number })[] = [
   {
-    slug: "knockmail", tier: "product", label: "Developer tool", title: "KnockMail", year: 2026, ...art("knockmail"),
+    slug: "knockmail", building: true, tier: "product", label: "Developer tool", title: "KnockMail", year: 2026, ...art("knockmail"),
     text: "Open-source tool for finding published work emails and checking their source. Self-hosted, in active development.",
     href: "https://github.com/AmanSagar0607/knockmail", source: "https://github.com/AmanSagar0607/knockmail",
   },

@@ -28,17 +28,17 @@ export const getStudioContent = cache(async () => {
     .map(async (url) => [url, await getRepoStars(url)] as const)));
   const toItem = ({ project, placement }: (typeof placed)[number]): WallItem => ({
     kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
-    label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined,
+    label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined, building: placement?.building,
     image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark,
     href: `/projects/${project.slug}`, site: project.link || undefined, source: project.githubUrl, agent: projectData(project),
     icon: icons[project.slug ?? ""], stars: stars.get(project.githubUrl), year: yearOf(project.date),
   });
   const extra = visible("/projects") ? studioProjects.filter(({ slug }) => !allProjects.some((project) => project.slug === slug)).map((entry): WallItem => ({
-    kind: entry.tier === "craft" ? "craft" : "products", id: `project-${entry.slug}`, title: entry.title, text: entry.text, label: entry.label,
+    kind: entry.tier === "craft" ? "craft" : "products", id: `project-${entry.slug}`, title: entry.title, text: entry.text, label: entry.label, building: entry.building,
     image: entry.image, imageDark: entry.imageDark, href: entry.href, site: entry.site, source: entry.source, stars: stars.get(entry.source), year: entry.year,
     icon: icons[entry.slug],
   })) : [];
-  const curated = [...placed.filter(({ placement }) => placement).map(toItem), ...extra].sort((a, b) => Number(b.size === "flagship") - Number(a.size === "flagship"));
+  const curated = [...placed.filter(({ placement }) => placement).map(toItem), ...extra].sort((a, b) => Number(b.size === "flagship") - Number(a.size === "flagship") || Number(Boolean(b.building)) - Number(Boolean(a.building)));
   const products = curated.filter(({ kind }) => kind === "products");
   const archive = placed.filter(({ placement }) => !placement).map(toItem);
   const writing = [...allPosts]

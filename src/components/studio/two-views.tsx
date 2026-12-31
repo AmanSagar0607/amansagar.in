@@ -37,6 +37,7 @@ export function TwoViews({ products, craft, children }: { products: WallItem[]; 
               </span>
               <span className="studio-case-text">
                 <strong>{item.title}</strong>
+                {item.building && <span className="studio-building">Building</span>}
                 {item.text && <span>{item.text}</span>}
                 {line && <em key={view}>{line}</em>}
               </span>

@@ -4,13 +4,18 @@ import { getCmsPublicContent } from "@/lib/cms-public-content";
 import type { Project } from "@/types/project";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { repositoryProjectFallbacks, withProjectDetail } from "@/lib/project-details";
+import { quickCut } from "@/lib/quickcut";
 
 /** Public project access boundary. The local source remains authoritative until migration. */
 export async function getPublicProjects(): Promise<Project[]> {
   if (!(await isPublicPageVisible("/projects"))) return [];
   const cms = await getCmsPublicContent();
-  if (cms) return (await cms.projects()).map(withProjectDetail);
-  return [...repositoryProjectFallbacks.map(withProjectDetail), ...getAllProjects()].sort(
+  if (cms) {
+    const listed = (await cms.projects()).map(withProjectDetail);
+    // A CMS entry with the same slug takes over from the one in code.
+    return listed.some(({ slug }) => slug === quickCut.slug) ? listed : [quickCut, ...listed];
+  }
+  return [quickCut, ...repositoryProjectFallbacks.map(withProjectDetail), ...getAllProjects()].sort(
     (a, b) =>
       Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
       (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0),

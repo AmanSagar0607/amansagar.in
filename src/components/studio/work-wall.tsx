@@ -8,11 +8,8 @@ import { DesignItemPreview } from "@/components/design-item-preview";
 import { WritingCover } from "@/components/writing-cover";
 import { agentAction } from "@/lib/agent-action";
 import { selectForIndex, type WallItem, type WallKind } from "@/lib/work-wall";
-import type { StudioLayout } from "@/lib/studio-layout";
 import { ProjectRows } from "./project-rows";
-import { SimpleWork } from "./simple-work";
 import { TabIcon } from "./tab-icon";
-import { useStudioLayout } from "./studio-tools";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
 
 const filters = [["index", "Index"], ["products", "Product"], ["craft", "Design"], ["writing", "Writing"], ["photos", "Photos"]] as const;
@@ -51,11 +48,7 @@ const opensViewer = (item: WallItem) => Boolean(item.image && !item.slug);
 
 type WorkProps = { items: WallItem[]; archive: WallItem[]; links: Partial<Record<WallKind, [label: string, href: string]>>; children: ReactNode };
 
-export function StudioWork({ initialLayout, ...props }: WorkProps & { initialLayout: StudioLayout }) {
-  return useStudioLayout(initialLayout) === "simple" ? <SimpleWork {...props} /> : <WorkWall {...props} />;
-}
-
-function WorkWall({ items, archive, links, children }: WorkProps) {
+export function WorkWall({ items, archive, links, children }: WorkProps) {
   const [filter, setFilter] = useState<Filter>("index");
   const available = filters.filter(([id]) => id === "index" || items.some((item) => item.kind === id));
 
@@ -123,6 +116,7 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
         </>}
     </span>
   );
+  const tag = item.building && <span className="studio-building">Building</span>;
   const caption = item.kind !== "photos" && (
     <span className="studio-caption">
       <span><strong>{item.title}</strong><span>{item.label}</span></span>
@@ -135,7 +129,7 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
     ? <button type="button" className="studio-tile" data-tile={item.id} aria-haspopup="dialog" aria-label={`View photo: ${item.title}`} onClick={onOpen}>{media}</button>
     : <Link href={item.href!} className="studio-tile" data-tile={item.id} aria-haspopup={viewer ? "dialog" : undefined} onClick={viewer ? onOpen : undefined}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        {...agentAction(item.agent ? "open-project" : "navigate", item.label ? `${item.title}, ${item.label}` : item.title, { href: item.href! })}>{media}{caption}</Link>;
+        {...agentAction(item.agent ? "open-project" : "navigate", item.label ? `${item.title}, ${item.label}` : item.title, { href: item.href! })}>{media}{tag}{caption}</Link>;
   return item.agent
     ? <AgentReadable as="article" schema="Project" data={item.agent} className={`studio-cell studio-shape-${shape}`}>{tile}</AgentReadable>
     : <div className={`studio-cell studio-shape-${shape}`}>{tile}</div>;
