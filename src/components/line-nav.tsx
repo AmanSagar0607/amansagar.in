@@ -173,9 +173,8 @@ const LineNavItem = memo(function LineNavItem({
             <span aria-hidden="true" className="block whitespace-normal break-words">{title}</span>
           ) : (
             <>
-              {!isAnimatingTitle && (
-                <span aria-hidden="true" className="block w-full overflow-hidden text-ellipsis whitespace-nowrap">{title}</span>
-              )}
+              {/* Stays in the flow while the title scrolls, so the row keeps its height. */}
+              <span aria-hidden="true" className={cn("block w-full overflow-hidden text-ellipsis whitespace-nowrap", isAnimatingTitle && "invisible")}>{title}</span>
               {isAnimatingTitle && (
                 <motion.span
                   aria-hidden="true"
