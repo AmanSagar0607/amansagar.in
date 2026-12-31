@@ -2,24 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const width = 76;
+const width = 40;
 const greeting = () => (new Date().getMonth() === 0 || (new Date().getMonth() === 11 && new Date().getDate() > 25) ? "happy new year!" : "hello!");
 
-/** A small reindeer at the foot of the page. It walks to the pointer and jumps when clicked. */
+/** A small reindeer standing on the edge above the work. It walks along it after the pointer and jumps when clicked. */
 export function Reindeer() {
+  const ledge = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLButtonElement>(null);
   const [said, setSaid] = useState("");
 
   useEffect(() => {
     const deer = body.current;
-    if (!deer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let x = 24, target = 24, frame = 0, last = 0;
+    const edge = ledge.current;
+    if (!deer || !edge) return;
+    // The controls above the edge stay clear: the walk starts after the last one.
+    const start = () => {
+      const last = edge.previousElementSibling?.lastElementChild;
+      return last ? Math.max(0, last.getBoundingClientRect().right - edge.getBoundingClientRect().left + 16) : 0;
+    };
+    const end = () => Math.max(start(), edge.clientWidth - width - 16);
+    let x = end(), target = x, frame = 0, last = 0;
+    const place = () => { deer.style.translate = `${x}px 0`; };
+    place();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const step = (now: number) => {
       const gap = target - x;
-      const move = Math.sign(gap) * Math.min(Math.abs(gap), ((now - last) / 1000) * 90);
+      const move = Math.sign(gap) * Math.min(Math.abs(gap), ((now - last) / 1000) * 70);
       last = now;
       x += move;
-      deer.style.translate = `${x}px 0`;
+      place();
       if (Math.abs(target - x) < 0.5) {
         delete deer.dataset.walking;
         frame = 0;
@@ -29,15 +40,17 @@ export function Reindeer() {
       frame = requestAnimationFrame(step);
     };
     const follow = (event: PointerEvent) => {
-      const next = Math.max(8, Math.min(window.innerWidth - width - 90, event.clientX - width / 2));
+      const next = Math.max(start(), Math.min(end(), event.clientX - edge.getBoundingClientRect().left - width / 2));
       // Small pointer movements are ignored so it can stand still.
-      if (Math.abs(next - x) < 60) return;
+      if (Math.abs(next - x) < 48) return;
       target = next;
       deer.dataset.walking = "";
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
     };
+    const fit = () => { x = target = Math.max(start(), Math.min(end(), x)); place(); };
     window.addEventListener("pointermove", follow, { passive: true });
-    return () => { window.removeEventListener("pointermove", follow); cancelAnimationFrame(frame); };
+    window.addEventListener("resize", fit);
+    return () => { window.removeEventListener("pointermove", follow); window.removeEventListener("resize", fit); cancelAnimationFrame(frame); };
   }, []);
 
   useEffect(() => {
@@ -47,7 +60,8 @@ export function Reindeer() {
   }, [said]);
 
   return (
-    <button ref={body} type="button" className="studio-deer" data-jumping={said ? "" : undefined} data-ui-sound="activate"
+    <div ref={ledge} className="studio-ledge">
+    <button ref={body} type="button" className="studio-deer" data-facing="left" data-jumping={said ? "" : undefined} data-ui-sound="activate"
       aria-label="Say hello to the reindeer" onClick={() => setSaid(greeting())}>
       {said && <span role="status" className="studio-deer-says">{said}</span>}
       <svg viewBox="0 0 76 64" fill="currentColor" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -64,5 +78,6 @@ export function Reindeer() {
         <circle className="studio-deer-nose" cx="70.5" cy="25.5" r="2.4" stroke="none" />
       </svg>
     </button>
+    </div>
   );
 }

@@ -18,7 +18,6 @@ import { WorkWall } from "./work-wall";
 import { arrangeWall } from "@/lib/work-wall";
 import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
 import { TwoViews } from "./two-views";
-import { Reindeer } from "./reindeer";
 import { RoleLine } from "./role-line";
 import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
@@ -126,7 +125,6 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
       </WorkWall>
       }
     />
-      <Reindeer />
     </>
     </ViewSplit>
   );

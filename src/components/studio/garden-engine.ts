@@ -1,11 +1,11 @@
 /**
- * Original hanging plants: bougainvillea on the left, amaltas (golden shower) on the right.
+ * Original hanging plants: bougainvillea on the left, a trailing money plant on the right.
  * Vines keep still at the root, sway at the tip, lean away from the pointer and draw up as the footer rises.
  */
 type Draw = (context: CanvasRenderingContext2D) => void;
 type Bloom = { at: number; sprite: number; scale: number; turn: number; offset: number };
 type Vine = { x: number; arch: number; length: number; sway: number; phase: number; rate: number; blooms: Bloom[]; lag: number; shown: number };
-type Plant = "bougainvillea" | "amaltas";
+type Plant = "bougainvillea" | "pothos";
 
 export const GARDEN_WIDTH = 190;
 const DESIGN_HEIGHT = 760;
@@ -53,29 +53,6 @@ const shade = (context: CanvasRenderingContext2D, color: string) => {
   context.shadowOffsetY = 2;
 };
 
-const flower = (length: number, width: number, base: string, tip: string, squash: number, heart: Draw): Draw => (context) => {
-  shade(context, "rgb(40 20 0 / 28%)");
-  context.scale(1, squash);
-  for (let i = 0; i < 5; i++) {
-    context.save();
-    context.rotate(i * 1.2566 + 0.2);
-    petal(context, length, width, base, tip);
-    context.restore();
-  }
-  context.shadowColor = "transparent";
-  heart(context);
-};
-
-const stamens: Draw = (context) => {
-  context.strokeStyle = "#8a6a08";
-  context.lineWidth = 0.7;
-  for (let i = 0; i < 6; i++) {
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.quadraticCurveTo(i - 2.5, 4, (i - 2.5) * 1.8, 7);
-    context.stroke();
-  }
-};
 /** Three papery bracts around a small cream flower. */
 const bracts = (base: string, tip: string, squash: number): Draw => (context) => {
   shade(context, "rgb(40 0 25 / 28%)");
@@ -98,25 +75,38 @@ const leaf = (base: string, tip: string): Draw => (context) => {
   shade(context, "rgb(0 20 0 / 25%)");
   petal(context, 18, 8, base, tip);
 };
-const bud: Draw = (context) => {
-  context.fillStyle = "#d9b81f";
+/** A heart-shaped leaf, pale along the middle like a money plant. */
+const heartLeaf = (base: string, tip: string, vein: string): Draw => (context) => {
+  shade(context, "rgb(0 20 0 / 25%)");
+  const fill = context.createLinearGradient(0, -8, 0, 12);
+  fill.addColorStop(0, base);
+  fill.addColorStop(1, tip);
+  context.fillStyle = fill;
   context.beginPath();
-  context.ellipse(0, 0, 3, 4, 0, 0, 7);
+  context.moveTo(0, -6);
+  context.bezierCurveTo(-5, -13, -15, -5, -9, 3);
+  context.quadraticCurveTo(-5, 8, 0, 14);
+  context.quadraticCurveTo(5, 8, 9, 3);
+  context.bezierCurveTo(15, -5, 5, -13, 0, -6);
   context.fill();
-  context.fillStyle = "#f6dd58";
+  context.shadowColor = "transparent";
+  context.strokeStyle = vein;
+  context.lineWidth = 0.8;
   context.beginPath();
-  context.ellipse(-0.8, -1, 1.4, 2, 0, 0, 7);
-  context.fill();
+  context.moveTo(0, -5);
+  context.quadraticCurveTo(-1.5, 3, 0, 11);
+  context.moveTo(0, -1);
+  context.quadraticCurveTo(-3, -1, -5, -3);
+  context.moveTo(-0.5, 3);
+  context.quadraticCurveTo(3, 2, 5, 0);
+  context.stroke();
 };
 
-/** Indexes 0-2 are leaves, 3 onward are the plant's flowers; amaltas ends with a bud. */
+/** Bougainvillea: indexes 0-2 are leaves and the rest flowers. The money plant is leaves only. */
 function drawSprites(plant: Plant, dim: boolean) {
   const leaves = [["#1d4a23", "#3f7d38"], ["#28592a", "#5c9a47"], ["#163c1d", "#2f6a30"]].map(([a, b]) => sprite(40, dim, leaf(a, b)));
-  if (plant === "amaltas") return [...leaves,
-    sprite(34, dim, flower(12, 6.5, "#e2a406", "#ffe04a", 1, stamens)),
-    sprite(34, dim, flower(12, 6.5, "#f0b90d", "#ffe968", 0.72, stamens)),
-    sprite(34, dim, flower(12, 6.5, "#d99a04", "#fbd432", 0.9, stamens)),
-    sprite(16, dim, bud)];
+  if (plant === "pothos") return [["#2f7a3a", "#1f5a2c", "#cfe39a"], ["#4f9a46", "#2c6e34", "#e4efb0"], ["#1f6134", "#144524", "#9cc77f"], ["#86b84a", "#4f8a34", "#eef5c4"]]
+    .map(([base, tip, vein]) => sprite(34, dim, heartLeaf(base, tip, vein)));
   return [...leaves,
     sprite(34, dim, bracts("#8f0d5c", "#d9258f", 1)),
     sprite(34, dim, bracts("#a5126b", "#ec4fa6", 0.8)),
@@ -130,12 +120,12 @@ function grow(plant: Plant, seed: number, shapes: [x: number, length: number, sw
     const leaves: Bloom[] = [];
     const flowers: Bloom[] = [];
     const side = () => (next() < 0.5 ? -1 : 1);
-    if (plant === "amaltas") {
-      for (let at = 6; at < length * 0.32; at += 9) leaves.push({ at, sprite: (next() * 3) | 0, scale: 0.95 + next() * 0.35, turn: side() * (1.7 + next() * 0.7), offset: 0 });
-      for (let at = length * 0.2; at < length; at += 4.6) {
-        const t = (at - length * 0.2) / (length * 0.8);
-        const young = t > 0.84;
-        flowers.push({ at, sprite: young ? 6 : 3 + ((next() * 3) | 0), scale: (young ? 0.95 : 0.95 - 0.35 * t) * (0.85 + next() * 0.3), turn: next() * 6.3, offset: (next() * 2 - 1) * ((1 - t) * 24 + 3) });
+    if (plant === "pothos") {
+      let turnSide = side();
+      for (let at = 8; at < length; at += 15) {
+        const t = at / length;
+        turnSide = -turnSide;
+        leaves.push({ at, sprite: (next() * 4) | 0, scale: (1.3 - 0.75 * t) * (0.85 + next() * 0.3), turn: turnSide * (0.5 + next() * 0.7), offset: turnSide * (6 + next() * 7) * (1 - t * 0.5) });
       }
     } else {
       for (let at = 4; at < length; at += 7) {
@@ -154,7 +144,7 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   const isDark = () => root.classList.contains("dark");
   const sides = [
     { canvas: leftCanvas, plant: "bougainvillea" as const, vines: grow("bougainvillea", 11, [[14, 300, 7], [46, 560, 10], [78, 230, 7], [4, 430, 8]]) },
-    { canvas: rightCanvas, plant: "amaltas" as const, vines: grow("amaltas", 29, [[176, 330, 8], [142, 520, 11], [108, 250, 8], [184, 610, 9]]) },
+    { canvas: rightCanvas, plant: "pothos" as const, vines: grow("pothos", 29, [[176, 330, 8], [142, 520, 11], [108, 250, 8], [184, 610, 9]]) },
   ];
   const art = new Map<string, HTMLCanvasElement[]>();
   const spritesFor = (plant: Plant) => {
@@ -201,12 +191,12 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
     for (const { canvas, plant, vines } of sides) {
       const context = canvas.getContext("2d")!;
       const sprites = spritesFor(plant);
-      const originX = plant === "amaltas" ? width / zoom - GARDEN_WIDTH : 0;
+      const originX = plant === "pothos" ? width / zoom - GARDEN_WIDTH : 0;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, canvas.width, canvas.height);
       for (const vine of vines) {
         // Drop a vine that would reach the text on narrower windows.
-        const reach = (plant === "amaltas" ? GARDEN_WIDTH - vine.x : vine.x) + 26;
+        const reach = (plant === "pothos" ? GARDEN_WIDTH - vine.x : vine.x) + 26;
         if (reach * zoom > margin) continue;
         const length = vine.length * stretch;
         const target = Math.max(0, Math.min(length, limit - vine.lag));
@@ -217,7 +207,7 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
           const loose = u * u;
           const sway = vine.sway * loose * (Math.sin(vine.rate * time + vine.phase + u) * 0.75 + Math.sin(vine.rate * 0.57 * time + vine.phase * 2 - u) * 0.25);
           const root = Math.max(0, 1 - u / 0.3);
-          const x = vine.x + sway + (plant === "amaltas" ? 1 : -1) * vine.arch * root * root;
+          const x = vine.x + sway + (plant === "pothos" ? 1 : -1) * vine.arch * root * root;
           const y = distance - 6;
           const dx = x + originX - px;
           const away = Math.hypot(dx, y - py) || 1;

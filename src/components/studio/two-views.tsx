@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { AgentReadable } from "@/components/agent-readable";
 import { projectViews } from "@/lib/studio-copy";
 import type { WallItem } from "@/lib/work-wall";
+import { Reindeer } from "./reindeer";
 import { Wall } from "./work-wall";
 
 const views = [
@@ -25,6 +26,7 @@ export function TwoViews({ products, craft, children }: { products: WallItem[]; 
           <button key={id} type="button" aria-pressed={view === id} data-ui-sound="activate" onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
+      <Reindeer />
       <section id="projects" aria-label="Selected work">
         {products.map((item, index) => {
           const line = projectViews[item.id.replace(/^project-/, "")]?.[view];

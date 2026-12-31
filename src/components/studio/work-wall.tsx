@@ -11,6 +11,7 @@ import { selectForIndex, type WallItem, type WallKind } from "@/lib/work-wall";
 import { ProjectRows } from "./project-rows";
 import { TabIcon } from "./tab-icon";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
+import { Reindeer } from "./reindeer";
 
 const filters = [["index", "Index"], ["products", "Product"], ["craft", "Design"], ["writing", "Writing"], ["photos", "Photos"]] as const;
 type Filter = (typeof filters)[number][0];
@@ -86,6 +87,7 @@ export function WorkWall({ items, archive, links, children }: WorkProps) {
           <button key={id} type="button" className="studio-tab" aria-pressed={filter === id} data-ui-sound="activate" onClick={() => choose(id)}><TabIcon name={id} />{label}</button>
         ))}
       </div>
+      <Reindeer />
       {intros[filter] && <p className="studio-note-line studio-intro-line">{intros[filter]}</p>}
       <Wall id="projects" items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
       {all && <p className="studio-all"><Link href={all[1]}>{all[0]}</Link></p>}
