@@ -25,17 +25,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/next.js-15.3.8-black?logo=nextdotjs" alt="Next.js" />
+  <img src="https://img.shields.io/badge/next.js-15.5-black?logo=nextdotjs" alt="Next.js" />
   <img src="https://img.shields.io/badge/typescript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/mdx-enabled-000000?logo=mdx" alt="MDX" />
   <img src="https://img.shields.io/badge/tailwindcss-v4-38B2AC?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/shadcn-ui-111827?logo=shadcnui&logoColor=white" alt="shadcn/ui" />
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/sections-5-111827" alt="Sections" />
-  <img src="https://img.shields.io/badge/content-mdx-111827" alt="Content" />
-  <img src="https://img.shields.io/badge/status-active-success" alt="Status" />
 </p>
 
 <p align="center">
@@ -46,39 +40,57 @@
 
 ![Repobeats analytics image](https://repobeats.axiom.co/api/embed/8fb16e60f10775eadf113e3bb515849e2cc60449.svg "Repobeats analytics image")
 
-A personal portfolio for [amansagar.in](https://amansagar.in), built with Next.js, MDX, Tailwind CSS, and shadcn/ui.
+The portfolio of Aman Sagar, a design and product engineer. Built with Next.js, TypeScript, Tailwind CSS and MDX, with an admin area for editing content.
 
-## About
+Use it as a reference, a fork, or a starting point for your own portfolio.
 
-This repo is meant to be used as a reference, a fork, or a starting point for your own portfolio.
+## What's inside
 
-## Topics
+- **Work wall:** products, design work, writing and photos in one grid, with a tab for each. The first tab shows every product and a few of the rest.
+- **Product and design engineering:** two entry points in the intro that open the matching tab.
+- **Two layouts:** the wall, or a single column of plain lists (press `L`).
+- **Themes:** system, light, dark and sky (press `D`), plus optional snow.
+- **Plain-text view** and `llms.txt` for AI agents and text-only reading.
+- **Content:** MDX writing, projects, skills, apps, a learning journal at `/journey` and `/achievements`.
+- **Admin area** at `/admin` for settings and content.
+- **Two designs:** `studio` (default) and `classic`. Switch in admin Settings, or set `SITE_DESIGN` locally.
 
-`nextjs` `portfolio` `mdx` `tailwindcss` `shadcn-ui` `typescript` `blog` `design-system`
+## Tech stack
 
-## Tech Stack
+- Next.js (App Router), React, TypeScript
+- Tailwind CSS, shadcn/ui, Radix UI, Motion
+- MDX and Tiptap for writing
+- Supabase for content, Upstash Redis, Cloudflare R2 and Cloudinary for media
+- Jest and Testing Library
 
-- Next.js
-- TypeScript
-- MDX
-- Tailwind CSS
-- shadcn/ui
+## Getting started
 
-## Featured
+```bash
+git clone https://github.com/AmanSagar0607/amansagar.in.git
+cd amansagar.in
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-- Blog, projects, experience, and contact sections
-- MDX-powered writing and content pages
-- Responsive navigation and section-based layout
-- Reusable UI patterns for cards, lists, and content panels
-- Built for easy customization and experimentation
+Open [http://localhost:3000](http://localhost:3000). Fill in `.env.local` for the services you want to use; `.env.example` lists the variables.
 
-## Use This
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm run lint` | Lint `src` |
+| `npm run typecheck` | Check types |
+| `npm test` | Run the tests |
 
-1. Clone the repository.
-2. Install dependencies with `npm install`.
-3. Run the development server with `npm run dev`.
-4. Replace links, images, metadata, and personal details with your own.
-5. Update `src/app/page.tsx`, `src/content/posts`, and shared components as needed.
+## Make it yours
+
+Replace the profile details, links, images and projects with your own, mostly through the admin area. The studio intro defaults live in `src/lib/studio-copy.ts`, the studio components in `src/components/studio/`, and writing in `src/content/posts/`.
+
+## Docs
+
+- [Journey architecture and publishing guide](docs/journey-implementation.md)
+- [Spotify setup](docs/spotify.md)
 
 ## Contribute
 
@@ -95,29 +107,10 @@ If you use this project as a base for your own site, a credit link back to the o
 
 - [Aman Sagar](https://github.com/AmanSagar0607)
 
-## Development
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to preview the site.
-
 ## License
 
 Released under the MIT License. See [`LICENSE`](LICENSE).
 
-## Code of Conduct
+## Code of conduct
 
-Be respectful, constructive, and helpful. Keep feedback focused on the work, and avoid harassment, hate, or abusive behavior.
-
-## Related
-
-- Live site: [amansagar.in](https://amansagar.in)
-- GitHub: [AmanSagar0607/amansagar.in](https://github.com/AmanSagar0607/amansagar.in)
-## Learning Journey
-
-The public learning journal is at `/journey`, with track details and `/achievements`. The local publishing editor is at `/admin/journey` and requires `JOURNEY_ADMIN_TOKEN` (at least 32 characters) in development. Content remains in repository files; review, commit and redeploy after saving.
-
-See [Journey architecture and publishing guide](docs/journey-implementation.md) for the models, routes, sample-content rules, achievements, SEO and verification instructions.
+Be respectful, constructive, and helpful. Keep feedback focused on the work, and avoid harassment, hate, or abusive behavior. See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

@@ -37,3 +37,16 @@ export function arrangeWall(items: WallItem[]): WallItem[] {
   }
   return wall;
 }
+
+/** How much of each kind the Index shows. The other tabs list everything. */
+const indexLimits: Partial<Record<WallKind, number>> = { craft: 3, writing: 2, photos: 2 };
+
+/** Every product, then only the first few of the rest, in the given order. */
+export function selectForIndex(items: WallItem[]): WallItem[] {
+  const seen = new Map<WallKind, number>();
+  return items.filter(({ kind }) => {
+    const count = (seen.get(kind) ?? 0) + 1;
+    seen.set(kind, count);
+    return count <= (indexLimits[kind] ?? Infinity);
+  });
+}

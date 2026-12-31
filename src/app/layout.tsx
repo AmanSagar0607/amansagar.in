@@ -4,6 +4,7 @@ import { defaultWinterTheme } from "@/lib/winter-theme";
 import "@/components/winter/winter.css";
 import { Garden } from "@/components/studio/garden";
 import { resolveSiteDesign } from "@/lib/site-design";
+import { studioCopy } from "@/lib/studio-copy";
 import { GlobalPlayground } from "@/components/global-playground";
 import { cookies, headers } from "next/headers";
 import { getRepoStars } from "@/lib/github-stars";
@@ -61,9 +62,13 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { siteTitle, siteDescription, profileRole, socialLinks } = await getPublicSiteSettings();
+  const settings = await getPublicSiteSettings();
+  const { siteTitle, profileRole, socialLinks } = settings;
+  const studioRole = resolveSiteDesign(settings) === "studio" ? settings.studioRole || studioCopy.studioRole : undefined;
+  // The studio headline replaces the job title that opens the CMS description; any other description is used as written.
+  const siteDescription = studioRole ? settings.siteDescription.replace(/^Software Engineer\b/, () => studioRole) : settings.siteDescription;
   const role = profileRole || "Software Engineer";
-  const title = `${siteTitle} | ${role === "Software Engineer" ? "Software Engineer building AI tools and products" : role}`;
+  const title = `${siteTitle} | ${studioRole ?? (role === "Software Engineer" ? "Software Engineer building AI tools and products" : role)}`;
   const xHandle = socialLinks?.find((link) => link.label.toLowerCase() === "x")?.handle;
   return {
     metadataBase: new URL(siteUrl),
@@ -77,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Aman Sagar",
       "Software Engineer India",
       "AI agents",
-      "Context-OS",
+      "TrueMemory",
       "RAG pipelines",
       "retrieval systems",
       "GenAI products",

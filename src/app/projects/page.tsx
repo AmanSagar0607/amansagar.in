@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Projects | Aman Sagar",
-    description: "Selected projects led by Context-OS, agent memory, retrieval systems, and product engineering work.",
+    description: "Selected projects led by TrueMemory, agent memory, retrieval systems, and product engineering work.",
     url: "/projects",
     type: "website",
     images: ["/opengraph-image"],
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Projects | Aman Sagar",
-    description: "Selected projects led by Context-OS, agent memory, retrieval systems, and product engineering work.",
+    description: "Selected projects led by TrueMemory, agent memory, retrieval systems, and product engineering work.",
     images: ["/opengraph-image"],
   },
 };
@@ -35,7 +35,8 @@ export default async function ProjectsPage() {
         <section className="page-section">
           <PageHeader
             illustration="projects"
-            title="projects."
+            wide
+            title="product."
             description="Software, AI tools, and product systems I’ve built."
           />
           <PortfolioProjectGrid projects={projects} featuredCount={projects.length} listing />

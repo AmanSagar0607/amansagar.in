@@ -34,11 +34,11 @@ export default async function BlogPage() {
   return (
     <main className="page-shell">
       <section className="page-section pb-16 sm:pb-24">
-        <PageHeader title="writing." description="Notes on AI agents, engineering, and building software."
+        <PageHeader wide title="writing." description="Notes on AI agents, engineering, and building software."
           illustration="blog" titleAction={<BlogRssLink />} />
 
         {posts.length ? (
-          <ul className="grid gap-4 px-4 sm:grid-cols-2 sm:px-6" aria-label="Writing posts">
+          <ul className="studio-cards grid gap-4 px-4 sm:grid-cols-2 sm:px-6" aria-label="Writing posts">
             {posts.map(({ slug, frontmatter }) => {
               const title = frontmatter.title || slug;
               const date = frontmatter.date;

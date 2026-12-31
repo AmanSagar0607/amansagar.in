@@ -10,9 +10,11 @@ import { defaultActivity } from "@/lib/current-activity";
 import { bookingUrl } from "@/lib/booking";
 import { SITE_URL } from "@/lib/site-url";
 import { getStudioContent } from "@/lib/studio-content";
+import { showGardenWalk } from "@/lib/studio-copy";
 import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
 import { CopyEmail } from "./copy-email";
 import { PlainPage } from "./plain-page";
+import { StudioDisciplines } from "./studio-disciplines";
 import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
@@ -26,6 +28,8 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   const initialLayout = parseStudioLayout((await cookies()).get(studioLayoutCookie)?.value);
   const activity = settings.activity ?? defaultActivity;
   const experience = settings.workExperience ?? fallbackExperience;
+  const employer = experience.find((entry) => entry.isCurrentEmployer);
+  const position = employer?.positions[0]?.title;
   const items = arrangeWall([...products, ...craft, ...writing, ...photos, ...(note ? [note] : [])]);
 
   const social = (name: string) => settings.socialLinks?.find((link) => link.label.toLowerCase().split(/[^a-z]/)[0] === name);
@@ -61,6 +65,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         <p className="studio-role">{settings.studioRole}</p>
         <div className="studio-bio">
           <p>{settings.studioIntro}</p>
+          {employer && position && <p>{position} at <a href="#experience" className="studio-word">{employer.companyName}</a>.</p>}
           {settings.featuredProjectName && <p>
             Currently building{" "}
             <WordPreview href={buildingHref} card={<PreviewCard image={building?.image} imageDark={building?.imageDark} title={settings.featuredProjectName} text={building?.text ?? settings.featuredProjectDescription} />}>{settings.featuredProjectName}</WordPreview>
@@ -70,13 +75,14 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
             Based in <WidgetButton id="location" className="studio-word">{location}</WidgetButton>.
           </p>
         </div>
+        <StudioDisciplines />
         <ul className="studio-links">
           {visible("/about") && <li><Link href="/about">about me</Link></li>}
           {/* /resume can redirect to Drive, so it requires a document navigation. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <li><a href="/resume">résumé</a></li>
           {github && <li><WordPreview href={github} plain card={username ? <Suspense fallback={<p>Loading contributions…</p>}><Contributions username={username} /></Suspense> : null}>GitHub</WordPreview>
-            <Link href="/garden" className="studio-hand studio-hint">psst, it’s a game</Link></li>}
+            {showGardenWalk && <Link href="/garden" className="studio-hand studio-hint">psst, it’s a game</Link>}</li>}
           {x && <li><WordPreview href={x.href} plain card={<div className="studio-x">
             {/* eslint-disable-next-line @next/next/no-img-element -- Loaded only when the preview opens. */}
             <img src={settings.profileImageUrl} alt="" />
@@ -86,7 +92,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           <li><a href={bookingUrl} target="_blank" rel="noopener noreferrer">book a call</a></li>
           <li className="studio-simple-only"><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
           <li><CopyEmail email={settings.contactEmail} /></li>
-          <li><WidgetButton id="music">music <span className="studio-hand"><MusicStatus /></span></WidgetButton></li>
+          <li className="studio-wide-only"><WidgetButton id="music">music <span className="studio-hand"><MusicStatus quiet /></span></WidgetButton></li>
         </ul>
         <VisitorLine />
       </AgentReadable>

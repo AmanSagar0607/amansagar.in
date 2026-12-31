@@ -19,6 +19,8 @@ import { ComponentShowcaseManager } from "./component-showcase-settings";
 import { SponsorSettings } from "./sponsor-settings";
 import { NotepadSettings } from "./notepad-settings";
 import { widgetLabels, type WidgetId } from "@/lib/hero-widgets";
+import { SiteVersionSwitch } from "./site-version-switch";
+import type { SiteDesign } from "@/lib/site-design";
 import { WinterSettings } from "./winter-settings";
 import { defaultWinterTheme } from "@/lib/winter-theme";
 import { defaultNotepad } from "@/lib/notepad";
@@ -61,6 +63,7 @@ function withCurrentNavigation(settings: SiteSettings): SiteSettings {
 
 export function SettingsScreen({ initial }: { initial: SiteSettings }) {
   const [settings, setSettings] = useState(() => withCurrentNavigation(initial));
+  const [savedSettings, setSavedSettings] = useState(initial);
   const footer = settings.footerVisibility ?? defaultFooterVisibility;
   const [resumeDocuments, setResumeDocuments] = useState<AdminDocument[]>([]);
   const [resumeLoadError, setResumeLoadError] = useState("");
@@ -120,6 +123,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
     try {
       const result = await saveContent("settings", withCurrentNavigation(settings), "site");
       setSettings(withCurrentNavigation(result.record));
+      setSavedSettings(result.record);
       setSaved(true);
       if (result.revalidated) toast.success("Settings saved.");
       if (!result.revalidated)
@@ -130,6 +134,22 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
       setError(
         cause instanceof Error ? cause.message : "Could not save settings.",
       );
+    } finally {
+      setSaving(false);
+    }
+  }
+  /** Saves only the version, so edits still waiting in the form are neither published nor lost. */
+  async function switchVersion(siteDesign: SiteDesign) {
+    setSaving(true);
+    setError("");
+    try {
+      const result = await saveContent("settings", withCurrentNavigation({ ...savedSettings, siteDesign }), "site");
+      setSavedSettings(result.record);
+      setSettings((current) => ({ ...current, siteDesign }));
+      if (result.revalidated) toast.success(`Version ${siteDesign === "studio" ? 2 : 1} is now live.`);
+      else toast.warning("Version saved, but public pages could not be refreshed.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not switch the site version.");
     } finally {
       setSaving(false);
     }
@@ -181,6 +201,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
           Settings saved.
         </p>
       )}
+      {!activeSection && <SiteVersionSwitch live={savedSettings.siteDesign ?? "studio"} disabled={saving || uploadingProfileImage} onSwitch={switchVersion} />}
       {!activeSection && (
         <div className="grid max-w-6xl items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {settingsGroups.map(({ title, accent, sections }) => (
@@ -521,14 +542,6 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
             <label className="flex min-h-11 items-center gap-2 text-sm">
               <input type="checkbox" checked={settings.showBackLink !== false} onChange={event => change("showBackLink", event.target.checked)} />
               Show the back navigation link on public pages
-            </label>
-            <label className="block text-sm font-medium">
-              Site design
-              <select className="mt-1 block w-full rounded-md border bg-background p-2" value={settings.siteDesign ?? "studio"}
-                onChange={event => change("siteDesign", event.target.value as "classic" | "studio")}>
-                <option value="classic">Classic (centre column with floating widgets)</option>
-                <option value="studio">Studio (work wall with hanging flowers)</option>
-              </select>
             </label>
             {settings.siteDesign !== "classic" && ([["studioRole", "Studio headline"], ["studioIntro", "Studio introduction"], ["studioBuilding", "What you are building, in a few words"]] as const).map(([key, label]) => (
               <label key={key} className="block text-sm font-medium">

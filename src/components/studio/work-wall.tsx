@@ -7,7 +7,7 @@ import { AgentReadable } from "@/components/agent-readable";
 import { DesignItemPreview } from "@/components/design-item-preview";
 import { WritingCover } from "@/components/writing-cover";
 import { agentAction } from "@/lib/agent-action";
-import type { WallItem, WallKind } from "@/lib/work-wall";
+import { selectForIndex, type WallItem, type WallKind } from "@/lib/work-wall";
 import type { StudioLayout } from "@/lib/studio-layout";
 import { ProjectRows } from "./project-rows";
 import { SimpleWork } from "./simple-work";
@@ -15,8 +15,14 @@ import { TabIcon } from "./tab-icon";
 import { useStudioLayout } from "./studio-tools";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
 
-const filters = [["index", "Index"], ["products", "Products"], ["craft", "Craft"], ["writing", "Writing"], ["photos", "Photos"]] as const;
+const filters = [["index", "Index"], ["products", "Product"], ["craft", "Design"], ["writing", "Writing"], ["photos", "Photos"]] as const;
 type Filter = (typeof filters)[number][0];
+const intros: Partial<Record<Filter, string>> = {
+  products: "Product engineering: taking an idea through interface, backend and release.",
+  craft: "Design engineering: interfaces, motion and interaction, built in code.",
+};
+/** Lets the identity column choose a tab. */
+export const studioFilterEvent = "studio-filter";
 // Section names used by older homepage links.
 const aliases: Record<string, Filter> = { projects: "products", designs: "craft" };
 const toFilter = (value: string): Filter | undefined => filters.find(([id]) => id === value)?.[0] ?? aliases[value];
@@ -61,8 +67,13 @@ function WorkWall({ items, archive, links, children }: WorkProps) {
       setFilter(toFilter(show) ?? toFilter(anchor) ?? "index");
     };
     read();
+    const pick = (event: Event) => choose((event as CustomEvent<Filter>).detail);
     window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
+    window.addEventListener(studioFilterEvent, pick);
+    return () => {
+      window.removeEventListener("popstate", read);
+      window.removeEventListener(studioFilterEvent, pick);
+    };
   }, []);
 
   function choose(next: Filter) {
@@ -82,7 +93,8 @@ function WorkWall({ items, archive, links, children }: WorkProps) {
           <button key={id} type="button" className="studio-tab" aria-pressed={filter === id} data-ui-sound="activate" onClick={() => choose(id)}><TabIcon name={id} />{label}</button>
         ))}
       </div>
-      <Wall id="projects" items={items.filter((item) => filter === "index" || item.kind === filter)} />
+      {intros[filter] && <p className="studio-note-line studio-intro-line">{intros[filter]}</p>}
+      <Wall id="projects" items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
       {all && <p className="studio-all"><Link href={all[1]}>{all[0]}</Link></p>}
       {filter === "products" && archive.length > 0 && <section className="studio-section">
         <div className="studio-heading"><h2>Archive</h2></div>

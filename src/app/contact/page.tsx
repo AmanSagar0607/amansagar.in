@@ -6,6 +6,7 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { notFound } from "next/navigation";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { contactFormUrl } from "@/lib/contact-form-url";
+import { bookingUrl } from "@/lib/booking";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -55,6 +56,12 @@ export default async function ContactPage() {
               className="footer-link text-foreground"
             >
               {contactEmail}
+            </AgentLink>
+          </p>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Prefer to talk?{" "}
+            <AgentLink label="Book a call" action="open-link" href={bookingUrl} className="footer-link text-foreground" target="_blank" rel="noopener noreferrer">
+              Book a 30-minute call
             </AgentLink>
           </p>
         </div>

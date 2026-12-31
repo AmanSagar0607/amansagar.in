@@ -37,9 +37,9 @@ export default async function DesignsPage() {
   return (
     <main className="page-shell">
       <section className="page-section">
-        <PageHeader title="designs." description={description} illustration="components" />
+        <PageHeader wide title="design." description={description} illustration="components" />
         {visibleCategories.length ? (
-          <ul className="grid gap-4 px-4 pt-2 pb-6 sm:grid-cols-2 sm:px-6" aria-label="Design categories">
+          <ul className="studio-cards grid gap-4 px-4 pt-2 pb-6 sm:grid-cols-2 sm:px-6" aria-label="Design categories">
             {visibleCategories.map(({ icon: Icon, ...category }) => (
               <li key={category.href} className="min-w-0">
                 <DesignCategoryCard

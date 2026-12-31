@@ -79,7 +79,7 @@ export function PortfolioProjectGrid({
       </div>
 
       {view === "grid" ? (
-        <div className={listing ? "grid gap-4 sm:grid-cols-2" : "portfolio-grid"}>
+        <div className={listing ? "studio-cards grid gap-4 sm:grid-cols-2" : "portfolio-grid"}>
           {!listing && <div className="portfolio-grid-guides" aria-hidden>
             <div />
             <div className="border-r-0" />

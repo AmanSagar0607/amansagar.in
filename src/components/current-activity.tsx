@@ -21,8 +21,9 @@ function sameTrack(a: Track | null | undefined, b: Track | null | undefined) {
 
 
 /** The current track as a short line of text. */
-export function MusicStatus() {
+export function MusicStatus({ quiet = false }: { quiet?: boolean }) {
   const track = useContext(Playback);
+  if (quiet && !track) return null;
   return <>{track ? track.title : track === null ? "nothing playing" : "checking"}</>;
 }
 

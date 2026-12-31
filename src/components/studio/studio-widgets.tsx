@@ -32,19 +32,24 @@ export function StudioWidgetRows() {
   const rows = context?.widgets.filter((widget) => !placed.has(widget.id)) ?? [];
   if (!context || !rows.length) return null;
   return (
-    <div className="mt-1 border-t pt-1">
+    <div className="studio-menu-widgets mt-1 border-t pt-1">
       <p className="px-3 pt-2 pb-1 text-xs text-muted-foreground">Around the studio</p>
+      <div className="studio-menu-chips">
       {rows.map((widget) => (
         <PopoverClose key={widget.id} asChild>
           <button type="button" aria-haspopup="dialog" className="glass-more-row w-full"
             onClick={(event) => context.open(widget.id, event.currentTarget)}>{widget.title}</button>
         </PopoverClose>
       ))}
+      </div>
     </div>
   );
 }
 
-/** One line of real visitor data. Nothing is shown when the number is unavailable. */
+/** Smaller totals are left off the homepage. */
+const minimumVisitors = 100;
+
+/** One line of real visitor data. Nothing is shown when the number is unavailable or small. */
 export function VisitorLine() {
   const context = useContext(Context);
   const days = context?.analytics.days ?? 30;
@@ -66,7 +71,7 @@ export function VisitorLine() {
   }, [sharingUrl, days]);
   return (
     <p className="studio-visitors">
-      {visitors !== undefined && <WidgetButton id="traffic-insights">{new Intl.NumberFormat("en").format(visitors)} {visitors === 1 ? "visitor" : "visitors"} in the last {days} days</WidgetButton>}
+      {visitors !== undefined && visitors >= minimumVisitors && <WidgetButton id="traffic-insights">{new Intl.NumberFormat("en").format(visitors)} visitors in the last {days} days</WidgetButton>}
     </p>
   );
 }

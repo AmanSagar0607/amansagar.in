@@ -90,3 +90,27 @@ test("saves winter snow speed, decorations and schedule", async () => {
     winterTheme: expect.objectContaining({ schedule: "always", speed: 50, lights: true, photoCap: false, characterCap: true }),
   }), "site"));
 }, 20000);
+
+test("switches the site version at once without publishing unsaved edits", async () => {
+  const user = userEvent.setup();
+  jest.mocked(saveContent).mockImplementation(async (_kind, record) => ({ record, revalidated: true }));
+  render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
+  await user.click(screen.getByRole("button", { name: /^General/ }));
+  fireEvent.change(screen.getByLabelText("Site title"), { target: { value: "Unsaved title" } });
+  await user.click(screen.getByRole("button", { name: "All settings" }));
+  await user.click(screen.getByRole("button", { name: "Switch to version 1" }));
+  await waitFor(() => expect(saveContent).toHaveBeenLastCalledWith("settings", expect.objectContaining({ siteDesign: "classic", siteTitle: defaultSiteSettings.siteTitle }), "site"));
+  await user.click(await screen.findByRole("button", { name: "Switch to version 2" }));
+  await waitFor(() => expect(saveContent).toHaveBeenLastCalledWith("settings", expect.objectContaining({ siteDesign: "studio" }), "site"));
+  await user.click(screen.getByRole("button", { name: "Save settings" }));
+  await waitFor(() => expect(saveContent).toHaveBeenLastCalledWith("settings", expect.objectContaining({ siteDesign: "studio", siteTitle: "Unsaved title" }), "site"));
+}, 20000);
+
+test("keeps the live version when a switch fails", async () => {
+  const user = userEvent.setup();
+  jest.mocked(saveContent).mockRejectedValue(new Error("Not signed in"));
+  render(<SettingsScreen initial={{ ...defaultSiteSettings }} />);
+  await user.click(screen.getByRole("button", { name: "Switch to version 1" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Not signed in");
+  expect(screen.getByRole("button", { name: "Switch to version 1" })).toBeEnabled();
+});

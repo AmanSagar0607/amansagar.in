@@ -156,13 +156,15 @@ export const Navbar = ({
               align="end"
               collisionPadding={12}
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              className="glass-more-menu w-72 max-w-[calc(100vw-1.5rem)] p-0"
+              className={`glass-more-menu w-72 max-w-[calc(100vw-1.5rem)] p-0${studio ? " studio-menu" : ""}`}
             >
               <LiquiGlass radius={28} bezel={12} refraction={48} frost={1} contentClassName="flex max-h-[min(70dvh,var(--radix-popover-content-available-height))] flex-col overflow-y-auto p-3">
                 <p className="px-3 pt-1 pb-2 text-xs text-muted-foreground">Explore</p>
-                {moreItems.map((item) => (
-                  <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>
-                ))}
+                <div className={studio ? "studio-menu-explore" : "contents"}>
+                  {moreItems.map((item) => (
+                    <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>
+                  ))}
+                </div>
                 <div className="flex items-center justify-around border-t pt-1 xl:hidden">
                   <a href={externalLinks.x} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">X</a>
                   <a href={externalLinks.github} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">GitHub</a>
@@ -184,7 +186,7 @@ export const Navbar = ({
         </div>
   );
 
-  if (studio) return <StudioBar items={navigation} pathname={pathname} tools={tools} year={year} stars={stars} />;
+  if (studio) return <StudioBar hiddenPages={hiddenPages} pathname={pathname} tools={tools} year={year} stars={stars} />;
 
   return (
     <div className="dock-space">

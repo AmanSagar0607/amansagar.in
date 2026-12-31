@@ -11,6 +11,8 @@ type PageHeaderProps = {
   className?: string;
   illustrated?: boolean;
   illustration?: IllustrationVariant;
+  /** A listing page, which the studio design lays out wider. */
+  wide?: boolean;
 };
 
 export function PageHeader({
@@ -22,18 +24,21 @@ export function PageHeader({
   className,
   illustrated = true,
   illustration = "page",
+  wide = false,
 }: PageHeaderProps) {
+  // The studio design drops the classic full stop after a title.
+  const heading = title.endsWith(".") ? <>{title.slice(0, -1)}<span className="page-header-dot">.</span></> : title;
   return (
-    <header className={cn("page-header screen-line-bottom relative isolate", illustrated && "page-header-illustrated", className)}>
+    <header className={cn("page-header screen-line-bottom relative isolate", illustrated && "page-header-illustrated", wide && "page-header-wide", className)}>
       <div className={illustrated ? "min-w-0 space-y-3" : "contents"}>
         <div>
           {eyebrow ? <p className="page-header-eyebrow">{eyebrow}</p> : null}
           {titleAction ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="page-header-title">{title}</h1>
+              <h1 className="page-header-title">{heading}</h1>
               {titleAction}
             </div>
-          ) : <h1 className="page-header-title">{title}</h1>}
+          ) : <h1 className="page-header-title">{heading}</h1>}
         </div>
         <div className="page-header-copy">
           <p>{description}</p>

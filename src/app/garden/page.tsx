@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { GardenWalk, type Week } from "@/components/studio/garden-walk";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
 import { resolveSiteDesign } from "@/lib/site-design";
+import { showGardenWalk } from "@/lib/studio-copy";
 import { getStudioContent } from "@/lib/studio-content";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default async function GardenPage() {
   const { settings } = await getStudioContent();
   const github = settings.socialLinks?.find(({ href }) => /^https:\/\/github\.com\/[a-z\d-]+\/?$/i.test(href))?.href;
-  if (resolveSiteDesign(settings) !== "studio" || !github) notFound();
+  if (!showGardenWalk || resolveSiteDesign(settings) !== "studio" || !github) notFound();
   const today = new Date().toISOString().slice(0, 10);
   const days = (await getCachedContributions(new URL(github).pathname.replaceAll("/", "")).catch(() => []))
     .filter(({ date }) => date <= today).slice(-364);

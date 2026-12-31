@@ -149,7 +149,7 @@ export const defaultSiteSettings: Readonly<SiteSettings> = {
   zappaAnalyticsCardStyle: "custom",
   siteTitle: "Aman Sagar",
   siteDescription:
-    "Software Engineer from India building Context-OS, AI agents, RAG pipelines, retrieval systems, and GenAI product infrastructure.",
+    "Software Engineer from India building TrueMemory, AI agents, RAG pipelines, retrieval systems, and GenAI product infrastructure.",
   contactEmail: "amansagar0307@gmail.com",
   releaseVersion: "1.0.0",
   homepageProjectsTitle: "Projects",

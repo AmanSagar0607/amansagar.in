@@ -3,16 +3,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { agentAction } from "@/lib/agent-action";
-import type { NavigationItem } from "@/lib/admin/site-settings";
 import { TabIcon } from "./tab-icon";
 import { StudioTools } from "./studio-tools";
 
-const routes = [["/projects", "Projects", "products"], ["/designs", "Designs", "craft"], ["/writing", "Writing", "writing"], ["/about", "About", "about"]] as const;
+const routes = [["/projects", "Product", "products"], ["/designs", "Design", "craft"], ["/writing", "Writing", "writing"], ["/about", "About", "about"]] as const;
 
 /** Text tabs on inner pages; on the homepage only the tools, beside the wall's own tabs. */
-export function StudioBar({ items, pathname, tools, year, stars }: { items: NavigationItem[]; pathname: string; tools: ReactNode; year?: number; stars?: number }) {
+export function StudioBar({ hiddenPages = [], pathname, tools, year, stars }: { hiddenPages?: string[]; pathname: string; tools: ReactNode; year?: number; stars?: number }) {
   const home = pathname === "/";
-  const shown = routes.filter(([href]) => items.some((item) => item.href === href));
+  // The same sections as the homepage tabs, whichever of them the CMS menu lists.
+  const shown = routes.filter(([href]) => !hiddenPages.includes(href));
   return (
     <header className="studio-bar" data-home={home || undefined}>
       <div className="studio-bar-inner">

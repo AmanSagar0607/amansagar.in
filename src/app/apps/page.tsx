@@ -26,11 +26,11 @@ export default async function AppsPage() {
   return (
     <main className="page-shell">
       <section className="page-section pb-8 sm:pb-10">
-        <PageHeader eyebrow="Apps" illustration="apps" title="apps." description="Tools and products I build. Open an app or explore how it works." meta={`${apps.length} ${apps.length === 1 ? "app" : "apps"}`} />
+        <PageHeader wide eyebrow="Apps" illustration="apps" title="apps." description="Tools and products I build. Open an app or explore how it works." meta={`${apps.length} ${apps.length === 1 ? "app" : "apps"}`} />
         {apps.length === 0 ? (
           <p className="text-muted-foreground border-border mt-8 rounded-xl border border-dashed p-8 text-center text-sm">No apps are published yet. Check back soon.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:px-6">
+          <div className="studio-cards grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:px-6">
             {apps.map((app) => (
               <article key={app.slug} className="site-glass-card border-border flex min-w-0 flex-col overflow-hidden rounded-2xl border p-2"><GlassSurface />
                 <Link href={`/apps/${app.slug}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-2">
