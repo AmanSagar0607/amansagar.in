@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { AgentReadable } from "@/components/agent-readable";
@@ -11,26 +10,21 @@ import { bookingUrl } from "@/lib/booking";
 import { SITE_URL } from "@/lib/site-url";
 import { getStudioContent } from "@/lib/studio-content";
 import { showGardenWalk } from "@/lib/studio-copy";
-import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
 import { CopyEmail } from "./copy-email";
 import { PlainPage } from "./plain-page";
-import { StudioDisciplines } from "./studio-disciplines";
+import { TwoViews } from "./two-views";
 import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
-import { StudioWork } from "./work-wall";
-import { arrangeWall } from "@/lib/work-wall";
 
 const sentence = (text: string) => /[.!?]$/.test(text) ? text : `${text}.`;
 
 export async function StudioHome({ fallbackExperience }: { fallbackExperience: ExperienceItemType[] }) {
-  const { settings, visible, products, craft, archive, writing, photos, note } = await getStudioContent();
-  const initialLayout = parseStudioLayout((await cookies()).get(studioLayoutCookie)?.value);
+  const { settings, visible, products, craft, archive, writing } = await getStudioContent();
   const activity = settings.activity ?? defaultActivity;
   const experience = settings.workExperience ?? fallbackExperience;
   const employer = experience.find((entry) => entry.isCurrentEmployer);
   const position = employer?.positions[0]?.title;
-  const items = arrangeWall([...products, ...craft, ...writing, ...photos, ...(note ? [note] : [])]);
 
   const social = (name: string) => settings.socialLinks?.find((link) => link.label.toLowerCase().split(/[^a-z]/)[0] === name);
   const github = social("github")?.href;
@@ -46,7 +40,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
 
   return (
     <ViewSplit plain={<PlainPage settings={settings} pages={pages} projects={[...products, ...craft.filter((item) => item.image), ...archive]} writing={writing} experience={experience} />}>
-    <main className="studio-home home-page" style={{ "--studio-hand": handwriting.style.fontFamily } as CSSProperties}>
+    <main className="studio-home studio-two home-page" style={{ "--studio-hand": handwriting.style.fontFamily } as CSSProperties}>
       <AgentReadable schema="Person" className="studio-identity" data={{
         id: "about", title: settings.siteTitle, url: "/", description: settings.profileBio,
         fields: {
@@ -75,7 +69,6 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
             Based in <WidgetButton id="location" className="studio-word">{location}</WidgetButton>.
           </p>
         </div>
-        <StudioDisciplines />
         <ul className="studio-links">
           {visible("/about") && <li><Link href="/about">about me</Link></li>}
           {/* /resume can redirect to Drive, so it requires a document navigation. */}
@@ -96,13 +89,19 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         </ul>
         <VisitorLine />
       </AgentReadable>
-      <StudioWork initialLayout={initialLayout} items={items} archive={archive} links={{
-        ...(visible("/writing") && { writing: ["All writing", "/writing"] }),
-        ...(visible("/components") && { craft: ["Browse the component library", "/components"] }),
-      }}>
-        <h2>Experience</h2>
-        <WorkExperience experiences={experience} />
-      </StudioWork>
+      <TwoViews products={products} craft={craft}>
+        {writing.length > 0 && <section className="studio-section">
+          <div className="studio-heading"><h2>Writing</h2></div>
+          <ul className="studio-posts">
+            {writing.slice(0, 4).map((post) => <li key={post.id}><Link href={post.href!}><span>{post.title}</span>{post.year && <span className="studio-row-meta">{post.year}</span>}</Link></li>)}
+          </ul>
+          {visible("/writing") && <p className="studio-all"><Link href="/writing">All writing</Link></p>}
+        </section>}
+        <section id="experience" className="studio-experience">
+          <h2>Experience</h2>
+          <WorkExperience experiences={experience} />
+        </section>
+      </TwoViews>
     </main>
     </ViewSplit>
   );

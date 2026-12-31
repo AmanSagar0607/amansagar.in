@@ -1,13 +1,12 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAgentView } from "@/components/agent-readable";
 import { DockTip } from "@/components/navbar/dock-tip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { agentAction } from "@/lib/agent-action";
-import { studioLayoutCookie, studioLayoutEvent, type StudioLayout } from "@/lib/studio-layout";
+import { studioLayoutEvent, type StudioLayout } from "@/lib/studio-layout";
 import { revealTheme } from "@/lib/theme-reveal";
 import { snowPreference } from "@/lib/winter-theme";
 
@@ -20,14 +19,6 @@ function subscribeLayout(change: () => void) {
 export function useStudioLayout(initial: StudioLayout): StudioLayout {
   return useSyncExternalStore(subscribeLayout, () => (document.documentElement.dataset.layout as StudioLayout) ?? initial, () => initial);
 }
-function toggleLayout() {
-  const next = document.documentElement.dataset.layout === "simple" ? "wall" : "simple";
-  document.documentElement.dataset.layout = next;
-  document.cookie = `${studioLayoutCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
-  window.dispatchEvent(new Event(studioLayoutEvent));
-  window.scrollTo({ top: 0, behavior: "instant" });
-}
-
 /** A single-key shortcut that stays out of the way of typing and browser shortcuts. */
 function useShortcut(key: string, run: () => void) {
   useEffect(() => {
@@ -45,20 +36,6 @@ function useShortcut(key: string, run: () => void) {
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
-
-function LayoutToggle() {
-  const simple = useStudioLayout("wall") === "simple";
-  useShortcut("l", toggleLayout);
-  const label = simple ? "Switch to wall layout" : "Switch to simple layout";
-  return (
-    <DockTip label={`${label} (L)`}>
-      <button type="button" className="dock-icon" data-ui-sound="activate" onClick={toggleLayout} {...agentAction("set-layout", label)}>
-        <Icon><rect x="4" y="4" width="16" height="16" rx="4" />
-          <path className="studio-layout-line" d="M12 4v16" style={{ rotate: simple ? "90deg" : "0deg" }} /></Icon>
-      </button>
-    </DockTip>
-  );
-}
 
 function PlainTextToggle() {
   const context = useAgentView();
@@ -135,8 +112,6 @@ function ThemePicker() {
 }
 
 export function StudioTools({ year, stars, children }: { year?: number; stars?: number; children: ReactNode }) {
-  const home = usePathname() === "/";
-  const machine = useAgentView()?.view === "machine";
   return (
     <div className="studio-tools" role="group" aria-label="Site tools">
       {year && <a href={`/work/${year}`} className="studio-tool-text" {...agentAction("navigate", `Work from ${year}`, { href: `/work/${year}` })}>{year}</a>}
@@ -144,7 +119,6 @@ export function StudioTools({ year, stars, children }: { year?: number; stars?: 
         {...agentAction("open-source", stars ? `Site source on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}` : "Site source on GitHub")}>
         <GitHubMark />{stars ? <span>{stars}</span> : null}
       </a>
-      {home && !machine && <LayoutToggle />}
       <PlainTextToggle />
       <SoundToggle />
       <ThemePicker />

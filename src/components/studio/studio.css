@@ -93,13 +93,6 @@ html:not([data-layout="simple"]) .studio-simple-only { display: none; }
 .studio-visitors button { cursor: pointer; text-underline-offset: 4px; }
 .studio-visitors button:hover { text-decoration: underline; }
 .studio-work > .studio-tabs { margin-bottom: 20px; }
-.studio-intro-line { margin-bottom: 16px; }
-.studio-disciplines { display: grid; gap: 8px; list-style: none; margin: 22px 0 0; padding: 0; max-width: 34rem; }
-.studio-disciplines button { display: grid; width: 100%; padding: 10px 14px; text-align: start; line-height: 1.4; border: 1px solid var(--border); border-radius: var(--studio-corner); corner-shape: squircle; cursor: pointer; transition: border-color .2s, background-color .2s; }
-.studio-disciplines button:hover { border-color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 4%, transparent); }
-.studio-disciplines strong { font-size: 15px; font-weight: 500; }
-.studio-disciplines span { color: var(--muted-foreground); font-size: 13px; }
-html[data-layout="simple"] .studio-disciplines { display: none; }
 
 /* The wall: one tile is 16:10, a photo is two rows tall and the flagship is two by two. */
 .studio-wall-frame { container-type: inline-size; }
@@ -180,8 +173,7 @@ html[data-design="studio"] .studio-experience h3 { font-size: 16px; font-weight:
   .studio-links :is(a, button) { min-height: 44px; align-items: center; }
   .studio-links .studio-hint { margin-left: 6px; }
   .studio-wide-only, .studio-visitors { display: none; }
-  .studio-disciplines { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 18px; }
-  html[data-layout="wall"] .studio-work > .studio-tabs { position: sticky; top: 0; z-index: 10; margin-inline: -20px; padding: 6px 20px; background: var(--background); }
+    html[data-layout="wall"] .studio-work > .studio-tabs { position: sticky; top: 0; z-index: 10; margin-inline: -20px; padding: 6px 20px; background: var(--background); }
 }
 @media (min-width: 1024px) {
   .studio-home { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 32px; padding-top: 28px; }
@@ -197,8 +189,7 @@ html[data-design="studio"] .studio-experience h3 { font-size: 16px; font-weight:
 /* On a phone, products take the full width with their names underneath; smaller work pairs up. */
 @media (max-width: 639px) {
   .studio-wall { --cols: 2; grid-auto-rows: auto; gap: 20px 12px; }
-  .studio-disciplines { display: none; }
-  .studio-cell, .studio-shape-flagship { grid-row: auto; }
+    .studio-cell, .studio-shape-flagship { grid-row: auto; }
   .studio-shape-flagship, .studio-shape-screen:has(.studio-media > img) { grid-column: span 2; }
   .studio-tile { overflow: visible; }
   .studio-media { flex: none; aspect-ratio: 16 / 10; border-radius: var(--studio-corner); }
@@ -324,12 +315,6 @@ html[data-theme-reveal]::view-transition-new(root) { animation: studio-reveal .6
   .studio-tile:is(:hover, :focus-visible) .studio-media > :is(img, div) { scale: 1; }
 }
 
-/* On the desktop wall the email stays beside the footer, so it is not repeated there. */
-@media (min-width: 1024px) {
-  html[data-design="studio"]:not([data-layout="simple"]):has(.studio-home) .home-socials > span { display: none; }
-  html[data-design="studio"]:not([data-layout="simple"]):has(.studio-home) .home-socials > nav { margin-left: auto; }
-}
-
 /* Page headers: one plain title and line of copy on every inner page */
 html[data-design="studio"] :is(.page-header-dot, .page-header-eyebrow, .page-header > [aria-hidden="true"]) { display: none; }
 html[data-design="studio"] .page-header { grid-template-columns: minmax(0, 1fr); }
@@ -342,3 +327,32 @@ html[data-design="studio"] .page-shell:has(.page-header-wide) { max-width: min(1
 
 /* All five section tabs fit a phone */
 @media (max-width: 439px) { html[data-design="studio"] .studio-bar .studio-tab { padding-inline: 8px; } html[data-design="studio"] .studio-bar .studio-tab-icon { display: none; } }
+
+/* Homepage: one centred column, the same work told two ways */
+html[data-design="studio"] .studio-home.studio-two { display: block; width: min(960px, 100vw - 40px); max-width: none; padding-top: 40px; }
+html[data-design="studio"] .studio-two .studio-identity { position: static; }
+html[data-design="studio"] .studio-two .studio-identity h1 { font-family: var(--font-serif), Georgia, serif; font-size: 30px; }
+html[data-design="studio"] .studio-two .studio-links { display: flex; flex-wrap: wrap; column-gap: 20px; margin: 18px 0 0; }
+.studio-views { margin-top: 64px; }
+.studio-headline { font-family: var(--font-serif), Georgia, serif; font-size: clamp(34px, 6vw, 56px); line-height: 1.1; letter-spacing: -.02em; }
+.studio-switch { display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border: 1px solid var(--border); border-radius: 99px; }
+.studio-switch button { min-height: 40px; padding: 0 18px; border-radius: 99px; font-size: 14px; cursor: pointer; transition: background-color .25s, color .25s; }
+.studio-switch button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.studio-views article { margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--border); }
+.studio-case { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.studio-case-art { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--border); border-radius: var(--studio-corner); corner-shape: squircle; }
+.studio-case-art img { object-fit: cover; object-position: top; transition: scale .4s var(--studio-ease); }
+.studio-case:hover .studio-case-art img { scale: 1.02; }
+.studio-case-text { display: grid; gap: 10px; }
+.studio-case-text strong { font-family: var(--font-serif), Georgia, serif; font-size: 28px; font-weight: 400; }
+.studio-case-text > span { color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
+.studio-case-text em { font-style: normal; font-size: 18px; line-height: 1.5; animation: studio-line .35s var(--studio-ease); }
+@keyframes studio-line { from { opacity: 0; translate: 0 6px; } }
+@media (max-width: 720px) { .studio-case { grid-template-columns: minmax(0, 1fr); gap: 16px; } .studio-views { margin-top: 44px; } }
+@media (prefers-reduced-motion: reduce) { .studio-case-text em { animation: none; } .studio-case-art img { transition: none; } }
+
+/* The intro reads as one paragraph, so the work starts sooner */
+html[data-design="studio"] .studio-two .studio-bio { display: block; }
+.studio-two .studio-bio p { display: inline; }
+.studio-two .studio-bio p + p::before { content: " "; }
+.studio-two .studio-views { margin-top: 44px; }

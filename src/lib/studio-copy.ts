@@ -7,3 +7,10 @@ export const studioCopy = {
   studioIntro: "I build software, explore interfaces and turn ideas into useful products.",
   studioBuilding: "privacy-first analytics for the web",
 };
+
+/** How each featured project reads under the homepage switch, keyed by slug. */
+export const projectViews: Record<string, { product: string; design: string }> = {
+  zappa: { product: "Tracks visitors and AI referrals: collector, dashboard and release.", design: "A dashboard you can read at a glance, with a direct landing page." },
+  truememory: { product: "Memory, retrieval and search services that keep context across sessions.", design: "A workspace that shows what was remembered and where it came from." },
+  knockmail: { product: "Open source and self-hosted, in active development.", design: "A short path from a job post to a sourced contact." },
+};

@@ -46,9 +46,7 @@ Use it as a reference, a fork, or a starting point for your own portfolio.
 
 ## What's inside
 
-- **Work wall:** products, design work, writing and photos in one grid, with a tab for each. The first tab shows every product and a few of the rest.
-- **Product and design engineering:** two entry points in the intro that open the matching tab.
-- **Two layouts:** the wall, or a single column of plain lists (press `L`).
+- **Two views of the work:** a switch on the home page describes each project as product engineering or design engineering.
 - **Themes:** system, light, dark and sky (press `D`), plus optional snow.
 - **Plain-text view** and `llms.txt` for AI agents and text-only reading.
 - **Content:** MDX writing, projects, skills, apps, a learning journal at `/journey` and `/achievements`.
