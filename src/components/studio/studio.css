@@ -341,14 +341,15 @@ html[data-design="studio"] .studio-two .studio-bio { display: block; }
 .studio-two .studio-views { margin-top: 44px; }
 
 /* One frame for every page: the width of the top bar. Long text keeps a readable measure inside it. */
-html[data-design="studio"] .app-frame :is(main, main .page-shell, .page-shell:not(.site-back-nav), .studio-about, .studio-year, .studio-game):not(.studio-home):not(main main) {
+/* The page column is for the public site. The admin keeps its own full width. */
+html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) :is(main, main .page-shell, .page-shell:not(.site-back-nav), .studio-about, .studio-year, .studio-game):not(.studio-home):not(main main) {
   width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0;
 }
-html[data-design="studio"] .app-frame main:has(> .page-shell) > :not(.page-shell) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0; }
-html[data-design="studio"] .app-frame main :is(.page-header, .page-section, .page-section > *) { max-width: none; margin-inline: 0; padding-inline: 0; }
-html[data-design="studio"] .app-frame main :is(p, li, .page-header-title) { max-width: 72ch; }
-html[data-design="studio"] .app-frame main :is(.studio-cards, .studio-rows) > li, html[data-design="studio"] .app-frame main :is(.studio-cards, .studio-rows) p { max-width: none; }
-html[data-design="studio"] .app-frame .site-footer :is(.page-shell, .home-socials, .footer-meta) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0; }
+html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) main:has(> .page-shell) > :not(.page-shell) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0; }
+html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) main :is(.page-header, .page-section, .page-section > *) { max-width: none; margin-inline: 0; padding-inline: 0; }
+html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) main :is(p, li, .page-header-title) { max-width: 72ch; }
+html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) main :is(.studio-cards, .studio-rows) > li, html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) main :is(.studio-cards, .studio-rows) p { max-width: none; }
+html[data-design="studio"] .app-frame:not(:where(:has(#admin-main, .glyph-admin-surface))) .site-footer :is(.page-shell, .home-socials, .footer-meta) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; padding-inline: 0; }
 
 /* About: a large opening line, then labelled rows */
 html[data-design="studio"] .studio-about .studio-statement { max-width: 24ch; margin-block: 40px 48px; font-family: var(--font-serif), Georgia, serif; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.15; }
