@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/images/readme-banner.png" alt="Aman Sagar portfolio banner" />
+  <img src="./public/images/readme-banner.png" alt="The amansagar.in home page: an intro and project list framed by hanging plants" />
 </p>
 
 # amansagar.in
@@ -47,6 +47,7 @@ Use it as a reference, a fork, or a starting point for your own portfolio.
 ## What's inside
 
 - **Two views of the work:** a switch on the home page describes each project as product engineering or design engineering.
+- **List and grid views** of projects and writing, with hover previews and a design mosaic.
 - **Themes:** system, light, dark and sky (press `D`), plus optional snow.
 - **Plain-text view** and `llms.txt` for AI agents and text-only reading.
 - **Content:** MDX writing, projects, skills, apps, a learning journal at `/journey` and `/achievements`.
