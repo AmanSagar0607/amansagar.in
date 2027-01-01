@@ -476,13 +476,10 @@ html[data-design="studio"] { --studio-width: min(592px, 100vw - 40px); }
 html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 40px); }
 @media (min-width: 1024px) { html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 240px); } }
 
-/* Tabs sit on the column. On wide screens the tools move out to the right of it. */
-html[data-design="studio"] .studio-bar-inner { flex-wrap: wrap; }
-@media (min-width: 1280px) {
-  html[data-design="studio"] .studio-bar-inner { position: relative; justify-content: flex-start; }
-  html[data-design="studio"] .studio-bar:not([data-home]) .studio-tools { position: absolute; left: calc(100% + 24px); top: 16px; }
-  html[data-design="studio"] .studio-bar[data-home] .studio-bar-inner { justify-content: flex-end; }
-}
+/* As on the home page, the tools sit at the column's right edge; inner pages put their tabs on the row below. */
+html[data-design="studio"] .studio-bar-inner { flex-wrap: wrap; gap: 8px 12px; }
+html[data-design="studio"] .studio-bar:not([data-home]) .studio-tools { order: -1; margin-left: auto; }
+html[data-design="studio"] .studio-bar:not([data-home]) .studio-tabs { width: 100%; }
 
 html[data-design="studio"] .app-frame main ul.studio-cards[aria-label="Writing posts"],
 
@@ -651,3 +648,19 @@ html[data-design="studio"] .studio-named .studio-wall > .studio-cell:first-child
 .studio-named .studio-tile > .studio-building { top: 10px; right: 10px; bottom: auto; left: auto; }
 /* With two columns, a last tile left on its own takes the row. */
 @media (max-width: 1279px) { html[data-design="studio"] .studio-named .studio-wall > .studio-cell:last-child:nth-child(even) { grid-column: 1 / -1; } }
+
+.studio-intro-line { margin-bottom: 20px; }
+
+/* A component page reads like the home page: serif name, text links and pill switches */
+html[data-design="studio"] .component-page > header { border: 0; padding-bottom: 0; }
+html[data-design="studio"] .component-page h1 { font-family: var(--font-serif), Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.15; }
+html[data-design="studio"] .component-page > header p { font-size: 17px; font-weight: 300; }
+html[data-design="studio"] .component-page > header a { height: auto; padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 400; text-decoration: underline transparent; text-underline-offset: 4px; }
+html[data-design="studio"] .component-page > header a:hover { text-decoration-color: var(--muted-foreground); }
+html[data-design="studio"] .component-page h3 { font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
+html[data-design="studio"] .component-page [data-slot="tabs-list"] > :not([data-slot="tabs-trigger"]) { display: none; }
+html[data-design="studio"] .component-page [data-slot="tabs-list"]:not([aria-label="Package manager"]) { width: fit-content; min-width: 0; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 99px; background: none; box-shadow: none; }
+html[data-design="studio"] .component-page [data-slot="tabs-list"]:not([aria-label="Package manager"]) > [data-slot="tabs-trigger"] { flex: none; min-height: 34px; padding-inline: 16px; border-radius: 99px; cursor: pointer; }
+html[data-design="studio"] .component-page [data-slot="tabs-list"]:not([aria-label="Package manager"]) > [data-slot="tabs-trigger"][data-active] { background: var(--foreground); color: var(--background); }
+html[data-design="studio"] .component-page [aria-label="Package manager"] { background: none; box-shadow: none; }
+html[data-design="studio"] .component-page [aria-label="Package manager"] > [data-slot="tabs-trigger"][data-active] { color: var(--foreground); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; }
