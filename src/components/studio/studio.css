@@ -591,3 +591,6 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 @media (prefers-reduced-motion: reduce) { .story-card { animation: none; } .story-trigger { transition: none; } }
 .story-touch:focus { outline: none; }
 .story-touch:focus-visible { outline: 2px solid #fff; outline-offset: -8px; border-radius: 24px; }
+.story-sound { position: relative; }
+.story-sound[data-muted]::after { content: ""; position: absolute; width: 22px; height: 2px; border-radius: 2px; background: currentColor; rotate: -45deg; }
+.story-foot p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }

@@ -9,6 +9,7 @@ import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
 import { validatePhotoGallery, type PhotoGallery } from "@/lib/photo-gallery";
 import { validateNotepad, type NotepadSettings } from "@/lib/notepad";
 import { validateFeaturedXPost, type XPost } from "@/lib/x-post";
+import { validateStories, type AdminStory } from "@/lib/stories";
 
 export const contentWidth = { min: 480, max: 1120, default: 600 } as const;
 
@@ -20,6 +21,7 @@ export interface SiteSettings {
   showBackLink?: boolean;
   winterTheme?: WinterTheme;
   siteDesign?: SiteDesign;
+  stories?: AdminStory[];
   studioRole?: string;
   studioIntro?: string;
   studioBuilding?: string;
@@ -413,6 +415,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     ...(data.skills === undefined ? {} : { skills: validateSkills(data.skills) }),
     ...(data.photoGallery === undefined ? {} : { photoGallery: validatePhotoGallery(data.photoGallery) }),
     notepad: validateNotepad(data.notepad),
+    ...(data.stories === undefined ? {} : { stories: validateStories(data.stories) }),
     heroWidgets: validateWidgetLayout(data.heroWidgets),
     heroWidgetOrder: validateWidgetOrder(data.heroWidgetOrder),
     zappaAnalyticsCardStyle: data.zappaAnalyticsCardStyle === "embed" ? "embed" : "custom",

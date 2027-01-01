@@ -1,4 +1,4 @@
-export async function directMediaUpload(file: File, kind: "image" | "audio", destination = "main") {
+export async function directMediaUpload(file: File, kind: "image" | "audio" | "video", destination = "main") {
   const limit = kind === "image" ? 50 : 100;
   if (!file.size || file.size > limit * 1024 * 1024) throw new Error("Choose a file up to " + limit + " MiB.");
   const ticket = await fetch("/api/admin/media-upload", {

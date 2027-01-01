@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ArrowUpRight, X } from "@/components/icons";
+import { ArrowUpRight, Volume, X } from "@/components/icons";
 
 export interface Story {
   id: string;
   /** Short line under the name, such as "Building". */
   label: string;
   mediaUrl: string;
-  linkUrl: string;
+  linkUrl?: string;
+  /** Plays while the story is on screen, in place of a video’s own sound. */
+  songUrl?: string;
   title: string;
   caption?: string;
   /** Seconds on screen. A video uses its own length. */
@@ -27,6 +29,8 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
   const [index, setIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const audio = useRef<HTMLAudioElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -55,7 +59,8 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     if (index === null || !story || !ready) return;
     if (moving) {
       if (paused) video.current?.pause();
-      else video.current?.play()?.catch(() => {});
+      // A browser that refuses sound still plays the picture.
+      else video.current?.play()?.catch(() => { setMuted(true); });
     }
     // Without motion the reader moves on by hand.
     if (paused || (!moving && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
@@ -64,7 +69,7 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
       const media = video.current;
       progress.current = moving && media?.duration
         ? media.currentTime / media.duration
-        : progress.current + (now - last) / ((story.duration ?? defaultDuration) * 1000);
+        : progress.current + (now - last) / ((story.duration ?? (story.songUrl ? 15 : defaultDuration)) * 1000);
       last = now;
       if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, progress.current)})`;
       if (!moving && progress.current >= 1) return show(index + 1);
@@ -72,7 +77,14 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [index, story, ready, paused, moving, defaultDuration, show]);
+  }, [index, story, ready, paused, moving, muted, defaultDuration, show]);
+
+  useEffect(() => {
+    const player = audio.current;
+    if (!player) return;
+    if (paused || !ready) player.pause();
+    else player.play()?.catch(() => { setMuted(true); });
+  }, [index, paused, ready, muted]);
 
   const press = () => { pressed.current = performance.now(); setPaused(true); };
   const release = (event: PointerEvent<HTMLButtonElement>) => {
@@ -106,12 +118,13 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
           {/* eslint-disable-next-line @next/next/no-img-element -- Soft backdrop behind a wide picture. */}
           {!moving && <img className="story-backdrop" src={story.mediaUrl} alt="" />}
           {moving
-            ? <video key={story.id} ref={video} className="story-media" src={story.mediaUrl} playsInline muted onLoadedData={() => setReady(true)} onEnded={() => show(index + 1)} />
+            ? <video key={story.id} ref={video} className="story-media" src={story.mediaUrl} playsInline muted={muted || Boolean(story.songUrl)} onLoadedData={() => setReady(true)} onEnded={() => show(index + 1)} />
             // eslint-disable-next-line @next/next/no-img-element -- Covers come from any host the CMS allows.
             : <img key={story.id} className="story-media" src={story.mediaUrl} alt={story.title} onLoad={() => setReady(true)} onError={() => setReady(true)} />}
           <button type="button" className="story-touch" aria-label="Next story" onPointerDown={press} onPointerUp={release}
             onPointerCancel={() => setPaused(false)} onPointerLeave={() => setPaused(false)}
             onClick={(event) => { if (event.detail === 0) show(index + 1); }} />
+          {story.songUrl && <audio key={story.songUrl} ref={audio} src={story.songUrl} loop muted={muted} />}
           <div className="story-top">
             <div className="story-bars" aria-hidden="true">
               {stories.map((item, i) => <i key={item.id}><span ref={i === index ? bar : undefined} style={{ transform: `scaleX(${i < index ? 1 : 0})` }} /></i>)}
@@ -119,12 +132,15 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
             <div className="story-who">
               {avatar}
               <div><strong>{profile.name}</strong><span>{story.label}</span></div>
+              {(moving || story.songUrl) && <button type="button" className="story-sound" data-muted={muted || undefined} aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)}>
+                <Volume aria-hidden="true" />
+              </button>}
               <button type="button" aria-label="Close stories" onClick={() => show(null)}><X aria-hidden="true" /></button>
             </div>
           </div>
           <div className="story-foot">
             <div><strong>{story.title}</strong>{story.caption && <p>{story.caption}</p>}</div>
-            <Link href={story.linkUrl} aria-label={`Open ${story.title}`} {...(/^https?:/.test(story.linkUrl) ? { target: "_blank", rel: "noopener noreferrer" } : {})}><ArrowUpRight aria-hidden="true" /></Link>
+            {story.linkUrl && <Link href={story.linkUrl} aria-label={`Open ${story.title}`} {...(/^https?:/.test(story.linkUrl) ? { target: "_blank", rel: "noopener noreferrer" } : {})}><ArrowUpRight aria-hidden="true" /></Link>}
           </div>
         </div>}
       </dialog>

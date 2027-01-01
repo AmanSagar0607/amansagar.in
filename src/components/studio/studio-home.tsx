@@ -42,14 +42,19 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   // KnockMail first, then the rest of what is in progress.
   const building = products.filter((project) => project.building).sort((a, b) => Number(b.title === "KnockMail") - Number(a.title === "KnockMail"));
   const location = settings.profileLocation ?? "India";
-  // Stories are made from real project pictures, with what is being built first.
-  const stories = [...building, ...products.filter((project) => !project.building)]
+  // Stories added in the admin come first; without any, they are made from project pictures.
+  const added = (settings.stories ?? []).filter((story) => story.visible).map((story) => ({
+    id: story.id, label: "Story", title: story.title, caption: story.description,
+    mediaUrl: story.mediaUrl, linkUrl: story.link, songUrl: story.songUrl,
+  }));
+  const projectStories = [...building, ...products.filter((project) => !project.building)]
     .filter((project) => project.image && project.href)
     .slice(0, 5)
     .map((project) => ({
       id: project.id, label: project.building ? "Building now" : "Project",
       title: project.title, caption: project.text, mediaUrl: project.image!, linkUrl: project.href!,
     }));
+  const stories = added.length ? added : projectStories;
 
   const pages = ([["Home", "/"], ["About", "/about"], ["Projects", "/projects"], ["Writing", "/writing"], ["Designs", "/designs"], ["Components", "/components"], ["Journey", "/journey"], ["Contact", "/contact"]] as [string, string][])
     .filter(([, href]) => visible(href));

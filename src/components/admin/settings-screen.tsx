@@ -17,6 +17,7 @@ import { WorkExperienceSettings } from "./work-experience-settings";
 import { NavigationManager } from "./navigation-manager";
 import { ComponentShowcaseManager } from "./component-showcase-settings";
 import { SponsorSettings } from "./sponsor-settings";
+import { StorySettings } from "./story-settings";
 import { NotepadSettings } from "./notepad-settings";
 import { widgetLabels, type WidgetId } from "@/lib/hero-widgets";
 import { SiteVersionSwitch } from "./site-version-switch";
@@ -36,6 +37,7 @@ const settingsGroups = [
   ] },
   { title: "Pages", accent: "bg-emerald-500", sections: [
     { title: "Homepage", description: "Homepage headings and release version", icon: Home },
+    { title: "Stories", description: "Pictures, videos and songs on your avatar", icon: Sparkles },
     { title: "About", description: "About page introduction and copy", icon: InfoIcon },
     { title: "Experience", description: "Work history and roles", icon: BriefcaseBusiness },
     { title: "Stack", description: "Technology groups", icon: Code },
@@ -229,6 +231,10 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
         </div>
       )}
       <Card hidden={!activeSection} className={activeSection ? "max-w-4xl gap-0" : "hidden"}><CardContent>
+        <section hidden={activeTab !== "Stories"} data-settings-tab="Stories">
+          {/* Functional updates, so an upload that finishes late keeps edits made meanwhile. */}
+          <StorySettings value={settings.stories ?? []} onChange={(next) => { setSettings((current) => ({ ...current, stories: next(current.stories ?? []) })); setSaved(false); }} />
+        </section>
         <section hidden={activeTab !== "General"} data-settings-tab="General" className="space-y-4">
           <div>
             <label className="block text-sm font-medium">

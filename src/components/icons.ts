@@ -122,3 +122,4 @@ export { XIcon } from "@thesvg/ui-react/x";
 export { ZapIcon as Zap } from "@thesvg/ui-react/zap";
 export { ArrowLeftIcon as IconArrowLeft } from "@thesvg/ui-react/arrow-left";
 export { ArrowUpRightIcon as IconArrowUpRight } from "@thesvg/ui-react/arrow-up-right";
+export { VolumeIcon as Volume } from "@thesvg/ui-react/volume";
