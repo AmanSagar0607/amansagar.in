@@ -1,3 +1,4 @@
+import { publicEmail } from "@/lib/public-email";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Fragment, Suspense, type CSSProperties } from "react";
@@ -121,7 +122,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           </div>}><span className="studio-scribble">X<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C9 3 12 3 10 12s4 9 9-2 7-5 5 3 5 8 13-6" pathLength="1" /></svg></span></WordPreview></li>}
           <li><a href={bookingUrl} target="_blank" rel="noopener noreferrer">book a call</a></li>
           <li><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
-          <li><CopyEmail email={settings.contactEmail} /></li>
+          <li><CopyEmail email={publicEmail} /></li>
           <li className="studio-wide-only"><WidgetButton id="music">music <span className="studio-hand"><MusicStatus quiet /></span></WidgetButton></li>
         </ul>
         <VisitorLine />

@@ -18,8 +18,7 @@ export default async function UiSoundsPage() {
   return (
     <main className="page-shell ui-sounds-page space-y-8 px-4 sm:px-6">
       <header className="space-y-3">
-        <BackLink />
-        <h1 className="text-4xl font-semibold tracking-tight">UI Sound Effects</h1>
+        <div className="back-row"><BackLink /><h1 className="text-4xl font-semibold tracking-tight">UI Sound Effects</h1></div>
         <p className="max-w-lg text-muted-foreground">
           {uiSounds.length} original sounds for UI interactions. Preview each one and download it as a WAV for your project.
         </p>

@@ -44,7 +44,7 @@
 .work-list ul[data-shape="grid"] { gap: 28px; }
 .work-list ul[data-shape="grid"] li { margin: 0; padding: 0; }
 .work-list ul[data-shape="grid"] .work-row { display: block; }
-.work-list ul[data-shape="grid"] .work-art { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; cursor: zoom-in; z-index: 1; transition: scale .25s; }
+.work-list ul[data-shape="grid"] .work-art { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 14px; cursor: zoom-in; z-index: 1; transition: scale .25s; }
 .work-list ul[data-shape="grid"] .work-art:hover { scale: 1.01; }
 .work-list ul[data-shape="grid"] .work-text { margin-top: 10px; }
 .work-list ul[data-shape="grid"] .work-meta { display: none; }

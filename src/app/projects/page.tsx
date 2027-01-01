@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import Image from "next/image";
 import { WorkList } from "@/components/studio/work-list";
 import { ProjectRows } from "@/components/studio/project-rows";
-import { getStudioContent } from "@/lib/studio-content";
+import { getStudioContent, projectIcons } from "@/lib/studio-content";
 import { placements } from "@/lib/studio-curation";
 import { projectData } from "@/lib/project-agent-data";
 import { getPublicProjects } from "@/lib/public-projects";
@@ -53,6 +53,8 @@ export default async function ProjectsPage() {
                 href: project.slug ? `/projects/${project.slug}` : project.link,
                 visit: project.link || undefined,
                 agent: projectData(project),
+                // eslint-disable-next-line @next/next/no-img-element -- Small local marks.
+                mark: projectIcons[project.slug ?? ""] ? <img src={projectIcons[project.slug ?? ""]} alt="" width="42" height="42" /> : project.title[0],
                 tags: project.technologies.map(({ name }) => name),
                 meta: project.date ? [String(new Date(project.date).getUTCFullYear())] : undefined,
                 art: project.src ? <Image src={project.src} alt="" fill sizes="(min-width: 640px) 600px, 92vw" /> : null,

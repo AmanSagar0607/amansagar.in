@@ -26,8 +26,7 @@ export default async function GardenPage() {
   }
   return (
     <main className="studio-game">
-      <BackLink />
-      <h1>Garden walk</h1>
+      <div className="back-row"><BackLink /><h1>Garden walk</h1></div>
       <p>Each step is one week of my public GitHub activity. Busier weeks stand taller, and every active week grows a flower.</p>
       {weeks.length ? <GardenWalk weeks={weeks} /> : <p>GitHub activity is unavailable right now.</p>}
       <p className="studio-all"><Link href={github} target="_blank" rel="noopener noreferrer">See the same year on GitHub</Link></p>

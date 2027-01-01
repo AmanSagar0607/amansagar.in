@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<title>KnockMail</title>
+<rect width="256" height="256" fill="#181818"/>
+<rect x="40" y="40" width="176" height="176" fill="#FFCC00"/>
+<g fill="#181818"><circle cx="44" cy="40" r="7"/><circle cx="44" cy="216" r="7"/><circle cx="40" cy="44" r="7"/><circle cx="216" cy="44" r="7"/><circle cx="68" cy="40" r="7"/><circle cx="68" cy="216" r="7"/><circle cx="40" cy="68" r="7"/><circle cx="216" cy="68" r="7"/><circle cx="92" cy="40" r="7"/><circle cx="92" cy="216" r="7"/><circle cx="40" cy="92" r="7"/><circle cx="216" cy="92" r="7"/><circle cx="116" cy="40" r="7"/><circle cx="116" cy="216" r="7"/><circle cx="40" cy="116" r="7"/><circle cx="216" cy="116" r="7"/><circle cx="140" cy="40" r="7"/><circle cx="140" cy="216" r="7"/><circle cx="40" cy="140" r="7"/><circle cx="216" cy="140" r="7"/><circle cx="164" cy="40" r="7"/><circle cx="164" cy="216" r="7"/><circle cx="40" cy="164" r="7"/><circle cx="216" cy="164" r="7"/><circle cx="188" cy="40" r="7"/><circle cx="188" cy="216" r="7"/><circle cx="40" cy="188" r="7"/><circle cx="216" cy="188" r="7"/><circle cx="212" cy="40" r="7"/><circle cx="212" cy="216" r="7"/><circle cx="40" cy="212" r="7"/><circle cx="216" cy="212" r="7"/></g>
+<path d="M80 74h28v45l40-45h35l-45 50 47 58h-35l-31-40-11 12v28H80z" fill="#181818"/>
+<circle cx="186" cy="168" r="14" fill="#181818"/>
+</svg>

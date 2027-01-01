@@ -609,14 +609,19 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 /* Experience: company, role and dates */
 .studio-jobs { list-style: none; margin: 0; padding: 0; }
 .studio-jobs li { max-width: none !important; }
-.studio-jobs :is(summary, .studio-job) { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-inline: -10px; padding: 10px; border-radius: 14px; font-size: 15px; line-height: 1.45; list-style: none; }
+.studio-jobs :is(summary, .studio-job) { display: flex; align-items: center; gap: 14px; margin-inline: -10px; padding: 10px; border-radius: 14px; font-size: 15px; line-height: 1.45; list-style: none; }
 .studio-jobs summary { cursor: pointer; transition: background-color .2s; }
 .studio-jobs summary::-webkit-details-marker { display: none; }
 .studio-jobs summary:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
-.studio-jobs :is(summary, .studio-job) > span:first-child { display: grid; min-width: 0; }
+.studio-job-logo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 11px; corner-shape: squircle; background: var(--muted); color: var(--muted-foreground); font-size: 17px; font-weight: 500; }
+.studio-job-logo img { width: 100%; height: 100%; padding: 4px; object-fit: contain; background: #fff; }
+.studio-job-text { flex: 1; display: grid; min-width: 0; }
+.studio-job-now { display: inline-block; position: relative; width: 7px; height: 7px; margin-left: 8px; border-radius: 99px; background: var(--studio-pink); vertical-align: middle; }
+.studio-job-now::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: studio-ping 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .studio-job-now::after { animation: none; } }
 .studio-jobs strong { font-weight: 500; }
 .studio-jobs strong + span { color: var(--muted-foreground); font-size: 14px; }
-.studio-jobs details > div { display: grid; gap: 8px; padding: 2px 0 12px; color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
+.studio-jobs details > div { display: grid; gap: 8px; padding: 2px 0 12px 54px; color: var(--muted-foreground); font-size: 14px; line-height: 1.6; }
 .studio-jobs details ul { list-style: disc; padding-left: 18px; }
 
 /* Selected design work: two wide pieces, then pairs, each named underneath */
@@ -677,6 +682,11 @@ html[data-design="studio"] .back-link { display: inline-grid; flex: none; place-
 html[data-design="studio"] .back-link:hover { color: var(--foreground); translate: -3px 0; }
 .back-link svg { width: 18px; height: 18px; }
 .back-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.back-row > h1, .back-row > :not(.back-link) h1 { min-width: 0; margin-block: 0 !important; }
+html[data-design="studio"] .project-page .back-row { margin-bottom: 4px; }
+/* Long article titles wrap, so the arrow stays with the first line */
+html[data-design="studio"] .writing-article .back-row { align-items: flex-start; }
+html[data-design="studio"] .writing-article .back-link { height: 42px; }
 
 /* Switching between list and grid: each picture and title glides to its new place */
 html[data-view-switch] .work-list [data-morph] { view-transition-name: var(--morph); }
@@ -696,3 +706,28 @@ html[data-view-switch]::view-transition-new(*.work-media) { width: 100%; height:
 .studio-archive[open] summary::after { content: "\2212"; }
 .studio-archive summary span { color: var(--muted-foreground); font-size: 13px; font-weight: 400; }
 .studio-archive .studio-rows li { max-width: none !important; }
+
+/* The single column breathes: wide breaks between sections and a little more room in each row */
+html[data-design="studio"] .studio-home.studio-two { padding-top: 64px; }
+html[data-design="studio"] .studio-two .studio-bio { margin-top: 28px; line-height: 1.75; }
+html[data-design="studio"] .studio-two .studio-links { margin-top: 28px; row-gap: 8px; }
+html[data-design="studio"] .studio-two .studio-visitors { margin-top: 20px; }
+html[data-design="studio"] .studio-two .studio-views { margin-top: 80px; }
+html[data-design="studio"] .studio-two :is(.studio-section, .studio-experience) { margin-top: 96px; }
+html[data-design="studio"] .studio-two .studio-switch { margin-bottom: 12px; }
+html[data-design="studio"] .studio-two .studio-heading { margin-bottom: 12px; }
+html[data-design="studio"] .studio-two .work-list ul[data-shape="list"] { gap: 10px; }
+html[data-design="studio"] .studio-two .studio-posts a { padding-block: 13px; }
+html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; margin-top: 16px; }
+@media (max-width: 639px) {
+  html[data-design="studio"] .studio-home.studio-two { padding-top: 36px; }
+  html[data-design="studio"] .studio-two .studio-views { margin-top: 56px; }
+  html[data-design="studio"] .studio-two :is(.studio-section, .studio-experience) { margin-top: 64px; }
+}
+
+/* On a phone the dates go under the role, so company names get the width */
+@media (max-width: 639px) {
+  .studio-jobs :is(summary, .studio-job) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 0; }
+  .studio-job-logo { grid-row: span 2; align-self: start; margin-top: 2px; }
+  .studio-jobs .studio-row-meta { grid-column: 2; font-size: 13px; }
+}

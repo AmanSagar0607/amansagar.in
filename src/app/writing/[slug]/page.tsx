@@ -162,10 +162,9 @@ export default async function BlogPost({
           <ArticleReadingProgress title={frontmatter.title} items={headings} />
           <div>
             <header id="article-start" className="relative scroll-mt-24 pt-2">
-              <BackLink />
-              <h1 className="text-pretty text-3xl leading-tight font-medium tracking-tight text-foreground sm:text-[34px]">
+              <div className="back-row"><BackLink /><h1 className="text-pretty text-3xl leading-tight font-medium tracking-tight text-foreground sm:text-[34px]">
                 {frontmatter.title}
-              </h1>
+              </h1></div>
               {frontmatter.description ? (
                 <p className="mt-4 text-base leading-relaxed text-muted-foreground">
                   {frontmatter.description}

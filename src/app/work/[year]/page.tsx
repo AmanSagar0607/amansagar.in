@@ -19,8 +19,7 @@ export default async function YearPage({ params }: Props) {
   if (resolveSiteDesign(settings) !== "studio" || !items.length) notFound();
   return (
     <main className="studio-year">
-      <BackLink />
-      <h1>{year}</h1>
+      <div className="back-row"><BackLink /><h1>{year}</h1></div>
       <p>{items.length} {items.length === 1 ? "piece" : "pieces"} of work from {year}, on one wall.</p>
       <Wall items={items} />
     </main>

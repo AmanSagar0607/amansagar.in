@@ -77,13 +77,12 @@ export default async function ProjectPage({ params }: Props) {
         }}>
           <div className="page-header-illustrated relative isolate grid gap-4 pt-6 pb-4 sm:pt-8">
             <div className="min-w-0">
-              <BackLink />
               <p className="project-eyebrow mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
                 Project
               </p>
-              <Heading as="h1" className="mb-2 text-black dark:text-white">
+              <div className="back-row"><BackLink /><Heading as="h1" className="mb-2 text-black dark:text-white">
                 {projectDetail(project)?.heading ?? project.title}
-              </Heading>
+              </Heading></div>
               <p className="project-lead text-base leading-7 text-[#4a4a4a] dark:text-[#b0b0b0] md:text-lg">
                 {project.description}
               </p>

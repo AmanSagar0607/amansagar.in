@@ -35,8 +35,7 @@ export default async function SkillPage({ params }: SkillPageProps) {
       <article className="space-y-8 px-4 pt-6 pb-12 sm:px-6">
         <header className="space-y-3 pb-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <BackLink />
-            <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{skill.title}</h1>
+            <div className="back-row"><BackLink /><h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{skill.title}</h1></div>
             {skill.sourceUrl && (
               <a href={skill.sourceUrl} className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
                 Source <ArrowUpRight aria-hidden="true" className="size-3.5" />

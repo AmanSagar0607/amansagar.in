@@ -12,11 +12,10 @@ export async function StudioAbout() {
   const paragraphs = settings.aboutParagraphs ?? [];
   return (
     <main className="studio-about">
-      <BackLink />
-      <header>
+      <div className="back-row"><BackLink /><header>
         <Image src={settings.profileImageUrl ?? "/aman-avatar.webp"} alt="" width={96} height={96} priority />
         <div><h1>{settings.siteTitle}</h1><p>{settings.studioRole}</p></div>
-      </header>
+      </header></div>
       <p className="studio-statement">{settings.aboutDescription}</p>
       {paragraphs.map((paragraph, index) => {
         const label = paragraphs.length === labels.length ? labels[index] : undefined;
