@@ -71,7 +71,7 @@ export function VisitorLine() {
         const active = data?.realtime?.active_visitors;
         const interval = data?.refresh_interval_seconds;
         if (Number.isFinite(total)) setVisitors(total);
-        setOnline(Number.isFinite(active) && active > 0 ? active : undefined);
+        setOnline(Number.isFinite(active) && active >= 0 ? active : undefined);
         if (Number.isFinite(interval) && interval > 0) delay = Math.max(1000, interval * 1000);
       } catch {
         // A stale "online" count would be misleading.
@@ -96,7 +96,7 @@ export function VisitorLine() {
       {visitors !== undefined && <>
         <p><WidgetButton id="traffic-insights">{format.format(visitors)} {visitors === 1 ? "visitor" : "visitors"} in the last {days} days</WidgetButton></p>
         <p className="studio-live">
-          {online !== undefined && <span><i aria-hidden="true" />{format.format(online)} online now</span>}
+          {online !== undefined && <span data-idle={online === 0 || undefined}><i aria-hidden="true" />{format.format(online)} online now</span>}
           <a href="https://www.zappa.in/" target="_blank" rel="noopener noreferrer">by zappa.in ↗</a>
         </p>
       </>}

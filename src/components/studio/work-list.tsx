@@ -14,6 +14,8 @@ export type ListItem = {
   text?: string;
   /** Artwork drawn on the server: an image or a writing cover. */
   art: ReactNode;
+  /** A product mark shown in the list in place of the artwork. */
+  mark?: ReactNode;
   /** Short facts shown on the cards that open under a row. */
   tags?: string[];
   meta?: string[];
@@ -66,7 +68,7 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
             <div className="work-row">
               {shape === "grid"
                 ? <button type="button" className="work-art" aria-haspopup="dialog" aria-label={`Preview ${item.title}`} onClick={() => setOpen(item)}>{item.art}</button>
-                : <span className="work-art" aria-hidden="true">{item.art}</span>}
+                : <span className="work-art" data-mark={item.mark ? "" : undefined} aria-hidden="true">{item.mark ?? item.art}</span>}
               <div className="work-text">
                 <h3><Link href={item.href} {...agentAction(action, item.title, { href: item.href })}>{item.title}</Link>{item.building && <span className="studio-building">Building</span>}</h3>
                 {item.text && <p>{item.text}</p>}

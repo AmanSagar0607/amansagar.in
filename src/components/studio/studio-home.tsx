@@ -5,13 +5,14 @@ import { AgentReadable } from "@/components/agent-readable";
 import { ActivityAvatar, MusicStatus } from "@/components/current-activity";
 import { Contributions } from "@/components/global-playground";
 import { handwriting } from "@/components/section-note";
-import { WorkExperience, type ExperienceItemType } from "@/components/work-experience";
+import type { ExperienceItemType } from "@/components/work-experience";
 import { defaultActivity } from "@/lib/current-activity";
 import { bookingUrl } from "@/lib/booking";
 import { SITE_URL } from "@/lib/site-url";
 import { getStudioContent } from "@/lib/studio-content";
 import { showGardenWalk } from "@/lib/studio-copy";
 import { CopyEmail } from "./copy-email";
+import { ExperienceRows } from "./experience-rows";
 import { PlainPage } from "./plain-page";
 import { HomeLayout } from "./home-layout";
 import { WorkWall } from "./work-wall";
@@ -127,7 +128,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
       </AgentReadable>
       }
       focus={
-      <TwoViews products={products} craft={[...craft, ...photos]}>
+      <TwoViews products={products} craft={craft}>
         {writing.length > 0 && <section className="studio-section">
           <div className="studio-heading"><h2><TabIcon name="writing" />Writing</h2></div>
           <ul className="studio-posts">
@@ -137,7 +138,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         </section>}
         <section id="experience" className="studio-experience">
           <h2>Experience</h2>
-          <WorkExperience experiences={experience} />
+          <ExperienceRows experiences={experience} />
         </section>
       </TwoViews>
       }
@@ -147,7 +148,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         ...(visible("/components") && { craft: ["Browse the component library", "/components"] }),
       }}>
         <h2>Experience</h2>
-        <WorkExperience experiences={experience} />
+        <ExperienceRows experiences={experience} />
       </WorkWall>
       }
     />

@@ -13,7 +13,7 @@ import { studioCopy } from "@/lib/studio-copy";
 import { placements, studioProjects } from "@/lib/studio-curation";
 import type { WallItem } from "@/lib/work-wall";
 
-const icons: Record<string, string> = { zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
+const icons: Record<string, string> = { quickcut: "/projects/quickcut/icon-red.svg", zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
 const yearOf = (date: unknown) => new Date(String(date)).getFullYear() || undefined;
 
 /** Everything the studio pages list, read once per request from the existing content sources. */

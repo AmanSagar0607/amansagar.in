@@ -16,9 +16,8 @@ const views = [
 ] as const;
 type View = (typeof views)[number][0];
 const shown = 4;
-/** Which piece takes each place in the design mosaic, so photos get the tall slot and sites the wide ones. */
-const mosaic = [0, 3, 6, 2, 8, 7, 1, 4, 5, 9, 10, 11];
-const arrange = (items: WallItem[]) => [...mosaic.flatMap((index) => items[index] ?? []), ...items.filter((_, index) => !mosaic.includes(index))];
+/** The home page shows a short selection; the designs page has the rest. */
+const selected = 6;
 
 /** The same work told two ways. The switch changes the headline and how each project is described. */
 export function TwoViews({ products, craft, children }: { products: WallItem[]; craft: WallItem[]; children: ReactNode }) {
@@ -37,14 +36,16 @@ export function TwoViews({ products, craft, children }: { products: WallItem[]; 
           text: projectViews[item.id.replace(/^project-/, "")]?.[view] ?? item.text,
           tags: item.label ? [item.label] : undefined,
           meta: item.year ? [String(item.year)] : undefined,
+          // eslint-disable-next-line @next/next/no-img-element -- Small local marks.
+          mark: item.icon ? <img src={item.icon} alt="" width="42" height="42" /> : item.title[0],
           art: item.image ? <>
             <Image src={item.image} alt="" fill sizes="(min-width: 640px) 600px, 92vw" className={item.imageDark ? "studio-light-art" : undefined} />
             {item.imageDark && <Image src={item.imageDark} alt="" fill sizes="(min-width: 640px) 600px, 92vw" className="studio-dark-art" />}
           </> : null,
         }))} />
-      {craft.length > 0 && <section className="studio-section">
+      {craft.length > 0 && <section className="studio-section studio-design">
         <div className="studio-heading"><h2><TabIcon name="craft" />Design</h2></div>
-        <Wall items={arrange(craft)} />
+        <Wall items={craft.slice(0, selected)} />
       </section>}
       {children}
     </div>
