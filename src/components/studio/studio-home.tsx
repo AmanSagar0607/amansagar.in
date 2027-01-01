@@ -24,6 +24,7 @@ import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
 import { SocialStories } from "@/components/ui/social-stories";
+import { isStoryLive } from "@/lib/stories";
 import { IconBrandX } from "@/components/icons";
 
 export async function StudioHome({ fallbackExperience }: { fallbackExperience: ExperienceItemType[] }) {
@@ -43,7 +44,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   const building = products.filter((project) => project.building).sort((a, b) => Number(b.title === "KnockMail") - Number(a.title === "KnockMail"));
   const location = settings.profileLocation ?? "India";
   // Stories added in the admin come first; without any, they are made from project pictures.
-  const added = (settings.stories ?? []).filter((story) => story.visible).map((story) => ({
+  const added = (settings.stories ?? []).filter((story) => isStoryLive(story)).map((story) => ({
     id: story.id, label: "Story", title: story.title, caption: story.description,
     mediaUrl: story.mediaUrl, linkUrl: story.link, songUrl: story.songUrl,
   }));

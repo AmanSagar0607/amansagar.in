@@ -6,9 +6,23 @@ export type AdminStory = {
   link?: string;
   songUrl?: string;
   visible: boolean;
+  /** When it stops showing. Absent means it stays. */
+  expiresAt?: string;
 };
 
 export const maxStories = 30;
+
+export const storyLifetimes = [
+  { hours: 24, label: "24 hours" },
+  { hours: 72, label: "3 days" },
+  { hours: 168, label: "1 week" },
+  { hours: 720, label: "1 month" },
+] as const;
+
+export const storyExpiry = (hours: number, now = Date.now()) => new Date(now + hours * 3_600_000).toISOString();
+
+export const isStoryLive = (story: AdminStory, now = Date.now()) =>
+  story.visible && (!story.expiresAt || Date.parse(story.expiresAt) > now);
 
 /** Uploads go to Cloudinary: pictures under image/upload, videos and songs under video/upload. */
 const picture = /^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/[\w./%-]+$/;
@@ -19,7 +33,7 @@ export function validateStories(input: unknown): AdminStory[] {
   if (!Array.isArray(input) || input.length > maxStories) throw new Error(`Add up to ${maxStories} stories.`);
   const ids = new Set<string>();
   return input.map((entry: Partial<AdminStory> | null) => {
-    const { id, mediaUrl, title, description = "", link = "", songUrl = "", visible } = entry ?? {};
+    const { id, mediaUrl, title, description = "", link = "", songUrl = "", visible, expiresAt = "" } = entry ?? {};
     if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id) || ids.has(id) || typeof visible !== "boolean")
       throw new Error("Invalid story.");
     ids.add(id);
@@ -30,11 +44,14 @@ export function validateStories(input: unknown): AdminStory[] {
     if (typeof link !== "string" || link.length > 500 || (link.trim() && !/^(https:\/\/\S+|\/(?!\/)\S*)$/.test(link.trim())))
       throw new Error("A story link starts with https:// or a single /.");
     if (typeof songUrl !== "string" || songUrl.length > 500 || (songUrl && !song.test(songUrl))) throw new Error("Upload the song as MP3, M4A, OGG or WAV.");
+    if (typeof expiresAt !== "string" || expiresAt.length > 40 || (expiresAt && !Number.isFinite(Date.parse(expiresAt))))
+      throw new Error("Choose how long a story shows.");
     return {
       id, mediaUrl, title: title.trim(), visible,
       ...(description.trim() ? { description: description.trim() } : {}),
       ...(link.trim() ? { link: link.trim() } : {}),
       ...(songUrl ? { songUrl } : {}),
+      ...(expiresAt ? { expiresAt } : {}),
     };
   });
 }
