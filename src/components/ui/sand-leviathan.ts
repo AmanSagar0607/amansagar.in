@@ -50,8 +50,12 @@ export function createLeviathan(
   const x1 = Math.max(radius * 2, Math.min(cols - radius * 2, x0 + dir * span))
   const g0 = ground(Math.round(x0))
   const g1 = ground(Math.round(x1))
+  // On a narrow grid the rider is drawn larger against the worm, or it reads as a speck.
+  const narrow = cols < 260
+  const tall = Math.max(narrow ? 22 : 12, radius * (narrow ? 2.7 : 1.95))
   // A ridden worm stays lower, leaving sky for whoever is standing on it.
-  const height = Math.max(radius * (ridden ? 1.6 : 2.5), Math.min(g0, g1) - Math.max(radius * (ridden ? 3.1 : 1.6), rows * 0.2))
+  const clearance = ridden ? radius * 0.9 + tall + 2 : radius * 1.6
+  const height = Math.max(radius * (ridden ? 1.6 : 2.5), Math.min(g0, g1) - Math.max(clearance, rows * 0.2))
 
   // The path: straight up out of the sand, half an ellipse, straight back down.
   const deep = rows - Math.min(g0, g1) + radius * 2
@@ -145,7 +149,6 @@ export function createLeviathan(
     // The outward side of the arch is the worm's back.
     const nx = p.dy * dir
     const ny = -p.dx * dir
-    const tall = Math.max(11, radius * 1.9)
     // Standing: mostly upright, tipped a little with the slope and back against the pull.
     let ux = nx * 0.45 - p.dx * 0.22
     let uy = ny * 0.45 - p.dy * 0.22 - 0.6

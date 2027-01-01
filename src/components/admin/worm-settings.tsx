@@ -19,7 +19,7 @@ export function WormSettings({ value, onChange }: { value: FooterWorm; onChange:
             <label className="block text-sm font-medium">
               How many
               <select className={selectClass} value={value.count} onChange={event => set("count", event.target.value as FooterWorm["count"])}>
-                <option value="random">Random (1 to 3)</option>
+                <option value="random">Random (1 to 3, up to 2 on phones)</option>
                 <option value="1">One</option>
                 <option value="2">Two</option>
                 <option value="3">Three</option>

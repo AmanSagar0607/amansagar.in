@@ -169,7 +169,7 @@ export function RidgelineDitherFooter({ variant = "footer", worm: wormSettings =
       const crest = tops[wormLayer]
       const ground = (col: number) => crest[Math.max(0, Math.min(crest.length - 1, col + margin))]
       // A tap calls a single worm to that spot.
-      const total = x !== undefined ? 1 : wormCountChoice === "random" ? (reduced ? 1 : 1 + Math.floor(Math.random() * 3)) : Number(wormCountChoice)
+      const total = x !== undefined ? 1 : wormCountChoice === "random" ? (reduced ? 1 : 1 + Math.floor(Math.random() * (cols < 260 ? 2 : 3))) : Number(wormCountChoice)
       // Each takes its own stretch of sand, visited in a shuffled order.
       const lanes = Array.from({ length: total }, (_, i) => i).sort(() => Math.random() - 0.5)
       worms = lanes.map((lane, i) => {
