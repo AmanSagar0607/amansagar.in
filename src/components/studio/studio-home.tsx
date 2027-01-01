@@ -23,6 +23,8 @@ import { RoleLine } from "./role-line";
 import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
+import { SocialStories } from "@/components/ui/social-stories";
+import { IconBrandX } from "@/components/icons";
 
 export async function StudioHome({ fallbackExperience }: { fallbackExperience: ExperienceItemType[] }) {
   const { settings, visible, products, craft, archive, writing, photos, note } = await getStudioContent();
@@ -40,6 +42,14 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   // KnockMail first, then the rest of what is in progress.
   const building = products.filter((project) => project.building).sort((a, b) => Number(b.title === "KnockMail") - Number(a.title === "KnockMail"));
   const location = settings.profileLocation ?? "India";
+  // Stories are made from real project pictures, with what is being built first.
+  const stories = [...building, ...products.filter((project) => !project.building)]
+    .filter((project) => project.image && project.href)
+    .slice(0, 5)
+    .map((project) => ({
+      id: project.id, label: project.building ? "Building now" : "Project",
+      title: project.title, caption: project.text, mediaUrl: project.image!, linkUrl: project.href!,
+    }));
 
   const pages = ([["Home", "/"], ["About", "/about"], ["Projects", "/projects"], ["Writing", "/writing"], ["Designs", "/designs"], ["Components", "/components"], ["Journey", "/journey"], ["Contact", "/contact"]] as [string, string][])
     .filter(([, href]) => visible(href));
@@ -62,10 +72,15 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           sameAs: (settings.socialLinks ?? []).filter(({ href }) => href.startsWith("https://")).map(({ href }) => href),
         },
       }}>
-        <h1>
-          <WordPreview href="/about" plain card={<div className="studio-pixel"><ActivityAvatar activity={activity} /></div>}>{settings.siteTitle}</WordPreview>
-        </h1>
-        <RoleLine role={settings.studioRole} />
+        <div className="studio-who">
+          <SocialStories stories={stories} profile={{ name: settings.siteTitle, avatarUrl: settings.profileImageUrl ?? "/aman-avatar.webp" }} />
+          <div>
+            <h1>
+              <WordPreview href="/about" plain card={<div className="studio-pixel"><ActivityAvatar activity={activity} /></div>}>{settings.siteTitle}</WordPreview>
+            </h1>
+            <RoleLine role={settings.studioRole} />
+          </div>
+        </div>
         <div className="studio-bio">
           <p>{settings.studioIntro}</p>
           {employer && position && <p>{position} at <a href="#experience" className="studio-word">{employer.companyName}</a>.</p>}
@@ -88,10 +103,14 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           {github && <li><WordPreview href={github} plain card={username ? <Suspense fallback={<p>Loading contributions…</p>}><Contributions username={username} /></Suspense> : null}>GitHub</WordPreview>
             {showGardenWalk && <Link href="/garden" className="studio-hand studio-hint">psst, it’s a game</Link>}</li>}
           {x && <li><WordPreview href={x.href} plain card={<div className="studio-x">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Loaded only when the preview opens. */}
-            <img src={settings.profileImageUrl} alt="" />
-            <div><strong>{settings.siteTitle}</strong><span>{x.handle}</span><p>{settings.studioRole}</p>
-              {settings.featuredProjectName && <p>Building {settings.featuredProjectName}</p>}</div>
+            <div className="studio-x-head">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Loaded only when the preview opens. */}
+              <img src={settings.profileImageUrl} alt="" />
+              <div><strong>{settings.siteTitle}</strong><span>{x.handle}</span></div>
+              <IconBrandX aria-hidden="true" />
+            </div>
+            <p>{settings.studioRole}{building.length > 0 && <>. Building {building.map(({ title }) => title).join(" and ")}.</>}</p>
+            <a href={x.href} target="_blank" rel="noopener noreferrer">View profile on X</a>
           </div>}><span className="studio-scribble">X<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C9 3 12 3 10 12s4 9 9-2 7-5 5 3 5 8 13-6" pathLength="1" /></svg></span></WordPreview></li>}
           <li><a href={bookingUrl} target="_blank" rel="noopener noreferrer">book a call</a></li>
           <li><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
