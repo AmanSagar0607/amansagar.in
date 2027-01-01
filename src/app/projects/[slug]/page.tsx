@@ -66,7 +66,7 @@ export default async function ProjectPage({ params }: Props) {
   const relatedTracks = (await getPublicTracks()).filter(t => t.projectSlugs.includes(slug) || relatedActivities.some(a => a.trackSlugs.includes(t.slug)));
 
   return (
-    <main className="studio-read page-shell min-h-screen px-4 py-12 md:px-8 md:py-14">
+    <main className="studio-read project-page page-shell min-h-screen px-4 py-12 md:px-8 md:py-14">
         <AgentReadable as="article" schema="Project" className="mx-auto max-w-[46rem]" data={{
           id: `project-${slug}`, title: projectDetail(project)?.heading ?? project.title, url: `/projects/${slug}`,
           description: project.description, date: project.date, markdown: project.overview,
@@ -76,15 +76,20 @@ export default async function ProjectPage({ params }: Props) {
         }}>
           <div className="page-header-illustrated relative isolate grid gap-4 pt-6 pb-4 sm:pt-8">
             <div className="min-w-0">
-              <p className="mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
+              <p className="project-eyebrow mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
                 Project
               </p>
               <Heading as="h1" className="mb-2 text-black dark:text-white">
                 {projectDetail(project)?.heading ?? project.title}
               </Heading>
-              <p className="text-base leading-7 text-[#4a4a4a] dark:text-[#b0b0b0] md:text-lg">
+              <p className="project-lead text-base leading-7 text-[#4a4a4a] dark:text-[#b0b0b0] md:text-lg">
                 {project.description}
               </p>
+              {/* Studio shows the facts here in one line instead of in their own card. */}
+              {(project.date || project.deployment) && <p className="project-meta">
+                {project.date && <span>{new Date(project.date).toLocaleDateString("en-US", { year: "numeric", month: "long" })}</span>}
+                {project.deployment && <a href={project.deployment.url} target="_blank" rel="noopener noreferrer">{project.deployment.platform}</a>}
+              </p>}
             </div>
             <PortfolioIllustration placement="header" variant="projects" />
           </div>
@@ -102,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
         */}
 
-        <div className="mx-auto mt-6 grid max-w-[46rem] grid-cols-2 gap-3">
+        <div className="project-actions mx-auto mt-6 grid max-w-[46rem] grid-cols-2 gap-3">
 
           {project.link && (
             <a
@@ -130,7 +135,12 @@ export default async function ProjectPage({ params }: Props) {
           )}
         </div>
 
-        <div className="mx-auto mt-6 grid max-w-[46rem] grid-cols-1 gap-5">
+        {project.src && <div className="project-cover">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Covers come from any host the CMS allows. */}
+          <img src={project.src} alt={`${project.title} screen`} />
+        </div>}
+
+        <div className="project-body mx-auto mt-6 grid max-w-[46rem] grid-cols-1 gap-5">
           <div className="min-w-0 space-y-5">
             <div className="site-glass-card rounded-2xl border p-6 "><GlassSurface />
               <div className="mb-4 flex items-center gap-2">
@@ -206,7 +216,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
 
           <div className="min-w-0 space-y-5">
-            <div className="site-glass-card rounded-2xl border p-5 "><GlassSurface />
+            <div className="project-facts site-glass-card rounded-2xl border p-5 "><GlassSurface />
               <h3 className="mb-4 font-medium">Project Details</h3>
               <div className="space-y-4">
                 {project.date && (
@@ -252,6 +262,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
         </AgentReadable>
+      <p className="studio-all project-back"><Link href="/projects">All projects</Link></p>
       {(relatedActivities.length > 0 || relatedTracks.length > 0) && <section className="mx-auto mt-8 max-w-[46rem] py-6">
         <h2 className="text-lg font-medium">Behind the build</h2>
         <p className="mt-2 text-sm text-muted-foreground">Learning, research and milestones connected to this project.</p>

@@ -83,7 +83,7 @@ export function TechStack({
   const getIcon = (tech: Technology) => (
     <TechnologyMark
       name={tech.name}
-      fallback={<span aria-hidden="true" className="size-4 rounded-full bg-muted" />}
+      fallback={<span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-[4px] border border-current text-[8px] leading-none">{tech.name.split(/\s+/).map((word) => word[0]).join("").slice(0, 2)}</span>}
     />
   );
 
@@ -128,7 +128,8 @@ export function TechStack({
             {validatedItems.map((item, index) => (
               <Tooltip key={`${section}-${item.name}-${index}`}>
                 <TooltipTrigger asChild>
-                  <div 
+                  <div
+                    tabIndex={0}
                     className={cn(
                       "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors cursor-default",
                       config.bg,
@@ -140,7 +141,7 @@ export function TechStack({
                     <span>{item.name}</span>
                   </div>
                 </TooltipTrigger>
-                <TooltipContent>
+                <TooltipContent className="stack-tip" sideOffset={8} showArrow={false}>
                   <p className="capitalize">
                     {item.category || (section === 'design' ? 'Design' : section === 'dev' ? 'Development' : 'Technology')}
                   </p>

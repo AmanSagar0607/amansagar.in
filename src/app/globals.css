@@ -2594,3 +2594,7 @@ a.profile-detail-row:hover {
     right: -8px;
   }
 }
+
+/* A small solid label, readable over any content. */
+[data-slot="tooltip-content"].stack-tip { background: var(--foreground); color: var(--background); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 500; line-height: 16px; box-shadow: 0 6px 18px -8px #0006; }
+[data-slot="tooltip-content"].stack-tip > [data-glass-surface] { display: none; }
