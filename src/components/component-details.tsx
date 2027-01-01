@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,7 @@ export function ComponentDetails({
     <main className="component-page page-shell min-w-0 space-y-6 px-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
         <div className="min-w-0 space-y-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+          <div className="back-row"><BackLink /><h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1></div>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
         </div>
         <Button asChild size="sm" variant="outline" className="rounded-full">
@@ -51,7 +51,6 @@ export function ComponentDetails({
           </TabsContent>
         )}
       </Tabs>
-      <p className="studio-all"><Link href="/components">All components</Link></p>
     </main>
   );
 }

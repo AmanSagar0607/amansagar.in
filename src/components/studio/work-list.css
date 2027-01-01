@@ -18,6 +18,8 @@
 .work-list li { min-width: 0; max-width: none; margin-inline: -10px; padding: 10px; border-radius: 14px; animation: work-in .35s ease backwards; transition: background-color .25s; }
 .work-row { position: relative; display: flex; align-items: center; gap: 14px; }
 .work-text { flex: 1; min-width: 0; }
+.work-title { width: fit-content; max-width: 100%; }
+.work-list ul[data-switched] li { animation: none; }
 .work-text h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; line-height: 1.4; }
 .work-text h3 a::after { content: ""; position: absolute; inset: 0; }
 .work-text p { overflow: hidden; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; max-width: none !important; }

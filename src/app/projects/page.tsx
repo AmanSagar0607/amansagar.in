@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import Image from "next/image";
 import { WorkList } from "@/components/studio/work-list";
+import { ProjectRows } from "@/components/studio/project-rows";
+import { getStudioContent } from "@/lib/studio-content";
+import { placements } from "@/lib/studio-curation";
 import { projectData } from "@/lib/project-agent-data";
 import { getPublicProjects } from "@/lib/public-projects";
 import { notFound } from "next/navigation";
@@ -30,7 +33,9 @@ export const metadata: Metadata = {
 
 export default async function ProjectsPage() {
   if (!(await isPublicPageVisible("/projects"))) notFound();
-  const projects = await getPublicProjects();
+  const [all, { archive }] = await Promise.all([getPublicProjects(), getStudioContent()]);
+  // Curated projects are the current work; the rest wait in the archive, as on the home page.
+  const projects = all.filter((project) => placements[project.slug ?? ""]);
 
   return (
       <main className="page-shell">
@@ -52,6 +57,11 @@ export default async function ProjectsPage() {
                 meta: project.date ? [String(new Date(project.date).getUTCFullYear())] : undefined,
                 art: project.src ? <Image src={project.src} alt="" fill sizes="(min-width: 640px) 600px, 92vw" /> : null,
               }))} />
+            {archive.length > 0 && <details className="studio-archive">
+              <summary>Archive<span>{archive.length}</span></summary>
+              <p className="studio-note-line">Earlier projects and studies, kept for the record.</p>
+              <ProjectRows items={archive} meta="year" />
+            </details>}
           </div>
         </section>
       </main>

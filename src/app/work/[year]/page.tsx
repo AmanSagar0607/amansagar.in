@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Wall } from "@/components/studio/work-wall";
@@ -18,6 +19,7 @@ export default async function YearPage({ params }: Props) {
   if (resolveSiteDesign(settings) !== "studio" || !items.length) notFound();
   return (
     <main className="studio-year">
+      <BackLink />
       <h1>{year}</h1>
       <p>{items.length} {items.length === 1 ? "piece" : "pieces"} of work from {year}, on one wall.</p>
       <Wall items={items} />

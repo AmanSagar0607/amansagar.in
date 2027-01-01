@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import Image from "next/image";
 import { getStudioContent } from "@/lib/studio-content";
 import { ProjectRows } from "./project-rows";
@@ -11,6 +12,7 @@ export async function StudioAbout() {
   const paragraphs = settings.aboutParagraphs ?? [];
   return (
     <main className="studio-about">
+      <BackLink />
       <header>
         <Image src={settings.profileImageUrl ?? "/aman-avatar.webp"} alt="" width={96} height={96} priority />
         <div><h1>{settings.siteTitle}</h1><p>{settings.studioRole}</p></div>

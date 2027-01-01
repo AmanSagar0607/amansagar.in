@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
@@ -76,6 +77,7 @@ export default async function ProjectPage({ params }: Props) {
         }}>
           <div className="page-header-illustrated relative isolate grid gap-4 pt-6 pb-4 sm:pt-8">
             <div className="min-w-0">
+              <BackLink />
               <p className="project-eyebrow mb-2 font-mono text-[12px] text-[#6e6e6e] dark:text-[#7a7a7a]">
                 Project
               </p>
@@ -262,7 +264,6 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
         </AgentReadable>
-      <p className="studio-all project-back"><Link href="/projects">All projects</Link></p>
       {(relatedActivities.length > 0 || relatedTracks.length > 0) && <section className="mx-auto mt-8 max-w-[46rem] py-6">
         <h2 className="text-lg font-medium">Behind the build</h2>
         <p className="mt-2 text-sm text-muted-foreground">Learning, research and milestones connected to this project.</p>

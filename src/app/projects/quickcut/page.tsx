@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default async function QuickCutPage() {
   return (
     <main className="qc">
       <AgentReadable schema="Project" data={{ id: "quickcut", title: "QuickCut", url, description: quickCut.overview, fields: { Status: "In development", Role: "Founder, Product Designer & Engineer", Category: "AI, Creative Tools, Desktop Software, Applied AI", "Target public launch": "Early 2027, subject to product readiness" } }}>
+        <BackLink />
         <header>
           <Image src="/projects/quickcut/icon-red.svg" alt="QuickCut app icon: a ring whose tail is a strip of film, forming a Q" width={72} height={72} />
           <h1>QuickCut</h1>

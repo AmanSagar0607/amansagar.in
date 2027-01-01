@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { TabIcon, type TabIconName } from "./tab-icon";
@@ -39,8 +40,22 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
 
   useEffect(() => { try { if (localStorage.getItem("work-shape") === "grid") setShape("grid"); } catch { /* Storage can be disabled. */ } }, []);
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
+  const prefix = useId().replace(/[^a-z\d]/gi, "");
+  const [switched, setSwitched] = useState(false);
+  /** Names a part so the browser can move it from its old place to its new one. */
+  const morph = (kind: "media" | "title", id: string) => ({
+    "data-morph": true, "data-morph-kind": kind,
+    style: { "--morph": `${kind}-${prefix}-${id.replace(/[^a-z\d_-]/gi, "-")}` } as CSSProperties,
+  });
   function choose(next: Shape) {
-    setShape(next);
+    if (next === shape) return;
+    const apply = () => { setSwitched(true); setShape(next); };
+    const root = document.documentElement;
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
+    else {
+      root.dataset.viewSwitch = next;
+      document.startViewTransition(() => flushSync(apply)).finished.finally(() => { delete root.dataset.viewSwitch; });
+    }
     try { localStorage.setItem("work-shape", next); } catch { /* Storage can be disabled. */ }
   }
 
@@ -62,15 +77,17 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
         </div>
       </div>
       {below}
-      <ul id={id} aria-label={label} data-shape={shape} key={shape}>
+      <ul id={id} aria-label={label} data-shape={shape} data-switched={switched || undefined} key={shape}>
         {items.map((item, index) => {
           const row = <>
             <div className="work-row">
               {shape === "grid"
-                ? <button type="button" className="work-art" aria-haspopup="dialog" aria-label={`Preview ${item.title}`} onClick={() => setOpen(item)}>{item.art}</button>
-                : <span className="work-art" data-mark={item.mark ? "" : undefined} aria-hidden="true">{item.mark ?? item.art}</span>}
+                ? <button type="button" {...morph("media", item.id)} className="work-art" aria-haspopup="dialog" aria-label={`Preview ${item.title}`} onClick={() => setOpen(item)}>{item.art}</button>
+                : <span {...morph("media", item.id)} className="work-art" data-mark={item.mark ? "" : undefined} aria-hidden="true">{item.mark ?? item.art}</span>}
               <div className="work-text">
+                <div {...morph("title", item.id)} className="work-title">
                 <h3><Link href={item.href} {...agentAction(action, item.title, { href: item.href })}>{item.title}</Link>{item.building && <span className="studio-building">Building</span>}</h3>
+                </div>
                 {item.text && <p>{item.text}</p>}
               </div>
               {item.meta?.[0] && <span className="work-meta">{item.meta[0]}</span>}

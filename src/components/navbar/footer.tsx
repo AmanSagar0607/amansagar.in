@@ -32,7 +32,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
       <section id="socials" className="home-socials scroll-mt-24" aria-label="Contact and social links">
-        <span>Say hello <Link href={`mailto:${settings.contactEmail}`} className="link-underline">{settings.contactEmail}</Link></span>
+        <span className="flex flex-wrap gap-x-3">Say hello {[...new Set(["hello@amansagar.in", settings.contactEmail])].map((email) => <Link key={email} href={`mailto:${email}`} className="link-underline">{email}</Link>)}</span>
         <nav aria-label="Social profiles" className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {links.filter(({ href }) => !href.toLowerCase().startsWith("mailto:")).map(({ label, href }) => (
             <Link key={href} href={href} target="_blank" rel="noopener noreferrer" className="link-underline">{label}</Link>

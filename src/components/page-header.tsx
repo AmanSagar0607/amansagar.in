@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { PortfolioIllustration, type IllustrationVariant } from "@/components/portfolio-illustration";
@@ -35,10 +36,11 @@ export function PageHeader({
           {eyebrow ? <p className="page-header-eyebrow">{eyebrow}</p> : null}
           {titleAction ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <BackLink />
               <h1 className="page-header-title">{heading}</h1>
               {titleAction}
             </div>
-          ) : <h1 className="page-header-title">{heading}</h1>}
+          ) : <div className="back-row"><BackLink /><h1 className="page-header-title">{heading}</h1></div>}
         </div>
         <div className="page-header-copy">
           <p>{description}</p>

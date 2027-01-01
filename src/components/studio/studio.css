@@ -476,10 +476,10 @@ html[data-design="studio"] { --studio-width: min(592px, 100vw - 40px); }
 html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 40px); }
 @media (min-width: 1024px) { html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 240px); } }
 
-/* As on the home page, the tools sit at the column's right edge; inner pages put their tabs on the row below. */
+/* As on the home page, the tools sit at the column's right edge; inner pages drop the tabs and go back with the arrow by the title. */
 html[data-design="studio"] .studio-bar-inner { flex-wrap: wrap; gap: 8px 12px; }
-html[data-design="studio"] .studio-bar:not([data-home]) .studio-tools { order: -1; margin-left: auto; }
-html[data-design="studio"] .studio-bar:not([data-home]) .studio-tabs { width: 100%; }
+html[data-design="studio"] .studio-bar:not([data-home]) .studio-tools { margin-left: auto; }
+html[data-design="studio"] .studio-bar:not([data-home]) .studio-tabs { display: none; }
 
 html[data-design="studio"] .app-frame main ul.studio-cards[aria-label="Writing posts"],
 
@@ -664,3 +664,35 @@ html[data-design="studio"] .component-page [data-slot="tabs-list"]:not([aria-lab
 html[data-design="studio"] .component-page [data-slot="tabs-list"]:not([aria-label="Package manager"]) > [data-slot="tabs-trigger"][data-active] { background: var(--foreground); color: var(--background); }
 html[data-design="studio"] .component-page [aria-label="Package manager"] { background: none; box-shadow: none; }
 html[data-design="studio"] .component-page [aria-label="Package manager"] > [data-slot="tabs-trigger"][data-active] { color: var(--foreground); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; }
+
+/* Toasts use the page's own surface, type and corners, with no coloured tile */
+html[data-design="studio"] [data-slot="toast"] > div { background: var(--popover); }
+html[data-design="studio"] [data-slot="toast-title"] { color: var(--popover-foreground); font-weight: 500; }
+html[data-design="studio"] [data-slot="toast-icon"] { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
+html[data-design="studio"] [data-slot="toast"][data-type="error"] [data-slot="toast-icon"] { color: var(--destructive); }
+
+/* Back arrow beside a page title */
+.back-link { display: none; }
+html[data-design="studio"] .back-link { display: inline-grid; flex: none; place-items: center; width: 24px; height: 32px; color: var(--muted-foreground); transition: color .2s, translate .2s var(--studio-ease); }
+html[data-design="studio"] .back-link:hover { color: var(--foreground); translate: -3px 0; }
+.back-link svg { width: 18px; height: 18px; }
+.back-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+/* Switching between list and grid: each picture and title glides to its new place */
+html[data-view-switch] .work-list [data-morph] { view-transition-name: var(--morph); }
+html[data-view-switch] .work-list [data-morph-kind="media"] { view-transition-class: work-media; }
+html[data-view-switch]::view-transition-group(*),
+html[data-view-switch]::view-transition-old(*),
+html[data-view-switch]::view-transition-new(*) { animation-duration: .8s; animation-timing-function: cubic-bezier(.32, .72, 0, 1); }
+html[data-view-switch]::view-transition-image-pair(*.work-media) { overflow: clip; border-radius: 12px; }
+html[data-view-switch]::view-transition-old(*.work-media),
+html[data-view-switch]::view-transition-new(*.work-media) { width: 100%; height: 100%; object-fit: cover; }
+
+/* Older projects stay folded away until asked for */
+.studio-archive { margin-top: 40px; }
+.studio-archive summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+.studio-archive summary::-webkit-details-marker { display: none; }
+.studio-archive summary::after { content: "+"; margin-left: auto; color: var(--muted-foreground); font-size: 20px; font-weight: 300; }
+.studio-archive[open] summary::after { content: "\2212"; }
+.studio-archive summary span { color: var(--muted-foreground); font-size: 13px; font-weight: 400; }
+.studio-archive .studio-rows li { max-width: none !important; }

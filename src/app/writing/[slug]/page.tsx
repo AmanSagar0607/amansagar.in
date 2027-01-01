@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
 import { contentModifiedDate } from "@/lib/content-dates";
@@ -161,6 +162,7 @@ export default async function BlogPost({
           <ArticleReadingProgress title={frontmatter.title} items={headings} />
           <div>
             <header id="article-start" className="relative scroll-mt-24 pt-2">
+              <BackLink />
               <h1 className="text-pretty text-3xl leading-tight font-medium tracking-tight text-foreground sm:text-[34px]">
                 {frontmatter.title}
               </h1>
