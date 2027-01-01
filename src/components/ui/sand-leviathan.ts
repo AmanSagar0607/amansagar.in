@@ -8,7 +8,6 @@ const SIGN_MS = 2600
 const BREACH_MS = 7200
 const SETTLE_MS = 1400
 export const LEVIATHAN_PASS_MS = SIGN_MS + BREACH_MS + SETTLE_MS
-export const LEVIATHAN_REST_MS = 6000
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const smooth = (a: number, b: number, v: number) => {
@@ -41,10 +40,11 @@ export function createLeviathan(
   at: number,
   dir: 1 | -1,
   darkPaper: boolean,
+  scale = 1,
 ): Leviathan {
   const tone = new Float32Array(cols * rows).fill(-1)
-  const radius = Math.max(4, Math.min(rows * 0.105, cols * 0.04))
-  const span = Math.min(cols * 0.42, rows * 1.25)
+  const radius = Math.max(3, Math.min(rows * 0.105, cols * 0.04) * scale)
+  const span = Math.min(cols * 0.42, rows * 1.25) * (0.55 + 0.45 * scale)
   const x0 = Math.max(radius * 2, Math.min(cols - radius * 2, at))
   const x1 = Math.max(radius * 2, Math.min(cols - radius * 2, x0 + dir * span))
   const g0 = ground(Math.round(x0))

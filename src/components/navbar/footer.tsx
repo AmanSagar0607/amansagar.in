@@ -45,7 +45,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
         <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
       </div>
       <div id="mobile-visitors" data-hero-mobile className="px-4" />
-      <RidgelineDitherFooter />
+      <RidgelineDitherFooter worm={settings.footerWorm} />
     </footer>
   );
 };

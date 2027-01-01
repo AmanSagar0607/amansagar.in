@@ -3,6 +3,7 @@ import { validateActivity, type Activity } from "@/lib/current-activity";
 import { profileStatusLabels, type ProfileStatus } from "@/lib/profile-status";
 import { defaultSponsorSettings, validateSponsorSettings, type SponsorSettings } from "@/lib/sponsors";
 import { validateFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
+import { validateFooterWorm, type FooterWorm } from "@/lib/footer-worm";
 
 import { validateComponentShowcase, type ComponentShowcaseSettings } from "@/lib/component-showcase";
 import { validateSkills, type ManagedSkill } from "@/lib/skill-validation";
@@ -41,6 +42,7 @@ export interface SiteSettings {
   profileStatus?: ProfileStatus;
   sponsors?: SponsorSettings;
   footerVisibility?: FooterVisibility;
+  footerWorm?: FooterWorm;
   profileRole?: string;
   profileBio?: string;
   profileFocus?: string;
@@ -386,6 +388,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     profileStatus: profileStatus as ProfileStatus,
     sponsors: validateSponsorSettings(data.sponsors),
     footerVisibility: validateFooterVisibility(data.footerVisibility),
+    footerWorm: validateFooterWorm(data.footerWorm),
     showBackLink: data.showBackLink !== false,
     winterTheme: validateWinterTheme(data.winterTheme),
     ...(typeof data.studioRole === "string" ? { studioRole: data.studioRole.trim() } : {}),

@@ -27,6 +27,8 @@ import { defaultWinterTheme } from "@/lib/winter-theme";
 import { defaultNotepad } from "@/lib/notepad";
 import { defaultSponsorSettings } from "@/lib/sponsors";
 import { defaultFooterVisibility, type FooterVisibility } from "@/lib/footer-visibility";
+import { defaultFooterWorm } from "@/lib/footer-worm";
+import { WormSettings } from "@/components/admin/worm-settings";
 const inputClass =
   "border-input bg-background focus-visible:ring-ring mt-1 min-h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2";
 const settingsGroups = [
@@ -48,7 +50,7 @@ const settingsGroups = [
     { title: "Sponsors", description: "Sponsor cards and page placement", icon: Link2 },
     { title: "Widgets", description: "Floating widgets on public pages", icon: LayoutGrid },
     { title: "Winter theme", description: "Snow, Santa caps and fairy lights", icon: Sparkles },
-    { title: "Footer", description: "Page visibility for the footer details", icon: Settings },
+    { title: "Footer", description: "Footer details and the dune sandworms", icon: Settings },
   ] },
 ] as const;
 
@@ -585,6 +587,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
                 <span className="text-xs text-muted-foreground">Add one path per line. Use / for the homepage. Paths match individual pages.</span>
               </label>
             )}
+            <WormSettings value={settings.footerWorm ?? defaultFooterWorm} onChange={worm => change("footerWorm", worm)} />
           </section>
         </CardContent></Card>
     </form>
