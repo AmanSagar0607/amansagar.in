@@ -25,7 +25,9 @@ export function Reindeer() {
     });
     // The controls above the edge stay clear: the walk starts after the last one.
     const start = () => {
-      const last = edge.previousElementSibling?.lastElementChild;
+      // A section heading keeps its buttons above the walk, so the whole edge is free.
+      const above = edge.previousElementSibling;
+      const last = above?.matches(".work-list-head") ? null : above?.lastElementChild;
       return last ? Math.max(0, last.getBoundingClientRect().right - edge.getBoundingClientRect().left + 16) : 0;
     };
     const end = () => Math.max(start(), edge.clientWidth - width - 16);

@@ -44,7 +44,8 @@ export const getStudioContent = cache(async () => {
   const writing = [...allPosts]
     .sort((a, b) => Date.parse(String(b.frontmatter.date)) - Date.parse(String(a.frontmatter.date)))
     .map((post): WallItem => ({
-      kind: "writing", id: `post-${post.slug}`, title: String(post.frontmatter.title), label: "Article", slug: post.slug, href: `/writing/${post.slug}`,
+      kind: "writing", id: `post-${post.slug}`, title: String(post.frontmatter.title), label: "Article", slug: post.slug,
+      text: typeof post.frontmatter.description === "string" ? post.frontmatter.description : undefined, href: `/writing/${post.slug}`,
       image: typeof post.frontmatter.image === "string" ? post.frontmatter.image : undefined, year: yearOf(post.frontmatter.date),
     }));
   const craft = [...curated.filter(({ kind }) => kind === "craft"), ...motion.map((item): WallItem => ({

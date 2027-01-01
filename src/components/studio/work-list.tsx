@@ -38,7 +38,7 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
   const [open, setOpen] = useState<ListItem | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => { try { if (localStorage.getItem("work-shape") === "grid") setShape("grid"); } catch { /* Storage can be disabled. */ } }, []);
+  useEffect(() => { try { if (localStorage.getItem(`work-shape-${icon}`) === "grid") setShape("grid"); } catch { /* Storage can be disabled. */ } }, [icon]);
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
   const prefix = useId().replace(/[^a-z\d]/gi, "");
   const [switched, setSwitched] = useState(false);
@@ -56,7 +56,7 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
       root.dataset.viewSwitch = next;
       document.startViewTransition(() => flushSync(apply)).finished.finally(() => { delete root.dataset.viewSwitch; });
     }
-    try { localStorage.setItem("work-shape", next); } catch { /* Storage can be disabled. */ }
+    try { localStorage.setItem(`work-shape-${icon}`, next); } catch { /* Storage can be disabled. */ }
   }
 
   return (

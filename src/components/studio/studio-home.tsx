@@ -13,13 +13,14 @@ import { SITE_URL } from "@/lib/site-url";
 import { getStudioContent } from "@/lib/studio-content";
 import { showGardenWalk } from "@/lib/studio-copy";
 import { CopyEmail } from "./copy-email";
+import { WorkList } from "./work-list";
+import { WritingCover } from "@/components/writing-cover";
 import { ExperienceRows } from "./experience-rows";
 import { PlainPage } from "./plain-page";
 import { HomeLayout } from "./home-layout";
 import { WorkWall } from "./work-wall";
 import { arrangeWall } from "@/lib/work-wall";
 import { parseStudioLayout, studioLayoutCookie } from "@/lib/studio-layout";
-import { TabIcon } from "./tab-icon";
 import { TwoViews } from "./two-views";
 import { RoleLine } from "./role-line";
 import { ViewSplit } from "./view-split";
@@ -131,11 +132,12 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
       focus={
       <TwoViews products={products} craft={craft}>
         {writing.length > 0 && <section className="studio-section">
-          <div className="studio-heading"><h2><TabIcon name="writing" />Writing</h2></div>
-          <ul className="studio-posts">
-            {writing.slice(0, 4).map((post) => <li key={post.id}><Link href={post.href!}><span>{post.title}</span>{post.year && <span className="studio-row-meta">{post.year}</span>}</Link></li>)}
-          </ul>
-          {visible("/writing") && <p className="studio-all"><Link href="/writing">All writing</Link></p>}
+          <WorkList heading="Writing" icon="writing" label="Latest writing" action="open-post"
+            footer={visible("/writing") && <p className="studio-all"><Link href="/writing">All writing</Link></p>}
+            items={writing.slice(0, 4).map((post) => {
+              const cover = <WritingCover title={post.title} slug={post.slug!} image={post.image} />;
+              return { id: post.id, title: post.title, href: post.href!, text: post.text, art: cover, mark: cover, meta: post.year ? [String(post.year)] : undefined };
+            })} />
         </section>}
         <section id="experience" className="studio-experience">
           <h2>Experience</h2>

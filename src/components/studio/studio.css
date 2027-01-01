@@ -336,9 +336,6 @@ html[data-design="studio"] .studio-two .studio-links li.studio-wide-only { displ
 @media (min-width: 1024px) { html[data-design="studio"] .studio-two .studio-links li.studio-wide-only { display: flex; } }
 .studio-views { margin-top: 64px; }
 .studio-headline { font-family: var(--font-serif), Georgia, serif; font-size: clamp(34px, 6vw, 56px); line-height: 1.1; letter-spacing: -.02em; }
-.studio-switch { display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border: 1px solid var(--border); border-radius: 99px; }
-.studio-switch button { min-height: 40px; padding: 0 18px; border-radius: 99px; font-size: 14px; cursor: pointer; transition: background-color .25s, color .25s; }
-.studio-switch button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
 @keyframes studio-line { from { opacity: 0; translate: 0 6px; } }
 @media (max-width: 720px) { .studio-views { margin-top: 44px; } }
 
@@ -502,7 +499,6 @@ html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-templ
 /* Column home: a Projects list or grid, then design tiles */
 .studio-views > .studio-heading { display: flex; align-items: center; justify-content: space-between; }
 .studio-two .studio-views { margin-top: 56px; }
-.studio-two .studio-switch { margin-top: 8px; scale: .85; transform-origin: left center; }
 .studio-see-more { text-align: center; }
 
 /* Two wallet cards to a row on Design */
@@ -636,7 +632,7 @@ html[data-design="studio"] .studio-two .studio-design .studio-wall > .studio-cel
 .studio-design .studio-caption svg { display: none; }
 
 /* Home project list: a product mark instead of a shrunken screenshot, and no repeated year */
-.studio-views ul[data-shape="list"] .work-meta { display: none; }
+.studio-views #projects[data-shape="list"] .work-meta { display: none; }
 .work-list ul[data-shape="list"] .work-art[data-mark] { display: grid; place-items: center; width: 42px; height: 42px; background: var(--muted); color: var(--muted-foreground); font-size: 18px; font-weight: 500; }
 .work-list ul[data-shape="list"] .work-art[data-mark] img { object-fit: cover; }
 
@@ -714,7 +710,6 @@ html[data-design="studio"] .studio-two .studio-links { margin-top: 28px; row-gap
 html[data-design="studio"] .studio-two .studio-visitors { margin-top: 20px; }
 html[data-design="studio"] .studio-two .studio-views { margin-top: 80px; }
 html[data-design="studio"] .studio-two :is(.studio-section, .studio-experience) { margin-top: 96px; }
-html[data-design="studio"] .studio-two .studio-switch { margin-bottom: 12px; }
 html[data-design="studio"] .studio-two .studio-heading { margin-bottom: 12px; }
 html[data-design="studio"] .studio-two .work-list ul[data-shape="list"] { gap: 10px; }
 html[data-design="studio"] .studio-two .studio-posts a { padding-block: 13px; }
@@ -731,3 +726,6 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
   .studio-job-logo { grid-row: span 2; align-self: start; margin-top: 2px; }
   .studio-jobs .studio-row-meta { grid-column: 2; font-size: 13px; }
 }
+
+/* The reindeer has its own strip under the Projects heading */
+@media (min-width: 640px) { html[data-design="studio"] .studio-two .work-list > .studio-ledge { height: 40px; } }
