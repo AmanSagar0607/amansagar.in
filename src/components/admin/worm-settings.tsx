@@ -45,6 +45,10 @@ export function WormSettings({ value, onChange }: { value: FooterWorm; onChange:
             <input type="checkbox" checked={value.tapToCall} onChange={event => set("tapToCall", event.target.checked)} />
             Visitors can tap the sand to call one
           </label>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={value.rider !== false} onChange={event => set("rider", event.target.checked)} />
+            A hooded rider stands on the leading worm
+          </label>
         </>
       )}
     </fieldset>

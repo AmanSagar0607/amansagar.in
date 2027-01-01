@@ -122,7 +122,8 @@ export function RidgelineDitherFooter({ variant = "footer", worm: wormSettings =
   const rootRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const revealAt = React.useRef<number | null>(null);
-  const { enabled: wormEnabled, count: wormCountChoice, size: wormSize, pause: wormPause, tapToCall } = wormSettings;
+  const { enabled: wormEnabled, count: wormCountChoice, size: wormSize, pause: wormPause, tapToCall, rider } = wormSettings;
+  const ridden = rider !== false;
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -176,7 +177,7 @@ export function RidgelineDitherFooter({ variant = "footer", worm: wormSettings =
         const at = x ?? (total === 1 ? cols * (dir === 1 ? 0.26 : 0.74) : cols * ((lane + 0.5) / total - dir * 0.14)) + (Math.random() - 0.5) * cols * 0.1
         // The followers run smaller, so they read as younger or farther off.
         const scale = wormSize === "random" ? 0.65 + Math.random() * 0.65 : wormScales[wormSize] * (i === 0 ? 1 : 0.62 + Math.random() * 0.22)
-        return { creature: createLeviathan(cols, rows, ground, at, dir, dark, scale), at: now + i * wormStagger }
+        return { creature: createLeviathan(cols, rows, ground, at, dir, dark, scale, ridden && i === 0), at: now + i * wormStagger }
       })
     }
     // Still above ground, or about to be.
@@ -517,7 +518,7 @@ export function RidgelineDitherFooter({ variant = "footer", worm: wormSettings =
       interactionRoot.removeEventListener("pointerdown", onDown)
       interactionRoot.removeEventListener("click", onThump)
     }
-  }, [variant, wormEnabled, wormCountChoice, wormSize, wormPause, tapToCall])
+  }, [variant, wormEnabled, wormCountChoice, wormSize, wormPause, tapToCall, ridden])
 
   return (
     <div ref={rootRef} className={variant === "banner" ? "banner-ridgeline-scene" : "site-ridgeline-section"} aria-hidden="true" data-slot="ridgeline-dither-footer">
