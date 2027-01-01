@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createLeviathan, LEVIATHAN_PASS_MS, LEVIATHAN_REST_MS, type Leviathan } from "./sand-leviathan";
 
 // The ridgeline renderer is adapted from the supplied footer.
 
@@ -110,6 +111,8 @@ function rdfRidgeline(cols: number, rows: number, i: number, layers: number, see
 const options = { interactive: true, drift: 0.7, mist: 0.8, radius: 130 };
 const layers = 6;
 const seed = 7;
+// The ridge the sand leviathan lives behind: nearer ridges hide it.
+const wormLayer = 4;
 
 export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "footer" | "banner" } = {}) {
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -147,7 +150,26 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
       )
     }
 
+    const darkPaper = () => {
+      const [r, g, b] = sample(getComputedStyle(canvas).backgroundColor)
+      return r + g + b < 382
+    }
+
     let pal = readPalette()
+    let dark = darkPaper()
+    // The sand leviathan: the pass under way, when it began and how many came before.
+    let worm = null as Leviathan | null
+    let wormAt = 0
+    let wormCount = 0
+    const summon = (now: number, x?: number) => {
+      const crest = tops[wormLayer]
+      const dir = x === undefined ? (wormCount % 2 ? -1 : 1) : x < cols / 2 ? 1 : -1
+      const at = x ?? cols * (dir === 1 ? 0.26 : 0.74) + (rdfHash(wormCount, 3, seed) - 0.5) * cols * 0.16
+      const ground = (col: number) => crest[Math.max(0, Math.min(crest.length - 1, col + margin))]
+      worm = createLeviathan(cols, rows, ground, at, dir, dark)
+      wormAt = now
+      wormCount++
+    }
     const nTones = pal.length
 
     let p = 2
@@ -218,6 +240,7 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
       fw = (cols >> 1) + 2
       fh = (rows >> 1) + 2
       fog = new Float32Array(fw * fh)
+      worm = null
       awake = true
     }
 
@@ -275,6 +298,22 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
           colPool[i * cols + x] = fogDepth[i] * pools[i][at]
         }
       }
+      // The leviathan waits for the dunes to arrive, then surfaces now and then.
+      if (variant === "footer" && age >= 0) {
+        if (reduced) {
+          if (!worm) summon(now)
+        } else if (age > 2200 && (!worm || now - wormAt > LEVIATHAN_PASS_MS + LEVIATHAN_REST_MS)) {
+          summon(now)
+        }
+      }
+      if (worm) {
+        const ms = now - wormAt
+        worm.draw(ms, reduced)
+        if (!reduced) {
+          const shift = Math.round(pe * (0.25 + k[wormLayer]) * 0.75 * (margin - 3))
+          for (let x = 0; x < cols; x++) colTop[wormLayer * cols + x] -= worm.hump(x + shift, ms)
+        }
+      }
       const lift = age < 0 ? 1 : 1 - rdfEase((age - 900) / 1800)
       const mistK = Math.max(0, Math.min(1, o.mist))
       const r = Math.max(1, o.radius / p)
@@ -326,6 +365,12 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
           if (m > 1) m = 1
           tone = (tone * (1 - m) + 0.09 * m * (1 - lift)) * fade
 
+          // Only ridges farther than its own are behind the leviathan.
+          if (worm && L < wormLayer) {
+            const body = worm.tone[y * cols + x]
+            if (body >= 0) tone = body
+          }
+
           buf[y * cols + x] = pal[rdfDither(tone, nTones, RDF_BAYER[by + (x & 7)])]
         }
       }
@@ -341,6 +386,7 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
 
     const busy = () => {
       const age = revealAt.current === null ? -1 : performance.now() - revealAt.current
+      if (worm && !reduced && performance.now() - wormAt < LEVIATHAN_PASS_MS) return true
       return (age >= 0 && age < 3400) || inside || Math.abs(windV) > 0.002 || Math.abs(pt - pe) > 0.001
     }
 
@@ -394,6 +440,16 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
       windV += tx < cols / 2 ? 1.4 : -1.4
       wake()
     }
+    // A tap or click on the dunes works like a thumper and calls it up there.
+    const onThump = (e: MouseEvent) => {
+      if (variant !== "footer" || reduced || revealAt.current === null) return
+      if ((e.target as HTMLElement).closest("a,button")) return
+      const s = scene.getBoundingClientRect()
+      if (e.clientY < s.top || e.clientY > s.bottom) return
+      if (worm && performance.now() - wormAt < LEVIATHAN_PASS_MS) return
+      summon(performance.now(), (e.clientX - s.left) / p)
+      wake()
+    }
 
     layout()
     draw(performance.now())
@@ -402,6 +458,7 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
     interactionRoot.addEventListener("pointermove", onMove)
     interactionRoot.addEventListener("pointerleave", onLeave)
     interactionRoot.addEventListener("pointerdown", onDown)
+    interactionRoot.addEventListener("click", onThump)
     const ro = new ResizeObserver(() => {
       layout()
       draw(performance.now())
@@ -419,6 +476,8 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
     io.observe(root)
     const refreshPalette = () => {
       pal = readPalette()
+      dark = darkPaper()
+      worm = null
       draw(performance.now())
     }
     const themeObserver = new MutationObserver(refreshPalette)
@@ -442,6 +501,7 @@ export function RidgelineDitherFooter({ variant = "footer" }: { variant?: "foote
       interactionRoot.removeEventListener("pointermove", onMove)
       interactionRoot.removeEventListener("pointerleave", onLeave)
       interactionRoot.removeEventListener("pointerdown", onDown)
+      interactionRoot.removeEventListener("click", onThump)
     }
   }, [variant])
 
