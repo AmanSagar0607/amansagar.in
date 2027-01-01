@@ -594,3 +594,11 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-sound { position: relative; }
 .story-sound[data-muted]::after { content: ""; position: absolute; width: 22px; height: 2px; border-radius: 2px; background: currentColor; rotate: -45deg; }
 .story-foot p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+/* On a phone a story takes the whole screen. */
+@media (max-width: 639px) {
+  .story-dialog { width: 100vw; height: 100dvh; margin: 0; outline: none; }
+  .story-card { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .story-top { padding-top: max(12px, env(safe-area-inset-top)); }
+  .story-foot { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .story-touch:focus-visible { border-radius: 0; }
+}

@@ -36,6 +36,7 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
   const video = useRef<HTMLVideoElement>(null);
   const progress = useRef(0);
   const pressed = useRef(0);
+  const pressedY = useRef(0);
   const story = index === null ? undefined : stories[index];
   const moving = story ? isVideo(story.mediaUrl) : false;
 
@@ -86,9 +87,11 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     else player.play()?.catch(() => { setMuted(true); });
   }, [index, paused, ready, muted]);
 
-  const press = () => { pressed.current = performance.now(); setPaused(true); };
+  const press = (event: PointerEvent<HTMLButtonElement>) => { pressed.current = performance.now(); pressedY.current = event.clientY; setPaused(true); };
   const release = (event: PointerEvent<HTMLButtonElement>) => {
     setPaused(false);
+    // Swiping down closes, as stories do on a phone.
+    if (index !== null && event.clientY - pressedY.current > 90) return show(null);
     // A hold only pauses; a quick tap moves.
     if (index === null || performance.now() - pressed.current > 250) return;
     const { left, width } = event.currentTarget.getBoundingClientRect();
