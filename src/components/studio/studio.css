@@ -611,6 +611,7 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 
 /* Experience: company, role and dates */
 .studio-jobs { list-style: none; margin: 0; padding: 0; }
+.studio-jobs li { max-width: none !important; }
 .studio-jobs :is(summary, .studio-job) { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-inline: -10px; padding: 10px; border-radius: 14px; font-size: 15px; line-height: 1.45; list-style: none; }
 .studio-jobs summary { cursor: pointer; transition: background-color .2s; }
 .studio-jobs summary::-webkit-details-marker { display: none; }
@@ -636,3 +637,17 @@ html[data-design="studio"] .studio-two .studio-design .studio-wall > .studio-cel
 .studio-views ul[data-shape="list"] .work-meta { display: none; }
 .work-list ul[data-shape="list"] .work-art[data-mark] { display: grid; place-items: center; width: 42px; height: 42px; background: var(--muted); color: var(--muted-foreground); font-size: 18px; font-weight: 500; }
 .work-list ul[data-shape="list"] .work-art[data-mark] img { object-fit: cover; }
+
+/* Two-column Index: the lead project across the top, then equal tiles, each named underneath */
+html[data-design="studio"] .studio-named .studio-wall { grid-auto-rows: auto; grid-auto-flow: row; gap: 18px 12px; }
+html[data-design="studio"] .studio-named .studio-wall > .studio-cell { grid-column: auto; grid-row: auto; }
+html[data-design="studio"] .studio-named .studio-wall > .studio-cell:first-child { grid-column: 1 / -1; }
+.studio-named .studio-tile { height: auto; overflow: visible; }
+.studio-named .studio-media { flex: none; aspect-ratio: 16 / 10; }
+.studio-named .studio-cell:first-child .studio-media { aspect-ratio: 16 / 9; }
+.studio-named .studio-caption { position: static; padding: 8px 0 0; background: transparent; color: var(--foreground); opacity: 1; translate: none; }
+.studio-named .studio-caption > span { display: grid; min-width: 0; }
+.studio-named .studio-caption svg { display: none; }
+.studio-named .studio-tile > .studio-building { top: 10px; right: 10px; bottom: auto; left: auto; }
+/* With two columns, a last tile left on its own takes the row. */
+@media (max-width: 1279px) { html[data-design="studio"] .studio-named .studio-wall > .studio-cell:last-child:nth-child(even) { grid-column: 1 / -1; } }

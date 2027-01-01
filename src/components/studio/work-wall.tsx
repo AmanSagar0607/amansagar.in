@@ -89,7 +89,9 @@ export function WorkWall({ items, archive, links, children }: WorkProps) {
       </div>
       <Reindeer />
       {intros[filter] && <p className="studio-note-line studio-intro-line">{intros[filter]}</p>}
-      <Wall id="projects" items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
+      <div className={filter === "index" ? "studio-named" : undefined}>
+        <Wall id="projects" items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
+      </div>
       {all && <p className="studio-all"><Link href={all[1]}>{all[0]}</Link></p>}
       {filter === "products" && archive.length > 0 && <section className="studio-section">
         <div className="studio-heading"><h2>Archive</h2></div>

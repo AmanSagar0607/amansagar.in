@@ -40,10 +40,10 @@ export function arrangeWall(items: WallItem[]): WallItem[] {
   return wall;
 }
 
-/** How much of each kind the Index shows. The other tabs list everything. */
-const indexLimits: Partial<Record<WallKind, number>> = { craft: 3, writing: 2, photos: 2 };
+/** The Index keeps to the work itself, so its covers match. Writing, photos and the note stay off it. */
+const indexLimits: Partial<Record<WallKind, number>> = { craft: 6, writing: 0, photos: 0, note: 0 };
 
-/** Every product, then only the first few of the rest, in the given order. */
+/** Every product and the first few design pieces, in the given order. */
 export function selectForIndex(items: WallItem[]): WallItem[] {
   const seen = new Map<WallKind, number>();
   return items.filter(({ kind }) => {
