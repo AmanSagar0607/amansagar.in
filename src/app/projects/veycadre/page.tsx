@@ -33,7 +33,7 @@ function Section({ id, heading, status, children }: { id: string; heading: strin
 
 export default async function VeycadrePage() {
   if (!(await isPublicPageVisible(url))) notFound();
-  const film = veycadreFilm((await getPublicSiteSettings()).photoGallery?.veycadreFilm).page;
+  const film = veycadreFilm((await getPublicSiteSettings()).photoGallery?.veycadreFilm);
   return (
     <main className="qc">
       <AgentReadable schema="Project" data={{ id: "veycadre", title: "Veycadre", url, description: veycadre.overview, fields: { Tagline: "Every frame, intentional.", Status: "Building", Role: "Founder, Product Designer & Engineer", Category: "AI creative production studio", "Target public launch": "Early 2027, subject to product readiness" } }}>

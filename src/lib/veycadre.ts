@@ -12,12 +12,13 @@ export const veycadreIntro = {
   poster: `${storage}/so_5.2,w_960,c_limit,q_auto/${intro}.jpg`,
 };
 
-/** The film chosen in the admin, or the launch film. `card` is the lighter copy for small frames. */
+/** The film chosen in the admin, or the launch film. */
 export function veycadreFilm(chosen?: { url: string }) {
   const { url, still } = chosen && chosen.url !== launchFilm.url ? { url: chosen.url, still: "so_50p" } : launchFilm;
-  const at = (width: number) => resized(url, `w_${width},c_limit,q_auto:good`).replace(/\.\w+$/, ".mp4");
-  const poster = resized(url, `${still},w_960,c_limit,q_auto`).replace(/\.\w+$/, ".jpg");
-  return { card: { src: at(960), poster }, page: { src: at(1280), poster } };
+  return {
+    src: resized(url, "w_1280,c_limit,q_auto:good").replace(/\.\w+$/, ".mp4"),
+    poster: resized(url, `${still},w_1280,c_limit,q_auto:good`).replace(/\.\w+$/, ".jpg"),
+  };
 }
 
 /** Veycadre is proprietary and not in the CMS yet, so its listing lives here. No repository link on purpose. */

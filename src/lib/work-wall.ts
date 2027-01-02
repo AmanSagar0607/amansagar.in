@@ -51,7 +51,7 @@ export function arrangeWall(items: WallItem[]): WallItem[] {
 }
 
 /** The Index keeps to the work itself, so its covers match. Writing, photos and the note stay off it. */
-const indexLimits: Partial<Record<WallKind, number>> = { craft: 6, writing: 0, photos: 0, note: 0 };
+const indexLimits: Partial<Record<WallKind, number>> = { craft: 5, writing: 0, photos: 0, note: 0 };
 
 /** Every product and the first few design pieces, in the given order. */
 export function selectForIndex(items: WallItem[]): WallItem[] {

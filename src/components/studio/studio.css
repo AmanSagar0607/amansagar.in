@@ -642,7 +642,7 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-bars span { display: block; height: 100%; background: #fff; transform-origin: left; }
 .story-who { display: flex; align-items: center; gap: 10px; }
 .story-who img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-.story-who > div { display: grid; flex: 1; line-height: 1.25; font-size: 14px; }
+.story-who > div { display: grid; flex: 1; min-width: 0; line-height: 1.25; font-size: 14px; }
 .story-who span { font-size: 12px; opacity: .75; }
 .story-who button, .story-foot a { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgb(255 255 255 / 16%); cursor: pointer; pointer-events: auto; }
 .story-who button:hover, .story-foot a:hover { background: rgb(255 255 255 / 28%); }
@@ -661,6 +661,7 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-words > a { margin-left: auto; }
 .story-who time { white-space: nowrap; margin-left: 7px; font-size: 12px; font-weight: 400; opacity: .7; }
 .story-who .story-song { display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
+.story-song bdi { overflow: hidden; text-overflow: ellipsis; }
 .story-who .story-song svg { flex: none; width: 12px; height: 12px; }
 .story-bar { position: relative; display: flex; align-items: center; gap: 6px; pointer-events: auto; }
 .story-bar button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 44px; color: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -742,6 +743,12 @@ html[data-design="studio"] .studio-named .studio-wall > .studio-cell:first-child
 .studio-named .studio-tile { height: auto; overflow: visible; }
 .studio-named .studio-media { flex: none; aspect-ratio: 16 / 10; }
 .studio-named .studio-cell:first-child .studio-media { aspect-ratio: 16 / 9; }
+/* With three columns the lead project takes two, and the next two stack beside it at the same height. */
+@media (min-width: 1280px) {
+  html[data-design="studio"] .studio-named .studio-wall > .studio-cell:first-child:nth-last-child(n+3) { grid-column: span 2; grid-row: span 2; }
+  .studio-named .studio-cell:first-child:nth-last-child(n+3) ~ .studio-cell:is(:nth-child(2), :nth-child(3)) .studio-tile { height: 100%; }
+  .studio-named .studio-cell:first-child:nth-last-child(n+3) ~ .studio-cell:is(:nth-child(2), :nth-child(3)) .studio-media { flex: 1; aspect-ratio: auto; }
+}
 .studio-named .studio-caption { position: static; padding: 8px 0 0; background: transparent; color: var(--foreground); opacity: 1; translate: none; }
 .studio-named .studio-caption > span { display: grid; min-width: 0; }
 .studio-named .studio-caption svg { display: none; }
