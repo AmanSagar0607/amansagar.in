@@ -1,20 +1,13 @@
 import { drawLeaf, drawSunflower } from "../studio/sunflower";
 import { createSky, fireflies } from "./meadow-sky";
 import { drawDelhi } from "./meadow-delhi";
+import { gardenArt } from "../studio/garden-art";
 
 type Point = { x: number; y: number };
 
-function sprite(size: number, paint: (ctx: CanvasRenderingContext2D) => void) {
-  const image = document.createElement("canvas");
-  image.width = image.height = size;
-  const ctx = image.getContext("2d")!;
-  ctx.translate(size / 2, size / 2);
-  paint(ctx);
-  return image;
-}
-
 export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
-  const sky = createSky();
+  const art = gardenArt(schedule);
+  const sky = createSky(art.sprite);
   const root = document.documentElement;
   const dark = () => Number(root.classList.contains("dark"));
   let night = dark();
@@ -24,13 +17,18 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  const sunflower = sprite(144, (c) => drawSunflower(c, 71));
-  const leaf = sprite(120, (c) => {
+  const sunflower = art.sprite(144, 144, (c) => {
+    c.translate(72, 72);
+    drawSunflower(c, 71);
+  });
+  const leaf = art.sprite(120, 120, (c) => {
+    c.translate(60, 60);
     c.scale(3, 3);
     drawLeaf(c, "#537733", "#a0ba51");
   });
-  const tufts = Array.from({ length: 24 }, (_, index) => sprite(192, (c) => {
-    c.translate(0, 96);
+  const tufts = Array.from({ length: 24 }, (_, index) => art.sprite(192, 192, (c) => {
+    seed = 314159 + index;
+    c.translate(96, 192);
     const lean = random() * 36 - 18;
     for (let i = 0; i < 48; i++) {
       const x = random() * 54 - 27;
@@ -249,7 +247,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   canvas.addEventListener("pointercancel", leave);
   canvas.addEventListener("pointerleave", leave);
   reduced.addEventListener("change", schedule);
-  document.addEventListener("visibilitychange", schedule);
+  canvas.addEventListener("contextrestored", resize);
   let count = 0;
   return {
     plant(point?: Point) {
@@ -275,6 +273,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     },
     dispose() {
       cancelAnimationFrame(frame);
+      art.dispose();
       viewport.disconnect();
       theme.disconnect();
       size.disconnect();
@@ -284,7 +283,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
       canvas.removeEventListener("pointercancel", leave);
       canvas.removeEventListener("pointerleave", leave);
       reduced.removeEventListener("change", schedule);
-      document.removeEventListener("visibilitychange", schedule);
+      canvas.removeEventListener("contextrestored", resize);
     },
   };
 }

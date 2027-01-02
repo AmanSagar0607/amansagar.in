@@ -1,10 +1,8 @@
+import type { GardenSprite } from "../studio/garden-art";
+
 type Point = { x: number; y: number };
 
-function paintCloud() {
-  const image = document.createElement("canvas");
-  image.width = 400;
-  image.height = 110;
-  const ctx = image.getContext("2d")!;
+function paintCloud(ctx: CanvasRenderingContext2D) {
   for (let i = 0; i < 42; i++) {
     const x = 40 + (i * 79) % 320;
     const r = 16 + (i * 17) % 14 + Math.sin((x - 40) / 320 * Math.PI) * 17;
@@ -16,11 +14,10 @@ function paintCloud() {
     ctx.fillStyle = mist;
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
-  return image;
 }
 
-export function createSky() {
-  const cloud = paintCloud();
+export function createSky(sprite: GardenSprite) {
+  const cloud = sprite(400, 110, paintCloud);
   let shootingStar = -Infinity;
 
   function draw(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, night: number) {

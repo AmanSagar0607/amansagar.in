@@ -2,7 +2,8 @@
  * Original sunflower arrangements on both edges.
  * Vines keep still at the root, sway at the tip, lean away from the pointer and draw up as the footer rises.
  */
-import { drawLeaf, drawSunflower } from './sunflower';
+import { drawLeaf, drawSunflower } from "./sunflower";
+import { gardenArt, type GardenSprite } from "./garden-art";
 
 type Draw = (context: CanvasRenderingContext2D) => void;
 type Bloom = { at: number; sprite: number; scale: number; turn: number; offset: number };
@@ -19,17 +20,14 @@ const random = (seed: number) => () => {
   return (seed >>> 0) / 4294967296;
 };
 
-function sprite(size: number, draw: Draw) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size * SPRITE_SCALE;
-  const context = canvas.getContext("2d")!;
-  context.scale(SPRITE_SCALE, SPRITE_SCALE);
-  context.translate(size / 2, size / 2);
-  draw(context);
-  return canvas;
-}
-
-function drawSprites() {
+function drawSprites(paint: GardenSprite) {
+  function sprite(size: number, draw: Draw) {
+    return paint(size * SPRITE_SCALE, size * SPRITE_SCALE, (context) => {
+      context.scale(SPRITE_SCALE, SPRITE_SCALE);
+      context.translate(size / 2, size / 2);
+      draw(context);
+    });
+  }
   const leaves = [["#1d4a23", "#3f7d38"], ["#28592a", "#5c9a47"], ["#163c1d", "#2f6a30"]]
     .map(([base, tip]) => sprite(40, (context) => drawLeaf(context, base, tip)));
   return [...leaves, ...[12, 14, 16].map((radius) => sprite(36, (context) => drawSunflower(context, radius)))];
@@ -61,7 +59,8 @@ function grow(seed: number, shapes: Branch[]): Vine[] {
 export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanvasElement) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
-  const sprites = drawSprites();
+  const art = gardenArt(run);
+  const sprites = drawSprites(art.sprite);
   const sides = [
     { canvas: leftCanvas, side: "left" as Side, vines: grow(11, [
       [12, 390, 7, []], [34, 490, 9, [105, 239, 387]],
@@ -199,11 +198,11 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
 
   const size = new ResizeObserver(resize);
   size.observe(document.body);
+  for (const { canvas } of sides) canvas.addEventListener("contextrestored", resize);
   window.addEventListener("resize", resize);
   window.addEventListener("scroll", still, { passive: true });
   window.addEventListener("pointermove", move, { passive: true });
   root.addEventListener("pointerleave", leave);
-  document.addEventListener("visibilitychange", run);
   reduced.addEventListener("change", run);
   measure();
   draw(0);
@@ -212,12 +211,13 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
 
   return () => {
     cancelAnimationFrame(frame);
+    art.dispose();
+    for (const { canvas } of sides) canvas.removeEventListener("contextrestored", resize);
     size.disconnect();
     window.removeEventListener("resize", resize);
     window.removeEventListener("scroll", still);
     window.removeEventListener("pointermove", move);
     root.removeEventListener("pointerleave", leave);
-    document.removeEventListener("visibilitychange", run);
     reduced.removeEventListener("change", run);
   };
 }
