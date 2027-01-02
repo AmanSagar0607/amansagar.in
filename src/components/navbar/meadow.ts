@@ -42,9 +42,12 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     }
   }));
 
-  const wild = Array.from({ length: 16 }, (_, i) => ({
-    x: (i + 0.18 + random() * 0.64) / 16, y: 0.55 + random() * 0.42, born: -1,
-  }));
+  // Stagger the flower heads along the edge of the grass, leaving a gap in the middle.
+  const wild = [
+    [0.06, 0.88], [0.17, 0.77], [0.29, 0.95], [0.39, 0.83],
+    [0.57, 0.91], [0.72, 0.79], [0.8, 0.94], [0.94, 0.86],
+  ].map(([x, y]) => ({ x, y, born: -1 }));
+  const mobile = [wild[1], wild[3], wild[5], wild[7]];
   const planted: typeof wild = [];
   let width = 0;
   let height = 0;
@@ -66,11 +69,11 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     canvas.height = Math.round(height * density);
     ctx.setTransform(density, 0, 0, density, 0, 0);
     seed = 519;
-    rows = Array.from({ length: 9 }, (_, row) => {
+    rows = Array.from({ length: 7 }, (_, row) => {
       const group: Tuft[] = [];
-      for (let x = -30; x < width + 40; x += 6 + random() * 9) {
-        const y = height * (0.57 + row * 0.066 + random() * 0.05);
-        const size = height * (0.21 + random() * 0.14 + 0.05 * Math.sin(x / 46 + row));
+      for (let x = -30; x < width + 40; x += 4 + random() * 8) {
+        const y = height * (0.74 + row * 0.055 + random() * 0.04);
+        const size = height * (0.15 + random() * 0.11 + 0.035 * Math.sin(x / 46 + row));
         group.push({ x, y, size, image: tufts[Math.floor(random() * tufts.length)], bend: 0, speed: 0 });
       }
       return group;
@@ -97,7 +100,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     if (!reduced.matches) time += dt;
     ctx.clearRect(0, 0, width, height);
     if (!width || !height) return;
-    const flowers = [...wild.filter((_, i) => width > 760 || i % 3 === 1), ...planted].sort((a, b) => a.y - b.y);
+    const flowers = [...(width > 760 ? wild : mobile), ...planted].sort((a, b) => a.y - b.y);
     const perches: Point[] = [];
     let next = 0;
     for (const row of rows) {
@@ -118,7 +121,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
         const x = flower.x * width;
         const y = flower.y * height;
         const growth = reduced.matches || flower.born < 0 ? 1 : Math.min(1, Math.max(0, (now - flower.born) / 620));
-        const length = height * (0.27 + flower.y * 0.12 + Math.sin(x * 0.14) * 0.055) * growth;
+        const length = height * (0.275 + Math.sin(flower.x * 67) * 0.04) * growth;
         const tilt = breeze(x + y) * 0.62 + push(x, y - length) * 0.31;
         ctx.save();
         ctx.translate(x, y);
@@ -182,9 +185,9 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
       const rect = canvas.getBoundingClientRect();
       if (!width || !height) return;
       const x = point ? (point.x - rect.left) / width : 0.2 + (count++ * 0.618 % 1) * 0.6;
-      const y = point ? (point.y - rect.top) / height + 0.35 : 0.82;
+      const y = point ? (point.y - rect.top) / height + 0.275 : 0.82;
       if (planted.length >= 24) planted.shift();
-      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.55, Math.min(0.98, y)), born: performance.now() });
+      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.74, Math.min(0.98, y)), born: performance.now() });
       schedule();
     },
     dispose() {

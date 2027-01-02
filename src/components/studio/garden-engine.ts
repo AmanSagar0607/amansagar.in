@@ -37,19 +37,25 @@ function drawSprites(dim: boolean) {
   return [...leaves, ...[12, 14, 16].map((radius) => sprite(36, dim, (context) => drawSunflower(context, radius)))];
 }
 
-function grow(seed: number, shapes: [x: number, length: number, sway: number][]): Vine[] {
-  return shapes.map(([x, length, sway], index) => {
+type Branch = [x: number, length: number, sway: number, flowerPositions: number[]];
+
+function grow(seed: number, shapes: Branch[]): Vine[] {
+  return shapes.map(([x, length, sway, flowerPositions], index) => {
     const next = random(seed + index * 97);
     const leaves: Bloom[] = [];
-    const flowers: Bloom[] = [];
-    const side = () => (next() < 0.5 ? -1 : 1);
-    for (let at = 4; at < length; at += 7) {
+    let side = 1;
+    for (let at = 4; at < length; at += 9 + next() * 6) {
       const t = at / length;
-      leaves.push({ at, sprite: (next() * 3) | 0, scale: (1.15 - 0.45 * t) * (0.8 + next() * 0.4), turn: side() * (1.5 + next() * 1.2), offset: (next() * 2 - 1) * 13 * (1 - t * 0.6) });
-      if (at > 12 && next() < 0.16) {
-        flowers.push({ at, sprite: 3 + Math.floor(next() * 3), scale: (1.25 - t * 0.65) * (0.8 + next() * 0.4), turn: next() * 6.3, offset: side() * (7 + next() * 12) });
-      }
+      side *= -1;
+      leaves.push({
+        at, sprite: Math.floor(next() * 3), scale: (1.35 - 0.58 * t) * (0.8 + next() * 0.4),
+        turn: side * (1.45 + next() * 1.1), offset: side * (3 + next() * 5),
+      });
     }
+    const flowers = flowerPositions.map((at, i) => ({
+      at, sprite: 3 + Math.floor(next() * 3), scale: 1.42 - 0.5 * at / length,
+      turn: next() * 6.3, offset: (i % 2 ? -1 : 1) * (6 + next() * 6),
+    }));
     return { x, arch: 26 + next() * 40, length, sway, phase: next() * 6, rate: 0.55 + next() * 0.3, blooms: [...leaves, ...flowers], lag: ((index * 0.618) % 1) * 90, shown: 0 };
   });
 }
@@ -59,8 +65,14 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   const root = document.documentElement;
   const isDark = () => root.classList.contains("dark");
   const sides = [
-    { canvas: leftCanvas, side: "left" as Side, vines: grow(11, [[14, 300, 7], [46, 560, 10], [78, 230, 7], [4, 430, 8]]) },
-    { canvas: rightCanvas, side: "right" as Side, vines: grow(29, [[176, 330, 8], [142, 520, 11], [108, 250, 8], [184, 610, 9]]) },
+    { canvas: leftCanvas, side: "left" as Side, vines: grow(11, [
+      [12, 390, 7, []], [34, 490, 9, [105, 239, 387]],
+      [63, 310, 6, [52, 171, 259]], [96, 220, 7, [113, 162]],
+    ]) },
+    { canvas: rightCanvas, side: "right" as Side, vines: grow(29, [
+      [181, 555, 9, []], [152, 445, 8, [94, 224, 360]],
+      [116, 265, 6, [54, 158]], [98, 148, 7, []],
+    ]) },
   ];
   const art = new Map<boolean, HTMLCanvasElement[]>();
   const spritesFor = () => {

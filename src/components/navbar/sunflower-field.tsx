@@ -7,18 +7,15 @@ import styles from "./footer.module.css";
 
 type Point = { x: number; y: number };
 
-
 export function SunflowerField() {
   const home = usePathname() === "/";
-  const field = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const plant = useRef<(point?: Point) => void>(() => {});
 
   useEffect(() => {
-    const button = field.current;
     const surface = canvas.current;
     const context = surface?.getContext("2d");
-    if (!button || !surface || !context) return;
+    if (!surface || !context) return;
 
     const scene = meadow(surface, context);
     plant.current = scene.plant;
@@ -31,7 +28,6 @@ export function SunflowerField() {
   if (!home) return null;
   return (
     <button
-      ref={field}
       type="button"
       className={styles.field}
       data-sunflower-field
