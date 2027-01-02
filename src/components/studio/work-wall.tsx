@@ -8,6 +8,7 @@ import { DesignItemPreview } from "@/components/design-item-preview";
 import { WritingCover } from "@/components/writing-cover";
 import { agentAction } from "@/lib/agent-action";
 import { selectForIndex, type WallItem, type WallKind } from "@/lib/work-wall";
+import { ComponentTile } from "./component-tile";
 import { PhotoWall, placePhotos } from "./photo-wall";
 import { FilmControls, FilmPicture, useFilm } from "./project-film";
 import { ProjectRows } from "./project-rows";
@@ -18,7 +19,7 @@ const filters = [["index", "Index"], ["products", "Product"], ["craft", "Design"
 type Filter = (typeof filters)[number][0];
 const intros: Partial<Record<Filter, string>> = {
   products: "Product engineering: taking an idea through interface, backend and release.",
-  craft: "Design engineering: interfaces, motion and interaction, built in code.",
+  craft: "Design engineering: interfaces, motion and every component I have built, in code.",
 };
 /** Lets the identity column choose a tab. */
 export const studioFilterEvent = "studio-filter";
@@ -98,9 +99,9 @@ export function Wall({ items, id, natural = false }: { items: WallItem[]; id?: s
 
 const opensViewer = (item: WallItem) => Boolean(item.image && !item.slug);
 
-type WorkProps = { items: WallItem[]; archive: WallItem[]; links: Partial<Record<WallKind, [label: string, href: string]>>; children: ReactNode };
+type WorkProps = { items: WallItem[]; archive: WallItem[]; skills?: ReactNode; links: Partial<Record<WallKind, [label: string, href: string]>>; children: ReactNode };
 
-export function WorkWall({ items, archive, links, children }: WorkProps) {
+export function WorkWall({ items, archive, skills, links, children }: WorkProps) {
   const [filter, setFilter] = useState<Filter>("index");
   const available = filters.filter(([id]) => id === "index" || items.some((item) => item.kind === id));
 
@@ -141,7 +142,7 @@ export function WorkWall({ items, archive, links, children }: WorkProps) {
       {intros[filter] && <p className="studio-note-line studio-intro-line">{intros[filter]}</p>}
       {filter === "photos" ? <PhotoWall items={items.filter((item) => item.kind === "photos")} />
         : <div>
-          <Wall id="projects" natural={filter === "index" || filter === "products"} items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
+          <Wall id="projects" natural={filter !== "writing"} items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
         </div>}
       {all && <p className="studio-all"><Link href={all[1]}>{all[0]}</Link></p>}
       {filter === "products" && archive.length > 0 && <section className="studio-section">
@@ -150,6 +151,7 @@ export function WorkWall({ items, archive, links, children }: WorkProps) {
         <ProjectRows items={archive} meta="year" />
       </section>}
       <section id="experience" className="studio-experience" hidden={filter !== "index"}>{children}</section>
+      {skills && <section id="skills" className="studio-experience" hidden={filter !== "index"}>{skills}</section>}
     </div>
   );
 }
@@ -165,6 +167,7 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
   const media = (
     <span className="studio-media" data-kind={item.kind} data-film={item.video ? "" : undefined}>
       {item.kind === "writing" ? <WritingCover title={item.title} slug={item.slug!} image={item.image} />
+        : item.component ? <ComponentTile id={item.component} />
         : item.motion ? <DesignItemPreview motion={item.motion} />
         : item.video && item.poster ? <FilmPicture film={film} source={{ src: item.video, poster: item.poster }} />
         : item.image && <>

@@ -49,7 +49,7 @@ export function LostPlanet() {
             <path d="M52 17q6-4 12 2l6 5q1 3-3 4l-9-1q-7-2-6-10Z" stroke="none" />
             <path d="M57 16q-4-7-1-13m-1 7-6-4m7-1 4-3M61 16q3-7 9-9m-6 4 0-7m3 5 6 1" fill="none" strokeWidth="1.800" />
             <circle cx="61" cy="21" r="1.400" fill="#0a0a0a" stroke="none" />
-            <circle cx="70.500" cy="25.500" r="2.600" fill="#ff86ac" stroke="none" />
+            <circle cx="70.500" cy="25.500" r="2.600" fill="#f2b632" stroke="none" />
           </g>
         </g>
       </svg>

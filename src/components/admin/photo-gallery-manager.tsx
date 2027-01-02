@@ -257,7 +257,7 @@ function PhotoDetails({ photo, index, knownTags, onChange, onRemove }: {
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={Boolean(photo.pinned)} onChange={(event) => onChange({ pinned: event.target.checked })} />
-          Pin to top, shown larger
+          Pin to top
         </label>
         {video && <label className="flex items-center gap-2">
           <input type="checkbox" checked={Boolean(photo.sound)} onChange={(event) => onChange({ sound: event.target.checked })} />

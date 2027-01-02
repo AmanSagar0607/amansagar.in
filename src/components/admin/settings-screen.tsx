@@ -557,6 +557,13 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
                 <input className={inputClass} maxLength={500} value={settings[key] ?? studioCopy[key]} onChange={event => change(key, event.target.value)} />
               </label>
             ))}
+            {settings.siteDesign !== "classic" && <div className="grid gap-4 sm:grid-cols-2">
+              {([["xFollowing", "X following", "64"], ["xFollowers", "X followers", "1.3K"]] as const).map(([key, label, example]) => (
+                <label key={key} className="block text-sm font-medium">{label}
+                  <input className={inputClass} maxLength={12} value={settings[key] ?? ""} placeholder={example} onChange={event => change(key, event.target.value)} />
+                </label>
+              ))}
+            </div>}
             {settings.siteDesign !== "classic" && <label className="flex items-center gap-2 text-sm font-medium">
               <input type="checkbox" checked={settings.openToWork !== false} onChange={event => change("openToWork", event.target.checked)} />
               Say that I am open to work on the home page

@@ -41,7 +41,7 @@ export function GardenWalk({ weeks }: { weeks: Week[] }) {
 
     function paint() {
       const style = getComputedStyle(canvas);
-      const [ink, muted, line, pink] = ["--foreground", "--muted-foreground", "--border", "--studio-pink"].map((name) => style.getPropertyValue(name));
+      const [ink, muted, line, accent] = ["--foreground", "--muted-foreground", "--border", "--studio-accent"].map((name) => style.getPropertyValue(name));
       const night = document.documentElement.classList.contains("dark");
       const density = Math.min(devicePixelRatio || 1, 2);
       context.setTransform(density, 0, 0, density, 0, 0);
@@ -67,7 +67,7 @@ export function GardenWalk({ weeks }: { weeks: Week[] }) {
         context.moveTo(x + STEP / 2, tops[i]);
         context.lineTo(x + STEP / 2, tops[i] - 16);
         context.stroke();
-        context.fillStyle = pink;
+        context.fillStyle = accent;
         for (let petal = 0; petal < 5; petal++) {
           context.beginPath();
           context.arc(x + STEP / 2 + Math.cos(petal * 1.257) * 5, tops[i] - 21 + Math.sin(petal * 1.257) * 5, 4, 0, 7);
