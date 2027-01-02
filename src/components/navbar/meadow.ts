@@ -1,0 +1,197 @@
+import { drawLeaf, drawSunflower } from "../studio/sunflower";
+
+type Point = { x: number; y: number };
+
+function sprite(size: number, paint: (ctx: CanvasRenderingContext2D) => void) {
+  const image = document.createElement("canvas");
+  image.width = image.height = size;
+  const ctx = image.getContext("2d")!;
+  ctx.translate(size / 2, size / 2);
+  paint(ctx);
+  return image;
+}
+
+export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+  let seed = 314159;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const sunflower = sprite(144, (c) => drawSunflower(c, 71));
+  const leaf = sprite(120, (c) => {
+    c.scale(3, 3);
+    drawLeaf(c, "#537733", "#a0ba51");
+  });
+  const tufts = Array.from({ length: 24 }, (_, index) => sprite(192, (c) => {
+    c.translate(0, 96);
+    const lean = random() * 36 - 18;
+    for (let i = 0; i < 48; i++) {
+      const x = random() * 54 - 27;
+      const tip = x * 1.65 + lean + 50 * (random() - 0.5);
+      const h = 45 + random() * 134;
+      const color = c.createLinearGradient(x, 0, tip, -h);
+      color.addColorStop(0, "#0b1d10");
+      color.addColorStop(0.55, ["#163a1c", "#28481b", "#385823"][index % 3]);
+      color.addColorStop(1, ["#aec656", "#86aa43", "#527936", "#416834", "#769443"][i % 5]);
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(x - 3, 0);
+      c.quadraticCurveTo(x - 2, -h * 0.58, tip, -h);
+      c.quadraticCurveTo(x + 2, -h * 0.59, x + 3, 0);
+      c.fill();
+    }
+  }));
+
+  const wild = Array.from({ length: 16 }, (_, i) => ({
+    x: (i + 0.18 + random() * 0.64) / 16, y: 0.55 + random() * 0.42, born: -1,
+  }));
+  const planted: typeof wild = [];
+  let width = 0;
+  let height = 0;
+  let time = 0;
+  let last = 0;
+  let frame = 0;
+  let visible = false;
+  let pointer: Point | undefined;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  type Tuft = Point & { size: number; image: HTMLCanvasElement; bend: number; speed: number };
+  let rows: Tuft[][] = [];
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    const density = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    ctx.setTransform(density, 0, 0, density, 0, 0);
+    seed = 519;
+    rows = Array.from({ length: 9 }, (_, row) => {
+      const group: Tuft[] = [];
+      for (let x = -30; x < width + 40; x += 6 + random() * 9) {
+        const y = height * (0.57 + row * 0.066 + random() * 0.05);
+        const size = height * (0.21 + random() * 0.14 + 0.05 * Math.sin(x / 46 + row));
+        group.push({ x, y, size, image: tufts[Math.floor(random() * tufts.length)], bend: 0, speed: 0 });
+      }
+      return group;
+    });
+    schedule();
+  }
+
+  function breeze(x: number) {
+    if (reduced.matches) return 0;
+    return 0.055 * Math.sin(time * 2 - x / 91) + 0.12 * Math.sin(time * 1.1 - x / 240);
+  }
+
+  function push(x: number, y: number) {
+    if (!pointer || reduced.matches) return 0;
+    const dx = x - pointer.x;
+    return Math.tanh(dx / 14) * Math.max(0, 1 - Math.hypot(dx, y - pointer.y) / 115);
+  }
+
+  function draw(now: number) {
+    frame = 0;
+    if (!reduced.matches && now - last < 32) return schedule();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!reduced.matches) time += dt;
+    ctx.clearRect(0, 0, width, height);
+    const flowers = [...wild.filter((_, i) => width > 760 || i % 3 === 1), ...planted].sort((a, b) => a.y - b.y);
+    let next = 0;
+    for (const row of rows) {
+      for (const tuft of row) {
+        const { x, y, size } = tuft;
+        const force = push(x, y - size * 0.65);
+        tuft.speed += ((force - tuft.bend) * 140 - tuft.speed * 16) * dt;
+        tuft.bend += tuft.speed * dt;
+        const lean = breeze(x + y) + (reduced.matches ? 0 : tuft.bend);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.transform(1, 0, -lean, 1 - Math.abs(lean) * 0.31, 0, 0);
+        ctx.drawImage(tuft.image, -size / 2, -size, size, size);
+        ctx.restore();
+      }
+      while (next < flowers.length && flowers[next].y <= row[0].y / height) {
+        const flower = flowers[next++];
+        const x = flower.x * width;
+        const y = flower.y * height;
+        const growth = reduced.matches || flower.born < 0 ? 1 : Math.min(1, Math.max(0, (now - flower.born) / 620));
+        const length = height * (0.27 + flower.y * 0.12 + Math.sin(x * 0.14) * 0.055) * growth;
+        const tilt = breeze(x + y) * 0.62 + push(x, y - length) * 0.31;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.strokeStyle = "#617e34";
+        ctx.lineWidth = length * 0.032 + 0.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-length * 0.045, -length / 2, 0, -length);
+        ctx.stroke();
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(-length * 0.02, -length * (0.5 + side * 0.1));
+          ctx.rotate(side * 1.05 + tilt);
+          const extent = length * 0.72;
+          ctx.drawImage(leaf, -extent / 2, -extent / 2, extent, extent);
+          ctx.restore();
+        }
+        ctx.translate(0, -length);
+        ctx.rotate(tilt + x);
+        const diameter = length * 0.51;
+        ctx.drawImage(sunflower, -diameter / 2, -diameter / 2, diameter, diameter);
+        ctx.restore();
+      }
+    }
+    if (!reduced.matches) schedule();
+  }
+
+  function schedule() {
+    if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+  }
+  function move(event: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+  function leave() { pointer = undefined; }
+  function release(event: PointerEvent) {
+    if (event.pointerType === "touch") leave();
+  }
+  const viewport = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  });
+  const size = new ResizeObserver(resize);
+  size.observe(canvas);
+  viewport.observe(canvas);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerdown", move);
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", leave);
+  canvas.addEventListener("pointerleave", leave);
+  reduced.addEventListener("change", schedule);
+  document.addEventListener("visibilitychange", schedule);
+  let count = 0;
+  return {
+    plant(point?: Point) {
+      const rect = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      const x = point ? (point.x - rect.left) / width : 0.2 + (count++ * 0.618 % 1) * 0.6;
+      const y = point ? (point.y - rect.top) / height + 0.35 : 0.82;
+      if (planted.length >= 24) planted.shift();
+      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.55, Math.min(0.98, y)), born: performance.now() });
+      schedule();
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+      viewport.disconnect();
+      size.disconnect();
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerdown", move);
+      canvas.removeEventListener("pointerup", release);
+      canvas.removeEventListener("pointercancel", leave);
+      canvas.removeEventListener("pointerleave", leave);
+      reduced.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+    },
+  };
+}
