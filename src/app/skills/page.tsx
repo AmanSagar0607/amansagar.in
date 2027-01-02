@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
-import { NotebookPen } from "@/components/icons";
+import { SkillIcon } from "@/components/studio/dot-icon";
 import { getPublicSkills } from "@/lib/public-skills";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { agentAction } from "@/lib/agent-action";
@@ -28,7 +28,7 @@ export default async function SkillsPage() {
             {skills.map((skill) => (
               <Link key={skill.slug} href={`/skills/${skill.slug}`} className="screen-line-bottom list-row" {...agentAction("open-skill", skill.title, { slug: skill.slug })}>
                 <div className="flex min-w-0 items-start gap-3">
-                  <NotebookPen aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
+                  <span className="studio-row-icon"><SkillIcon slug={skill.slug} /></span>
                   <div className="min-w-0">
                     <span className="list-row-title block">{skill.title}</span>
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{skill.description}</p>

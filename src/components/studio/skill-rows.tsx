@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { agentAction } from "@/lib/agent-action";
+import { SkillIcon } from "./dot-icon";
 import { WidgetButton } from "./studio-widgets";
 
 export type SkillRow = { slug: string; title: string; description: string };
@@ -12,8 +13,8 @@ export function SkillRows({ skills }: { skills: SkillRow[] }) {
     <ul className="studio-skills">
       {skills.map((skill) => <li key={skill.slug}>
         <Link href={`/skills/${skill.slug}`} {...agentAction("open-skill", skill.title, { slug: skill.slug })}>
-          <strong>{skill.title}</strong>
-          <span>{skill.description}</span>
+          <span className="studio-row-icon"><SkillIcon slug={skill.slug} /></span>
+          <span className="studio-row-text"><strong>{skill.title}</strong><span>{skill.description}</span></span>
         </Link>
       </li>)}
     </ul>

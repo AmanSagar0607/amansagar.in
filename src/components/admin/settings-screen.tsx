@@ -245,7 +245,7 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
                 value={settings.contentWidth ?? ""} placeholder={String(contentWidth.default)} aria-describedby="content-width-help"
                 onChange={(event) => change("contentWidth", event.target.value === "" ? undefined : event.target.valueAsNumber)} />
             </label>
-            <p id="content-width-help" className="mt-1 text-xs text-muted-foreground">Maximum width of the central column on public pages. Leave blank for {contentWidth.default} px.</p>
+            <p id="content-width-help" className="mt-1 text-xs text-muted-foreground">Maximum width of the central column on every public page. The wall layout of the home page stays wide. Leave blank for {contentWidth.default} px.</p>
           </div>
           <label className="block text-sm font-medium">
             Site title

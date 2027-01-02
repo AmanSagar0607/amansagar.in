@@ -515,9 +515,9 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 @media (max-width: 720px) { .qc-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 28px; } .qc-crew li, .qc-flow li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
 /* Reading pages sit in a centred column. Grids keep the full frame. */
-html[data-design="studio"] .app-frame :is(.studio-read, .writing-article, .studio-about, .qc):is(*, .a.b.c.d.e) { width: min(760px, var(--studio-width)); max-width: min(760px, var(--studio-width)); margin-inline: auto; }
-html[data-design="studio"] .app-frame :is(.studio-about, .qc):is(*, .a.b.c.d.e) { width: min(920px, var(--studio-width)); max-width: min(920px, var(--studio-width)); }
-html[data-design="studio"] .app-frame:has(.studio-read, .writing-article) .site-back-nav.page-shell { width: min(760px, var(--studio-width)); max-width: min(760px, var(--studio-width)); }
+html[data-design="studio"] .app-frame :is(.studio-read, .writing-article, .studio-about, .qc):is(*, .a.b.c.d.e) { width: var(--studio-width); max-width: var(--studio-width); margin-inline: auto; }
+html[data-design="studio"] .app-frame :is(.studio-about, .qc):is(*, .a.b.c.d.e) { width: var(--studio-width); max-width: var(--studio-width); }
+html[data-design="studio"] .app-frame:has(.studio-read, .writing-article) .site-back-nav.page-shell { width: var(--studio-width); max-width: var(--studio-width); }
 
 /* Writing artwork uses the site accent rather than yellow or coral */
 html[data-design="studio"] svg g[stroke="#171614"] { color: var(--studio-accent); }
@@ -530,9 +530,9 @@ html[data-design="studio"] .article-cover svg text { fill: #8f5c00; }
   .studio-tile:is(:hover, :focus-visible) > .studio-building { opacity: 0; }
 }
 
-/* One compact 592px column for every page. The wall layout on the home page keeps the wide frame. */
-html[data-design="studio"] { --studio-width: min(592px, 100vw - 40px); }
-@media (min-width: 1024px) { html[data-design="studio"] { --studio-width: min(592px, 100vw - 240px); } }
+/* One column for every page, as wide as Content width in the admin settings. The wall layout on the home page keeps the wide frame. */
+html[data-design="studio"] { --studio-width: min(var(--content-width, 600px), 100vw - 40px); }
+@media (min-width: 1024px) { html[data-design="studio"] { --studio-width: min(var(--content-width, 600px), 100vw - 240px); } }
 html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 40px); }
 @media (min-width: 1024px) { html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: min(1152px, 100vw - 240px); } }
 
@@ -891,11 +891,8 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
 
 .studio-skills { display: grid; gap: 2px 28px; margin: 14px 0 0; padding: 0; list-style: none; }
 .studio-skills li { min-width: 0; max-width: none !important; }
-.studio-skills a { display: block; margin-inline: -10px; padding: 10px; border-radius: 12px; font-size: 15px; line-height: 1.45; transition: background-color .2s; }
 .studio-skills a:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
 .studio-skills a:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-.studio-skills strong { display: block; font-weight: 500; }
-.studio-skills span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted-foreground); font-size: 14px; }
 @media (min-width: 640px) { .studio-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Role: art hangs from the word itself, over a soft patch of the page colour. */
@@ -944,3 +941,36 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
 .studio-visit:hover { background: color-mix(in oklab, var(--foreground) 9%, var(--popover)) !important; }
 .studio-visit svg { width: 17px; height: 17px; }
 @media (max-width: 639px) { .studio-viewer-info { flex-direction: column; align-items: stretch; } .studio-viewer-links { flex-wrap: wrap; } .studio-visit { flex: 1; justify-content: center; } }
+.studio-skills a { display: flex; align-items: flex-start; gap: 14px; margin-inline: -10px; padding: 10px; border-radius: 14px; transition: background-color .2s; }
+.studio-row-icon .dot-icon { width: 26px; height: 26px; }
+.list-row .studio-row-icon { margin-top: 2px; }
+
+/* Dotted icons share the footer's texture. */
+.dot-icon { display: block; flex: none; width: 22px; height: 22px; fill: currentColor; }
+.dot-icon [data-ink="accent"] { fill: var(--studio-accent); }
+
+/* Windows: plain paper with a dotted grid, the name on the left and dotted controls on the right. */
+html[data-design="studio"] :is(.hero-window, .hero-window-dialog[data-slot="dialog-content"] .hero-window) { background: var(--background); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 45%); }
+html[data-design="studio"] .hero-window > [data-glass-surface] { display: none; }
+html[data-design="studio"] .hero-window > header { justify-content: space-between; padding: 8px 8px 8px 16px; border: 0; background: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) .8px, transparent 1.1px) 0 100% / 5px 5px repeat-x; cursor: grab; }
+html[data-design="studio"] .hero-window > header:active { cursor: grabbing; }
+html[data-design="studio"] .hero-window > header h2 { margin: 0; font-size: 15px; }
+html[data-design="studio"] .hero-window > header + div { background: radial-gradient(circle, color-mix(in oklab, var(--foreground) 9%, transparent) .8px, transparent 1.1px) 0 0 / 14px 14px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+html[data-design="studio"] .glass-window-controls { order: 1; gap: 2px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+html[data-design="studio"] .glass-window-control { flex-basis: 36px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--muted-foreground); transition: color .2s, background-color .2s; }
+html[data-design="studio"] .glass-window-control .dot-icon { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+html[data-design="studio"] .glass-window-control:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--studio-accent); filter: none; }
+html[data-design="studio"] .glass-window-control[data-action="close"] { order: 2; }
+html[data-design="studio"] .glass-window-control[data-action="expand"] { order: 1; }
+
+/* The stack reads like the project rows: a mark and a name. */
+html[data-design="studio"] .stack-window-content { gap: 28px 32px; }
+html[data-design="studio"] .stack-section { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
+html[data-design="studio"] .stack-section > [data-glass-surface] { display: none; }
+html[data-design="studio"] .stack-section > div { margin-bottom: 8px; }
+html[data-design="studio"] .stack-section h3 { font-size: 15px; font-weight: 500; }
+html[data-design="studio"] .stack-section ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+html[data-design="studio"] .stack-window-content .stack-chip { gap: 10px; min-width: 0; min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: inherit; font-size: 14px; font-weight: 400; }
+html[data-design="studio"] .stack-window-content .stack-chip::before, html[data-design="studio"] .stack-window-content .stack-chip::after { content: none; }
+html[data-design="studio"] .stack-chip > .stack-chip-tile { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; corner-shape: squircle; background: var(--muted); }
+html[data-design="studio"] .stack-chip-tile .stack-chip-icon { width: 18px; height: 18px; color: var(--foreground); }

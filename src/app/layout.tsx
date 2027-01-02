@@ -172,7 +172,7 @@ export default async function RootLayout({
     ? { ...item, href: externalLinks.resume, external: true }
     : item).filter((item) => isPublicLinkVisible(item.href, hiddenPages));
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth" data-design={studio ? "studio" : undefined} data-layout={studio ? layout : undefined}>
+    <html lang="en" suppressHydrationWarning className="scroll-smooth" data-design={studio ? "studio" : undefined} data-layout={studio ? layout : undefined} style={{ "--content-width": `${shellWidth}px` } as CSSProperties}>
       <body
         className={`app-body ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
         suppressHydrationWarning

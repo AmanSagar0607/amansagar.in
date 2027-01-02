@@ -5,9 +5,9 @@ import { useEffect, useRef } from "react";
 import { delhiField } from "./delhi-field";
 import styles from "./footer.module.css";
 
-/** A dotted sunflower field with Delhi on the horizon. It closes the home page and rises behind the footer text. */
+/** A dotted sunflower field with Delhi on the horizon. It closes every public page and rises behind the footer text. */
 export function SunflowerField() {
-  const home = usePathname() === "/";
+  const shown = !usePathname().startsWith("/admin");
   const still = useRef<HTMLCanvasElement>(null);
   const live = useRef<HTMLCanvasElement>(null);
   const soil = useRef<HTMLButtonElement>(null);
@@ -22,9 +22,9 @@ export function SunflowerField() {
       running.dispose();
       field.current = undefined;
     };
-  }, [home]);
+  }, [shown]);
 
-  if (!home) return null;
+  if (!shown) return null;
   return (
     <div className={styles.field}>
       <div className={styles.scene}>
