@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AgentReadable } from "@/components/agent-readable";
+import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { ProjectFilm } from "@/components/studio/project-film";
 import { veycadre, veycadreFilm, veycadreIntro } from "@/lib/veycadre";
@@ -32,6 +33,7 @@ function Section({ id, heading, status, children }: { id: string; heading: strin
 
 export default async function VeycadrePage() {
   if (!(await isPublicPageVisible(url))) notFound();
+  const film = veycadreFilm((await getPublicSiteSettings()).photoGallery?.veycadreFilm).page;
   return (
     <main className="qc">
       <AgentReadable schema="Project" data={{ id: "veycadre", title: "Veycadre", url, description: veycadre.overview, fields: { Tagline: "Every frame, intentional.", Status: "Building", Role: "Founder, Product Designer & Engineer", Category: "AI creative production studio", "Target public launch": "Early 2027, subject to product readiness" } }}>
@@ -47,7 +49,7 @@ export default async function VeycadrePage() {
           </dl>
         </header>
         <figure>
-          <ProjectFilm source={veycadreFilm} title="Veycadre" ratio="16 / 9" label="Concept film for Veycadre. It shows what the product is being built to do: plug in your own AI agent, cut on the beat, grade, set type, design sound and remember your fixes." />
+          <ProjectFilm source={film} title="Veycadre" ratio="16 / 9" label="Concept film for Veycadre. It shows what the product is being built to do: plug in your own AI agent, cut on the beat, grade, set type, design sound and remember your fixes." />
         </figure>
 
         <Section id="vision" heading="Vision">

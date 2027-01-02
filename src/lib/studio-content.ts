@@ -13,6 +13,7 @@ import { isPagePathVisible } from "@/lib/public-page-visibility";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { studioCopy } from "@/lib/studio-copy";
 import { placements, studioProjects } from "@/lib/studio-curation";
+import { veycadre, veycadreFilm } from "@/lib/veycadre";
 import type { WallItem } from "@/lib/work-wall";
 
 export const projectIcons: Record<string, string> = { knockmail: "/project-icons/knockmail.svg", veycadre: "/projects/veycadre/icon.webp", zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
@@ -28,10 +29,11 @@ export const getStudioContent = cache(async () => {
   const placed = allProjects.map((project) => ({ project, placement: placements[project.slug ?? ""] }));
   const stars = new Map(await Promise.all([...allProjects.map(({ githubUrl }) => githubUrl), ...studioProjects.map(({ source }) => source)]
     .map(async (url) => [url, await getRepoStars(url)] as const)));
+  const film = veycadreFilm(settings.photoGallery?.veycadreFilm).card;
   const toItem = ({ project, placement }: (typeof placed)[number]): WallItem => ({
     kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
     label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined, building: placement?.building,
-    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark, video: placement?.film?.src, poster: placement?.film?.poster,
+    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark, ...(project.slug === veycadre.slug && { video: film.src, poster: film.poster }),
     href: `/projects/${project.slug}`, site: project.link || undefined, source: project.githubUrl, agent: projectData(project),
     icon: projectIcons[project.slug ?? ""], stars: stars.get(project.githubUrl), year: yearOf(project.date),
   });

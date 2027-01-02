@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowUpRight, X } from "@/components/icons";
 import { SoundIcon } from "@/components/sound-icon";
+import { StoryBar } from "./story-bar";
 
 export interface Story {
   id: string;
@@ -16,6 +17,11 @@ export interface Story {
   /** The part of the song to play, in seconds. */
   songStart?: number;
   songEnd?: number;
+  songTitle?: string;
+  /** When it was posted, in milliseconds. */
+  postedAt?: number;
+  /** Takes likes and replies. */
+  open?: boolean;
   title: string;
   caption?: string;
   /** Seconds on screen. A video uses its own length. */
@@ -24,14 +30,52 @@ export interface Story {
 
 const isVideo = (url: string) => /\.(mp4|webm|ogg)$/i.test(url) || url.includes("/video/");
 
+const seenKey = "stories-seen";
+const seenEvent = "stories-seen-change";
+const readSeen = () => { try { return localStorage.getItem(seenKey) ?? ""; } catch { return ""; } };
+function markSeen(id: string) {
+  const seen = readSeen().split(",").filter(Boolean);
+  if (seen.includes(id)) return;
+  try { localStorage.setItem(seenKey, [...seen, id].slice(-60).join(",")); } catch { /* Storage can be disabled. */ }
+  window.dispatchEvent(new Event(seenEvent));
+}
+const watchSeen = (changed: () => void) => {
+  window.addEventListener(seenEvent, changed);
+  window.addEventListener("storage", changed);
+  return () => { window.removeEventListener(seenEvent, changed); window.removeEventListener("storage", changed); };
+};
+
+function ago(time: number) {
+  const hours = Math.max(0, (Date.now() - time) / 3_600_000);
+  return hours < 1 ? "now" : hours < 24 ? `${Math.floor(hours)}h` : hours < 168 ? `${Math.floor(hours / 24)}d` : `${Math.floor(hours / 168)}w`;
+}
+
+/** One arc for each story, bright until it has been watched. */
+function Ring({ stories, seen }: { stories: Story[]; seen: string[] }) {
+  const part = 100 / stories.length;
+  const gap = stories.length > 1 ? Math.min(6, part * 0.35) : 0;
+  return <svg className="story-ring" viewBox="0 0 72 72" aria-hidden="true">
+    {stories.map(({ id }, i) => <circle key={id} cx="36" cy="36" r="34" pathLength="100" data-seen={seen.includes(id) || undefined}
+      strokeDasharray={`${part - gap} ${100 - part + gap}`} strokeDashoffset={-(i * part + gap / 2)} />)}
+  </svg>;
+}
+
 /** A ringed avatar that opens full-height stories. Hold to pause, tap the left third to go back. */
-export function SocialStories({ stories, profile, defaultDuration = 6 }: {
+export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   stories: Story[];
+  /** Class of the handwriting font, for the cue beside the avatar. */
+  hand?: string;
   profile: { name: string; avatarUrl: string };
   defaultDuration?: number;
 }) {
   const [index, setIndex] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
+  const [held, setPaused] = useState(false);
+  /** Someone is writing or reading replies, so the story waits. */
+  const [busy, setBusy] = useState(false);
+  const paused = held || busy;
+  // The server cannot know what was watched, so it leaves the cue out.
+  const seenText = useSyncExternalStore(watchSeen, readSeen, () => undefined);
+  const seen = (seenText ?? "").split(",");
   const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
@@ -50,6 +94,7 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     progress.current = 0;
     if (bar.current) bar.current.style.transform = "scaleX(0)";
     setPaused(false);
+    setBusy(false);
     setReady(false);
     setIndex(next === null || next >= stories.length ? null : Math.max(0, next));
   }, [stories.length]);
@@ -60,6 +105,8 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     if (index !== null && !element.open) element.showModal();
     if (index === null && element.open) element.close();
   }, [index]);
+
+  useEffect(() => { if (story && ready) markSeen(story.id); }, [story, ready]);
 
   // One clock drives the bar for pictures and videos.
   useEffect(() => {
@@ -107,7 +154,7 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     show(event.clientX - left < width / 3 ? index - 1 : index + 1);
   };
   const keys = (event: KeyboardEvent) => {
-    if (index === null) return;
+    if (index === null || (event.target as HTMLElement).closest("input, .story-drawer")) return;
     if (event.key === "ArrowLeft") show(index - 1);
     if (event.key === "ArrowRight") show(index + 1);
   };
@@ -121,8 +168,10 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
   return (
     <>
       <button type="button" className="story-trigger" aria-haspopup="dialog" data-ui-sound="activate"
-        aria-label={`See what ${profile.name} is working on`} onClick={() => show(0)}>
+        aria-label={`${stories.some(({ id }) => !seen.includes(id)) ? "New stories" : "Stories"} from ${profile.name}`} onClick={() => show(Math.max(0, stories.findIndex(({ id }) => !seen.includes(id))))}>
         {avatar}
+        <Ring stories={stories} seen={seen} />
+        {seenText === "" && <span className={`story-cue ${hand ?? ""}`} aria-hidden="true">tap for my story</span>}
       </button>
       <dialog ref={dialog} className="story-dialog" aria-label={`${profile.name}’s stories`} onClose={() => show(null)} onKeyDown={keys}
         onClick={(event) => { if (event.target === event.currentTarget) show(null); }}>
@@ -146,7 +195,8 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
             </div>
             <div className="story-who">
               {avatar}
-              <div><strong>{profile.name}</strong><span>{story.label}</span></div>
+              <div><strong>{profile.name}{story.postedAt && <time dateTime={new Date(story.postedAt).toISOString()}>{ago(story.postedAt)}</time>}</strong>
+                {story.songUrl && story.songTitle ? <span className="story-song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="17.5" cy="16" r="2.5" fill="currentColor" /></svg>{story.songTitle}</span> : <span>{story.label}</span>}</div>
               {(moving || story.songUrl) && <button type="button" className="story-sound" aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)}>
                 <SoundIcon on={!muted} />
               </button>}
@@ -154,8 +204,11 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
             </div>
           </div>
           <div className="story-foot">
+            <div className="story-words">
             <div><strong>{story.title}</strong>{story.caption && <p>{story.caption}</p>}</div>
             {story.linkUrl && <Link href={story.linkUrl} aria-label={`Open ${story.title}`} {...(/^https?:/.test(story.linkUrl) ? { target: "_blank", rel: "noopener noreferrer" } : {})}><ArrowUpRight aria-hidden="true" /></Link>}
+            </div>
+            {story.open && <StoryBar key={story.id} id={story.id} title={story.title} onBusy={setBusy} />}
           </div>
         </div>}
       </dialog>

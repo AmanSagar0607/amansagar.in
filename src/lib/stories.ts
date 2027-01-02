@@ -8,6 +8,8 @@ export type AdminStory = {
   /** The part of the song that plays, in seconds. Both are set, or neither. */
   songStart?: number;
   songEnd?: number;
+  /** Shown beside the story, such as "Song, Artist". */
+  songTitle?: string;
   visible: boolean;
   /** When it stops showing. Absent means it stays. */
   expiresAt?: string;
@@ -18,6 +20,9 @@ export const maxStories = 30;
 /** Seconds of a song that a story can play. */
 export const clipLimits = { min: 5, max: 90 };
 export const defaultClip = 15;
+/** The lengths offered in the song picker. */
+export const clipLengths = [5, 10, 15, 20, 30, 45, 60, 90];
+export const replyLimits = { text: 280, name: 40 };
 
 export const storyLifetimes = [
   { hours: 24, label: "24 hours" },
@@ -40,7 +45,7 @@ export function validateStories(input: unknown): AdminStory[] {
   if (!Array.isArray(input) || input.length > maxStories) throw new Error(`Add up to ${maxStories} stories.`);
   const ids = new Set<string>();
   return input.map((entry: Partial<AdminStory> | null) => {
-    const { id, mediaUrl, title, description = "", link = "", songUrl = "", songStart, songEnd, visible, expiresAt = "" } = entry ?? {};
+    const { id, mediaUrl, title, description = "", link = "", songUrl = "", songStart, songEnd, songTitle = "", visible, expiresAt = "" } = entry ?? {};
     if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id) || ids.has(id) || typeof visible !== "boolean")
       throw new Error("Invalid story.");
     ids.add(id);
@@ -51,6 +56,7 @@ export function validateStories(input: unknown): AdminStory[] {
     if (typeof link !== "string" || link.length > 500 || (link.trim() && !/^(https:\/\/\S+|\/(?!\/)\S*)$/.test(link.trim())))
       throw new Error("A story link starts with https:// or a single /.");
     if (typeof songUrl !== "string" || songUrl.length > 500 || (songUrl && !song.test(songUrl))) throw new Error("Upload the song as MP3, M4A, OGG or WAV.");
+    if (typeof songTitle !== "string" || songTitle.length > 80) throw new Error("Keep a song name under 80 characters.");
     const clipped = Boolean(songUrl) && (songStart !== undefined || songEnd !== undefined);
     if (clipped && !(Number.isFinite(songStart) && Number.isFinite(songEnd) && songStart! >= 0 && songEnd! > songStart! && songEnd! <= 7200 && songEnd! - songStart! <= clipLimits.max))
       throw new Error(`Choose up to ${clipLimits.max} seconds of the song.`);
@@ -61,6 +67,7 @@ export function validateStories(input: unknown): AdminStory[] {
       ...(description.trim() ? { description: description.trim() } : {}),
       ...(link.trim() ? { link: link.trim() } : {}),
       ...(songUrl ? { songUrl } : {}),
+      ...(songUrl && songTitle.trim() ? { songTitle: songTitle.trim() } : {}),
       ...(clipped ? { songStart, songEnd } : {}),
       ...(expiresAt ? { expiresAt } : {}),
     };

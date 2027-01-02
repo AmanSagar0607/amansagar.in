@@ -33,9 +33,9 @@ type Shape = "list" | "grid";
 const shapes = [["list", "List view"], ["grid", "Grid view"]] as const;
 
 /** A list or grid of work. A row opens a small fan of previews; a grid picture opens large. */
-export function WorkList({ heading, icon, items, label, schema, action, below, footer, id }: {
+export function WorkList({ heading, icon, items, label, schema, action, footer, id }: {
   heading: string; icon: TabIconName; items: ListItem[]; label: string; schema?: "Project"; action: "open-project" | "open-post";
-  below?: ReactNode; footer?: ReactNode; id?: string;
+  footer?: ReactNode; id?: string;
 }) {
   const [shape, setShape] = useState<Shape>("list");
   const [open, setOpen] = useState<ListItem | null>(null);
@@ -79,7 +79,6 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
           ))}
         </div>
       </div>
-      {below}
       <ul id={id} aria-label={label} data-shape={shape} data-switched={switched || undefined} key={shape}>
         {items.map((item, index) => {
           const row = <>

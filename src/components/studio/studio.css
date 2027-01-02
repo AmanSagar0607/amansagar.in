@@ -292,7 +292,6 @@ html[data-design="studio"] .studio-experience h3 { font-size: 16px; font-weight:
 .studio-preview p { display: grid; gap: 2px; padding: 10px 6px 6px; line-height: 1.45; }
 .studio-preview strong { font-weight: 500; }
 .studio-preview span { color: var(--muted-foreground); }
-.studio-pixel { padding: 6px; }
 .studio-x { display: grid; gap: 10px; width: 260px; padding: 10px; }
 .studio-x-head { display: flex; align-items: center; gap: 10px; }
 .studio-x-head img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
@@ -443,19 +442,6 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 .studio-role-word svg path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s var(--studio-ease); }
 .studio-role-word:is(:hover, :focus-visible) svg { opacity: 1; translate: 0 0; }
 .studio-role-word:is(:hover, :focus-visible) svg path { stroke-dashoffset: 0; }
-
-/* Reindeer */
-.studio-ledge { position: relative; z-index: 5; height: 0; }
-.studio-deer { position: absolute; left: 0; bottom: -2px; width: 52px; height: 43px; color: var(--foreground); cursor: pointer; }
-.studio-deer[data-walking]::after { content: "\2726  \00b7"; position: absolute; right: 100%; bottom: 4px; white-space: pre; font-size: 8px; color: var(--muted-foreground); }
-.studio-deer[data-walking][data-facing="left"]::after { content: "\00b7  \2726"; right: auto; left: 100%; }
-.studio-deer svg { width: 100%; height: 100%; overflow: visible; }
-.studio-deer[data-jumping] svg { animation: studio-jump .55s var(--studio-ease); }
-@keyframes studio-jump { 45% { transform: translateY(-22px); } }
-.studio-deer-says { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; white-space: nowrap; font-family: var(--studio-hand), cursive; font-size: 17px; color: var(--studio-pink); }
-.studio-deer:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 12px; }
-@media (prefers-reduced-motion: reduce) { .studio-deer svg { animation: none !important; } }
-@media (max-width: 639px) { .studio-ledge { display: none; } }
 
 /* "Building" marks work in progress */
 .studio-building { display: inline-flex; align-items: center; gap: 6px; width: max-content; padding: 3px 9px; border-radius: 99px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); font-size: 12px; font-weight: 500; line-height: 16px; }
@@ -628,8 +614,15 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 
 /* Avatar and stories */
 .studio-who { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
-.story-trigger { flex: none; width: 64px; height: 64px; padding: 3px; border: 2px solid var(--studio-pink); border-radius: 50%; cursor: pointer; transition: scale .2s var(--studio-ease); }
-.story-trigger[data-empty] { border-color: var(--border); cursor: default; }
+.story-trigger { position: relative; flex: none; width: 68px; height: 68px; padding: 6px; border-radius: 50%; cursor: pointer; transition: scale .2s var(--studio-ease); }
+.story-trigger[data-empty] { cursor: default; }
+/* Like a story on a phone: thick and bright while there is something new, thin and grey afterwards. */
+.story-ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; fill: none; }
+.story-ring circle { stroke: var(--studio-pink); stroke-width: 3.4; transition: stroke .3s; }
+.story-ring circle[data-seen] { stroke: color-mix(in oklab, var(--foreground) 24%, transparent); stroke-width: 1.8; }
+.story-trigger:hover .story-ring { rotate: 270deg; transition: rotate .9s var(--studio-ease); }
+.story-cue { position: absolute; left: 50%; bottom: calc(100% + 2px); translate: -50% 0; color: var(--studio-pink); font-size: 19px; line-height: 1; white-space: nowrap; rotate: -4deg; animation: story-cue .5s .8s var(--studio-ease) backwards; }
+@keyframes story-cue { from { opacity: 0; translate: -50% 6px; } }
 .story-trigger:not([data-empty]):hover { scale: 1.05; }
 .story-trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .story-trigger img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
@@ -652,11 +645,36 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-who button, .story-foot a { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgb(255 255 255 / 16%); cursor: pointer; pointer-events: auto; }
 .story-who button:hover, .story-foot a:hover { background: rgb(255 255 255 / 28%); }
 .story-who svg, .story-foot svg { width: 18px; height: 18px; }
-.story-foot { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; gap: 14px; padding: 40px 16px 18px; background: linear-gradient(transparent, rgb(0 0 0 / 85%)); pointer-events: none; }
-.story-foot > div { flex: 1; min-width: 0; }
+.story-foot { position: absolute; inset: auto 0 0; display: grid; gap: 12px; padding: 40px 16px 18px; background: linear-gradient(transparent, rgb(0 0 0 / 85%)); pointer-events: none; }
+.story-words { display: flex; align-items: flex-end; gap: 14px; }
+.story-words > div { flex: 1; min-width: 0; }
+.story-who time { margin-left: 7px; font-size: 12px; font-weight: 400; opacity: .7; }
+.story-who .story-song { display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
+.story-who .story-song svg { flex: none; width: 12px; height: 12px; }
+.story-bar { position: relative; display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.story-bar button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 44px; color: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.story-bar svg { width: 25px; height: 25px; }
+.story-like[aria-pressed="true"] svg { color: #ff3b5c; animation: story-like .35s var(--studio-ease); }
+.story-like[aria-pressed="true"] path { fill: currentColor; }
+@keyframes story-like { 40% { scale: 1.25; } }
+.story-bar form { position: relative; display: flex; flex: 1; align-items: center; min-width: 0; margin-left: 4px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 99px; }
+.story-bar form:focus-within { border-color: #fff; }
+.story-bar form input[name="text"] { flex: 1; min-width: 0; height: 42px; padding: 0 0 0 16px; background: none; color: #fff; font-size: 16px; outline: none; }
+.story-bar ::placeholder { color: rgb(255 255 255 / 70%); }
+.story-bar form button { min-width: 42px; height: 42px; }
+.story-bar form button:disabled { opacity: .45; cursor: default; }
+.story-bar form svg { width: 20px; height: 20px; }
+.story-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.story-bar button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 12px; }
+.story-told { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: 100%; padding: 7px 14px; border-radius: 99px; background: rgb(0 0 0 / .8); font-size: 13px; }
+.story-drawer { position: absolute; inset: auto -16px -18px; z-index: 3; display: grid; grid-template-rows: auto 1fr; max-height: 340px; padding: 8px 16px 22px; border-radius: 18px 18px 0 0; background: #17181a; animation: story-in .25s var(--studio-ease); }
+.story-drawer header { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; }
+.story-drawer ul { display: grid; gap: 14px; align-content: start; margin: 4px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.story-drawer li { max-width: none; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.story-drawer li span { display: block; font-size: 12px; opacity: .65; }
 .story-foot strong { font-size: 17px; font-weight: 500; }
 .story-foot p { margin-top: 2px; font-size: 13px; line-height: 1.5; opacity: .85; }
-@media (prefers-reduced-motion: reduce) { .story-card { animation: none; } .story-trigger { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .story-card, .story-cue, .story-drawer, .story-like svg { animation: none !important; } .story-trigger, .story-trigger .story-ring { transition: none !important; } }
 .story-touch:focus { outline: none; }
 .story-touch:focus-visible { outline: 2px solid #fff; outline-offset: -8px; border-radius: 24px; }
 .story-foot p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
@@ -794,5 +812,3 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
   .studio-jobs .studio-row-meta { grid-column: 2; font-size: 13px; }
 }
 
-/* The reindeer has its own strip under the Projects heading */
-@media (min-width: 640px) { html[data-design="studio"] .studio-two .work-list > .studio-ledge { height: 40px; } }
