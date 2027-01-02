@@ -146,7 +146,8 @@ export const Navbar = ({
           <CommandMenu triggerClassName="dock-icon" hideLabel hideShortcut tooltip="Search" externalLinks={externalLinks} hiddenPages={hiddenPages} />
           <Popover>
             <DockTip label="More">
-              <PopoverTrigger className="dock-icon" {...agentAction("open-navigation", "More navigation options")}>
+              {/* On a wide screen everything in this menu is already on the page or in search. */}
+              <PopoverTrigger className={`dock-icon${studio ? " studio-more-trigger" : ""}`} {...agentAction("open-navigation", "More navigation options")}>
                 <ChevronDown aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-200 [[data-state=open]_&]:rotate-180" />
               </PopoverTrigger>
             </DockTip>
@@ -165,20 +166,20 @@ export const Navbar = ({
                     <PopoverClose key={item.id} asChild>{renderItem(item)}</PopoverClose>
                   ))}
                 </div>
-                <div className="flex items-center justify-around border-t pt-1 xl:hidden">
+                {!studio && <div className="flex items-center justify-around border-t pt-1 xl:hidden">
                   <a href={externalLinks.x} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">X</a>
                   <a href={externalLinks.github} target="_blank" rel="noreferrer" className="rounded-lg p-2 text-sm hover:bg-muted">GitHub</a>
                   <SponsorPopover ads={sponsorsForPage(sponsors, pathname)} />
-                </div>
+                </div>}
                 {studio && <StudioWidgetRows />}
-                <div className="mt-1 flex items-center justify-between border-t px-2 pt-2">
+                {!studio && <div className="mt-1 flex items-center justify-between border-t px-2 pt-2">
                   <AgentViewSwitch />
                   <Link href="https://github.com/AmanSagar0607/amansagar.in" target="_blank" rel="noreferrer"
                     className="rounded-full p-2 hover:bg-muted focus-visible:outline-2"
                     {...agentAction("open-source", "View site source on GitHub")}>
                     <IconBrandGithub className="size-5" aria-hidden />
                   </Link>
-                </div>
+                </div>}
               </LiquiGlass>
             </PopoverContent>
           </Popover>

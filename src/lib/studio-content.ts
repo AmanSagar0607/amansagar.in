@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
+import { componentOrder, componentTitles } from "@/lib/component-showcase";
+import { thumbnailSizes, type ThumbnailId } from "@/lib/component-thumbnails";
 import { getDesignItems } from "@/lib/design-collections";
 import { getRepoStars } from "@/lib/github-stars";
 import { getMediaSize } from "@/lib/media-size";
@@ -54,7 +56,13 @@ export const getStudioContent = cache(async () => {
     }));
   const craft = [...curated.filter(({ kind }) => kind === "craft"), ...motion.map((item): WallItem => ({
     kind: "craft", id: `design-${item.motion}`, title: item.title, label: "Interface experiment", href: item.href, motion: item.motion,
-  }))];
+  })), ...componentOrder("grid", settings.componentShowcase)
+    .filter((id): id is ThumbnailId => id in thumbnailSizes && visible(`/components/${id}`) && !settings.componentShowcase?.hidden.includes(id))
+    .map((id): WallItem => {
+      const [width, height] = thumbnailSizes[id];
+      // Room around it, and below it for the name.
+      return { kind: "craft", id: `design-${id}`, title: componentTitles[id], label: "Component", href: `/components/${id}`, component: id, width, height: height * 0.86 + width * 0.25 };
+    })];
   const gallery = settings.photoGallery;
   const allPhotos: Omit<GalleryPhoto, "visible">[] = [
     ...(gallery?.showLibrary !== false ? gallery?.folders.find((folder) => folder.id === gallery.activeFolder)?.photos.filter((photo) => photo.visible) ?? [] : []),

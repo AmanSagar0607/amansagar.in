@@ -1,5 +1,6 @@
 import type { AgentReadableData } from "@/components/agent-readable";
 import type { ShowcaseComponentId } from "@/lib/component-showcase";
+import type { ThumbnailId } from "@/lib/component-thumbnails";
 
 export type WallKind = "products" | "craft" | "writing" | "photos" | "note";
 export type WallItem = {
@@ -19,6 +20,8 @@ export type WallItem = {
   source?: string;
   slug?: string;
   motion?: ShowcaseComponentId;
+  /** A component from the library, shown working. */
+  component?: ThumbnailId;
   agent?: AgentReadableData;
   /** A square product mark; the title's first letter is used without one. */
   icon?: string;

@@ -28,6 +28,9 @@ export interface SiteSettings {
   studioBuilding?: string;
   /** Shows "open to work" in the introduction. On unless it is switched off. */
   openToWork?: boolean;
+  /** Typed in by hand, as X does not share these without a paid key. The card leaves them out when empty. */
+  xFollowing?: string;
+  xFollowers?: string;
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
@@ -240,6 +243,9 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     if (data[key] !== undefined && (typeof data[key] !== "string" || !(data[key] as string).trim() || (data[key] as string).length > 500))
       throw new Error(`Invalid ${key}.`);
   }
+  for (const key of ["xFollowing", "xFollowers"] as const) {
+    if (data[key] !== undefined && (typeof data[key] !== "string" || (data[key] as string).length > 12)) throw new Error(`Invalid ${key}.`);
+  }
   const profileStatus = data.profileStatus === undefined ? "hidden" : data.profileStatus;
   if (typeof profileStatus !== "string" || !Object.hasOwn(profileStatusLabels, profileStatus))
     throw new Error("Invalid profile status.");
@@ -396,6 +402,8 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     ...(typeof data.studioRole === "string" ? { studioRole: data.studioRole.trim() } : {}),
     ...(typeof data.studioIntro === "string" ? { studioIntro: data.studioIntro.trim() } : {}),
     ...(typeof data.studioBuilding === "string" ? { studioBuilding: data.studioBuilding.trim() } : {}),
+    ...(typeof data.xFollowing === "string" ? { xFollowing: data.xFollowing.trim() } : {}),
+    ...(typeof data.xFollowers === "string" ? { xFollowers: data.xFollowers.trim() } : {}),
     ...(typeof data.openToWork === "boolean" ? { openToWork: data.openToWork } : {}),
     siteDesign: data.siteDesign === "classic" ? "classic" : "studio",
     siteBackground: data.siteBackground === "arc-bands" || data.siteBackground === "plain" || data.siteBackground === "gradient" ? data.siteBackground : "glyph",

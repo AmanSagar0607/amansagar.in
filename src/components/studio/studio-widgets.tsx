@@ -13,9 +13,9 @@ const Context = createContext<StudioWidgets | null>(null);
 export const StudioWidgetsProvider = Context.Provider;
 
 /** Opens an existing studio window. Falls back to plain text when the widget is hidden in the CMS. */
-export function WidgetButton({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
+export function WidgetButton({ id, className, optional, children }: { id: string; className?: string; /** Shows nothing when the widget is hidden. */ optional?: boolean; children: ReactNode }) {
   const context = useContext(Context);
-  if (!context?.widgets.some((widget) => widget.id === id)) return <span>{children}</span>;
+  if (!context?.widgets.some((widget) => widget.id === id)) return optional ? null : <span>{children}</span>;
   return (
     <button type="button" aria-haspopup="dialog" className={className} onClick={(event) => context.open(id, event.currentTarget)}>
       {children}
@@ -23,8 +23,8 @@ export function WidgetButton({ id, className, children }: { id: string; classNam
   );
 }
 
-// Already reachable from the identity column, the tabs or the wall.
-const placed = new Set(["resume", "focus", "current", "location", "availability", "music", "notepad", "folder", "polaroid", "traffic-insights"]);
+// Already reachable from the identity column, the tabs, the wall or the sections under it.
+const placed = new Set(["resume", "focus", "current", "location", "availability", "music", "notepad", "folder", "polaroid", "traffic-insights", "stack", "film-strip", "contact", "latest-post", "github"]);
 
 /** The remaining widgets, listed in the More menu. */
 export function StudioWidgetRows() {

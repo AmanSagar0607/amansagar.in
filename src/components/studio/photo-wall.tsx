@@ -23,12 +23,12 @@ function useColumns() {
   );
 }
 
-/** Height over width, kept within reason so one tall screenshot cannot fill a column. A pinned one is twice as wide. It shows a whole 3:4 frame and trims only what is taller. */
-const shapeOf = ({ width, height }: { width?: number; height?: number }, pinned?: boolean) =>
-  Math.min(pinned ? 1.34 : 1.9, Math.max(pinned ? 0.4 : 0.5, width && height ? height / width : pinned ? 0.6 : 1.25));
+/** Height over width, kept within reason so one tall screenshot cannot fill a column. */
+const shapeOf = ({ width, height }: { width?: number; height?: number }) =>
+  Math.min(1.9, Math.max(0.5, width && height ? height / width : 1.25));
 
 /**
- * Puts each photo in the shortest column, so the newest stay along the top. Pinned ones cover two columns.
+ * Puts each photo in the shortest column, so the newest stay along the top. A pinned tile covers two columns. Photos do not use that: theirs only come first.
  * Positions are kept as column widths plus gaps, because the page width is only known to CSS.
  */
 export function placePhotos(photos: { shape: number; pinned?: boolean }[], columns: number) {
@@ -75,7 +75,7 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
   const quiet = useRef(false);
   const tags = countTags(items);
   const shown = tag ? items.filter((item) => item.tags?.some((label) => label.toLowerCase() === tag)) : items;
-  const wall = placePhotos(shown.map((item) => ({ pinned: item.pinned, shape: shapeOf(item.width ? item : measured[item.id] ?? item, item.pinned) })), columns);
+  const wall = placePhotos(shown.map((item) => ({ shape: shapeOf(item.width ? item : measured[item.id] ?? item) })), columns);
 
   return <>
     {tags.length > 0 && <div role="group" aria-label="Filter photos" className="photo-tags">
@@ -89,13 +89,12 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
         height: `calc(${wall.height} * var(--photo-width) + ${wall.gaps * GAP}px)`,
       } as CSSProperties}>
         {shown.map((item, index) => {
-          const { column, span, above, gaps, shape } = wall.spots[index];
-          const width = `(${span} * var(--photo-width) + ${(span - 1) * GAP}px)`;
+          const { column, above, gaps, shape } = wall.spots[index];
           const name = item.title || item.place || (item.video ? "Untitled video" : "Untitled photo");
           return <li key={item.id} style={{
             left: `calc(${column} * (var(--photo-width) + ${GAP}px))`,
             top: `calc(${above} * var(--photo-width) + ${gaps * GAP}px)`,
-            width: `calc${width}`, height: `calc(${shape} * ${width})`,
+            width: "var(--photo-width)", height: `calc(${shape} * var(--photo-width))`,
           }}>
             <button type="button" data-tile={item.id} aria-haspopup="dialog" aria-label={`View ${item.video ? "video" : "photo"}: ${name}`}
               onClick={() => { setHeard(undefined); viewer.current?.open(index, shown); }}>
@@ -130,15 +129,15 @@ type PictureProps = ClipEvents & { item: WallItem; priority: boolean };
 
 function Picture({ item, priority, ...clip }: PictureProps) {
   const { onSize } = clip;
-  if (item.video) return <Clip url={item.video} size={item.pinned ? 1280 : 720} poster={item.image!} {...clip} />;
+  if (item.video) return <Clip url={item.video} size={720} poster={item.image!} {...clip} />;
   const image = item.image!;
   const loaded = (event: { currentTarget: HTMLImageElement }) => onSize?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
   // Next.js passes GIFs through at full size, so Cloudinary makes the smaller animated copy.
   if (/\.gif$/i.test(image)) {
     // eslint-disable-next-line @next/next/no-img-element -- See above.
-    return <img src={resized(image, `w_${item.pinned ? 1200 : 600},c_limit,q_auto,f_auto`)} alt="" loading={priority ? "eager" : "lazy"} onLoad={loaded} />;
+    return <img src={resized(image, `w_600,c_limit,q_auto,f_auto`)} alt="" loading={priority ? "eager" : "lazy"} onLoad={loaded} />;
   }
-  return <Image src={image} alt="" fill priority={priority} sizes={item.pinned ? "(min-width: 1280px) 600px, 92vw" : "(min-width: 1280px) 300px, 46vw"} onLoad={loaded} />;
+  return <Image src={image} alt="" fill priority={priority} sizes="(min-width: 1280px) 300px, 46vw" onLoad={loaded} />;
 }
 
 /** Plays on hover, or while it is on screen for touch, unless the visitor prefers less motion. */

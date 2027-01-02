@@ -15,6 +15,8 @@ import { CopyEmail } from "./copy-email";
 import { WorkList } from "./work-list";
 import { WritingCover } from "@/components/writing-cover";
 import { ExperienceRows } from "./experience-rows";
+import { SkillRows } from "./skill-rows";
+import { getPublicSkills } from "@/lib/public-skills";
 import { OpenToWork } from "./open-to-work";
 import { PlainPage } from "./plain-page";
 import { HomeLayout } from "./home-layout";
@@ -33,6 +35,7 @@ import { IconBrandX } from "@/components/icons";
 
 export async function StudioHome({ fallbackExperience }: { fallbackExperience: ExperienceItemType[] }) {
   const { settings, visible, products, craft, archive, writing, photos, note } = await getStudioContent();
+  const skills = (await getPublicSkills()).map(({ slug, title, description }) => ({ slug, title, description }));
   const initialLayout = parseStudioLayout((await cookies()).get(studioLayoutCookie)?.value);
   const items = arrangeWall([...products, ...craft, ...writing, ...photos, ...(note ? [note] : [])]);
   const experience = settings.workExperience ?? fallbackExperience;
@@ -113,14 +116,19 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           {github && <li><WordPreview href={github} plain card={username ? <Suspense fallback={<p>Loading contributions…</p>}><Contributions username={username} /></Suspense> : null}>GitHub</WordPreview>
             {showGardenWalk && <Link href="/garden" className="studio-hand studio-hint">psst, it’s a game</Link>}</li>}
           {x && <li><WordPreview href={x.href} plain card={<div className="studio-x">
-            <div className="studio-x-head">
-              {/* eslint-disable-next-line @next/next/no-img-element -- Loaded only when the preview opens. */}
-              <img src={settings.profileImageUrl} alt="" />
-              <div><strong>{settings.siteTitle}</strong><span>{x.handle}</span></div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Loaded only when the preview opens. */}
+            <img src={settings.profileImageUrl} alt="" />
+            <div>
               <IconBrandX aria-hidden="true" />
+              <strong>{settings.siteTitle}</strong>
+              <span>{x.handle}</span>
+              <p>{settings.studioRole}</p>
+              {building.slice(0, 2).map((item) => <a key={item.id} href={item.site ?? item.href} {...(item.site ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{item.site ? new URL(item.site).hostname.replace(/^www\./, "") : item.title}</a>)}
+              {(settings.xFollowing || settings.xFollowers) && <p className="studio-x-counts">
+                {settings.xFollowing && <span><b>{settings.xFollowing}</b> Following</span>}
+                {settings.xFollowers && <span><b>{settings.xFollowers}</b> Followers</span>}
+              </p>}
             </div>
-            <p>{settings.studioRole}{building.length > 0 && <>. Building {building.map(({ title }) => title).join(" and ")}.</>}</p>
-            <a href={x.href} target="_blank" rel="noopener noreferrer">View profile on X</a>
           </div>}><span className="studio-scribble">X<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C9 3 12 3 10 12s4 9 9-2 7-5 5 3 5 8 13-6" pathLength="1" /></svg></span></WordPreview></li>}
           <li><a href={bookingUrl} target="_blank" rel="noopener noreferrer">book a call</a></li>
           <li><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
@@ -144,12 +152,13 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           <h2>Experience</h2>
           <ExperienceRows experiences={experience} />
         </section>
+        {skills.length > 0 && <section id="skills" className="studio-experience"><SkillRows skills={skills} /></section>}
       </TwoViews>
       }
       wall={
-      <WorkWall items={items} archive={archive} links={{
+      <WorkWall items={items} archive={archive} skills={skills.length > 0 && <SkillRows skills={skills} />} links={{
         ...(visible("/writing") && { writing: ["All writing", "/writing"] }),
-        ...(visible("/components") && { craft: ["Browse the component library", "/components"] }),
+        ...(visible("/components") && { craft: ["Interface sounds", "/components/ui-sounds"] }),
       }}>
         <h2>Experience</h2>
         <ExperienceRows experiences={experience} />

@@ -82,16 +82,19 @@ export const WorkViewer = forwardRef<ViewerHandle>(function WorkViewer(_, ref) {
         <div ref={frame} className="studio-viewer-frame" data-kind={item.kind}>
           {item.video ? <video key={item.id} src={item.video} poster={item.poster ?? item.image} muted={item.kind !== "photos"} controls autoPlay={!still()} loop playsInline aria-label={item.title || "Video"} />
           /* eslint-disable-next-line @next/next/no-img-element -- The viewer needs the image's own proportions. */
-          : <img key={item.id} src={item.imageDark && document.documentElement.classList.contains("dark") ? item.imageDark : item.image} alt={item.kind === "photos" ? item.title || "Photo" : `${item.title} screenshot`} />}
+          : <img key={item.id} src={item.image} alt={item.kind === "photos" ? item.title || "Photo" : `${item.title} screenshot`} />}
         </div>
         <div className="studio-viewer-info" aria-live="polite">
-          {item.title && <h2>{item.title}</h2>}
-          {item.place && <p className="studio-viewer-place">{item.place}</p>}
-          {item.text && <p>{item.text}</p>}
+          <div>
+            {item.title && <h2>{item.title}</h2>}
+            {item.place && <p className="studio-viewer-place">{item.place}</p>}
+            {item.text && <p>{item.text}</p>}
+          </div>
           {item.href && <p className="studio-viewer-links">
-            {item.href.startsWith("/") && <Link href={item.href}>Read about it</Link>}
-            {item.site && <a href={item.site} target="_blank" rel="noopener noreferrer">Visit site</a>}
             {item.source && <a href={item.source} target="_blank" rel="noopener noreferrer">Source</a>}
+            {item.site && item.href.startsWith("/") && <Link href={item.href}>Read about it</Link>}
+            {item.site ? <a className="studio-visit" href={item.site} target="_blank" rel="noopener noreferrer">Visit<Arrow d="M8 16 16.5 7.5M9 7h8v8" /></a>
+              : <Link className="studio-visit" href={item.href}>Visit<Arrow d="M5 12h13m-5-5 5 5-5 5" /></Link>}
           </p>}
         </div>
         <div className="studio-viewer-controls">
