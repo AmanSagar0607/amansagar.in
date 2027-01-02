@@ -36,7 +36,7 @@ export const getStudioContent = cache(async () => {
     kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
     label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined, building: placement?.building,
     image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark, ...(project.slug === veycadre.slug && { video: film.src, poster: film.poster, width: film.width, height: film.height }),
-    href: `/projects/${project.slug}`, site: project.link || undefined, source: project.githubUrl, agent: projectData(project),
+    href: `/projects/${project.slug}`, site: project.link?.startsWith("http") ? project.link : undefined, source: project.githubUrl, agent: projectData(project),
     icon: projectIcons[project.slug ?? ""], stars: stars.get(project.githubUrl), year: yearOf(project.date),
   });
   const extra = visible("/projects") ? studioProjects.filter(({ slug }) => !allProjects.some((project) => project.slug === slug)).map((entry): WallItem => ({
