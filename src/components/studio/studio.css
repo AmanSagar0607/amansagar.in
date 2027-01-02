@@ -490,7 +490,7 @@ html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-templ
 /* Resting plants are grey and dithered like the footer. Colour returns near the pointer. */
 @property --garden-gap { syntax: "<number>"; inherits: false; initial-value: .15; }
 .studio-garden canvas {
-  --garden-gap: .15; filter: grayscale(.9) brightness(.9);
+  --garden-gap: .82; filter: saturate(.78) brightness(.88);
   mask-image: repeating-conic-gradient(#000 0 25%, rgb(0 0 0 / var(--garden-gap)) 0 50%); mask-size: 4px 4px;
   transition: opacity .8s ease-out, filter .5s ease-out, --garden-gap .5s ease-out;
 }

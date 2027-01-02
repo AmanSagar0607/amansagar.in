@@ -2,7 +2,7 @@
  * Original sunflower arrangements on both edges.
  * Vines keep still at the root, sway at the tip, lean away from the pointer and draw up as the footer rises.
  */
-import { drawSunflower } from './sunflower';
+import { drawLeaf, drawSunflower } from './sunflower';
 
 type Draw = (context: CanvasRenderingContext2D) => void;
 type Bloom = { at: number; sprite: number; scale: number; turn: number; offset: number };
@@ -31,37 +31,9 @@ function sprite(size: number, dim: boolean, draw: Draw) {
   return canvas;
 }
 
-function petal(context: CanvasRenderingContext2D, length: number, width: number, base: string, tip: string) {
-  const fill = context.createLinearGradient(0, 0, 0, -length);
-  fill.addColorStop(0, base);
-  fill.addColorStop(1, tip);
-  context.fillStyle = fill;
-  context.beginPath();
-  context.moveTo(0, 0);
-  context.bezierCurveTo(-width, -length * 0.35, -width * 0.9, -length, 0, -length);
-  context.bezierCurveTo(width * 0.9, -length, width, -length * 0.35, 0, 0);
-  context.fill();
-  context.strokeStyle = "rgb(60 10 10 / 13%)";
-  context.lineWidth = 0.35;
-  context.beginPath();
-  context.moveTo(0, -1);
-  context.lineTo(0, -length * 0.85);
-  context.stroke();
-}
-
-const shade = (context: CanvasRenderingContext2D, color: string) => {
-  context.shadowColor = color;
-  context.shadowBlur = 3;
-  context.shadowOffsetY = 2;
-};
-
-const leaf = (base: string, tip: string): Draw => (context) => {
-  shade(context, "rgb(0 20 0 / 25%)");
-  petal(context, 18, 8, base, tip);
-};
 function drawSprites(dim: boolean) {
   const leaves = [["#1d4a23", "#3f7d38"], ["#28592a", "#5c9a47"], ["#163c1d", "#2f6a30"]]
-    .map(([base, tip]) => sprite(40, dim, leaf(base, tip)));
+    .map(([base, tip]) => sprite(40, dim, (context) => drawLeaf(context, base, tip)));
   return [...leaves, ...[12, 14, 16].map((radius) => sprite(36, dim, (context) => drawSunflower(context, radius)))];
 }
 
@@ -140,7 +112,7 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
       context.clearRect(0, 0, canvas.width, canvas.height);
       for (const vine of vines) {
         // Drop a vine that would reach the text on narrower windows.
-        const reach = (side === "right" ? GARDEN_WIDTH - vine.x : vine.x) + 26;
+        const reach = (side === "right" ? GARDEN_WIDTH - vine.x : vine.x) + 43;
         if (reach * zoom > margin) continue;
         const length = vine.length * stretch;
         const target = Math.max(0, Math.min(length, limit - vine.lag));
@@ -148,7 +120,7 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
         vine.shown = elapsed ? vine.shown + (target - vine.shown) * (1 - Math.exp(-elapsed * speed)) : target;
         const place = (distance: number): [number, number] => {
           const u = distance / length;
-          const loose = u * u;
+          const loose = u * (0.45 + u * 0.55);
           const sway = vine.sway * loose * (Math.sin(vine.rate * time + vine.phase + u) * 0.75 + Math.sin(vine.rate * 0.57 * time + vine.phase * 2 - u) * 0.25);
           const root = Math.max(0, 1 - u / 0.3);
           const x = vine.x + sway + (side === "right" ? 1 : -1) * vine.arch * root * root;
@@ -156,7 +128,7 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
           const dx = x + originX - px;
           const away = Math.hypot(dx, y - py) || 1;
           const push = Math.max(0, 1 - away / 200);
-          return [x + (dx / away) * push * push * 14 * loose, y];
+          return [x + (dx / away) * push * push * 25 * loose, y];
         };
         context.setTransform(pixel, 0, 0, pixel, 0, 0);
         context.strokeStyle = "#4c5a2a";
@@ -172,9 +144,17 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
           const open = Math.min(1, (vine.shown - distance) / 46);
           if (open <= 0) continue;
           const [x, y] = place(distance);
-          const cos = Math.cos(bloom.turn) * bloom.scale * open * pixel;
-          const sin = Math.sin(bloom.turn) * bloom.scale * open * pixel;
+          const flutter = Math.sin(time * 2.3 - distance * 0.022 + vine.phase);
+          const angle = bloom.turn + flutter * (bloom.sprite < 3 ? 0.11 : 0.04);
+          const cos = Math.cos(angle) * bloom.scale * open * pixel;
+          const sin = Math.sin(angle) * bloom.scale * open * pixel;
           const image = sprites[bloom.sprite];
+          context.setTransform(pixel, 0, 0, pixel, 0, 0);
+          context.lineWidth = open;
+          context.beginPath();
+          context.moveTo(x, y);
+          context.lineTo(x + bloom.offset * open, y);
+          context.stroke();
           const size = image.width / SPRITE_SCALE;
           context.setTransform(cos, sin, -sin, cos, (x + bloom.offset * open) * pixel, y * pixel);
           context.drawImage(image, -size / 2, -size / 2, size, size);
