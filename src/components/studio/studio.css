@@ -364,6 +364,12 @@ html[data-design="studio"] .page-header-title::first-letter { text-transform: up
 @media (min-width: 1024px) { html[data-design="studio"] .studio-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* All five section tabs fit a phone */
+@media (max-width: 519px) {
+  .studio-work > .studio-tabs { justify-content: space-between; gap: 0; }
+  .studio-work > .studio-tabs .studio-tab { padding-inline: clamp(4px, 2.4vw, 12px); }
+  .studio-work > .studio-tabs .studio-tab-icon { display: none; }
+}
+@media (max-width: 359px) { .studio-work > .studio-tabs .studio-tab { font-size: 13px; } }
 @media (max-width: 439px) { html[data-design="studio"] .studio-bar .studio-tab { padding-inline: 8px; } html[data-design="studio"] .studio-bar .studio-tab-icon { display: none; } }
 
 /* Homepage: one centred column, the same work told two ways */
