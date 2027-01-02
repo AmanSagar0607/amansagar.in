@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { SoundIcon } from "@/components/sound-icon";
 import { resized } from "@/lib/photo-gallery";
+import { whenWatched } from "@/lib/when-watched";
 import type { WallItem } from "@/lib/work-wall";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
 
@@ -140,7 +141,7 @@ function Picture({ item, priority, ...clip }: PictureProps) {
   return <Image src={image} alt="" fill priority={priority} sizes={item.pinned ? "(min-width: 1280px) 600px, 92vw" : "(min-width: 1280px) 300px, 46vw"} onLoad={loaded} />;
 }
 
-/** Plays while it is on screen, unless the visitor prefers less motion. */
+/** Plays on hover, or while it is on screen for touch, unless the visitor prefers less motion. */
 function Clip({ url, size, poster, heard, onSeen, onBlocked, onSize }: ClipEvents & { url: string; size: number; poster: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [full, setFull] = useState(false);
@@ -150,13 +151,11 @@ function Clip({ url, size, poster, heard, onSeen, onBlocked, onSize }: ClipEvent
   useEffect(() => {
     const clip = video.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const seen = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) void clip.play().catch(() => {});
+    return whenWatched(clip, clip.closest("li") ?? clip, (watched) => {
+      if (watched) void clip.play().catch(() => {});
       else clip.pause();
-      events.current.onSeen(entry.isIntersecting);
-    }, { threshold: 0.35 });
-    seen.observe(clip);
-    return () => seen.disconnect();
+      events.current.onSeen(watched);
+    });
   }, [full]);
 
   useEffect(() => {

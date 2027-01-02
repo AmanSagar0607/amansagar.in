@@ -465,9 +465,10 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
   div:not(.studio-named) > .studio-wall-frame .film-controls button { width: 30px; height: 30px; }
   div:not(.studio-named) > .studio-wall-frame .film-controls svg { width: 16px; height: 16px; }
 }
-/* Like the photo wall: on hover, always on touch, and whenever the film is stopped. */
+/* Like the photo wall: on hover, and always on touch. The film on a project page also shows them while it is stopped. */
 @media (hover: hover) {
-  .film-controls:not([data-paused]) { opacity: 0; }
+  .film-controls { opacity: 0; }
+  .film-frame > .film-controls[data-paused] { opacity: 1; }
   :is(.studio-cell, .work-art, .film-frame):is(:hover, :focus-within) .film-controls { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .film-controls { transition: none; } }
