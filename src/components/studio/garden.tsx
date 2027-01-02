@@ -12,7 +12,7 @@ export function Garden() {
 
   useEffect(() => {
     if (admin) return;
-    const wide = window.matchMedia("(min-width: 1024px)");
+    const wide = window.matchMedia("(min-width: 768px)");
     let stop: (() => void) | undefined;
     let cancelled = false;
     let idle = 0;

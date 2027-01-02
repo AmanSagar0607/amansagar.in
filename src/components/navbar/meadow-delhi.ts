@@ -1,23 +1,133 @@
-function indiaGate(ctx: CanvasRenderingContext2D, x: number, y: number, height: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(height / 60, height / 60);
+import { crossingInterval, crossingSeconds } from "./metro-sound";
+
+function indiaGate(ctx: CanvasRenderingContext2D, night: number) {
+  ctx.fillStyle = "#976851";
   ctx.beginPath();
-  ctx.moveTo(-22, 0);
-  ctx.lineTo(-20, -42);
-  ctx.lineTo(20, -42);
-  ctx.lineTo(22, 0);
-  ctx.lineTo(9, 0);
-  ctx.lineTo(9, -23);
-  ctx.arc(0, -23, 9, 0, Math.PI, true);
-  ctx.lineTo(-9, 0);
+  ctx.moveTo(-25, 0);
+  ctx.lineTo(-22, -53);
+  ctx.lineTo(22, -53);
+  ctx.lineTo(25, 0);
+  ctx.lineTo(10, 0);
+  ctx.lineTo(10, -26);
+  ctx.arc(0, -26, 10, 0, Math.PI, true);
+  ctx.lineTo(-10, 0);
   ctx.fill();
-  ctx.fillRect(-23, -45, 46, 4);
-  ctx.fillRect(-18, -51, 36, 6);
-  ctx.fillRect(-12, -55, 24, 5);
-  ctx.fillRect(-6, -58, 12, 4);
-  ctx.fillRect(-25, -5, 16, 5);
-  ctx.fillRect(9, -5, 16, 5);
+  ctx.fillStyle = "#d2aa7b";
+  ctx.fillRect(-24, -54, 48, 7);
+  ctx.fillRect(-19, -61, 38, 7);
+  ctx.fillRect(-13, -64, 26, 3);
+  ctx.fillRect(-6, -67, 12, 3);
+  ctx.fillStyle = "#734c39";
+  ctx.fillRect(-24, -54, 48, 1.8);
+  ctx.fillRect(-20, -61, 40, 1.2);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.fillStyle = "#c79769";
+    ctx.fillRect(12, -46, 9, 42);
+    ctx.fillRect(9, -6, 17, 6);
+    ctx.fillStyle = "#805740";
+    ctx.fillRect(11, -27, 12, 2);
+    ctx.fillRect(15, -21, 3, 13);
+    ctx.fillStyle = `rgba(255,194,99,${night * 0.9})`;
+    ctx.fillRect(12, -42, 8, 16);
+    ctx.fillRect(11, -23, 3, 19);
+    ctx.restore();
+  }
+  ctx.strokeStyle = "#f2d0a0";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, -26, 11.5, Math.PI, 2 * Math.PI);
+  ctx.stroke();
+}
+
+function qutubMinar(ctx: CanvasRenderingContext2D, night: number) {
+  const stone = ctx.createLinearGradient(-10, 0, 10, 0);
+  stone.addColorStop(0, "#f4b583");
+  stone.addColorStop(0.48, "#ae6950");
+  stone.addColorStop(1, "#643c39");
+  ctx.fillStyle = stone;
+  ctx.beginPath();
+  ctx.moveTo(-11, 0);
+  ctx.lineTo(-3.4, -103);
+  ctx.lineTo(3.4, -103);
+  ctx.lineTo(11, 0);
+  ctx.fill();
+  for (const level of [36, 60, 80, 94, 103]) {
+    const radius = 13 - level * 0.074;
+    ctx.fillStyle = "#74473c";
+    ctx.fillRect(-radius, -level, radius * 2, 3);
+    ctx.fillStyle = night > 0.5 ? "#ffbc69" : "#ebc09e";
+    ctx.fillRect(-radius - 0.5, -level - 1, radius * 2 + 1, 1.6);
+  }
+  ctx.fillStyle = "#995947";
+  ctx.fillRect(-2.5, -108, 5, 5);
+}
+
+function lotusTemple(ctx: CanvasRenderingContext2D, night: number) {
+  // Overlapping marble shells fan out from the central bud.
+  for (let layer = 0; layer < 4; layer++) {
+    for (const direction of [-1, 1]) {
+      ctx.save();
+      ctx.scale(direction, 1);
+      const x = 6 + layer * 21;
+      const y = -53 + layer * 10;
+      const stone = ctx.createLinearGradient(x - 23, 0, x + 8, 0);
+      stone.addColorStop(0, "#817e82");
+      stone.addColorStop(0.7, "#e6dbc7");
+      stone.addColorStop(1, "#fff5de");
+      ctx.fillStyle = stone;
+      ctx.beginPath();
+      ctx.moveTo(layer * 12 - 9, 0);
+      ctx.quadraticCurveTo(layer * 9 - 11, y + 14, x, y);
+      ctx.quadraticCurveTo(x - 4, y + 10, layer * 14 + 13, 0);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255,231,183,${0.38 + night * 0.55})`;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function skyline(ctx: CanvasRenderingContext2D, width: number, height: number, bridge: number, night: number) {
+  ctx.save();
+  for (let layer = 0; layer < 2; layer++) {
+    ctx.globalAlpha = layer ? 0.35 : 0.19;
+    for (let x = 0, i = 0; x < width; i++) {
+      const block = 9 + (i * 37 + layer * 13) % 29;
+      const rise = Math.sin(i * 5.72) + Math.sin(x / 74);
+      const roofY = bridge - height * (0.09 + rise * 0.035 - layer * 0.052);
+      ctx.fillStyle = layer ? "#4c515a" : "#6a6576";
+      ctx.fillRect(x, roofY, block, height * 0.27);
+      ctx.fillRect(x + 3, roofY - 3, block / 3, 4);
+      if (night && i % 3) {
+        ctx.fillStyle = `rgba(255,206,120,${night})`;
+        for (let column = 3; column < block - 2; column += 6) {
+          ctx.fillRect(x + column, roofY + 4 + (column % 4) * 2, 2.3, 1.5);
+        }
+      }
+      x += block + 1;
+    }
+  }
+  const scale = Math.min(height / 288, width / 540);
+  function place(at: number, paint: typeof indiaGate) {
+    ctx.save();
+    ctx.translate(width * at, bridge + 1);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 0.87 - 0.23 * night;
+    paint(ctx, night);
+    ctx.restore();
+  }
+  place(0.125, qutubMinar);
+  place(0.485, indiaGate);
+  place(0.845, lotusTemple);
+  const haze = ctx.createLinearGradient(0, bridge - 65 * scale, 0, bridge);
+  haze.addColorStop(0, "transparent");
+  haze.addColorStop(1, night > 0.5 ? "#29334b8c" : "#ffe4bf8c");
+  ctx.globalAlpha = 0.8;
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, bridge - 65 * scale, width, 65 * scale);
   ctx.restore();
 }
 
@@ -75,10 +185,10 @@ function cab(ctx: CanvasRenderingContext2D, front: boolean, night: number) {
   ctx.restore();
 }
 
-function metro(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, night: number) {
-  const scale = height / 288;
+function metro(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, night: number, bridge: number) {
+  const scale = Math.min(height / 288, width / 500);
   ctx.save();
-  ctx.translate(0, height * 0.48);
+  ctx.translate(0, bridge);
   ctx.scale(scale, scale);
   const span = width / scale;
   ctx.strokeStyle = "rgba(46,58,73,.5)";
@@ -95,7 +205,7 @@ function metro(ctx: CanvasRenderingContext2D, width: number, height: number, tim
   ctx.stroke();
 
   // A short crossing followed by a quiet interval. Time advances only in view.
-  const t = (time % 72) / 13;
+  const t = (time % crossingInterval) / crossingSeconds;
   if (t > 1) {
     ctx.restore();
     return;
@@ -172,27 +282,18 @@ function metro(ctx: CanvasRenderingContext2D, width: number, height: number, tim
 
 export function drawDelhi(ctx: CanvasRenderingContext2D, width: number, height: number, time: number, night: number) {
   ctx.save();
-  const bridge = height * 0.48;
+  const bridge = height * 0.535;
   const pillarSpacing = height * 0.48;
 
-  // Rooftops sit behind the gate and the treetops beside the tracks.
-  ctx.fillStyle = "#536476";
-  ctx.globalAlpha = 0.26;
-  for (let x = 0, i = 0; x < width; i++) {
-    const block = 11 + (i * 37) % 33;
-    const roof = height * (0.38 + Math.sin(i * 13) * 0.03 + Math.sin(i * 2) * 0.035);
-    ctx.fillRect(x, roof, block, height * 0.3);
-    ctx.fillRect(x + block / 4, roof - 4, block / 4, 5);
-    x += block + 1;
-  }
+  skyline(ctx, width, height, bridge, night);
   ctx.globalAlpha = 0.46;
-  ctx.fillStyle = "#625557";
-  indiaGate(ctx, width * 0.355, bridge, height * 0.23);
+
+
   ctx.fillStyle = "#374c51";
   ctx.beginPath();
   ctx.moveTo(0, height * 0.7);
   for (let x = 0; x <= width + 12; x += 8) {
-    const ridge = 0.5 + 0.024 * Math.sin(x / 51) + 0.013 * Math.cos(x / 13);
+    const ridge = 0.565 + 0.024 * Math.sin(x / 51) + 0.013 * Math.cos(x / 13);
     const y = height * ridge + 2 * Math.sin(x * 1.72);
     ctx.quadraticCurveTo(x - 4, y - 6, x, y);
   }
@@ -207,7 +308,7 @@ export function drawDelhi(ctx: CanvasRenderingContext2D, width: number, height: 
     ctx.fillRect(x - 12, bridge + height * 0.022, 24, 4);
   }
   ctx.globalAlpha = 0.9;
-  metro(ctx, width, height, time, night);
+  metro(ctx, width, height, time, night, bridge);
 
   ctx.globalAlpha = 0.62 * (1 - night);
   ctx.strokeStyle = "#263c47";

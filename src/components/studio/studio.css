@@ -22,7 +22,7 @@ html[data-design="studio"].sky {
 .studio-garden canvas { position: absolute; top: 0; width: 190px; height: 100vh; opacity: 0; transition: opacity .8s ease-out; }
 .studio-garden canvas[data-side="right"] { right: 0; }
 .studio-garden canvas[data-ready] { opacity: 1; }
-@media (max-width: 1023px) { .studio-garden { display: none; } }
+@media (max-width: 767px) { .studio-garden { display: none; } }
 
 /* Tabs and tools */
 .studio-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -514,14 +514,12 @@ html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-templ
 .qc dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* Keep the margins quieter than the meadow until the pointer approaches. */
-@property --garden-gap { syntax: "<number>"; inherits: false; initial-value: .15; }
 .studio-garden canvas {
-  --garden-gap: .82; filter: saturate(.78) brightness(.88);
-  mask-image: repeating-conic-gradient(#000 0 25%, rgb(0 0 0 / var(--garden-gap)) 0 50%); mask-size: 4px 4px;
-  transition: opacity .8s ease-out, filter 1.5s ease-out, --garden-gap .5s ease-out;
+  filter: saturate(.78) brightness(.88);
+  transition: opacity .8s ease-out, filter 1.5s ease-out;
 }
 html.dark .studio-garden canvas { filter: saturate(.62) brightness(.78) hue-rotate(9deg); }
-.studio-garden canvas[data-near] { --garden-gap: 1; filter: none; }
+.studio-garden canvas[data-near] { filter: none; }
 html.dark .studio-garden canvas[data-near] { filter: brightness(1.08); }
 @media (prefers-reduced-motion: reduce) {
   .studio-garden canvas { transition: none; }

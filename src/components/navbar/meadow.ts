@@ -1,12 +1,14 @@
-import { drawLeaf, drawSunflower } from "../studio/sunflower";
+import { drawLeaf, drawSunflower, flowerHead } from "../studio/sunflower";
 import { createSky, fireflies } from "./meadow-sky";
 import { drawDelhi } from "./meadow-delhi";
-import { gardenArt } from "../studio/garden-art";
+import { gardenArt, gardenDensity, watchGardenZoom } from "../studio/garden-art";
+import { metroSound } from "./metro-sound";
 
 type Point = { x: number; y: number };
 
 export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   const art = gardenArt(schedule);
+  const sound = metroSound();
   const sky = createSky(art.sprite);
   const root = document.documentElement;
   const dark = () => Number(root.classList.contains("dark"));
@@ -17,17 +19,18 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  const sunflower = art.sprite(144, 144, (c) => {
-    c.translate(72, 72);
-    drawSunflower(c, 71);
+  const sunflower = art.sprite(240, 240, (c) => {
+    c.translate(120, 120);
+    drawSunflower(c, 119);
   });
-  const leaf = art.sprite(120, 120, (c) => {
-    c.translate(60, 60);
-    c.scale(3, 3);
+  const leaf = art.sprite(240, 240, (c) => {
+    c.translate(120, 120);
+    c.scale(6, 6);
     drawLeaf(c, "#537733", "#a0ba51");
   });
-  const tufts = Array.from({ length: 24 }, (_, index) => art.sprite(192, 192, (c) => {
+  const tufts = Array.from({ length: 24 }, (_, index) => art.sprite(288, 288, (c) => {
     seed = 314159 + index;
+    c.scale(1.5, 1.5);
     c.translate(96, 192);
     const lean = random() * 36 - 18;
     for (let i = 0; i < 48; i++) {
@@ -51,7 +54,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   const wild = [
     [0.06, 0.88], [0.17, 0.77], [0.29, 0.95], [0.39, 0.83],
     [0.57, 0.91], [0.72, 0.79], [0.8, 0.94], [0.94, 0.86],
-  ].map(([x, y]) => ({ x, y, born: -1, lean: 0 }));
+  ].map(([x, y]) => ({ x, y, born: -1, lean: 0, velocity: 0 }));
   const mobile = [wild[1], wild[3], wild[5], wild[7]];
   const planted: typeof wild = [];
   const visitors = [
@@ -74,10 +77,13 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     const rect = canvas.getBoundingClientRect();
     width = rect.width;
     height = rect.height;
-    const density = Math.min(devicePixelRatio, 2);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    ctx.setTransform(density, 0, 0, density, 0, 0);
+    if (!width || !height) return;
+    const density = gardenDensity(width, height);
+    const pixelsWide = Math.round(width * density);
+    const pixelsHigh = Math.round(height * density);
+    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    ctx.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
     seed = 519;
     rows = Array.from({ length: 7 }, (_, row) => {
       const group: Tuft[] = [];
@@ -93,7 +99,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
 
   function breeze(x: number) {
     if (reduced.matches) return 0;
-    return 0.055 * Math.sin(time * 2 - x / 91) + 0.12 * Math.sin(time * 1.1 - x / 240);
+    return (1 - night * 0.55) * (0.055 * Math.sin(time * 2 - x / 91) + 0.12 * Math.sin(time * 1.1 - x / 240));
   }
 
   function push(x: number, y: number) {
@@ -104,16 +110,20 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
 
   function draw(now: number) {
     frame = 0;
+    if (!visible || document.hidden) return;
     if (!reduced.matches && now - last < 32) return schedule();
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const elapsed = last ? Math.max(0, (now - last) / 1000) : 0;
+    const dt = Math.min(0.05, elapsed);
     last = now;
-    if (!reduced.matches) time += dt;
+    if (!reduced.matches) time += elapsed;
     ctx.clearRect(0, 0, width, height);
     if (!width || !height) return;
     const step = dt / 1.5;
     night = reduced.matches ? targetNight : night + Math.max(-step, Math.min(step, targetNight - night));
     sky.draw(ctx, width, height, time, night);
     drawDelhi(ctx, width, height, reduced.matches ? 6 : time, night);
+    if (reduced.matches) sound.pause();
+    else sound.update(time);
     const ground = ctx.createLinearGradient(0, height * 0.54, 0, height * 0.69);
     ground.addColorStop(0, "#39522a00");
     ground.addColorStop(1, "#263a1e");
@@ -141,9 +151,14 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
         const y = flower.y * height;
         const growth = reduced.matches || flower.born < 0 ? 1 : Math.min(1, Math.max(0, (now - flower.born) / 620));
         const length = height * (0.275 + Math.sin(flower.x * 67) * 0.04) * growth;
-        const target = -push(x, y - length) * 0.31;
-        flower.lean += (target - flower.lean) * (1 - Math.exp(-dt * 10));
-        const tilt = (reduced.matches ? 0 : breeze(x + y) * 0.62 + flower.lean) + night * (flower.x < 0.5 ? 0.12 : -0.12);
+        const nod = night * night * (3 - 2 * night) * (0.84 + 0.16 * Math.sin(flower.x * 51));
+        const direction = Math.cos(flower.x * 33) > 0 ? 1 : -1;
+        const headX = length * direction * 0.22 * nod;
+        const headY = -length * (1 - 0.19 * nod);
+        const target = breeze(x + y) * 0.62 - push(x + headX, y + headY) * 0.31;
+        flower.velocity += ((target - flower.lean) * 65 - flower.velocity * 11) * dt;
+        flower.lean += flower.velocity * dt;
+        const tilt = reduced.matches ? 0 : flower.lean;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(tilt);
@@ -151,24 +166,25 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
         ctx.lineWidth = length * 0.032 + 0.1;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(-length * 0.045, -length / 2, 0, -length);
+        ctx.bezierCurveTo(-0.04 * length, -length * 0.52, 0, -length * (0.85 + 0.18 * nod), headX, headY);
         ctx.stroke();
         for (const side of [-1, 1]) {
           ctx.save();
           ctx.translate(-length * 0.02, -length * (0.5 + side * 0.1));
-          ctx.rotate(side * 1.05 + tilt);
+          ctx.rotate(side * (1.05 + 0.6 * nod) + tilt);
           const extent = length * 0.72;
           ctx.drawImage(leaf, -extent / 2, -extent / 2, extent, extent);
           ctx.restore();
         }
-        ctx.translate(0, -length);
+        ctx.translate(headX, headY);
         if (flower.born < 0) {
-          perches.push({ x: x + Math.sin(tilt) * length, y: y - Math.cos(tilt) * length - length * 0.14 });
+          perches.push({
+            x: x + Math.cos(tilt) * headX - Math.sin(tilt) * headY,
+            y: y + Math.sin(tilt) * headX + Math.cos(tilt) * headY - length * 0.14,
+          });
         }
-        ctx.scale(1 - Math.abs(tilt) * 0.45, 1 - night * 0.18);
-        ctx.rotate(tilt + flower.x * 38);
-        const diameter = length * 0.51;
-        ctx.drawImage(sunflower, -diameter / 2, -diameter / 2, diameter, diameter);
+        ctx.rotate(-direction * nod * 0.34);
+        flowerHead(ctx, sunflower, length * 0.51, tilt + flower.x * 38, nod);
         ctx.restore();
       }
     }
@@ -230,8 +246,13 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   }
   const viewport = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    schedule();
+    restartClock();
   });
+  function restartClock() {
+    last = 0;
+    if (reduced.matches || document.hidden || !visible) sound.pause();
+    schedule();
+  }
   const theme = new MutationObserver(() => {
     targetNight = dark();
     if (!visible || document.hidden) night = targetNight;
@@ -239,6 +260,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   });
   theme.observe(root, { attributes: true, attributeFilter: ["class"] });
   const size = new ResizeObserver(resize);
+  const stopZoom = watchGardenZoom(resize);
   size.observe(canvas);
   viewport.observe(canvas);
   canvas.addEventListener("pointermove", move);
@@ -246,7 +268,8 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", leave);
   canvas.addEventListener("pointerleave", leave);
-  reduced.addEventListener("change", schedule);
+  document.addEventListener("visibilitychange", restartClock);
+  reduced.addEventListener("change", restartClock);
   canvas.addEventListener("contextrestored", resize);
   let count = 0;
   return {
@@ -268,12 +291,14 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
       const x = point ? (point.x - rect.left) / width : 0.2 + (count++ * 0.618 % 1) * 0.6;
       const y = point ? (point.y - rect.top) / height + 0.275 : 0.82;
       if (planted.length >= 24) planted.shift();
-      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.74, Math.min(0.98, y)), born: performance.now(), lean: 0 });
+      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.74, Math.min(0.98, y)), born: performance.now(), lean: 0, velocity: 0 });
       schedule();
     },
     dispose() {
       cancelAnimationFrame(frame);
       art.dispose();
+      sound.dispose();
+      stopZoom();
       viewport.disconnect();
       theme.disconnect();
       size.disconnect();
@@ -282,7 +307,8 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
       canvas.removeEventListener("pointerup", release);
       canvas.removeEventListener("pointercancel", leave);
       canvas.removeEventListener("pointerleave", leave);
-      reduced.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", restartClock);
+      reduced.removeEventListener("change", restartClock);
       canvas.removeEventListener("contextrestored", resize);
     },
   };

@@ -2,8 +2,8 @@
  * Original sunflower arrangements on both edges.
  * Vines keep still at the root, sway at the tip, lean away from the pointer and draw up as the footer rises.
  */
-import { drawLeaf, drawSunflower } from "./sunflower";
-import { gardenArt, type GardenSprite } from "./garden-art";
+import { drawLeaf, drawSunflower, flowerHead } from "./sunflower";
+import { gardenArt, gardenDensity, watchGardenZoom, type GardenSprite } from "./garden-art";
 
 type Draw = (context: CanvasRenderingContext2D) => void;
 type Bloom = { at: number; sprite: number; scale: number; turn: number; offset: number };
@@ -13,7 +13,7 @@ type Side = "left" | "right";
 export const GARDEN_WIDTH = 190;
 const DESIGN_HEIGHT = 760;
 const FRAME_MS = 27;
-const SPRITE_SCALE = 3;
+const SPRITE_SCALE = 6;
 
 const random = (seed: number) => () => {
   seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) | 0;
@@ -59,6 +59,8 @@ function grow(seed: number, shapes: Branch[]): Vine[] {
 export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanvasElement) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
+  const nightTarget = () => Number(root.classList.contains("dark"));
+  let night = nightTarget();
   const art = gardenArt(run);
   const sprites = drawSprites(art.sprite);
   const sides = [
@@ -85,16 +87,18 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   function measure() {
     height = window.innerHeight;
     width = root.clientWidth;
-    density = Math.min(window.devicePixelRatio || 1, 2);
     // The narrower of the page's own margin and the header's, so vines stay off both.
     const edges = ["main", ".studio-bar-inner"].flatMap((name) => document.querySelector(name)?.getBoundingClientRect() ?? [])
       .filter((box) => box.width < width).map((box) => Math.min(box.left, width - box.right));
     margin = edges.length ? Math.min(...edges) : GARDEN_WIDTH;
-    zoom = Math.min(1.45, Math.max(1, margin / 180));
+    zoom = Math.min(1.45, Math.max(0.5, margin / 180));
+    density = gardenDensity(GARDEN_WIDTH * zoom, height);
     for (const { canvas } of sides) {
       canvas.style.width = `${GARDEN_WIDTH * zoom}px`;
-      canvas.width = Math.round(GARDEN_WIDTH * zoom * density);
-      canvas.height = Math.round(height * density);
+      const pixelsWide = Math.round(GARDEN_WIDTH * zoom * density);
+      const pixelsHigh = Math.round(height * density);
+      if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+      if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
     }
   }
 
@@ -102,6 +106,8 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   const floorTop = () => (document.querySelector("[data-sunflower-field]")?.getBoundingClientRect().top ?? Infinity) - 24;
 
   function draw(elapsed: number) {
+    const step = reduced.matches ? 1 : elapsed / 1.5;
+    night += Math.max(-step, Math.min(step, nightTarget() - night));
     const limit = floorTop() / zoom;
     const px = pointer.x / zoom;
     const py = pointer.y / zoom;
@@ -147,7 +153,10 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
           const open = Math.min(1, (vine.shown - distance) / 46);
           if (open <= 0) continue;
           const [x, y] = place(distance);
-          const flutter = Math.sin(time * 2.3 - distance * 0.022 + vine.phase);
+          const flower = bloom.sprite >= 3;
+          const nod = flower ? night * (0.82 + 0.15 * Math.sin(bloom.at)) : 0;
+          const drop = 10 * nod * open;
+          const flutter = Math.sin(time * 2.3 - distance * 0.022 + vine.phase) * (1 - night * 0.55);
           const angle = bloom.turn + flutter * (bloom.sprite < 3 ? 0.11 : 0.04);
           const cos = Math.cos(angle) * bloom.scale * open * pixel;
           const sin = Math.sin(angle) * bloom.scale * open * pixel;
@@ -156,11 +165,18 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
           context.lineWidth = open;
           context.beginPath();
           context.moveTo(x, y);
-          context.lineTo(x + bloom.offset * open, y);
+          const tip = x + bloom.offset * open;
+          context.quadraticCurveTo(tip, y - drop * 0.4, tip, y + drop);
           context.stroke();
           const size = image.width / SPRITE_SCALE;
-          context.setTransform(cos, sin, -sin, cos, (x + bloom.offset * open) * pixel, y * pixel);
-          context.drawImage(image, -size / 2, -size / 2, size, size);
+          if (flower) {
+            context.translate(tip, y + drop);
+            context.rotate(-Math.sign(bloom.offset) * nod * 0.28);
+            flowerHead(context, image, size * bloom.scale * open, angle, nod);
+          } else {
+            context.setTransform(cos, sin, -sin, cos, tip * pixel, y * pixel);
+            context.drawImage(image, -size / 2, -size / 2, size, size);
+          }
         }
       }
     }
@@ -197,6 +213,9 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   const leave = () => { pointerTarget = { x: -999, y: -999 }; };
 
   const size = new ResizeObserver(resize);
+  const theme = new MutationObserver(still);
+  theme.observe(root, { attributes: true, attributeFilter: ["class"] });
+  const stopZoom = watchGardenZoom(resize);
   size.observe(document.body);
   for (const { canvas } of sides) canvas.addEventListener("contextrestored", resize);
   window.addEventListener("resize", resize);
@@ -212,8 +231,10 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   return () => {
     cancelAnimationFrame(frame);
     art.dispose();
+    stopZoom();
     for (const { canvas } of sides) canvas.removeEventListener("contextrestored", resize);
     size.disconnect();
+    theme.disconnect();
     window.removeEventListener("resize", resize);
     window.removeEventListener("scroll", still);
     window.removeEventListener("pointermove", move);

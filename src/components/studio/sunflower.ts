@@ -45,6 +45,22 @@ export function drawSunflower(ctx: CanvasRenderingContext2D, radius: number) {
   ctx.restore();
 }
 
+// A nodding head shows a foreshortened disk with the green calyx above it.
+export function flowerHead(ctx: CanvasRenderingContext2D, image: HTMLCanvasElement, diameter: number, turn: number, nod: number) {
+  ctx.save();
+  ctx.scale(diameter, diameter);
+  if (nod > 0) {
+    ctx.fillStyle = "#445c29";
+    ctx.beginPath();
+    ctx.ellipse(0, -0.12 * nod, 0.32, 0.21 * nod, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.scale(1, Math.cos(nod * 1.13));
+  ctx.rotate(turn);
+  ctx.drawImage(image, -0.5, -0.5, 1, 1);
+  ctx.restore();
+}
+
 // The petiole starts at the origin and the tip points upward.
 export function drawLeaf(ctx: CanvasRenderingContext2D, base: string, tip: string) {
   const fill = ctx.createLinearGradient(-9, 0, 7, -15);
