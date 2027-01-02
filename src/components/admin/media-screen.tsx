@@ -25,7 +25,7 @@ import {
   uploadMedia,
   type AdminDocument,
 } from "@/lib/admin/client";
-import type { MediaPage } from "@/lib/admin/media-service";
+import type { MediaAsset, MediaPage } from "@/lib/admin/media-service";
 import { MediaLibrary } from "./media-library";
 import { DocumentLibrary } from "./document-library";
 import {
@@ -551,7 +551,10 @@ export function MediaScreen({
           )}
           {view === "images" && (
             <PhotoGalleryManager initial={photoGallery}>
-              {(addPhoto, selectLabel) => <MediaLibrary
+              {(addPhoto, selectLabel, kind) => <>
+              {kind === "video" && <VideoLibrary onSelect={addPhoto} selectLabel={selectLabel} />}
+              {/* Stays mounted, so images uploaded in this visit are still listed after looking at videos. */}
+              <div hidden={kind === "video"}><MediaLibrary
               initial={images}
               references={references}
               onSelect={addPhoto}
@@ -562,7 +565,7 @@ export function MediaScreen({
                 rename: renameMedia,
                 delete: deleteMedia,
               }}
-              />}
+              /></div></>}
             </PhotoGalleryManager>
           )}
           {view === "videos" && <VideoLibrary />}
@@ -618,7 +621,7 @@ export function MediaScreen({
   );
 }
 
-function VideoLibrary() {
+function VideoLibrary({ onSelect, selectLabel }: { onSelect?: (asset: MediaAsset) => void; selectLabel?: string }) {
   const [page, setPage] = useState<MediaPage>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -635,7 +638,7 @@ function VideoLibrary() {
     setAttempt(value => value + 1);
   }}>Retry</Button></p>;
   if (!page) return <p role="status">Loading videos...</p>;
-  return <MediaLibrary videos initial={page} actions={{
+  return <MediaLibrary videos initial={page} onSelect={onSelect} selectLabel={selectLabel} actions={{
     list: cursor => listMedia(cursor, "video"),
     upload: file => uploadMedia(file, "main", "video"),
     delete: deleteMedia,

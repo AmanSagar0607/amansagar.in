@@ -24,6 +24,12 @@ export type WallItem = {
   icon?: string;
   stars?: number;
   year?: number;
+  /** Photos and clips only. */
+  video?: string;
+  place?: string;
+  tags?: string[];
+  width?: number;
+  height?: number;
 };
 
 const rhythm: WallKind[] = ["products", "products", "products", "craft", "writing", "photos", "craft", "note", "writing", "craft", "photos", "writing", "craft"];

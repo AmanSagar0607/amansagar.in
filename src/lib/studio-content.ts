@@ -3,7 +3,9 @@ import { cache } from "react";
 import { defaultSiteSettings } from "@/lib/admin/site-settings";
 import { getDesignItems } from "@/lib/design-collections";
 import { getRepoStars } from "@/lib/github-stars";
+import { getMediaSize } from "@/lib/media-size";
 import { defaultNotepad } from "@/lib/notepad";
+import { isVideoUrl, newestFirst, videoPoster, type GalleryPhoto } from "@/lib/photo-gallery";
 import { projectData } from "@/lib/project-agent-data";
 import { getPublicPosts } from "@/lib/public-posts";
 import { getPublicProjects } from "@/lib/public-projects";
@@ -52,13 +54,20 @@ export const getStudioContent = cache(async () => {
     kind: "craft", id: `design-${item.motion}`, title: item.title, label: "Interface experiment", href: item.href, motion: item.motion,
   }))];
   const gallery = settings.photoGallery;
-  const allPhotos = [
+  const allPhotos: Omit<GalleryPhoto, "visible">[] = [
     ...(gallery?.showLibrary !== false ? gallery?.folders.find((folder) => folder.id === gallery.activeFolder)?.photos.filter((photo) => photo.visible) ?? [] : []),
     ...(gallery?.showPolaroid !== false && gallery?.polaroid ? [gallery.polaroid] : []),
     ...(gallery?.showFilmStrip !== false ? gallery?.filmStrip?.frames ?? [] : []),
   ];
-  const photos = allPhotos.filter((photo, index) => allPhotos.findIndex(({ url }) => url === photo.url) === index)
-    .map((photo): WallItem => ({ kind: "photos", id: `photo-${photo.id}`, title: photo.alt || "Personal photo", image: photo.url }));
+  const unique = allPhotos.filter((photo, index) => allPhotos.findIndex(({ url }) => url === photo.url) === index);
+  const photos = await Promise.all(newestFirst(unique).map(async (photo): Promise<WallItem> => {
+    const video = isVideoUrl(photo.url);
+    const size = photo.width && photo.height ? { width: photo.width, height: photo.height } : video ? {} : await getMediaSize(photo.url);
+    return {
+      kind: "photos", id: `photo-${photo.id}`, title: photo.alt, text: photo.note, place: photo.place, tags: photo.tags,
+      image: video ? videoPoster(photo.url) : photo.url, video: video ? photo.url : undefined, ...size,
+    };
+  }));
   const notepad = settings.notepad ?? defaultNotepad;
   const note: WallItem | undefined = notepad.enabled && notepad.note ? { kind: "note", id: "notepad", title: notepad.title, text: notepad.note } : undefined;
   return { settings, visible, products, craft, archive, writing, photos, note };

@@ -8,6 +8,7 @@ import { DesignItemPreview } from "@/components/design-item-preview";
 import { WritingCover } from "@/components/writing-cover";
 import { agentAction } from "@/lib/agent-action";
 import { selectForIndex, type WallItem, type WallKind } from "@/lib/work-wall";
+import { PhotoWall } from "./photo-wall";
 import { ProjectRows } from "./project-rows";
 import { TabIcon } from "./tab-icon";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
@@ -89,9 +90,10 @@ export function WorkWall({ items, archive, links, children }: WorkProps) {
       </div>
       <Reindeer />
       {intros[filter] && <p className="studio-note-line studio-intro-line">{intros[filter]}</p>}
-      <div className={filter === "index" ? "studio-named" : undefined}>
-        <Wall id="projects" items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
-      </div>
+      {filter === "photos" ? <PhotoWall items={items.filter((item) => item.kind === "photos")} />
+        : <div className={filter === "index" ? "studio-named" : undefined}>
+          <Wall id="projects" items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
+        </div>}
       {all && <p className="studio-all"><Link href={all[1]}>{all[0]}</Link></p>}
       {filter === "products" && archive.length > 0 && <section className="studio-section">
         <div className="studio-heading"><h2>Archive</h2></div>
@@ -130,7 +132,7 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
     </span>
   );
   const tile = item.kind === "photos"
-    ? <button type="button" className="studio-tile" data-tile={item.id} aria-haspopup="dialog" aria-label={`View photo: ${item.title}`} onClick={onOpen}>{media}</button>
+    ? <button type="button" className="studio-tile" data-tile={item.id} aria-haspopup="dialog" aria-label={`View photo: ${item.title || "Untitled"}`} onClick={onOpen}>{media}</button>
     : <Link href={item.href!} className="studio-tile" data-tile={item.id} aria-haspopup={viewer ? "dialog" : undefined} onClick={viewer ? onOpen : undefined}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         {...agentAction(item.agent ? "open-project" : "navigate", item.label ? `${item.title}, ${item.label}` : item.title, { href: item.href! })}>{media}{tag}{caption}</Link>;
