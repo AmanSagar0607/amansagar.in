@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { act, fireEvent, render } from "@testing-library/react";
-import { SocialStories } from "../social-stories";
+import { SocialStories, ago } from "../social-stories";
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -17,4 +17,11 @@ it("shows one picture at a time when stories have songs", () => {
   act(() => { fireEvent.keyDown(container.querySelector("dialog")!, { key: "ArrowRight" }); });
   expect([...container.querySelectorAll(".story-media")].map((media) => media.getAttribute("src"))).toEqual(["/two.jpg"]);
   expect(container.querySelectorAll("audio")).toHaveLength(1);
+});
+
+it("says how long ago a story was posted", () => {
+  const minute = 60_000;
+  expect([0, 1, 5, 59, 60, 150, 1440, 4320, 10080, 30240].map((minutes) => ago(0, minutes * minute))).toEqual([
+    "Just now", "1 minute ago", "5 minutes ago", "59 minutes ago", "1 hour ago", "2 hours ago", "1 day ago", "3 days ago", "1 week ago", "3 weeks ago",
+  ]);
 });

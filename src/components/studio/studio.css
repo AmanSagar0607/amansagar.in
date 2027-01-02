@@ -659,7 +659,7 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-words button[aria-expanded="true"] span { display: block; }
 .story-words button[aria-expanded="true"] strong { white-space: normal; }
 .story-words > a { margin-left: auto; }
-.story-who time { margin-left: 7px; font-size: 12px; font-weight: 400; opacity: .7; }
+.story-who time { white-space: nowrap; margin-left: 7px; font-size: 12px; font-weight: 400; opacity: .7; }
 .story-who .story-song { display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
 .story-who .story-song svg { flex: none; width: 12px; height: 12px; }
 .story-bar { position: relative; display: flex; align-items: center; gap: 6px; pointer-events: auto; }
