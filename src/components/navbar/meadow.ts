@@ -1,5 +1,6 @@
 import { drawLeaf, drawSunflower } from "../studio/sunflower";
 import { createSky, fireflies } from "./meadow-sky";
+import { drawDelhi } from "./meadow-delhi";
 
 type Point = { x: number; y: number };
 
@@ -114,6 +115,7 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     const step = dt / 1.5;
     night = reduced.matches ? targetNight : night + Math.max(-step, Math.min(step, targetNight - night));
     sky.draw(ctx, width, height, time, night);
+    drawDelhi(ctx, width, height, reduced.matches ? 6 : time, night);
     const ground = ctx.createLinearGradient(0, height * 0.54, 0, height * 0.69);
     ground.addColorStop(0, "#39522a00");
     ground.addColorStop(1, "#263a1e");

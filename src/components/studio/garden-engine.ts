@@ -126,7 +126,8 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
           const loose = u * (0.45 + u * 0.55);
           const sway = vine.sway * loose * (Math.sin(vine.rate * time + vine.phase + u) * 0.75 + Math.sin(vine.rate * 0.57 * time + vine.phase * 2 - u) * 0.25);
           const root = Math.max(0, 1 - u / 0.3);
-          const x = vine.x + sway + (side === "right" ? 1 : -1) * vine.arch * root * root;
+          const curve = 6 * Math.sin(vine.phase + distance / 52) + 2 * Math.sin(distance / 23);
+          const x = vine.x + curve + sway + (side === "right" ? 1 : -1) * vine.arch * root * root;
           const y = distance - 6;
           const dx = x + originX - px;
           const away = Math.hypot(dx, y - py) || 1;
