@@ -247,6 +247,10 @@ function PhotoDetails({ photo, index, knownTags, onChange, onRemove }: {
           <input type="checkbox" checked={Boolean(photo.pinned)} onChange={(event) => onChange({ pinned: event.target.checked })} />
           Pin to top, shown larger
         </label>
+        {video && <label className="flex items-center gap-2">
+          <input type="checkbox" checked={Boolean(photo.sound)} onChange={(event) => onChange({ sound: event.target.checked })} />
+          Play with sound
+        </label>}
         <Button type="button" size="sm" variant="ghost" className="ml-auto" aria-label={`Remove ${noun} ${index + 1} from folder`} onClick={onRemove}>Remove</Button>
       </div>
       <Input value={photo.alt} maxLength={200} aria-label={`Title for ${noun} ${index + 1}`} placeholder="Title" onChange={(event) => onChange({ alt: event.target.value })} />

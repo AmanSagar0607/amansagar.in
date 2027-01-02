@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ArrowUpRight, Volume, X } from "@/components/icons";
+import { ArrowUpRight, X } from "@/components/icons";
+import { SoundIcon } from "@/components/sound-icon";
 
 export interface Story {
   id: string;
@@ -12,6 +13,9 @@ export interface Story {
   linkUrl?: string;
   /** Plays while the story is on screen, in place of a video’s own sound. */
   songUrl?: string;
+  /** The part of the song to play, in seconds. */
+  songStart?: number;
+  songEnd?: number;
   title: string;
   caption?: string;
   /** Seconds on screen. A video uses its own length. */
@@ -39,6 +43,8 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
   const pressedY = useRef(0);
   const story = index === null ? undefined : stories[index];
   const moving = story ? isVideo(story.mediaUrl) : false;
+  const songStart = story?.songStart ?? 0;
+  const songEnd = story?.songEnd;
 
   const show = useCallback((next: number | null) => {
     progress.current = 0;
@@ -70,7 +76,7 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
       const media = video.current;
       progress.current = moving && media?.duration
         ? media.currentTime / media.duration
-        : progress.current + (now - last) / ((story.duration ?? (story.songUrl ? 15 : defaultDuration)) * 1000);
+        : progress.current + (now - last) / ((story.duration ?? (story.songUrl ? (story.songEnd ? story.songEnd - (story.songStart ?? 0) : 15) : defaultDuration)) * 1000);
       last = now;
       if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, progress.current)})`;
       if (!moving && progress.current >= 1) return show(index + 1);
@@ -84,8 +90,11 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
     const player = audio.current;
     if (!player) return;
     if (paused || !ready) player.pause();
-    else player.play()?.catch(() => { setMuted(true); });
-  }, [index, paused, ready, muted]);
+    else {
+      if (player.currentTime < songStart) player.currentTime = songStart;
+      player.play()?.catch(() => { setMuted(true); });
+    }
+  }, [index, paused, ready, muted, songStart]);
 
   const press = (event: PointerEvent<HTMLButtonElement>) => { pressed.current = performance.now(); pressedY.current = event.clientY; setPaused(true); };
   const release = (event: PointerEvent<HTMLButtonElement>) => {
@@ -127,7 +136,10 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
           <button type="button" className="story-touch" aria-label="Next story" onPointerDown={press} onPointerUp={release}
             onPointerCancel={() => setPaused(false)} onPointerLeave={() => setPaused(false)}
             onClick={(event) => { if (event.detail === 0) show(index + 1); }} />
-          {story.songUrl && <audio key={story.songUrl} ref={audio} src={story.songUrl} loop muted={muted} />}
+          {story.songUrl && <audio key={story.id} ref={audio} src={story.songUrl} loop={!songEnd} muted={muted}
+            onLoadedMetadata={(event) => { event.currentTarget.currentTime = songStart; }}
+            onTimeUpdate={(event) => { if (songEnd && event.currentTarget.currentTime >= songEnd) event.currentTarget.currentTime = songStart; }}
+            onEnded={(event) => { event.currentTarget.currentTime = songStart; void event.currentTarget.play().catch(() => {}); }} />}
           <div className="story-top">
             <div className="story-bars" aria-hidden="true">
               {stories.map((item, i) => <i key={item.id}><span ref={i === index ? bar : undefined} style={{ transform: `scaleX(${i < index ? 1 : 0})` }} /></i>)}
@@ -135,8 +147,8 @@ export function SocialStories({ stories, profile, defaultDuration = 6 }: {
             <div className="story-who">
               {avatar}
               <div><strong>{profile.name}</strong><span>{story.label}</span></div>
-              {(moving || story.songUrl) && <button type="button" className="story-sound" data-muted={muted || undefined} aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)}>
-                <Volume aria-hidden="true" />
+              {(moving || story.songUrl) && <button type="button" className="story-sound" aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)}>
+                <SoundIcon on={!muted} />
               </button>}
               <button type="button" aria-label="Close stories" onClick={() => show(null)}><X aria-hidden="true" /></button>
             </div>

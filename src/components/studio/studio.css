@@ -147,13 +147,17 @@ a:is(:hover, :focus-visible) .studio-scribble path { stroke-dashoffset: 0; opaci
 .photo-tags button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
 .photo-wall { position: relative; list-style: none; margin: 0; padding: 0; animation: photo-in .35s var(--studio-ease); }
 .photo-wall li { position: absolute; }
-.photo-wall button { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 10px; cursor: pointer; text-align: start; }
+.photo-wall button[data-tile] { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 10px; cursor: pointer; text-align: start; }
 .photo-wall .studio-media { width: 100%; height: 100%; aspect-ratio: auto; border-radius: inherit; }
 .photo-wall .studio-media > :is(img, video) { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: scale .32s var(--studio-ease); }
-.photo-wall button:is(:hover, :focus-visible) .studio-media > :is(img, video) { scale: 1.02; }
+.photo-wall button[data-tile]:is(:hover, :focus-visible) .studio-media > :is(img, video) { scale: 1.02; }
 .photo-tags button:focus-visible, .photo-wall button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .dark .photo-wall video { filter: brightness(.88); }
-.photo-play { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; }
+.photo-play { display: none; position: absolute; top: 8px; left: 8px; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; }
+.photo-sound { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; cursor: pointer; }
+.photo-sound:hover { background: rgb(0 0 0 / .7); }
+.photo-sound svg { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: reduce) { .photo-play { display: block; } .photo-sound { display: none; } }
 .photo-caption { position: absolute; left: 8px; bottom: 8px; display: grid; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 8px; background: var(--popover); color: var(--popover-foreground); font-size: 13px; line-height: 1.4; opacity: 0; translate: 0 4px; transition: opacity .2s, translate .2s var(--studio-ease); }
 .photo-caption > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .photo-caption strong { font-weight: 500; }
@@ -628,8 +632,6 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 @media (prefers-reduced-motion: reduce) { .story-card { animation: none; } .story-trigger { transition: none; } }
 .story-touch:focus { outline: none; }
 .story-touch:focus-visible { outline: 2px solid #fff; outline-offset: -8px; border-radius: 24px; }
-.story-sound { position: relative; }
-.story-sound[data-muted]::after { content: ""; position: absolute; width: 22px; height: 2px; border-radius: 2px; background: currentColor; rotate: -45deg; }
 .story-foot p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 /* On a phone a story takes the whole screen. */
 @media (max-width: 639px) {

@@ -1,6 +1,7 @@
 import { isStoryLive, storyExpiry, validateStories } from "@/lib/stories";
 
 const picture = "https://res.cloudinary.com/demo/image/upload/v1/Aman-Portfolio/a.webp";
+const song = "https://res.cloudinary.com/demo/video/upload/v1/Aman-Portfolio-Audio/b.mp3";
 const story = { id: "one", mediaUrl: picture, title: " Launch ", visible: true };
 
 describe("isStoryLive", () => {
@@ -24,6 +25,11 @@ describe("validateStories", () => {
     expect(validateStories([{ ...story, mediaUrl: clip }])).toHaveLength(1);
   });
 
+  it("keeps the chosen part of a song, and drops it along with the song", () => {
+    expect(validateStories([{ ...story, songUrl: song, songStart: 15, songEnd: 60 }])[0]).toMatchObject({ songStart: 15, songEnd: 60 });
+    expect(validateStories([{ ...story, songUrl: "", songStart: 15, songEnd: 60 }])[0]).not.toHaveProperty("songStart");
+  });
+
   it.each([
     { mediaUrl: "https://example.com/a.webp" },
     { title: "  " },
@@ -31,6 +37,9 @@ describe("validateStories", () => {
     { link: "//evil.example" },
     { songUrl: picture },
     { expiresAt: "tomorrow-ish" },
+    { songUrl: song, songStart: 15 },
+    { songUrl: song, songStart: 60, songEnd: 15 },
+    { songUrl: song, songStart: 0, songEnd: 91 },
   ])("rejects %o", (change) => {
     expect(() => validateStories([{ ...story, ...change }])).toThrow();
   });
