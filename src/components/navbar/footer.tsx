@@ -14,6 +14,7 @@ import { getCmsPublicContent } from "@/lib/cms-public-content";
 import { getPublicProjects } from "@/lib/public-projects";
 import { getPublicActivities } from "@/lib/public-journey";
 import styles from "./footer.module.css";
+import { SunflowerField } from "./sunflower-field";
 
 export const Footer = async ({ links, visibility }: { links: { label: string; href: string }[]; visibility?: FooterVisibility }) => {
   const settings = await getPublicSiteSettings();
@@ -50,6 +51,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
         <p>&copy; {new Date().getFullYear()} Aman Sagar</p>
       </div>
       <div id="mobile-visitors" data-hero-mobile className="px-4" />
+      <SunflowerField />
     </footer>
   );
 };
