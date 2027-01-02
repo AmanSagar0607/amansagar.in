@@ -882,8 +882,8 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
 }
 
 /* Components on the wall: each is the real thing, scaled to its tile, with room below for the name. */
-.component-tile { position: absolute; inset: 18px 7% 46px; display: grid; place-items: center; pointer-events: none; }
-.component-tile > span { display: block; flex: none; transform-origin: center; transition: opacity .3s; }
+.component-tile { position: absolute; inset: 18px 7% 46px; pointer-events: none; }
+.component-tile > span { position: absolute; top: 50%; left: 50%; display: block; translate: -50% -50%; transition: opacity .3s; }
 @media (max-width: 639px) { .component-tile { inset: 12px 7% 42px; } }
 
 /* Everything in the menu is on the page already, so only small screens keep it. */
@@ -917,17 +917,17 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
 
 /* X profile: the portrait fades into the card. */
 [data-slot="hover-card-content"].studio-hover-card:has(.studio-x) { max-width: 360px; padding: 0; overflow: hidden; }
-.studio-x { display: grid; grid-template-columns: 112px minmax(0, 1fr); width: min(356px, calc(100vw - 32px)); min-height: 176px; }
-.studio-x > img { width: 128px; max-width: none; height: 100%; min-height: 0; object-fit: cover; mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(#000, #000); mask-composite: intersect; }
-.studio-x > div { position: relative; display: grid; align-content: start; justify-items: start; padding: 16px 16px 14px 10px; line-height: 1.45; }
-.studio-x > div > svg { position: absolute; top: 16px; right: 16px; width: 26px; height: 26px; }
+.studio-x { display: grid; grid-template-columns: 128px minmax(0, 1fr); width: min(356px, calc(100vw - 32px)); min-height: 164px; }
+.studio-x > img { width: 100%; max-width: none; height: 0; min-height: 100%; object-fit: cover; object-position: 50% 20%; mask-image: linear-gradient(to right, #000 60%, transparent); }
+.studio-x > div { position: relative; display: grid; align-content: center; justify-items: start; padding: 18px 18px 18px 16px; font-size: 14px; line-height: 20px; }
+.studio-x > div > svg { position: absolute; top: 18px; right: 18px; width: 22px; height: 22px; }
 .studio-x strong { padding-right: 36px; font-size: 16px; font-weight: 600; }
 .studio-x strong + span { color: var(--muted-foreground); font-size: 13px; }
-.studio-x p { margin-top: 10px; }
-.studio-x a { color: #1473b8; }
+.studio-x p { margin: 12px 0 4px; }
+.studio-x a { margin-top: 2px; color: #1473b8; }
 .dark .studio-x a { color: #55b0ee; }
 .studio-x a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.studio-x .studio-x-counts { display: flex; gap: 16px; width: 100%; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.studio-x .studio-x-counts { display: flex; gap: 16px; width: 100%; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
 .studio-x-counts b { color: var(--foreground); font-weight: 600; }
 
 /* A work opens large, with its name below on the left and Visit on the right. */

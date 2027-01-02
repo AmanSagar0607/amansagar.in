@@ -32,7 +32,7 @@ function arrangeShapes(items: WallItem[]) {
   const shapes = items.map((item) => item.width && item.height ? Math.min(1.5, Math.max(0.45, item.height / item.width))
     : item.motion ? 0.9 : 0.625);
   // A wide film gets two columns. A tall one is already large in a single column, except on a phone.
-  const place = (columns: number, phone: boolean) => levelColumns(placePhotos(shapes.map((shape, index) => ({ shape, pinned: index === 0 && (phone || shape < 0.7) })), columns), items, columns);
+  const place = (columns: number, phone: boolean) => levelColumns(placePhotos(shapes.map((shape, index) => ({ shape, pinned: index === 0 && items[0].kind === "products" && (phone || shape < 0.7) })), columns), items, columns);
   return [place(2, true), place(2, false), place(3, false)];
 }
 
