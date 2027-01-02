@@ -23,6 +23,8 @@ export type PhotoGallery = {
   showPolaroid?: boolean;
   showFilmStrip?: boolean;
   polaroid?: DisplayPhoto;
+  /** Plays on the Veycadre card and page in place of the built-in film. */
+  veycadreFilm?: DisplayPhoto;
   filmStrip?: { label: string; frames: DisplayPhoto[] };
 };
 
@@ -120,6 +122,10 @@ export function validatePhotoGallery(input: unknown): PhotoGallery {
     }
   }
   if (value.polaroid !== undefined) result.polaroid = validateDisplayPhoto(value.polaroid);
+  if (value.veycadreFilm !== undefined) {
+    if (!isVideoUrl(String(value.veycadreFilm?.url))) throw new Error("Choose a video for the Veycadre film.");
+    result.veycadreFilm = validateDisplayPhoto(value.veycadreFilm, true);
+  }
   if (value.filmStrip !== undefined) {
     const strip = value.filmStrip;
     if (!strip || typeof strip.label !== "string" || strip.label.length > 80 ||

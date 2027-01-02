@@ -33,9 +33,11 @@ export const metadata: Metadata = {
 
 export default async function ProjectsPage() {
   if (!(await isPublicPageVisible("/projects"))) notFound();
-  const [all, { archive }] = await Promise.all([getPublicProjects(), getStudioContent()]);
+  const [all, { archive, products }] = await Promise.all([getPublicProjects(), getStudioContent()]);
   // Curated projects are the current work; the rest wait in the archive, as on the home page.
   const projects = all.filter((project) => placements[project.slug ?? ""]);
+
+  const films = new Map(products.flatMap(({ id, video, poster }) => (video && poster ? [[id, { src: video, poster }] as const] : [])));
 
   return (
       <main className="page-shell">
@@ -49,6 +51,7 @@ export default async function ProjectsPage() {
           <div className="px-4 pb-6 sm:px-6">
             <WorkList icon="products" heading={`${projects.length} ${projects.length === 1 ? "project" : "projects"}`} label="Projects" action="open-project" schema="Project"
               items={projects.map((project) => ({
+                film: films.get(`project-${project.slug}`),
                 id: project.slug ?? project.title, title: project.title, text: project.description,
                 href: project.slug ? `/projects/${project.slug}` : project.link,
                 visit: project.link || undefined,
@@ -57,7 +60,6 @@ export default async function ProjectsPage() {
                 mark: projectIcons[project.slug ?? ""] ? <img src={projectIcons[project.slug ?? ""]} alt="" width="42" height="42" /> : project.title[0],
                 tags: project.technologies.map(({ name }) => name),
                 meta: project.date ? [String(new Date(project.date).getUTCFullYear())] : undefined,
-                film: placements[project.slug ?? ""]?.film,
                 art: project.src ? <Image src={project.src} alt="" fill sizes="(min-width: 640px) 600px, 92vw" /> : null,
               }))} />
             {archive.length > 0 && <details className="studio-archive">

@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { projectLines } from "@/lib/studio-copy";
 import type { WallItem } from "@/lib/work-wall";
-import { Reindeer } from "./reindeer";
 import { Wall } from "./work-wall";
 import { TabIcon } from "./tab-icon";
 import { WorkList } from "./work-list";
@@ -19,7 +18,6 @@ export function TwoViews({ products, craft, children }: { products: WallItem[]; 
   return (
     <div className="studio-views">
       <WorkList heading="Projects" icon="products" id="projects" label="Selected work" action="open-project" schema="Project"
-        below={<Reindeer />}
         footer={<p className="studio-all"><Link href="/projects">See more</Link></p>}
         items={products.slice(0, shown).map((item) => ({
           id: item.id, title: item.title, href: item.href!, visit: item.href!, building: item.building, agent: item.agent,

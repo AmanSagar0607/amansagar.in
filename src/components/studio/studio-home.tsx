@@ -3,11 +3,10 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { Fragment, Suspense, type CSSProperties } from "react";
 import { AgentReadable } from "@/components/agent-readable";
-import { ActivityAvatar, MusicStatus } from "@/components/current-activity";
+import { MusicStatus } from "@/components/current-activity";
 import { Contributions } from "@/components/global-playground";
 import { handwriting } from "@/components/section-note";
 import type { ExperienceItemType } from "@/components/work-experience";
-import { defaultActivity } from "@/lib/current-activity";
 import { bookingUrl } from "@/lib/booking";
 import { SITE_URL } from "@/lib/site-url";
 import { getStudioContent } from "@/lib/studio-content";
@@ -27,12 +26,12 @@ import { ViewSplit } from "./view-split";
 import { VisitorLine, WidgetButton } from "./studio-widgets";
 import { WordPreview } from "./word-preview";
 import { SocialStories } from "@/components/ui/social-stories";
+import { uploadedAt } from "@/lib/photo-gallery";
 import { isStoryLive } from "@/lib/stories";
 import { IconBrandX } from "@/components/icons";
 
 export async function StudioHome({ fallbackExperience }: { fallbackExperience: ExperienceItemType[] }) {
   const { settings, visible, products, craft, archive, writing, photos, note } = await getStudioContent();
-  const activity = settings.activity ?? defaultActivity;
   const initialLayout = parseStudioLayout((await cookies()).get(studioLayoutCookie)?.value);
   const items = arrangeWall([...products, ...craft, ...writing, ...photos, ...(note ? [note] : [])]);
   const experience = settings.workExperience ?? fallbackExperience;
@@ -49,7 +48,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   // Stories added in the admin come first; without any, they are made from project pictures.
   const added = (settings.stories ?? []).filter((story) => isStoryLive(story)).map((story) => ({
     id: story.id, label: "Story", title: story.title, caption: story.description,
-    mediaUrl: story.mediaUrl, linkUrl: story.link, songUrl: story.songUrl, songStart: story.songStart, songEnd: story.songEnd,
+    mediaUrl: story.mediaUrl, linkUrl: story.link, songUrl: story.songUrl, songTitle: story.songTitle, postedAt: uploadedAt(story.mediaUrl) * 1000 || undefined, open: true, songStart: story.songStart, songEnd: story.songEnd,
   }));
   const projectStories = [...building, ...products.filter((project) => !project.building)]
     .filter((project) => project.image && project.href)
@@ -82,10 +81,10 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
         },
       }}>
         <div className="studio-who">
-          <SocialStories stories={stories} profile={{ name: settings.siteTitle, avatarUrl: settings.profileImageUrl ?? "/aman-avatar.webp" }} />
+          <SocialStories stories={stories} hand={handwriting.className} profile={{ name: settings.siteTitle, avatarUrl: settings.profileImageUrl ?? "/aman-avatar.webp" }} />
           <div>
             <h1>
-              <WordPreview href="/about" plain card={<div className="studio-pixel"><ActivityAvatar activity={activity} /></div>}>{settings.siteTitle}</WordPreview>
+              <Link href="/about">{settings.siteTitle}</Link>
             </h1>
             <RoleLine role={settings.studioRole} />
           </div>

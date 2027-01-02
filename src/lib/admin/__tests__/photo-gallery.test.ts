@@ -45,3 +45,9 @@ it("rejects unknown active folders and non-library image URLs", () => {
   const photos = [{ ...folder.photos[0], url: "https://example.com/photo.jpg" }];
   expect(() => validatePhotoGallery({ activeFolder: folder.id, folders: [{ ...folder, photos }] })).toThrow();
 });
+
+it("accepts only a video as the Veycadre film", () => {
+  const film = { id: "film", url: clip, alt: "" };
+  expect(validatePhotoGallery({ activeFolder: "", folders: [], veycadreFilm: film }).veycadreFilm).toEqual(film);
+  expect(() => validatePhotoGallery({ activeFolder: "", folders: [], veycadreFilm: { ...film, url: folder.photos[0].url } })).toThrow();
+});

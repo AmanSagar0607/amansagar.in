@@ -9,7 +9,7 @@ import { savePhotoGallery } from "@/lib/admin/client";
 import type { MediaAsset } from "@/lib/admin/media-service";
 import { emptyPhotoGallery, isVideoUrl, maxFolderPhotos, maxTags, parseTags, resized, videoPoster, type GalleryPhoto, type PhotoGallery } from "@/lib/photo-gallery";
 
-const destinations = [["folder", "Library"], ["polaroid", "Polaroid"], ["film-strip", "Film Strip"], ["share", "Share a file"]] as const;
+const destinations = [["folder", "Library"], ["polaroid", "Polaroid"], ["film-strip", "Film Strip"], ["veycadre", "Veycadre film"], ["share", "Share a file"]] as const;
 type Destination = (typeof destinations)[number][0];
 
 export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
@@ -23,8 +23,7 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   const [destination, setDestination] = useState<Destination>("folder");
   const [shareUrl, setShareUrl] = useState("");
   const [source, setSource] = useState<"image" | "video">("image");
-  // Only the Library shows videos.
-  const kind = destination === "folder" ? source : "image";
+  const kind = destination === "folder" ? source : destination === "veycadre" ? "video" : "image";
   const folder = gallery.folders.find((item) => item.id === selected);
   const knownTags = [...new Map(gallery.folders.flatMap((item) => item.photos.flatMap((photo) => photo.tags ?? [])).map((tag) => [tag.toLowerCase(), tag])).values()];
   const strip = gallery.filmStrip ?? { label: "", frames: [] };
@@ -53,6 +52,11 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
       return;
     }
     const photo = { id: asset.id, url: asset.url, alt: "" };
+    if (destination === "veycadre") {
+      setGallery((current) => ({ ...current, veycadreFilm: photo }));
+      toast.success("Video chosen. Save to publish it.");
+      return;
+    }
     if (destination === "polaroid") {
       setGallery((current) => ({ ...current, polaroid: photo }));
       return;
@@ -197,6 +201,14 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
           </li>)}
         </ol>
       </section>
+      <section role="tabpanel" id="panel-veycadre" aria-labelledby="tab-veycadre" hidden={destination !== "veycadre"} className="space-y-3">
+        <h3 className="font-medium">Veycadre film</h3>
+        <p className="text-sm text-muted-foreground">Plays on the Veycadre card and project page. A wide 16:9 video fills the card. Any other shape is shown whole, with dark space around it.</p>
+        {gallery.veycadreFilm ? <div className="flex flex-wrap items-end gap-3">
+          <video src={gallery.veycadreFilm.url} className="max-h-48 max-w-full rounded-md" controls muted playsInline preload="metadata" aria-label="Chosen Veycadre film" />
+          <Button type="button" variant="ghost" onClick={() => setGallery({ ...gallery, veycadreFilm: undefined })}>Use the launch film</Button>
+        </div> : <p className="text-sm">The 30-second launch film is playing now. Choose a video below to replace it.</p>}
+      </section>
       <section role="tabpanel" id="panel-share" aria-labelledby="tab-share" hidden={destination !== "share"} className="space-y-3">
         <p className="text-sm text-muted-foreground">Select an image or GIF below, or paste a public link to a video, PDF, or other file. Anyone with the link can access a public file.</p>
         <label className="block space-y-1 text-sm">
@@ -208,7 +220,7 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
       {destination !== "share" && <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save homepage photos"}</Button>}
     </fieldset>
     {destination !== "share" && <p className="mb-3 text-sm text-muted-foreground">
-      {destination === "folder" ? `Select ${source}s below to add to the Library folder.` : destination === "polaroid" ? "Select one image below for the Polaroid." : "Select images below to add frames to the Film Strip."}
+      {destination === "folder" ? `Select ${source}s below to add to the Library folder.` : destination === "veycadre" ? "Select one video below, or upload a new one." : destination === "polaroid" ? "Select one image below for the Polaroid." : "Select images below to add frames to the Film Strip."}
     </p>}
     {destination === "folder" && <div role="group" aria-label="Choose from" className="mb-4 flex gap-2">
       {([["image", "Images"], ["video", "Videos"]] as const).map(([id, label]) => <Button key={id} type="button" size="sm" variant={source === id ? "default" : "outline"}

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowDown, ArrowUp, Trash2 } from "@/components/icons";
 import { directMediaUpload, isVideoFile, maxVideoBytes, needsConversion } from "@/lib/admin/direct-upload";
 import { SongClip } from "./song-clip";
+import { StoryReplies } from "./story-replies";
 import { UploadProgress, type UploadStep } from "./upload-progress";
 import { defaultClip, maxStories, storyExpiry, storyLifetimes, type AdminStory } from "@/lib/stories";
 
@@ -24,7 +25,7 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
   const [error, setError] = useState("");
 
   /** Uploads one file after another. One that fails is named, and the rest carry on. */
-  async function upload(files: File[], key: string, done: (url: string) => void) {
+  async function upload(files: File[], key: string, done: (url: string, file: File) => void) {
     setBusy(key);
     setError("");
     const failed: string[] = [];
@@ -39,7 +40,7 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
           const { compressVideo } = await import("@/lib/admin/compress-video");
           ready = await compressVideo(file, { maxBytes: maxVideoBytes, signal: new AbortController().signal, onProgress: (part) => report("preparing", part) });
         }
-        done((await directMediaUpload(ready, kind, "main", (part) => report("uploading", part, ready))).secure_url);
+        done((await directMediaUpload(ready, kind, "main", (part) => report("uploading", part, ready))).secure_url, file);
       } catch (cause) {
         failed.push(`${file.name}: ${cause instanceof Error ? cause.message : "Could not upload this file."}`);
       }
@@ -48,7 +49,7 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
     setActive(undefined);
     setBusy("");
   }
-  const picker = (label: string, accept: string, key: string, done: (url: string) => void, most = 1) => (
+  const picker = (label: string, accept: string, key: string, done: (url: string, file: File) => void, most = 1) => (
     <label className="border-input hover:bg-muted focus-within:ring-ring inline-flex min-h-9 cursor-pointer items-center rounded-md border px-3 text-sm focus-within:ring-2">
       {busy === key ? "Please wait…" : label}
       <input type="file" accept={accept} multiple={most > 1} className="sr-only" disabled={busy !== ""}
@@ -76,11 +77,15 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
       <ol className="space-y-3">
         {value.map((story, index) => (
           <li key={story.id} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-[7rem_1fr]">
+            <div className="w-28 space-y-2">
             <div className="bg-muted aspect-[9/16] w-28 overflow-hidden rounded-md">
               {isVideo(story.mediaUrl)
                 ? <video src={story.mediaUrl} className="size-full object-cover" muted playsInline controls />
                 // eslint-disable-next-line @next/next/no-img-element -- A preview of the uploaded file.
                 : <img src={story.mediaUrl} alt="" className="size-full object-cover" />}
+            </div>
+            {/* The name, song, link, likes and replies stay with the story. */}
+            {picker("Change", `${pictures},video/mp4,video/webm,video/quicktime`, `media-${story.id}`, (url) => patch(story.id, { mediaUrl: url }))}
             </div>
             <div className="min-w-0 space-y-2">
               <label className="block text-sm font-medium">Name
@@ -93,11 +98,14 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
                 <Input className={field} maxLength={500} placeholder="/projects/veycadre or https://…" value={story.link ?? ""} onChange={(event) => patch(story.id, { link: event.target.value })} />
               </label>
               <div className="flex flex-wrap items-center gap-2">
-                {picker(story.songUrl ? "Change song" : "Add song", "audio/mpeg,audio/mp4,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav", story.id, (url) => patch(story.id, { songUrl: url, songStart: 0, songEnd: defaultClip }))}
-                {story.songUrl && <Button type="button" size="sm" variant="ghost" onClick={() => patch(story.id, { songUrl: "", songStart: undefined, songEnd: undefined })}>Remove song</Button>}
+                {picker(story.songUrl ? "Change song" : "Add song", "audio/mpeg,audio/mp4,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav", story.id, (url, file) => patch(story.id, { songUrl: url, songStart: 0, songEnd: defaultClip, songTitle: file.name.replace(/\.\w+$/, "").replace(/_+/g, " ").slice(0, 80) }))}
+                {story.songUrl && <Button type="button" size="sm" variant="ghost" onClick={() => patch(story.id, { songUrl: "", songStart: undefined, songEnd: undefined, songTitle: undefined })}>Remove song</Button>}
+                {story.songUrl && <SongClip key={story.songUrl} url={story.songUrl} title={story.songTitle ?? ""} story={story.title} start={story.songStart} end={story.songEnd} onChange={(clip) => patch(story.id, clip)} />}
               </div>
-              {active && busy === story.id && progress}
-              {story.songUrl && <SongClip key={story.songUrl} url={story.songUrl} name={story.title} start={story.songStart} end={story.songEnd} onChange={(clip) => patch(story.id, clip)} />}
+              {active && (busy === story.id || busy === `media-${story.id}`) && progress}
+              {story.songUrl && <label className="block text-sm font-medium">Song name
+                <Input className={field} maxLength={80} placeholder="Song, Artist" value={story.songTitle ?? ""} onChange={(event) => patch(story.id, { songTitle: event.target.value })} />
+              </label>}
               <label className="block text-sm font-medium">Show for
                 {/* The clock starts when a length is picked; picking again restarts it. */}
                 <select className={field} value={story.expiresAt ? "set" : ""}
@@ -118,6 +126,7 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
           </li>
         ))}
       </ol>
+      <StoryReplies stories={value} />
     </div>
   );
 }
