@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { SoundIcon } from "@/components/sound-icon";
 import { resized } from "@/lib/photo-gallery";
 import type { WallItem } from "@/lib/work-wall";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
@@ -21,9 +22,9 @@ function useColumns() {
   );
 }
 
-/** Height over width, kept within reason so one tall screenshot cannot fill a column. A pinned one is twice as wide, so it is held shorter. */
+/** Height over width, kept within reason so one tall screenshot cannot fill a column. A pinned one is twice as wide. It shows a whole 3:4 frame and trims only what is taller. */
 const shapeOf = ({ width, height }: { width?: number; height?: number }, pinned?: boolean) =>
-  Math.min(pinned ? 1.1 : 1.9, Math.max(pinned ? 0.4 : 0.5, width && height ? height / width : pinned ? 0.6 : 1.25));
+  Math.min(pinned ? 1.34 : 1.9, Math.max(pinned ? 0.4 : 0.5, width && height ? height / width : pinned ? 0.6 : 1.25));
 
 /**
  * Puts each photo in the shortest column, so the newest stay along the top. Pinned ones cover two columns.
@@ -67,6 +68,10 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
   const columns = useColumns();
   const [tag, setTag] = useState("");
   const [measured, setMeasured] = useState<Record<string, { width: number; height: number }>>({});
+  /** The one clip that can be heard. */
+  const [heard, setHeard] = useState<string>();
+  // Once a visitor turns sound off, no clip turns it back on.
+  const quiet = useRef(false);
   const tags = countTags(items);
   const shown = tag ? items.filter((item) => item.tags?.some((label) => label.toLowerCase() === tag)) : items;
   const wall = placePhotos(shown.map((item) => ({ pinned: item.pinned, shape: shapeOf(item.width ? item : measured[item.id] ?? item, item.pinned) })), columns);
@@ -92,9 +97,14 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
             width: `calc${width}`, height: `calc(${shape} * ${width})`,
           }}>
             <button type="button" data-tile={item.id} aria-haspopup="dialog" aria-label={`View ${item.video ? "video" : "photo"}: ${name}`}
-              onClick={() => viewer.current?.open(index, shown)}>
+              onClick={() => { setHeard(undefined); viewer.current?.open(index, shown); }}>
               <span className="studio-media" data-kind="photos">
-                <Picture item={item} priority={index < columns} onSize={item.width ? undefined : (width, height) =>
+                <Picture item={item} priority={index < columns} heard={heard === item.id}
+                  onSeen={(seen) => {
+                    if (!seen) setHeard((current) => (current === item.id ? undefined : current));
+                    else if (item.sound && !quiet.current) setHeard((current) => current ?? item.id);
+                  }}
+                  onBlocked={() => setHeard(undefined)} onSize={item.width ? undefined : (width, height) =>
                   setMeasured((current) => (current[item.id] ? current : { ...current, [item.id]: { width, height } }))} />
               </span>
               {(item.title || item.place) && <span className="photo-caption" aria-hidden="true">
@@ -102,6 +112,10 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
                 {item.place && <span>{item.place}</span>}
               </span>}
             </button>
+            {item.video && <button type="button" className="photo-sound" aria-label={`${heard === item.id ? "Turn sound off" : "Turn sound on"}: ${name}`}
+              onClick={() => { quiet.current = heard === item.id; setHeard(heard === item.id ? undefined : item.id); }}>
+              <SoundIcon on={heard === item.id} />
+            </button>}
           </li>;
         })}
       </ul>
@@ -110,10 +124,12 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
   </>;
 }
 
-type PictureProps = { item: WallItem; priority: boolean; onSize?: (width: number, height: number) => void };
+type ClipEvents = { heard: boolean; onSeen: (seen: boolean) => void; onBlocked: () => void; onSize?: (width: number, height: number) => void };
+type PictureProps = ClipEvents & { item: WallItem; priority: boolean };
 
-function Picture({ item, priority, onSize }: PictureProps) {
-  if (item.video) return <Clip url={item.video} size={item.pinned ? 1280 : 720} poster={item.image!} onSize={onSize} />;
+function Picture({ item, priority, ...clip }: PictureProps) {
+  const { onSize } = clip;
+  if (item.video) return <Clip url={item.video} size={item.pinned ? 1280 : 720} poster={item.image!} {...clip} />;
   const image = item.image!;
   const loaded = (event: { currentTarget: HTMLImageElement }) => onSize?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
   // Next.js passes GIFs through at full size, so Cloudinary makes the smaller animated copy.
@@ -124,10 +140,12 @@ function Picture({ item, priority, onSize }: PictureProps) {
   return <Image src={image} alt="" fill priority={priority} sizes={item.pinned ? "(min-width: 1280px) 600px, 92vw" : "(min-width: 1280px) 300px, 46vw"} onLoad={loaded} />;
 }
 
-/** Plays silently while it is on screen, unless the visitor prefers less motion. */
-function Clip({ url, size, poster, onSize }: { url: string; size: number; poster: string; onSize?: PictureProps["onSize"] }) {
+/** Plays while it is on screen, unless the visitor prefers less motion. */
+function Clip({ url, size, poster, heard, onSeen, onBlocked, onSize }: ClipEvents & { url: string; size: number; poster: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [full, setFull] = useState(false);
+  const events = useRef({ onSeen, onBlocked });
+  useEffect(() => { events.current = { onSeen, onBlocked }; });
 
   useEffect(() => {
     const clip = video.current!;
@@ -135,10 +153,24 @@ function Clip({ url, size, poster, onSize }: { url: string; size: number; poster
     const seen = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) void clip.play().catch(() => {});
       else clip.pause();
+      events.current.onSeen(entry.isIntersecting);
     }, { threshold: 0.35 });
     seen.observe(clip);
     return () => seen.disconnect();
   }, [full]);
+
+  useEffect(() => {
+    const clip = video.current!;
+    clip.muted = !heard;
+    if (!heard) return;
+    // Browsers refuse sound until the visitor has used the page. The clip then carries on without it.
+    clip.play().catch((error) => {
+      if (error.name !== "NotAllowedError") return;
+      clip.muted = true;
+      void clip.play().catch(() => {});
+      events.current.onBlocked();
+    });
+  }, [heard, full]);
 
   return <>
     {/* Cloudinary cannot shrink very large files on request, so those fall back to the original. */}

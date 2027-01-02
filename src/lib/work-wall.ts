@@ -29,6 +29,7 @@ export type WallItem = {
   place?: string;
   tags?: string[];
   pinned?: boolean;
+  sound?: boolean;
   width?: number;
   height?: number;
 };

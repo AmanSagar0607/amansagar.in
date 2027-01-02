@@ -64,7 +64,7 @@ export const getStudioContent = cache(async () => {
     const video = isVideoUrl(photo.url);
     const size = photo.width && photo.height ? { width: photo.width, height: photo.height } : video ? {} : await getMediaSize(photo.url);
     return {
-      kind: "photos", id: `photo-${photo.id}`, title: photo.alt, text: photo.note, place: photo.place, tags: photo.tags, pinned: photo.pinned,
+      kind: "photos", id: `photo-${photo.id}`, title: photo.alt, text: photo.note, place: photo.place, tags: photo.tags, pinned: photo.pinned, sound: photo.sound,
       image: video ? videoPoster(photo.url) : photo.url, video: video ? photo.url : undefined, ...size,
     };
   }));

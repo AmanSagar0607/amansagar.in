@@ -9,6 +9,8 @@ export type GalleryPhoto = {
   /** Each tag becomes a tab above the photos. */
   tags?: string[];
   pinned?: boolean;
+  /** Videos only: play with sound where the browser allows it. */
+  sound?: boolean;
   width?: number;
   height?: number;
 };
@@ -69,6 +71,8 @@ function validateDetails(photo: GalleryPhoto): Partial<GalleryPhoto> {
   }
   if (photo.pinned !== undefined && typeof photo.pinned !== "boolean") throw new Error("Pinned must be true or false.");
   if (photo.pinned) details.pinned = true;
+  if (photo.sound !== undefined && typeof photo.sound !== "boolean") throw new Error("Sound must be true or false.");
+  if (photo.sound && isVideoUrl(photo.url)) details.sound = true;
   const { width, height } = photo;
   if (width !== undefined && height !== undefined) {
     if (![width, height].every((side) => Number.isInteger(side) && side > 0 && side <= 30000)) throw new Error("Invalid photo size.");

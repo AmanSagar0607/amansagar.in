@@ -1,3 +1,6 @@
+/** The most that storage accepts for one video. */
+export const maxVideoBytes = 100 * 1024 * 1024;
+
 export async function directMediaUpload(file: File, kind: "image" | "audio" | "video", destination = "main") {
   const limit = kind === "image" ? 50 : 100;
   if (!file.size || file.size > limit * 1024 * 1024) throw new Error("Choose a file up to " + limit + " MiB.");
