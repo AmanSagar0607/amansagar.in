@@ -116,9 +116,10 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
                 </select>
                 <span className="text-muted-foreground mt-1 block text-xs font-normal">{lifeLabel(story.expiresAt)}</span>
               </label>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="mr-auto inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={story.visible} onChange={(event) => patch(story.id, { visible: event.target.checked })} />Show on site</label>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Move ${story.title} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp className="size-4" aria-hidden="true" /></Button>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={story.visible} onChange={(event) => patch(story.id, { visible: event.target.checked })} />Show on site</label>
+                <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(story.whole)} onChange={(event) => patch(story.id, { whole: event.target.checked })} />Show the whole picture</label>
+                <Button type="button" variant="ghost" size="icon" className="ml-auto" aria-label={`Move ${story.title} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp className="size-4" aria-hidden="true" /></Button>
                 <Button type="button" variant="ghost" size="icon" aria-label={`Move ${story.title} down`} disabled={index === value.length - 1} onClick={() => move(index, 1)}><ArrowDown className="size-4" aria-hidden="true" /></Button>
                 <Button type="button" variant="ghost" size="icon" aria-label={`Delete ${story.title}`} onClick={() => onChange((list) => list.filter((item) => item.id !== story.id))}><Trash2 className="size-4" aria-hidden="true" /></Button>
               </div>

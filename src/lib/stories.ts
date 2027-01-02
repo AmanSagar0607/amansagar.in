@@ -10,6 +10,8 @@ export type AdminStory = {
   songEnd?: number;
   /** Shown beside the story, such as "Song, Artist". */
   songTitle?: string;
+  /** Show the whole picture with space around it, instead of filling the screen. */
+  whole?: boolean;
   visible: boolean;
   /** When it stops showing. Absent means it stays. */
   expiresAt?: string;
@@ -45,7 +47,7 @@ export function validateStories(input: unknown): AdminStory[] {
   if (!Array.isArray(input) || input.length > maxStories) throw new Error(`Add up to ${maxStories} stories.`);
   const ids = new Set<string>();
   return input.map((entry: Partial<AdminStory> | null) => {
-    const { id, mediaUrl, title, description = "", link = "", songUrl = "", songStart, songEnd, songTitle = "", visible, expiresAt = "" } = entry ?? {};
+    const { id, mediaUrl, title, description = "", link = "", songUrl = "", songStart, songEnd, songTitle = "", whole, visible, expiresAt = "" } = entry ?? {};
     if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id) || ids.has(id) || typeof visible !== "boolean")
       throw new Error("Invalid story.");
     ids.add(id);
@@ -56,6 +58,7 @@ export function validateStories(input: unknown): AdminStory[] {
     if (typeof link !== "string" || link.length > 500 || (link.trim() && !/^(https:\/\/\S+|\/(?!\/)\S*)$/.test(link.trim())))
       throw new Error("A story link starts with https:// or a single /.");
     if (typeof songUrl !== "string" || songUrl.length > 500 || (songUrl && !song.test(songUrl))) throw new Error("Upload the song as MP3, M4A, OGG or WAV.");
+    if (whole !== undefined && typeof whole !== "boolean") throw new Error("Invalid story.");
     if (typeof songTitle !== "string" || songTitle.length > 80) throw new Error("Keep a song name under 80 characters.");
     const clipped = Boolean(songUrl) && (songStart !== undefined || songEnd !== undefined);
     if (clipped && !(Number.isFinite(songStart) && Number.isFinite(songEnd) && songStart! >= 0 && songEnd! > songStart! && songEnd! <= 7200 && songEnd! - songStart! <= clipLimits.max))
@@ -65,6 +68,7 @@ export function validateStories(input: unknown): AdminStory[] {
     return {
       id, mediaUrl, title: title.trim(), visible,
       ...(description.trim() ? { description: description.trim() } : {}),
+      ...(whole ? { whole } : {}),
       ...(link.trim() ? { link: link.trim() } : {}),
       ...(songUrl ? { songUrl } : {}),
       ...(songUrl && songTitle.trim() ? { songTitle: songTitle.trim() } : {}),

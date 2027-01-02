@@ -4,6 +4,26 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { replyLimits } from "@/lib/stories";
 
 type Reply = { id: string; name: string; text: string; at: string };
+type Activity = { likes: number; liked: boolean; replies: Reply[] };
+
+const address = (id: string) => `/api/stories/${encodeURIComponent(id)}`;
+const known = new Map<string, Activity>();
+const asked = new Map<string, Promise<Activity | undefined>>();
+
+/** Fetches the counts once for each story. Called early, so they are there when the story opens. */
+export function loadStory(id: string): Promise<Activity | undefined> {
+  let answer = asked.get(id);
+  if (!answer) {
+    answer = fetch(address(id)).then(async (response) => {
+      if (!response.ok) throw new Error();
+      const activity = (await response.json()) as Activity;
+      known.set(id, activity);
+      return activity;
+    }).catch(() => { asked.delete(id); return undefined; });
+    asked.set(id, answer);
+  }
+  return answer;
+}
 const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const count = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
@@ -17,9 +37,10 @@ function readMine(id: string): Reply[] {
   } catch { return []; }
 }
 
-/** Like, read comments and write one. Hidden when the counts cannot be reached. */
+/** Like, read comments and write one. The buttons are there from the start, and the counts fill in. */
 export function StoryBar({ id, title, onBusy }: { id: string; title: string; onBusy: (busy: boolean) => void }) {
-  const [state, setState] = useState<{ likes: number; liked: boolean; replies: Reply[] }>();
+  const [state, setState] = useState<Activity>(() => known.get(id) ?? { likes: 0, liked: false, replies: [] });
+  const [loaded, setLoaded] = useState(() => known.has(id));
   const [mine, setMine] = useState<Reply[]>(() => readMine(id));
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -27,21 +48,24 @@ export function StoryBar({ id, title, onBusy }: { id: string; title: string; onB
   const [told, setTold] = useState("");
   const close = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const url = `/api/stories/${encodeURIComponent(id)}`;
+  const url = address(id);
 
   useEffect(() => {
-    const stop = new AbortController();
-    fetch(url, { signal: stop.signal }).then(async (response) => { if (response.ok) setState(await response.json()); }).catch(() => {});
-    return () => stop.abort();
-  }, [url]);
+    let active = true;
+    void loadStory(id).then((activity) => {
+      if (!active || !activity) return;
+      setState(known.get(id) ?? activity);
+      setLoaded(true);
+    });
+    return () => { active = false; };
+  }, [id]);
+  useEffect(() => { if (loaded) known.set(id, state); }, [id, loaded, state]);
   useEffect(() => { if (open) close.current?.focus(); }, [open]);
   useEffect(() => {
     if (!told) return;
     const timer = setTimeout(() => setTold(""), 3500);
     return () => clearTimeout(timer);
   }, [told]);
-  if (!state) return null;
-
   async function send(body: object) {
     const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await response.json().catch(() => ({}));
@@ -49,16 +73,16 @@ export function StoryBar({ id, title, onBusy }: { id: string; title: string; onB
     return data;
   }
   async function like() {
-    if (!state) return;
+    if (!loaded) return;
     const before = state;
     const liked = !before.liked;
     // Answer the tap at once, and take it back if it could not be saved.
     setState({ ...before, liked, likes: Math.max(0, before.likes + (liked ? 1 : -1)) });
     try {
       const saved = await send({ like: liked });
-      setState((current) => current && { ...current, likes: saved.likes, liked: saved.liked });
+      setState((current) => ({ ...current, likes: saved.likes, liked: saved.liked }));
     } catch (error) {
-      setState((current) => current && { ...current, likes: before.likes, liked: before.liked });
+      setState((current) => ({ ...current, likes: before.likes, liked: before.liked }));
       setTold(error instanceof Error ? error.message : "Could not save your like.");
     }
   }
@@ -91,7 +115,7 @@ export function StoryBar({ id, title, onBusy }: { id: string; title: string; onB
 
   return (
     <div className="story-bar">
-      <button type="button" className="story-like" aria-pressed={state.liked} aria-label={`Like ${title}, ${state.likes} ${state.likes === 1 ? "like" : "likes"}`} onClick={() => void like()}>
+      <button type="button" className="story-like" aria-disabled={!loaded} aria-pressed={state.liked} aria-label={`Like ${title}, ${state.likes} ${state.likes === 1 ? "like" : "likes"}`} onClick={() => void like()}>
         <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="M12 20.3C6.5 16.4 3 13.2 3 9.1A4.9 4.9 0 0 1 7.9 4.2c1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3A4.9 4.9 0 0 1 21 9.1c0 4.1-3.5 7.3-9 11.2Z" /></svg>
         {state.likes > 0 && count.format(state.likes)}
       </button>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowUpRight, X } from "@/components/icons";
 import { SoundIcon } from "@/components/sound-icon";
-import { StoryBar } from "./story-bar";
+import { StoryBar, loadStory } from "./story-bar";
 
 export interface Story {
   id: string;
@@ -18,6 +18,8 @@ export interface Story {
   songStart?: number;
   songEnd?: number;
   songTitle?: string;
+  /** Keep the whole picture in view instead of filling the screen. */
+  whole?: boolean;
   /** When it was posted, in milliseconds. */
   postedAt?: number;
   /** Takes likes and replies. */
@@ -60,6 +62,12 @@ function Ring({ stories, seen }: { stories: Story[]; seen: string[] }) {
   </svg>;
 }
 
+/** A tall picture fills the screen. A square or wide one would lose too much, so it stays whole. */
+function frame(element: HTMLImageElement | HTMLVideoElement, whole?: boolean) {
+  const [width, height] = element instanceof HTMLImageElement ? [element.naturalWidth, element.naturalHeight] : [element.videoWidth, element.videoHeight];
+  element.toggleAttribute("data-fill", !whole && height / width >= 1.2);
+}
+
 /** A ringed avatar that opens full-height stories. Hold to pause, tap the left third to go back. */
 export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   stories: Story[];
@@ -91,6 +99,8 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   const moving = story ? isVideo(story.mediaUrl) : false;
   const songStart = story?.songStart ?? 0;
   const songEnd = story?.songEnd;
+  /** Seconds of the song that play with a picture. */
+  const songPart = (songEnd ?? songStart + 15) - songStart;
 
   const show = useCallback((next: number | null) => {
     progress.current = 0;
@@ -105,7 +115,11 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (index !== null && !element.open) element.showModal();
+    if (index !== null && !element.open) {
+      element.showModal();
+      // Otherwise the browser focuses the picture itself and draws a ring around the whole story.
+      element.focus();
+    }
     if (index === null && element.open) element.close();
   }, [index]);
 
@@ -122,11 +136,17 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
     // Without motion the reader moves on by hand.
     if (paused || (!moving && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     let frame = 0, last = performance.now();
+    const began = last;
     const tick = (now: number) => {
       const media = video.current;
-      progress.current = moving && media?.duration
-        ? media.currentTime / media.duration
-        : progress.current + (now - last) / ((story.duration ?? (story.songUrl ? (story.songEnd ? story.songEnd - (story.songStart ?? 0) : 15) : defaultDuration)) * 1000);
+      const player = audio.current;
+      const played = player && player.currentTime > songStart + 0.05 ? player.currentTime - songStart : 0;
+      if (moving) progress.current = media?.duration ? media.currentTime / media.duration : 0;
+      // A picture ends exactly when its part of the song does, so the song never starts over.
+      else if (story.songUrl && played) progress.current = player?.ended ? 1 : Math.max(progress.current, played / songPart);
+      // No song, or one that will not start.
+      else if (!story.songUrl || now - began > 2500) progress.current += (now - last) / ((story.songUrl ? songPart : story.duration ?? defaultDuration) * 1000);
+      if (player && !moving) player.volume = Math.max(0, Math.min(1, (songPart - played) / 0.6));
       last = now;
       if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, progress.current)})`;
       if (!moving && progress.current >= 1) return show(index + 1);
@@ -134,7 +154,14 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [index, story, ready, paused, moving, muted, defaultDuration, show]);
+  }, [index, story, ready, paused, moving, muted, defaultDuration, show, songStart, songPart]);
+
+  // Have the next story ready before it is asked for.
+  useEffect(() => {
+    const next = index === null ? undefined : stories[index + 1];
+    if (next?.open) void loadStory(next.id);
+    if (next && !isVideo(next.mediaUrl)) new Image().src = next.mediaUrl;
+  }, [index, stories]);
 
   useEffect(() => {
     const player = audio.current;
@@ -171,27 +198,38 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   return (
     <>
       <button type="button" className="story-trigger" aria-haspopup="dialog" data-ui-sound="activate"
+        onPointerEnter={() => stories.slice(0, 4).forEach(({ id, open }) => { if (open) void loadStory(id); })}
         aria-label={`${stories.some(({ id }) => !seen.includes(id)) ? "New stories" : "Stories"} from ${profile.name}`} onClick={() => show(Math.max(0, stories.findIndex(({ id }) => !seen.includes(id))))}>
         {avatar}
         <Ring stories={stories} seen={seen} />
         {seenText === "" && <span className={`story-cue ${hand ?? ""}`} aria-hidden="true">tap for my story</span>}
       </button>
-      <dialog ref={dialog} className="story-dialog" aria-label={`${profile.name}’s stories`} onClose={() => show(null)} onKeyDown={keys}
+      <dialog ref={dialog} tabIndex={-1} className="story-dialog" aria-label={`${profile.name}’s stories`} onClose={() => show(null)} onKeyDown={keys}
         onClick={(event) => { if (event.target === event.currentTarget) show(null); }}>
         {story && index !== null && <div className="story-card">
           {/* eslint-disable-next-line @next/next/no-img-element -- Soft backdrop behind a wide picture. */}
           {!moving && <img className="story-backdrop" src={story.mediaUrl} alt="" />}
           {moving
-            ? <video key={story.id} ref={video} className="story-media" src={story.mediaUrl} playsInline muted={muted || Boolean(story.songUrl)} onLoadedData={() => setReady(true)} onEnded={() => show(index + 1)} />
+            ? <video key={story.id} ref={video} className="story-media" src={story.mediaUrl} playsInline muted={muted || Boolean(story.songUrl)} onLoadedData={(event) => { frame(event.currentTarget, story.whole); setReady(true); }} onEnded={() => show(index + 1)} />
             // eslint-disable-next-line @next/next/no-img-element -- Covers come from any host the CMS allows.
-            : <img key={story.id} className="story-media" src={story.mediaUrl} alt={story.title} onLoad={() => setReady(true)} onError={() => setReady(true)} />}
+            : <img key={story.id} className="story-media" src={story.mediaUrl} alt={story.title} onLoad={(event) => { frame(event.currentTarget, story.whole); setReady(true); }} onError={() => setReady(true)} />}
           <button type="button" className="story-touch" aria-label="Next story" onPointerDown={press} onPointerUp={release}
             onPointerCancel={() => setPaused(false)} onPointerLeave={() => setPaused(false)}
             onClick={(event) => { if (event.detail === 0) show(index + 1); }} />
-          {story.songUrl && <audio key={story.id} ref={audio} src={story.songUrl} loop={!songEnd} muted={muted}
+          {story.songUrl && <audio key={`song-${story.id}`} ref={audio} src={story.songUrl} muted={muted}
             onLoadedMetadata={(event) => { event.currentTarget.currentTime = songStart; }}
-            onTimeUpdate={(event) => { if (songEnd && event.currentTarget.currentTime >= songEnd) event.currentTarget.currentTime = songStart; }}
-            onEnded={(event) => { event.currentTarget.currentTime = songStart; void event.currentTarget.play().catch(() => {}); }} />}
+            onTimeUpdate={(event) => { 
+              const player = event.currentTarget;
+              if (player.currentTime < (songEnd ?? (moving ? Infinity : songStart + songPart))) return;
+              // Only a video longer than the song hears it again.
+              if (moving) player.currentTime = songStart;
+              else player.pause();
+            }}
+            onEnded={(event) => {
+              if (!moving) return;
+              event.currentTarget.currentTime = songStart;
+              void event.currentTarget.play().catch(() => {});
+            }} />}
           <div className="story-top">
             <div className="story-bars" aria-hidden="true">
               {stories.map((item, i) => <i key={item.id}><span ref={i === index ? bar : undefined} style={{ transform: `scaleX(${i < index ? 1 : 0})` }} /></i>)}

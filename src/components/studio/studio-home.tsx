@@ -48,7 +48,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
   // Stories added in the admin come first; without any, they are made from project pictures.
   const added = (settings.stories ?? []).filter((story) => isStoryLive(story)).map((story) => ({
     id: story.id, label: "Story", title: story.title, caption: story.description,
-    mediaUrl: story.mediaUrl, linkUrl: story.link, songUrl: story.songUrl, songTitle: story.songTitle, postedAt: uploadedAt(story.mediaUrl) * 1000 || undefined, open: true, songStart: story.songStart, songEnd: story.songEnd,
+    mediaUrl: story.mediaUrl, linkUrl: story.link, songUrl: story.songUrl, songTitle: story.songTitle, whole: story.whole, postedAt: uploadedAt(story.mediaUrl) * 1000 || undefined, open: true, songStart: story.songStart, songEnd: story.songEnd,
   }));
   const projectStories = [...building, ...products.filter((project) => !project.building)]
     .filter((project) => project.image && project.href)
