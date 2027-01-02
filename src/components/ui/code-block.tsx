@@ -99,7 +99,8 @@ export function CodeBlock({ className, children, heading = "Code", headerAccesso
   const preRef = useRef<HTMLPreElement>(null);
 
   return (
-    <div className="w-full min-w-0 max-w-full overflow-hidden rounded-lg border bg-muted/40">
+    // Out of the article styles, which would put their own dark box behind the code in light mode.
+    <div className="not-prose w-full min-w-0 max-w-full overflow-hidden rounded-lg border bg-muted/40 text-foreground">
       <div className="flex min-w-0 items-center justify-between gap-2 border-b px-2.5">
         <span className="min-w-0 break-all font-mono text-xs text-muted-foreground">{heading}</span>
         <div className="flex shrink-0 items-center gap-2">

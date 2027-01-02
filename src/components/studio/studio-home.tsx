@@ -133,7 +133,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           <li><a href={bookingUrl} target="_blank" rel="noopener noreferrer">book a call</a></li>
           <li><a href={askChatGpt} target="_blank" rel="noopener noreferrer">ask ChatGPT about me</a></li>
           <li><CopyEmail email={publicEmail} /></li>
-          <li className="studio-wide-only"><WidgetButton id="music">music <span className="studio-hand"><MusicStatus quiet /></span></WidgetButton></li>
+          <li><WidgetButton id="music">music <span className="studio-hand"><MusicStatus quiet /></span></WidgetButton></li>
         </ul>
         <VisitorLine />
       </AgentReadable>

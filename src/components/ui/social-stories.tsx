@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowUpRight, X } from "@/components/icons";
 import { SoundIcon } from "@/components/sound-icon";
+import { afterPaint } from "@/lib/after-paint";
 import { StoryBar, loadStory } from "./story-bar";
 
 export interface Story {
@@ -106,15 +107,30 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   /** Seconds of the song that play with a picture. */
   const songPart = (songEnd ?? songStart + 15) - songStart;
 
-  const show = useCallback((next: number | null) => {
+  const set = useCallback((next: number | null) => {
     progress.current = 0;
     if (bar.current) bar.current.style.transform = "scaleX(0)";
     setPaused(false);
     setBusy(false);
     setReading(false);
     setReady(false);
-    setIndex(next === null || next >= stories.length ? null : Math.max(0, next));
-  }, [stories.length]);
+    setIndex(next);
+  }, []);
+
+  /**
+   * Opening or closing a modal restyles the whole page, which is slow enough to notice.
+   * So the viewer goes out of sight and quiet first, and the modal ends after that has been shown.
+   */
+  const show = useCallback((next: number | null) => {
+    if (next !== null && next < stories.length) return set(Math.max(0, next));
+    const element = dialog.current;
+    if (!element?.open) return set(null);
+    if ("closing" in element.dataset) return;
+    element.dataset.closing = "";
+    video.current?.pause();
+    audio.current?.pause();
+    afterPaint(() => set(null));
+  }, [set, stories.length]);
 
   useEffect(() => {
     const element = dialog.current;
@@ -125,6 +141,7 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
       element.focus();
     }
     if (index === null && element.open) element.close();
+    if (index === null) delete element.dataset.closing;
   }, [index]);
 
   useEffect(() => { if (story && ready) markSeen(story.id); }, [story, ready]);
@@ -203,12 +220,12 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
     <>
       <button type="button" className="story-trigger" aria-haspopup="dialog" data-ui-sound="activate"
         onPointerEnter={() => stories.slice(0, 4).forEach(({ id, open }) => { if (open) void loadStory(id); })}
-        aria-label={`${stories.some(({ id }) => !seen.includes(id)) ? "New stories" : "Stories"} from ${profile.name}`} onClick={() => show(Math.max(0, stories.findIndex(({ id }) => !seen.includes(id))))}>
+        aria-label={`${stories.some(({ id }) => !seen.includes(id)) ? "New stories" : "Stories"} from ${profile.name}`} onClick={() => afterPaint(() => show(Math.max(0, stories.findIndex(({ id }) => !seen.includes(id)))))}>
         {avatar}
         <Ring stories={stories} seen={seen} />
         {seenText === "" && <span className={`story-cue ${hand ?? ""}`} aria-hidden="true">tap for my story</span>}
       </button>
-      <dialog ref={dialog} tabIndex={-1} className="story-dialog" aria-label={`${profile.name}’s stories`} onClose={() => show(null)} onKeyDown={keys}
+      <dialog ref={dialog} tabIndex={-1} className="story-dialog" aria-label={`${profile.name}’s stories`} onClose={() => set(null)} onCancel={(event) => { event.preventDefault(); show(null); }} onKeyDown={keys}
         onClick={(event) => { if (event.target === event.currentTarget) show(null); }}>
         {story && index !== null && <div className="story-card">
           {/* eslint-disable-next-line @next/next/no-img-element -- Soft backdrop behind a wide picture. */}

@@ -25,7 +25,7 @@ const tagline = "Building software, shipping products.";
 const thumbnails: Record<ThumbnailId, () => ReactNode> = {
   "allocation-chart": () => <AllocationChart className="max-w-none" items={regionMetrics} />,
   "score-gauge": () => <ScoreGauge value={72} onValueChange={() => {}} />,
-  "sponsor": () => <Advertisement ads={sponsorAds} label="Example sponsors" />,
+  "sponsor": () => <Advertisement ads={sponsorAds} label="Example sponsors" className="max-w-none" />,
   "avatar-status": () => <div className="relative mx-auto size-24 rounded-full border-2 border-background bg-muted">
     <Image src={avatar} alt="" fill unoptimized sizes="96px" className="rounded-full object-cover" /><ProfileStatusBadge status="online" /></div>,
   "trend-card": () => <TrendCard title="Daily visits" points={sampleTrend} />,

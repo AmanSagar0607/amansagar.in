@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { thumbnailSizes, type ThumbnailId } from "@/lib/component-thumbnails";
+import { whenIdle } from "@/lib/when-idle";
 
 const ComponentThumbnail = dynamic(() => import("@/components/component-thumbnail"), { ssr: false });
 
@@ -15,9 +16,15 @@ export function ComponentTile({ id }: { id: ThumbnailId }) {
   const [width] = thumbnailSizes[id];
 
   useEffect(() => {
-    const watcher = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); watcher.disconnect(); } }, { rootMargin: "300px" });
+    let cancel = () => {};
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      // A screenful starting together would hold up the next click.
+      cancel = whenIdle(() => startTransition(() => setNear(true)));
+    }, { rootMargin: "200px" });
     watcher.observe(frame.current!);
-    return () => watcher.disconnect();
+    return () => { watcher.disconnect(); cancel(); };
   }, []);
 
   useEffect(() => {

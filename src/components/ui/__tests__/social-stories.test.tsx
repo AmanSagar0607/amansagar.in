@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { SocialStories, ago } from "../social-stories";
 
 beforeAll(() => {
@@ -10,10 +10,12 @@ beforeAll(() => {
   window.matchMedia = jest.fn().mockReturnValue({ matches: false });
 });
 
-it("shows one picture at a time when stories have songs", () => {
+it("shows one picture at a time when stories have songs", async () => {
   const stories = ["one", "two"].map((id) => ({ id, label: "Story", title: id, mediaUrl: `/${id}.jpg`, songUrl: `/${id}.mp3`, songStart: 0, songEnd: 5 }));
   const { container } = render(<SocialStories stories={stories} profile={{ name: "Aman", avatarUrl: "/a.jpg" }} />);
   act(() => { fireEvent.click(container.querySelector(".story-trigger")!); });
+  // It opens once the press has been shown.
+  await waitFor(() => expect(container.querySelector(".story-media")).not.toBeNull());
   act(() => { fireEvent.keyDown(container.querySelector("dialog")!, { key: "ArrowRight" }); });
   expect([...container.querySelectorAll(".story-media")].map((media) => media.getAttribute("src"))).toEqual(["/two.jpg"]);
   expect(container.querySelectorAll("audio")).toHaveLength(1);

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { flushSync } from "react-dom";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
+import { animateChange } from "@/lib/after-paint";
 import { FilmControls, FilmPicture, useFilm, type FilmSource } from "./project-film";
 import { TabIcon, type TabIconName } from "./tab-icon";
 import "./work-list.css";
@@ -38,10 +38,12 @@ export function WorkList({ heading, icon, items, label, schema, action, footer, 
   footer?: ReactNode; id?: string;
 }) {
   const [shape, setShape] = useState<Shape>("list");
+  /** The button answers before the list has changed. */
+  const [picked, setPicked] = useState<Shape>("list");
   const [open, setOpen] = useState<ListItem | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => { try { if (localStorage.getItem(`work-shape-${icon}`) === "grid") setShape("grid"); } catch { /* Storage can be disabled. */ } }, [icon]);
+  useEffect(() => { try { if (localStorage.getItem(`work-shape-${icon}`) === "grid") { setShape("grid"); setPicked("grid"); } } catch { /* Storage can be disabled. */ } }, [icon]);
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
   const prefix = useId().replace(/[^a-z\d]/gi, "");
   const [switched, setSwitched] = useState(false);
@@ -51,14 +53,11 @@ export function WorkList({ heading, icon, items, label, schema, action, footer, 
     style: { "--morph": `${kind}-${prefix}-${id.replace(/[^a-z\d_-]/gi, "-")}` } as CSSProperties,
   });
   function choose(next: Shape) {
-    if (next === shape) return;
+    if (next === picked) return;
+    setPicked(next);
     const apply = () => { setSwitched(true); setShape(next); };
-    const root = document.documentElement;
     if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
-    else {
-      root.dataset.viewSwitch = next;
-      document.startViewTransition(() => flushSync(apply)).finished.finally(() => { delete root.dataset.viewSwitch; });
-    }
+    else animateChange("viewSwitch", next, apply);
     try { localStorage.setItem(`work-shape-${icon}`, next); } catch { /* Storage can be disabled. */ }
   }
 
@@ -68,7 +67,7 @@ export function WorkList({ heading, icon, items, label, schema, action, footer, 
         <h2><TabIcon name={icon} />{heading}</h2>
         <div role="group" aria-label={`${heading} layout`} className="work-shape">
           {shapes.map(([key, name]) => (
-            <button key={key} type="button" aria-label={name} aria-pressed={shape === key} data-ui-sound="activate" onClick={() => choose(key)}>
+            <button key={key} type="button" aria-label={name} aria-pressed={picked === key} data-ui-sound="activate" onClick={() => choose(key)}>
               <svg viewBox="0 0 20 20" data-shape={key} aria-hidden="true">
                 {key === "list"
                   ? [4, 9, 14].map((y) => <rect key={y} x="2" y={y} width="16" height="2" rx="1" />)

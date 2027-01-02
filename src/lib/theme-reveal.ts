@@ -1,4 +1,4 @@
-import { flushSync } from "react-dom";
+import { animateChange } from "@/lib/after-paint";
 
 /** In the studio design, the new theme spreads as a circle from the control. */
 export function revealTheme(apply: () => void, origin?: HTMLElement) {
@@ -14,6 +14,5 @@ export function revealTheme(apply: () => void, origin?: HTMLElement) {
   root.style.setProperty("--reveal-x", `${x}px`);
   root.style.setProperty("--reveal-y", `${y}px`);
   root.style.setProperty("--reveal-r", `${Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))}px`);
-  root.dataset.themeReveal = "";
-  document.startViewTransition(() => flushSync(apply)).finished.finally(() => { delete root.dataset.themeReveal; });
+  animateChange("themeReveal", "", apply);
 }

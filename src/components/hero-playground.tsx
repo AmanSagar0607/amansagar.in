@@ -23,7 +23,7 @@ import { ChevronLeft, ChevronRight, Code } from "@/components/icons";
 import { TechnologyMark } from "@/components/technology-mark";
 import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { DotIcon } from "@/components/studio/dot-icon";
+import { DotIcon, WindowIcon } from "@/components/studio/dot-icon";
 import { StudioWidgetsProvider } from "@/components/studio/studio-widgets";
 import styles from "./hero-playground.module.css";
 
@@ -433,7 +433,7 @@ export function HeroPlayground({ studio = false, children, activity, gallery, mu
                   <DotIcon name={maximized ? "restore" : "expand"} />
                 </button>
               </div>
-              <DialogTitle className="ml-2 flex items-center gap-2 text-xs font-medium">{studio && <DotIcon name="sunflower" />}{active?.title}</DialogTitle>
+              <DialogTitle className="ml-2 flex items-center gap-2 text-xs font-medium">{studio && <WindowIcon id={active?.id} />}{active?.title}</DialogTitle>
             </header>
             <div className={active?.id === "latest-post" ? "grid max-h-[calc(85dvh-4rem)] min-h-0 justify-items-center overflow-y-auto p-2" : active?.id === "bio" ? "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center overflow-y-auto p-2" : "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6"}>
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>

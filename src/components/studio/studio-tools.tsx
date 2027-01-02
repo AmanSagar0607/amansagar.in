@@ -3,11 +3,11 @@
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { flushSync } from "react-dom";
 import { useAgentView } from "@/components/agent-readable";
 import { DockTip } from "@/components/navbar/dock-tip";
 import { handwriting } from "@/components/section-note";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { animateChange } from "@/lib/after-paint";
 import { agentAction } from "@/lib/agent-action";
 import { studioLayoutCookie, studioLayoutEvent, type StudioLayout } from "@/lib/studio-layout";
 import { revealTheme } from "@/lib/theme-reveal";
@@ -24,10 +24,8 @@ export function useStudioLayout(initial: StudioLayout): StudioLayout {
 }
 /** The lead project flies to its new place while the introduction slides over and the rest fades. */
 function toggleLayout() {
-  const root = document.documentElement;
   if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return applyLayout();
-  root.dataset.layoutSwitch = "";
-  document.startViewTransition(() => flushSync(applyLayout)).finished.finally(() => { delete root.dataset.layoutSwitch; });
+  animateChange("layoutSwitch", "", applyLayout);
 }
 function applyLayout() {
   rememberLayoutHint();

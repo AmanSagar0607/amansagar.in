@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AgentReadable } from "@/components/agent-readable";
 import { DesignItemPreview } from "@/components/design-item-preview";
 import { WritingCover } from "@/components/writing-cover";
@@ -27,13 +27,13 @@ export const studioFilterEvent = "studio-filter";
 const aliases: Record<string, Filter> = { projects: "products", designs: "craft" };
 const toFilter = (value: string): Filter | undefined => filters.find(([id]) => id === value)?.[0] ?? aliases[value];
 
-/** Height over width of each item, placed for a phone, for two columns and for three. */
-function arrangeShapes(items: WallItem[]) {
+/** Height over width of each item, placed for a phone, for a middling page and for a wide one. */
+function arrangeShapes(items: WallItem[], most: number) {
   const shapes = items.map((item) => item.width && item.height ? Math.min(1.5, Math.max(0.45, item.height / item.width))
     : item.motion ? 0.9 : 0.625);
-  // A wide film gets two columns. A tall one is already large in a single column, except on a phone.
-  const place = (columns: number, phone: boolean) => levelColumns(placePhotos(shapes.map((shape, index) => ({ shape, pinned: index === 0 && items[0].kind === "products" && (phone || shape < 0.7) })), columns), items, columns);
-  return [place(2, true), place(2, false), place(3, false)];
+  // A wide film gets two columns. A tall one is already large in a single column.
+  const place = (columns: number) => levelColumns(placePhotos(shapes.map((shape, index) => ({ shape, pinned: index === 0 && items[0].kind === "products" && shape < 0.7 })), columns), items, columns);
+  return [place(1), place(2), place(most)];
 }
 
 /** Live previews have no size of their own, so they stretch or shrink until the columns end together. */
@@ -77,10 +77,12 @@ export function Wall({ items, id, natural = false }: { items: WallItem[]; id?: s
   }
   const tile = (item: WallItem) => <Tile key={item.id} item={item} priority={items.indexOf(item) < 4} onOpen={(event) => open(event, item)} />;
   if (natural) {
-    const walls = arrangeShapes(items);
+    // Screenshots need room to be read. Components are small, so they fit three across.
+    const most = items[0]?.kind === "craft" ? 3 : 2;
+    const walls = arrangeShapes(items, most);
     return <>
       <div className="studio-wall-frame">
-        <ul id={id} className="index-wall" style={vars(walls.map(({ height, gaps }) => ({ height, gaps })))}>
+        <ul id={id} className="index-wall" style={{ ...vars(walls.map(({ height, gaps }) => ({ height, gaps }))), "--most": most } as CSSProperties}>
           {items.map((item, index) => <li key={item.id} style={vars(walls.map(({ spots }) => spots[index]))}>{tile(item)}</li>)}
         </ul>
       </div>
@@ -89,7 +91,7 @@ export function Wall({ items, id, natural = false }: { items: WallItem[]; id?: s
   }
   return (
     <>
-      <div className="studio-wall-frame"><div id={id} className="studio-wall">
+      <div className="studio-wall-frame"><div id={id} className={`studio-wall${items[0]?.kind === "writing" ? " writing-wall" : ""}`}>
         {items.map(tile)}
       </div></div>
       <WorkViewer ref={viewer} />
@@ -131,7 +133,9 @@ export function WorkWall({ items, archive, skills, links, children }: WorkProps)
     history.replaceState(history.state, "", url);
   }
 
-  const all = filter === "index" ? undefined : links[filter];
+  // The tab answers at once, and the work below follows without blocking it.
+  const shown = useDeferredValue(filter);
+  const all = shown === "index" ? undefined : links[shown];
   return (
     <div className="studio-work">
       <div role="group" aria-label="Show" className="studio-tabs">
@@ -139,19 +143,19 @@ export function WorkWall({ items, archive, skills, links, children }: WorkProps)
           <button key={id} type="button" className="studio-tab" aria-pressed={filter === id} data-ui-sound="activate" onClick={() => choose(id)}><TabIcon name={id} />{label}</button>
         ))}
       </div>
-      {intros[filter] && <p className="studio-note-line studio-intro-line">{intros[filter]}</p>}
-      {filter === "photos" ? <PhotoWall items={items.filter((item) => item.kind === "photos")} />
+      {intros[shown] && <p className="studio-note-line studio-intro-line">{intros[shown]}</p>}
+      {shown === "photos" ? <PhotoWall items={items.filter((item) => item.kind === "photos")} />
         : <div>
-          <Wall id="projects" natural={filter !== "writing"} items={filter === "index" ? selectForIndex(items) : items.filter((item) => item.kind === filter)} />
+          <Wall id="projects" natural={shown !== "writing"} items={shown === "index" ? selectForIndex(items) : items.filter((item) => item.kind === shown)} />
         </div>}
       {all && <p className="studio-all"><Link href={all[1]}>{all[0]}</Link></p>}
-      {filter === "products" && archive.length > 0 && <section className="studio-section">
+      {shown === "products" && archive.length > 0 && <section className="studio-section">
         <div className="studio-heading"><h2>Archive</h2></div>
         <p className="studio-note-line">Earlier projects and studies, kept for the record.</p>
         <ProjectRows items={archive} meta="year" />
       </section>}
-      <section id="experience" className="studio-experience" hidden={filter !== "index"}>{children}</section>
-      {skills && <section id="skills" className="studio-experience" hidden={filter !== "index"}>{skills}</section>}
+      <section id="experience" className="studio-experience" hidden={shown !== "index"}>{children}</section>
+      {skills && <section id="skills" className="studio-experience" hidden={shown !== "index"}>{skills}</section>}
     </div>
   );
 }
@@ -163,7 +167,7 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
   const viewer = opensViewer(item);
   const external = item.href && !item.href.startsWith("/");
   const shape = item.size ?? (item.kind === "photos" ? "photo" : item.kind === "writing" ? "cover" : "screen");
-  const sizes = item.size ? "(min-width: 1280px) 541px, (min-width: 1024px) 560px, 92vw" : item.kind === "photos" ? "(min-width: 1024px) 268px, 46vw" : "(min-width: 1024px) 268px, 92vw";
+  const sizes = item.size ? "(min-width: 1280px) 541px, (min-width: 1024px) 560px, 92vw" : item.kind === "photos" ? "(min-width: 1024px) 268px, 46vw" : "(min-width: 1024px) 410px, (min-width: 640px) 46vw, 92vw";
   const media = (
     <span className="studio-media" data-kind={item.kind} data-film={item.video ? "" : undefined}>
       {item.kind === "writing" ? <WritingCover title={item.title} slug={item.slug!} image={item.image} />
@@ -179,7 +183,7 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
   const tag = item.building && <span className="studio-building">Building</span>;
   const caption = item.kind !== "photos" && (
     <span className="studio-caption">
-      <span><strong>{item.building && <i className="studio-dot" />}{item.title}</strong><span>{item.label}</span></span>
+      <span><strong>{item.building && <i className="studio-dot" />}{item.title}</strong><span>{item.kind === "writing" ? item.text ?? item.label : item.label}</span></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={viewer ? "M9 5H5v4m0-4 5 5m5 9h4v-4m0 4-5-5" : external ? "M8 16 16.5 7.5M9 7h8v8" : "M5 12h13m-5-5 5 5-5 5"} />
       </svg>

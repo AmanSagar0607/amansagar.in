@@ -62,7 +62,10 @@ export function TechnologyMark({
   className?: string;
   fallback?: ReactNode;
 }) {
-  const mark = marks.get(name.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  // My own product, so its logo is not in the icon set.
+  if (key === "zappa") return <span aria-hidden="true" className={cn("inline-block size-4 shrink-0 rounded-[4px] bg-[url(/project-icons/zappa.png)] bg-cover bg-center", className)} />;
+  const mark = marks.get(key);
   if (!mark) return fallback;
 
   // Motion only comes in yellow, which vanishes once it is turned grey, so its shape is used instead.
