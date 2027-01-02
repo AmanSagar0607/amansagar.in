@@ -19,22 +19,20 @@ const random = (seed: number) => () => {
   return (seed >>> 0) / 4294967296;
 };
 
-function sprite(size: number, dim: boolean, draw: Draw) {
+function sprite(size: number, draw: Draw) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size * SPRITE_SCALE;
   const context = canvas.getContext("2d")!;
   context.scale(SPRITE_SCALE, SPRITE_SCALE);
   context.translate(size / 2, size / 2);
-  // Dimming is baked in, so night costs nothing per frame.
-  if (dim) context.filter = "brightness(.78)";
   draw(context);
   return canvas;
 }
 
-function drawSprites(dim: boolean) {
+function drawSprites() {
   const leaves = [["#1d4a23", "#3f7d38"], ["#28592a", "#5c9a47"], ["#163c1d", "#2f6a30"]]
-    .map(([base, tip]) => sprite(40, dim, (context) => drawLeaf(context, base, tip)));
-  return [...leaves, ...[12, 14, 16].map((radius) => sprite(36, dim, (context) => drawSunflower(context, radius)))];
+    .map(([base, tip]) => sprite(40, (context) => drawLeaf(context, base, tip)));
+  return [...leaves, ...[12, 14, 16].map((radius) => sprite(36, (context) => drawSunflower(context, radius)))];
 }
 
 type Branch = [x: number, length: number, sway: number, flowerPositions: number[]];
@@ -63,7 +61,7 @@ function grow(seed: number, shapes: Branch[]): Vine[] {
 export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanvasElement) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
-  const isDark = () => root.classList.contains("dark");
+  const sprites = drawSprites();
   const sides = [
     { canvas: leftCanvas, side: "left" as Side, vines: grow(11, [
       [12, 390, 7, []], [34, 490, 9, [105, 239, 387]],
@@ -74,12 +72,6 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
       [116, 265, 6, [54, 158]], [98, 148, 7, []],
     ]) },
   ];
-  const art = new Map<boolean, HTMLCanvasElement[]>();
-  const spritesFor = () => {
-    const dark = isDark();
-    if (!art.has(dark)) art.set(dark, drawSprites(dark));
-    return art.get(dark)!;
-  };
 
   let frame = 0;
   let last = 0;
@@ -118,7 +110,6 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
     const stretch = Math.min(1.2, height / zoom / DESIGN_HEIGHT);
     for (const { canvas, side, vines } of sides) {
       const context = canvas.getContext("2d")!;
-      const sprites = spritesFor();
       const originX = side === "right" ? width / zoom - GARDEN_WIDTH : 0;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, canvas.width, canvas.height);
@@ -205,8 +196,6 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
   };
   const leave = () => { pointerTarget = { x: -999, y: -999 }; };
 
-  const theme = new MutationObserver(() => draw(0.001));
-  theme.observe(root, { attributes: true, attributeFilter: ["class"] });
   const size = new ResizeObserver(resize);
   size.observe(document.body);
   window.addEventListener("resize", resize);
@@ -222,7 +211,6 @@ export function growGarden(leftCanvas: HTMLCanvasElement, rightCanvas: HTMLCanva
 
   return () => {
     cancelAnimationFrame(frame);
-    theme.disconnect();
     size.disconnect();
     window.removeEventListener("resize", resize);
     window.removeEventListener("scroll", still);

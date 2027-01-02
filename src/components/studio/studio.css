@@ -487,14 +487,19 @@ html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-templ
 .qc-crew li, .qc-flow li { grid-template-columns: 130px minmax(0, 1fr); }
 .qc dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-/* Resting plants are grey and dithered like the footer. Colour returns near the pointer. */
+/* Keep the margins quieter than the meadow until the pointer approaches. */
 @property --garden-gap { syntax: "<number>"; inherits: false; initial-value: .15; }
 .studio-garden canvas {
   --garden-gap: .82; filter: saturate(.78) brightness(.88);
   mask-image: repeating-conic-gradient(#000 0 25%, rgb(0 0 0 / var(--garden-gap)) 0 50%); mask-size: 4px 4px;
-  transition: opacity .8s ease-out, filter .5s ease-out, --garden-gap .5s ease-out;
+  transition: opacity .8s ease-out, filter 1.5s ease-out, --garden-gap .5s ease-out;
 }
+html.dark .studio-garden canvas { filter: saturate(.62) brightness(.78) hue-rotate(9deg); }
 .studio-garden canvas[data-near] { --garden-gap: 1; filter: none; }
+html.dark .studio-garden canvas[data-near] { filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .studio-garden canvas { transition: none; }
+}
 
 /* Column home: a Projects list or grid, then design tiles */
 .studio-views > .studio-heading { display: flex; align-items: center; justify-content: space-between; }

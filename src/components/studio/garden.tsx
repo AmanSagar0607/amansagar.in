@@ -35,7 +35,7 @@ export function Garden() {
     };
   }, [admin]);
 
-  // The plants rest in dithered grey and take colour on the side the pointer is near.
+  // Bring the nearest edge into full colour.
   useEffect(() => {
     if (admin) return;
     const near = (event: PointerEvent) => {
