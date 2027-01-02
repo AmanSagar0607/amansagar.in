@@ -21,23 +21,35 @@ function useColumns() {
   );
 }
 
-/** Height over width, kept within reason so one tall screenshot cannot fill a column. */
-const shapeOf = ({ width, height }: { width?: number; height?: number }) => Math.min(1.9, Math.max(0.5, width && height ? height / width : 1.25));
+/** Height over width, kept within reason so one tall screenshot cannot fill a column. A pinned one is twice as wide, so it is held shorter. */
+const shapeOf = ({ width, height }: { width?: number; height?: number }, pinned?: boolean) =>
+  Math.min(pinned ? 1.1 : 1.9, Math.max(pinned ? 0.4 : 0.5, width && height ? height / width : pinned ? 0.6 : 1.25));
 
-/** Puts each photo in the shortest column, so the newest stay along the top. Heights are in column widths. */
-export function placePhotos(shapes: number[], columns: number) {
-  const filled = Array.from({ length: columns }, () => ({ height: 0, count: 0 }));
+/**
+ * Puts each photo in the shortest column, so the newest stay along the top. Pinned ones cover two columns.
+ * Positions are kept as column widths plus gaps, because the page width is only known to CSS.
+ */
+export function placePhotos(photos: { shape: number; pinned?: boolean }[], columns: number) {
+  const filled = Array.from({ length: columns }, () => ({ height: 0, gaps: 0 }));
   // A gap is about a thirtieth of a column. It only matters when two columns are nearly level.
-  const depth = ({ height, count }: { height: number; count: number }) => height + count / 30;
-  const spots = shapes.map((shape) => {
-    const column = filled.reduce((best, next, index) => (depth(next) < depth(filled[best]) - 0.01 ? index : best), 0);
-    const spot = { column, above: filled[column].height, gaps: filled[column].count, shape };
-    filled[column].height += shape;
-    filled[column].count += 1;
+  const depth = ({ height, gaps }: { height: number; gaps: number }) => height + gaps / 30;
+  const deepest = (some: typeof filled) => some.reduce((best, next) => (depth(next) > depth(best) ? next : best));
+  const spots = photos.map(({ shape, pinned }) => {
+    const span = pinned ? Math.min(2, columns) : 1;
+    let column = 0;
+    let top = deepest(filled.slice(0, span));
+    for (let next = 1; next + span <= columns; next++) {
+      const level = deepest(filled.slice(next, next + span));
+      if (depth(level) < depth(top) - 0.01) [column, top] = [next, level];
+    }
+    const spot = { column, span, above: top.height, gaps: top.gaps, shape };
+    // A wide photo also covers the gap between its columns.
+    const end = { height: top.height + shape * span, gaps: top.gaps + shape * (span - 1) + 1 };
+    filled.fill(end, column, column + span);
     return spot;
   });
-  const longest = filled.reduce((best, next) => (depth(next) > depth(best) ? next : best));
-  return { spots, height: longest.height, gaps: Math.max(0, longest.count - 1) };
+  const end = deepest(filled);
+  return { spots, height: end.height, gaps: Math.max(0, end.gaps - 1) };
 }
 
 /** Tags in order of how often they are used. */
@@ -57,7 +69,7 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
   const [measured, setMeasured] = useState<Record<string, { width: number; height: number }>>({});
   const tags = countTags(items);
   const shown = tag ? items.filter((item) => item.tags?.some((label) => label.toLowerCase() === tag)) : items;
-  const wall = placePhotos(shown.map((item) => shapeOf(item.width ? item : measured[item.id] ?? item)), columns);
+  const wall = placePhotos(shown.map((item) => ({ pinned: item.pinned, shape: shapeOf(item.width ? item : measured[item.id] ?? item, item.pinned) })), columns);
 
   return <>
     {tags.length > 0 && <div role="group" aria-label="Filter photos" className="photo-tags">
@@ -71,12 +83,13 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
         height: `calc(${wall.height} * var(--photo-width) + ${wall.gaps * GAP}px)`,
       } as CSSProperties}>
         {shown.map((item, index) => {
-          const { column, above, gaps, shape } = wall.spots[index];
+          const { column, span, above, gaps, shape } = wall.spots[index];
+          const width = `(${span} * var(--photo-width) + ${(span - 1) * GAP}px)`;
           const name = item.title || item.place || (item.video ? "Untitled video" : "Untitled photo");
           return <li key={item.id} style={{
             left: `calc(${column} * (var(--photo-width) + ${GAP}px))`,
             top: `calc(${above} * var(--photo-width) + ${gaps * GAP}px)`,
-            width: "var(--photo-width)", height: `calc(${shape} * var(--photo-width))`,
+            width: `calc${width}`, height: `calc(${shape} * ${width})`,
           }}>
             <button type="button" data-tile={item.id} aria-haspopup="dialog" aria-label={`View ${item.video ? "video" : "photo"}: ${name}`}
               onClick={() => viewer.current?.open(index, shown)}>
@@ -100,19 +113,19 @@ export function PhotoWall({ items }: { items: WallItem[] }) {
 type PictureProps = { item: WallItem; priority: boolean; onSize?: (width: number, height: number) => void };
 
 function Picture({ item, priority, onSize }: PictureProps) {
-  if (item.video) return <Clip url={item.video} poster={item.image!} onSize={onSize} />;
+  if (item.video) return <Clip url={item.video} size={item.pinned ? 1280 : 720} poster={item.image!} onSize={onSize} />;
   const image = item.image!;
   const loaded = (event: { currentTarget: HTMLImageElement }) => onSize?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
   // Next.js passes GIFs through at full size, so Cloudinary makes the smaller animated copy.
   if (/\.gif$/i.test(image)) {
     // eslint-disable-next-line @next/next/no-img-element -- See above.
-    return <img src={resized(image, "w_600,c_limit,q_auto,f_auto")} alt="" loading={priority ? "eager" : "lazy"} onLoad={loaded} />;
+    return <img src={resized(image, `w_${item.pinned ? 1200 : 600},c_limit,q_auto,f_auto`)} alt="" loading={priority ? "eager" : "lazy"} onLoad={loaded} />;
   }
-  return <Image src={image} alt="" fill priority={priority} sizes="(min-width: 1280px) 300px, 46vw" onLoad={loaded} />;
+  return <Image src={image} alt="" fill priority={priority} sizes={item.pinned ? "(min-width: 1280px) 600px, 92vw" : "(min-width: 1280px) 300px, 46vw"} onLoad={loaded} />;
 }
 
 /** Plays silently while it is on screen, unless the visitor prefers less motion. */
-function Clip({ url, poster, onSize }: { url: string; poster: string; onSize?: PictureProps["onSize"] }) {
+function Clip({ url, size, poster, onSize }: { url: string; size: number; poster: string; onSize?: PictureProps["onSize"] }) {
   const video = useRef<HTMLVideoElement>(null);
   const [full, setFull] = useState(false);
 
@@ -129,7 +142,7 @@ function Clip({ url, poster, onSize }: { url: string; poster: string; onSize?: P
 
   return <>
     {/* Cloudinary cannot shrink very large files on request, so those fall back to the original. */}
-    <video ref={video} src={full ? url : resized(url, "w_720,c_limit,q_auto")} poster={poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}
+    <video ref={video} src={full ? url : resized(url, `w_${size},c_limit,q_auto`)} poster={poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}
       onError={() => setFull(true)} onLoadedMetadata={(event) => onSize?.(event.currentTarget.videoWidth, event.currentTarget.videoHeight)} />
     <svg className="photo-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg>
   </>;

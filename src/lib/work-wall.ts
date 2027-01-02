@@ -28,6 +28,7 @@ export type WallItem = {
   video?: string;
   place?: string;
   tags?: string[];
+  pinned?: boolean;
   width?: number;
   height?: number;
 };
