@@ -46,9 +46,14 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   const wild = [
     [0.06, 0.88], [0.17, 0.77], [0.29, 0.95], [0.39, 0.83],
     [0.57, 0.91], [0.72, 0.79], [0.8, 0.94], [0.94, 0.86],
-  ].map(([x, y]) => ({ x, y, born: -1 }));
+  ].map(([x, y]) => ({ x, y, born: -1, lean: 0 }));
   const mobile = [wild[1], wild[3], wild[5], wild[7]];
   const planted: typeof wild = [];
+  const visitors = [
+    { bee: false, clock: 0, period: 10, rest: 4, x: 0, y: 0 },
+    { bee: true, clock: 8, period: 6.5, rest: 3, x: 0, y: 0 },
+    { bee: true, clock: 19, period: 7, rest: 3, x: 0, y: 0 },
+  ];
   let width = 0;
   let height = 0;
   let time = 0;
@@ -122,7 +127,9 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
         const y = flower.y * height;
         const growth = reduced.matches || flower.born < 0 ? 1 : Math.min(1, Math.max(0, (now - flower.born) / 620));
         const length = height * (0.275 + Math.sin(flower.x * 67) * 0.04) * growth;
-        const tilt = breeze(x + y) * 0.62 + push(x, y - length) * 0.31;
+        const target = -push(x, y - length) * 0.31;
+        flower.lean += (target - flower.lean) * (1 - Math.exp(-dt * 10));
+        const tilt = reduced.matches ? 0 : breeze(x + y) * 0.62 + flower.lean;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(tilt);
@@ -144,13 +151,41 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
         if (flower.born < 0) {
           perches.push({ x: x + Math.sin(tilt) * length, y: y - Math.cos(tilt) * length - length * 0.14 });
         }
-        ctx.rotate(tilt + x);
+        ctx.scale(1 - Math.abs(tilt) * 0.45, 1);
+        ctx.rotate(tilt + flower.x * 38);
         const diameter = length * 0.51;
         ctx.drawImage(sunflower, -diameter / 2, -diameter / 2, diameter, diameter);
         ctx.restore();
       }
     }
-    if (perches.length > 1) butterfly(ctx, perches, time, height);
+    if (perches.length > 1 && !reduced.matches) {
+      perches.sort((a, b) => a.x - b.x);
+      for (const visitor of visitors) {
+        visitor.clock += dt;
+        const { period, rest } = visitor;
+        const visit = Math.floor(visitor.clock / period);
+        // Reverse at the last flower instead of flying across the whole screen.
+        const end = perches.length - 1;
+        const index = (n: number) => end - Math.abs(end - (n % (end * 2)));
+        const from = perches[index(visit)];
+        const to = perches[index(visit + 1)];
+        const phase = visitor.clock % period;
+        if (phase < rest && pointer && Math.hypot(pointer.x - from.x, pointer.y - from.y) < 52) {
+          visitor.clock += rest - phase;
+        }
+        const t = Math.max(0, (visitor.clock % period - rest) / (period - rest));
+        const flight = Math.sin(Math.PI * t);
+        const progress = t * t * (3 - 2 * t);
+        const lift = (visitor.bee ? 0.14 : 0.27) * height;
+        visitor.x = from.x + (to.x - from.x) * progress + flight * 18 * Math.sin(12 * t);
+        visitor.y = from.y + (to.y - from.y) * progress - flight * lift * (0.86 + 0.14 * Math.sin(t * 25));
+        ctx.save();
+        ctx.translate(visitor.x, visitor.y);
+        if (visitor.bee) bee(ctx, time, flight, to.x > from.x);
+        else butterfly(ctx, time, flight, height);
+        ctx.restore();
+      }
+    }
     if (!reduced.matches) schedule();
   }
 
@@ -184,10 +219,17 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     plant(point?: Point) {
       const rect = canvas.getBoundingClientRect();
       if (!width || !height) return;
+      if (point && !reduced.matches) {
+        const insect = visitors.find(v => Math.hypot(point.x - rect.left - v.x, point.y - rect.top - v.y) < 18);
+        if (insect) {
+          insect.clock += Math.max(0, insect.rest - insect.clock % insect.period);
+          return;
+        }
+      }
       const x = point ? (point.x - rect.left) / width : 0.2 + (count++ * 0.618 % 1) * 0.6;
       const y = point ? (point.y - rect.top) / height + 0.275 : 0.82;
       if (planted.length >= 24) planted.shift();
-      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.74, Math.min(0.98, y)), born: performance.now() });
+      planted.push({ x: Math.max(0.05, Math.min(0.95, x)), y: Math.max(0.74, Math.min(0.98, y)), born: performance.now(), lean: 0 });
       schedule();
     },
     dispose() {
@@ -205,18 +247,26 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
   };
 }
 
-function butterfly(ctx: CanvasRenderingContext2D, perches: Point[], time: number, height: number) {
-  const visit = Math.floor(time / 9);
-  const from = perches[visit % perches.length];
-  const to = perches[(visit + 1) % perches.length];
-  const t = Math.max(0, (time % 9 - 4) / 5);
-  const flight = Math.sin(Math.PI * t);
-  const progress = t * t * (3 - 2 * t);
-  const x = from.x + (to.x - from.x) * progress + flight * 24 * Math.sin(12 * t);
-  const lift = Math.min(height * 0.26, Math.min(from.y, to.y) - 22);
-  const y = from.y + (to.y - from.y) * progress - flight * lift * (0.84 + 0.15 * Math.sin(t * 25));
-  ctx.save();
-  ctx.translate(x, y);
+function bee(ctx: CanvasRenderingContext2D, time: number, flight: number, right: boolean) {
+  ctx.scale(right ? 1 : -1, 1);
+  ctx.rotate(0.3 - flight * 0.55);
+  ctx.fillStyle = "#352013";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 6, 3.6, 0, 0, 7);
+  ctx.arc(5, -1, 2.6, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = "#ffbc29";
+  ctx.fillRect(-3.6, -2.9, 2, 5.8);
+  ctx.fillRect(0, -3.3, 2, 6.6);
+  ctx.fillStyle = "rgba(246,253,255,.83)";
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(-1 + side * 1.7, -4, 2.2, 4.3, side * 0.62 + flight * Math.sin(time * 62), 0, 7);
+    ctx.fill();
+  }
+}
+
+function butterfly(ctx: CanvasRenderingContext2D, time: number, flight: number, height: number) {
   ctx.rotate(0.24 + flight * Math.sin(time * 3) * 0.5);
   const scale = Math.min(1.12, height / 260);
   ctx.scale(scale, scale);
@@ -252,5 +302,4 @@ function butterfly(ctx: CanvasRenderingContext2D, perches: Point[], time: number
   ctx.beginPath();
   ctx.ellipse(0, -5, 1.4, 6, 0, 0, 7);
   ctx.fill();
-  ctx.restore();
 }
