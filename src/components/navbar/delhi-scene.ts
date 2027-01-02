@@ -30,8 +30,8 @@ export function nodOf(phase: number, night: number) {
   return t * t * (3 - 2 * t) * (0.84 + 0.16 * Math.sin(phase * 3));
 }
 
-/** Builds the field in short steps, so the caller can spread the work over several frames. */
-export function* buildScene(width: number, height: number, density: number, dark: boolean): Generator<void, Scene> {
+/** Builds the field in short steps, so the caller can spread the work over several frames. `margin` is the clear space beside the footer text. */
+export function* buildScene(width: number, height: number, density: number, margin: number, dark: boolean): Generator<void, Scene> {
   const p = palette(dark);
   const { canvas: still, ctx } = layer(width, height, density);
   const small = width < 768;
@@ -44,8 +44,7 @@ export function* buildScene(width: number, height: number, density: number, dark
   const groundY = (z: number) => horizon + height * 0.5 / z;
   const groundX = (x: number, z: number) => width * 0.52 + x / z + width * 0.1 * (1 - 1 / z) ** 3;
 
-  // The moon hangs beside the 592px text column where there is room, otherwise below it.
-  const margin = (width - 592) / 2;
+  // The moon hangs beside the text column where there is room, otherwise below it.
   const moon = margin > 100
     ? { x: width - margin + Math.min(80, margin / 2), y: height * 0.2 }
     : { x: width * 0.66, y: height * 0.43 };
@@ -113,7 +112,8 @@ export function* buildScene(width: number, height: number, density: number, dark
   }
 
   const monuments = [
-    { at: small ? 0.16 : 0.17, size: 1.15, half: 15, tall: 142, paint: qutubMinar },
+    // The tallest one reaches the last line of text, so it stands in the margin.
+    { at: small ? 0.16 : margin > 60 ? Math.min(0.17, (margin - 24 * scale) / width) : 0.17, size: 1.15, half: 15, tall: 142, paint: qutubMinar },
     { at: 0.45, size: 1.15, half: 33, tall: 82, paint: indiaGate },
     { at: small ? 0.84 : 0.85, size: small ? 1.05 : 1.3, half: 80, tall: 64, paint: lotusTemple },
   ];

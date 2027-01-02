@@ -71,9 +71,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The label carries the focus ring. Around the whole field it reads as a stray frame. */
 .soil:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -4px;
+  outline: none;
 }
 
 .hint {
@@ -94,10 +94,11 @@
 
 .soil:focus-visible .hint {
   opacity: 1;
+  outline: 2px solid var(--ring);
 }
 
 @media (hover: hover) {
-  .soil:hover .hint {
+  .soil:hover:not(:focus-visible) .hint {
     animation: plantingHint 3s ease both;
   }
 }

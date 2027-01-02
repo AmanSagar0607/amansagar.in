@@ -23,6 +23,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** The still canvas holds the painted field and is only touched when it changes. The live one holds what moves. */
 export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement, surface: HTMLElement, moonButton: HTMLElement) {
+  const column = still.closest("footer")?.querySelector("#socials");
   const ground = still.getContext("2d")!;
   const moving = live.getContext("2d")!;
   const root = document.documentElement;
@@ -44,7 +45,7 @@ export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement, su
   let height = 0;
   let density = 1;
   /** The size being built. The shown size follows once a scene is ready. */
-  let goal = { width: 0, height: 0, density: 1 };
+  let goal = { width: 0, height: 0, density: 1, margin: 0 };
 
   let night = Number(isDark());
   let pointer: Point | undefined;
@@ -281,7 +282,7 @@ export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement, su
     const dark = scenes[first ? "night" : "day"] ? !first : first;
     const name = dark ? "night" : "day";
     if (scenes[name]) return;
-    const steps = buildScene(goal.width, goal.height, goal.density, dark);
+    const steps = buildScene(goal.width, goal.height, goal.density, goal.margin, dark);
     function advance() {
       const until = performance.now() + SLICE_MS;
       let step = steps.next();
@@ -302,11 +303,13 @@ export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement, su
     const box = still.getBoundingClientRect();
     if (!box.width || !box.height) return;
     const sharp = canvasDensity(box.width, box.height);
-    if (box.width === goal.width && box.height === goal.height && sharp === goal.density) return;
+    const text = column?.getBoundingClientRect();
+    const margin = text ? Math.round(Math.min(text.left - box.left, box.right - text.right)) : 0;
+    if (box.width === goal.width && box.height === goal.height && sharp === goal.density && margin === goal.margin) return;
     cancelAnimationFrame(building);
     building = 0;
     scenes = {};
-    goal = { width: box.width, height: box.height, density: sharp };
+    goal = { width: box.width, height: box.height, density: sharp, margin };
     prepare();
   }
   function rebuild() {
@@ -353,6 +356,8 @@ export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement, su
   approach.observe(still);
   viewport.observe(still);
   size.observe(still);
+  // The layout switch changes the text column without changing the canvas.
+  if (column) size.observe(column);
   theme.observe(root, { attributes: true, attributeFilter: ["class"] });
   surface.addEventListener("pointermove", move, { signal });
   surface.addEventListener("pointerdown", move, { signal });
