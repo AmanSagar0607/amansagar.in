@@ -26,6 +26,8 @@ export interface SiteSettings {
   studioRole?: string;
   studioIntro?: string;
   studioBuilding?: string;
+  /** Shows "open to work" in the introduction. On unless it is switched off. */
+  openToWork?: boolean;
   siteBackground?: "glyph" | "plain" | "gradient" | "arc-bands";
   heroWidgets?: WidgetLayout;
   heroWidgetOrder?: WidgetId[];
@@ -394,6 +396,7 @@ export function validateSiteSettings(input: unknown): SiteSettings {
     ...(typeof data.studioRole === "string" ? { studioRole: data.studioRole.trim() } : {}),
     ...(typeof data.studioIntro === "string" ? { studioIntro: data.studioIntro.trim() } : {}),
     ...(typeof data.studioBuilding === "string" ? { studioBuilding: data.studioBuilding.trim() } : {}),
+    ...(typeof data.openToWork === "boolean" ? { openToWork: data.openToWork } : {}),
     siteDesign: data.siteDesign === "classic" ? "classic" : "studio",
     siteBackground: data.siteBackground === "arc-bands" || data.siteBackground === "plain" || data.siteBackground === "gradient" ? data.siteBackground : "glyph",
     profileRole: typeof data.profileRole === "string" ? data.profileRole.trim() : defaultSiteSettings.profileRole,

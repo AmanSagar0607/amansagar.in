@@ -84,7 +84,7 @@ export function WorkList({ heading, icon, items, label, schema, action, footer, 
           const row = <>
             <div className="work-row">
               {shape === "grid" && item.film
-                ? <span {...morph("media", item.id)} className="work-art" data-film><FilmArt source={item.film} title={item.title} onOpen={() => setOpen(item)} /></span>
+                ? <span {...morph("media", item.id)} style={{ ...morph("media", item.id).style, "--film": item.film.ratio } as CSSProperties} className="work-art" data-film><FilmArt source={item.film} title={item.title} onOpen={() => setOpen(item)} /></span>
                 : shape === "grid"
                 ? <button type="button" {...morph("media", item.id)} className="work-art" aria-haspopup="dialog" aria-label={`Preview ${item.title}`} onClick={() => setOpen(item)}>{item.art}</button>
                 : <span {...morph("media", item.id)} className="work-art" data-mark={item.mark ? "" : undefined} aria-hidden="true">{item.mark ?? item.art}</span>}
@@ -97,7 +97,7 @@ export function WorkList({ heading, icon, items, label, schema, action, footer, 
               {item.meta?.[0] && <span className="work-meta">{item.meta[0]}</span>}
             </div>
             {shape === "list" && <div className="work-fan" aria-hidden="true"><div>
-              <span className="work-card">{item.film ? <FanFilm source={item.film} /> : item.art}</span>
+              <span className="work-card" style={item.film && ({ "--film": item.film.ratio } as CSSProperties)}>{item.film ? <FanFilm source={item.film} /> : item.art}</span>
               {item.tags?.length ? <span className="work-card">{item.tags.slice(0, 3).map((tag) => <b key={tag}>{tag}</b>)}</span> : null}
               {item.meta?.length ? <span className="work-card">{item.meta.map((line) => <b key={line}>{line}</b>)}</span> : null}
             </div></div>}

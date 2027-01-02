@@ -49,10 +49,11 @@
 .work-list ul[data-shape="grid"] .work-text { margin-top: 10px; }
 .work-list ul[data-shape="grid"] .work-meta { display: none; }
 
-.work-list ul[data-shape="grid"] .work-art[data-film] { aspect-ratio: 16 / 9; background: #1b1211; }
+.work-list ul[data-shape="grid"] .work-art[data-film] { width: min(100%, 30rem * var(--film, 1.778)); aspect-ratio: var(--film, 1.778); background: #1b1211; }
 .work-list ul[data-shape="grid"] .work-art[data-film]:has(.film-open:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
 .work-art > .film-controls { width: auto; height: auto; }
-.work-card:has(.film) { background: #1b1211; }
+.work-card:has(.film) { width: clamp(64px, 86px * var(--film, 1.778), 150px); background: #1b1211; }
+.work-view-art:has(video) { background: none; }
 
 .work-view { margin: auto; width: min(960px, 100vw - 32px); max-height: none; padding: 0; border: 0; background: transparent; color: #ededed; overflow: visible; }
 .work-view::backdrop { background: rgb(10 10 10 / .96); }

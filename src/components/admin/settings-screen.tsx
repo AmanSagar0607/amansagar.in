@@ -557,6 +557,10 @@ export function SettingsScreen({ initial }: { initial: SiteSettings }) {
                 <input className={inputClass} maxLength={500} value={settings[key] ?? studioCopy[key]} onChange={event => change(key, event.target.value)} />
               </label>
             ))}
+            {settings.siteDesign !== "classic" && <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" checked={settings.openToWork !== false} onChange={event => change("openToWork", event.target.checked)} />
+              Say that I am open to work on the home page
+            </label>}
             <label className="block text-sm font-medium">
               Site background
               <select className="mt-1 block w-full rounded-md border bg-background p-2" value={settings.siteBackground ?? "glyph"}

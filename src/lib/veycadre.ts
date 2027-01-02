@@ -1,3 +1,4 @@
+import { getMediaSize } from "@/lib/media-size";
 import { resized } from "@/lib/photo-gallery";
 import type { Project } from "@/types/project";
 
@@ -12,10 +13,14 @@ export const veycadreIntro = {
   poster: `${storage}/so_5.2,w_960,c_limit,q_auto/${intro}.jpg`,
 };
 
-/** The film chosen in the admin, or the launch film. */
-export function veycadreFilm(chosen?: { url: string }) {
-  const { url, still } = chosen && chosen.url !== launchFilm.url ? { url: chosen.url, still: "so_50p" } : launchFilm;
+const introFilm = { url: `${storage}/${intro}.mp4`, still: "so_5.2" };
+
+/** The film chosen in the admin, or the launch film, with its own shape. */
+export async function getVeycadreFilm(chosen?: { url: string }) {
+  const { url, still } = [launchFilm, introFilm].find((film) => film.url === chosen?.url) ?? (chosen ? { url: chosen.url, still: "so_50p" } : launchFilm);
+  const { width = 1920, height = 1080 } = await getMediaSize(url);
   return {
+    width, height, isIntro: url === introFilm.url,
     src: resized(url, "w_1280,c_limit,q_auto:good").replace(/\.\w+$/, ".mp4"),
     poster: resized(url, `${still},w_1280,c_limit,q_auto:good`).replace(/\.\w+$/, ".jpg"),
   };

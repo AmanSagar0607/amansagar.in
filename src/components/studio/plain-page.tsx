@@ -18,7 +18,7 @@ export function PlainPage({ settings, pages, projects, writing, experience }: {
       <BackToPage />
       <h1><i># </i>{settings.siteTitle}</h1>
       <p><i>&gt; </i>{settings.studioRole}</p>
-      <p>{settings.studioIntro}</p>
+      <p>{settings.studioIntro}{settings.openToWork !== false && " I’m open to work."}</p>
       <h2><i>## </i>Pages</h2>
       <ul>{pages.map(([label, href]) => <li key={href}><Ref href={href}>{label}</Ref></li>)}</ul>
       <h2><i>## </i>Work</h2>

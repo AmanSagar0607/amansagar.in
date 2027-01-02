@@ -13,7 +13,7 @@ import { isPagePathVisible } from "@/lib/public-page-visibility";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { studioCopy } from "@/lib/studio-copy";
 import { placements, studioProjects } from "@/lib/studio-curation";
-import { veycadre, veycadreFilm } from "@/lib/veycadre";
+import { getVeycadreFilm, veycadre } from "@/lib/veycadre";
 import type { WallItem } from "@/lib/work-wall";
 
 export const projectIcons: Record<string, string> = { knockmail: "/project-icons/knockmail.svg", veycadre: "/projects/veycadre/icon.webp", zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
@@ -29,11 +29,11 @@ export const getStudioContent = cache(async () => {
   const placed = allProjects.map((project) => ({ project, placement: placements[project.slug ?? ""] }));
   const stars = new Map(await Promise.all([...allProjects.map(({ githubUrl }) => githubUrl), ...studioProjects.map(({ source }) => source)]
     .map(async (url) => [url, await getRepoStars(url)] as const)));
-  const film = veycadreFilm(settings.photoGallery?.veycadreFilm);
+  const film = await getVeycadreFilm(settings.photoGallery?.veycadreFilm);
   const toItem = ({ project, placement }: (typeof placed)[number]): WallItem => ({
     kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
     label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined, building: placement?.building,
-    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark, ...(project.slug === veycadre.slug && { video: film.src, poster: film.poster }),
+    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark, ...(project.slug === veycadre.slug && { video: film.src, poster: film.poster, width: film.width, height: film.height }),
     href: `/projects/${project.slug}`, site: project.link || undefined, source: project.githubUrl, agent: projectData(project),
     icon: projectIcons[project.slug ?? ""], stars: stars.get(project.githubUrl), year: yearOf(project.date),
   });
@@ -64,7 +64,7 @@ export const getStudioContent = cache(async () => {
   const unique = allPhotos.filter((photo, index) => allPhotos.findIndex(({ url }) => url === photo.url) === index);
   const photos = await Promise.all(newestFirst(unique).map(async (photo): Promise<WallItem> => {
     const video = isVideoUrl(photo.url);
-    const size = photo.width && photo.height ? { width: photo.width, height: photo.height } : video ? {} : await getMediaSize(photo.url);
+    const size = photo.width && photo.height ? { width: photo.width, height: photo.height } : await getMediaSize(photo.url);
     return {
       kind: "photos", id: `photo-${photo.id}`, title: photo.alt, text: photo.note, place: photo.place, tags: photo.tags, pinned: photo.pinned, sound: photo.sound,
       image: video ? videoPoster(photo.url) : photo.url, video: video ? photo.url : undefined, ...size,

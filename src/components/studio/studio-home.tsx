@@ -15,6 +15,7 @@ import { CopyEmail } from "./copy-email";
 import { WorkList } from "./work-list";
 import { WritingCover } from "@/components/writing-cover";
 import { ExperienceRows } from "./experience-rows";
+import { OpenToWork } from "./open-to-work";
 import { PlainPage } from "./plain-page";
 import { HomeLayout } from "./home-layout";
 import { WorkWall } from "./work-wall";
@@ -102,6 +103,7 @@ export async function StudioHome({ fallbackExperience }: { fallbackExperience: E
           <p>
             Based in <WidgetButton id="location" className="studio-word">{location}</WidgetButton>.
           </p>
+          {settings.openToWork !== false && <OpenToWork />}
         </div>
         <ul className="studio-links">
           {visible("/about") && <li><Link href="/about">about me</Link></li>}

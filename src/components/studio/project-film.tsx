@@ -4,7 +4,12 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { SoundIcon } from "@/components/sound-icon";
 import { whenWatched } from "@/lib/when-watched";
 
-export type FilmSource = { src: string; poster: string };
+export type FilmSource = {
+  src: string;
+  poster: string;
+  /** Width over height. */
+  ratio?: number;
+};
 type Film = { video: RefObject<HTMLVideoElement | null>; playing: boolean; heard: boolean; setPlaying: (on: boolean) => void; togglePlay: () => void; toggleSound: () => void };
 
 /** Plays a silent film on hover, or while it is on screen for touch and for `always`. Nothing is downloaded before that, apart from the poster. */
@@ -78,7 +83,7 @@ export function FilmControls({ film, title }: { film: Film; title: string }) {
 }
 
 /** A film on its own, such as the one that opens a project page. */
-export function ProjectFilm({ source, title, label, ratio }: { source: FilmSource; title: string; label: string; ratio: string }) {
+export function ProjectFilm({ source, title, label, ratio }: { source: FilmSource; title: string; label: string; ratio: string | number }) {
   const film = useFilm(true);
   return <div className="film-frame" role="group" aria-label={label} style={{ aspectRatio: ratio }}><FilmPicture film={film} source={source} /><FilmControls film={film} title={title} /></div>;
 }

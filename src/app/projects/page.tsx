@@ -37,7 +37,7 @@ export default async function ProjectsPage() {
   // Curated projects are the current work; the rest wait in the archive, as on the home page.
   const projects = all.filter((project) => placements[project.slug ?? ""]);
 
-  const films = new Map(products.flatMap(({ id, video, poster }) => (video && poster ? [[id, { src: video, poster }] as const] : [])));
+  const films = new Map(products.flatMap(({ id, video, poster, width, height }) => (video && poster ? [[id, { src: video, poster, ratio: width && height ? width / height : undefined }] as const] : [])));
 
   return (
       <main className="page-shell">
