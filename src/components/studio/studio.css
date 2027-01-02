@@ -140,6 +140,28 @@ a:is(:hover, :focus-visible) .studio-scribble path { stroke-dashoffset: 0; opaci
 @media (hover: none) { .studio-caption { opacity: 1; translate: 0 0; } }
 .studio-note { display: grid; place-items: center; padding: 16px; border-radius: var(--studio-corner); corner-shape: squircle; background: #f7d648; color: #241c04; font: 500 23px/1.1 var(--studio-hand), cursive; text-align: center; overflow: auto; }
 
+/* Photos keep their own proportions, in columns filled from the top. */
+.photo-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+.photo-tags button { min-height: 32px; padding: 0 13px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 6%, transparent); color: var(--muted-foreground); font-size: 13px; cursor: pointer; transition: background-color .2s, color .2s; }
+.photo-tags button:hover { color: var(--foreground); }
+.photo-tags button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.photo-wall { position: relative; list-style: none; margin: 0; padding: 0; animation: photo-in .35s var(--studio-ease); }
+.photo-wall li { position: absolute; }
+.photo-wall button { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 10px; cursor: pointer; text-align: start; }
+.photo-wall .studio-media { width: 100%; height: 100%; aspect-ratio: auto; border-radius: inherit; }
+.photo-wall .studio-media > :is(img, video) { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: scale .32s var(--studio-ease); }
+.photo-wall button:is(:hover, :focus-visible) .studio-media > :is(img, video) { scale: 1.02; }
+.photo-tags button:focus-visible, .photo-wall button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dark .photo-wall video { filter: brightness(.88); }
+.photo-play { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; }
+.photo-caption { position: absolute; left: 8px; bottom: 8px; display: grid; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 8px; background: var(--popover); color: var(--popover-foreground); font-size: 13px; line-height: 1.4; opacity: 0; translate: 0 4px; transition: opacity .2s, translate .2s var(--studio-ease); }
+.photo-caption > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.photo-caption strong { font-weight: 500; }
+.photo-caption span { color: var(--muted-foreground); }
+.photo-wall button:is(:hover, :focus-visible) .photo-caption { opacity: 1; translate: 0 0; }
+@keyframes photo-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .photo-wall { animation: none; } .photo-wall *, .photo-tags button { transition: none; } }
+
 /* Night artwork: product shots have their own dark version and drawn covers change colour. */
 .studio-dark-art, .dark .studio-light-art { display: none; }
 .dark .studio-dark-art { display: block; }
@@ -281,7 +303,7 @@ html[data-viewer-open] { overflow: hidden; }
 .studio-viewer[data-closing]::backdrop { opacity: 0; }
 .studio-viewer[data-closing] :is(.studio-viewer-info, .studio-viewer-controls) { opacity: 0; transition: opacity .15s; }
 .studio-viewer-frame { transform-origin: 0 0; overflow: hidden; border-radius: var(--studio-corner); corner-shape: squircle; background: var(--muted); }
-.studio-viewer-frame img { display: block; max-width: min(1040px, calc(100vw - 48px)); max-height: 70vh; width: auto; height: auto; }
+.studio-viewer-frame :is(img, video) { display: block; max-width: min(1040px, calc(100vw - 48px)); max-height: 70vh; width: auto; height: auto; }
 .studio-viewer-info { max-width: 34rem; text-align: center; font-size: 15px; line-height: 1.55; }
 .studio-viewer-info h2 { font-size: 18px; font-weight: 500; }
 .studio-viewer-info > p { color: var(--muted-foreground); }

@@ -7,14 +7,14 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/rare-toast";
 import { savePhotoGallery } from "@/lib/admin/client";
 import type { MediaAsset } from "@/lib/admin/media-service";
-import { emptyPhotoGallery, type GalleryPhoto, type PhotoGallery } from "@/lib/photo-gallery";
+import { emptyPhotoGallery, isVideoUrl, maxFolderPhotos, maxTags, parseTags, resized, videoPoster, type GalleryPhoto, type PhotoGallery } from "@/lib/photo-gallery";
 
 const destinations = [["folder", "Library"], ["polaroid", "Polaroid"], ["film-strip", "Film Strip"], ["share", "Share a file"]] as const;
 type Destination = (typeof destinations)[number][0];
 
 export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   initial?: PhotoGallery;
-  children: (addPhoto?: (asset: MediaAsset) => void, selectLabel?: string) => ReactNode;
+  children: (addPhoto: ((asset: MediaAsset) => void) | undefined, selectLabel: string, kind: "image" | "video") => ReactNode;
 }) {
   const [gallery, setGallery] = useState(initial);
   const [selected, setSelected] = useState(initial.activeFolder || initial.folders[0]?.id || "");
@@ -22,7 +22,11 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
   const [saving, setSaving] = useState(false);
   const [destination, setDestination] = useState<Destination>("folder");
   const [shareUrl, setShareUrl] = useState("");
+  const [source, setSource] = useState<"image" | "video">("image");
+  // Only the Library shows videos.
+  const kind = destination === "folder" ? source : "image";
   const folder = gallery.folders.find((item) => item.id === selected);
+  const knownTags = [...new Map(gallery.folders.flatMap((item) => item.photos.flatMap((photo) => photo.tags ?? [])).map((tag) => [tag.toLowerCase(), tag])).values()];
   const strip = gallery.filmStrip ?? { label: "", frames: [] };
 
   function addFolder() {
@@ -59,12 +63,12 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
       return;
     }
     if (!folder || folder.photos.some((photo) => photo.id === asset.id)) return;
-    if (folder.photos.length >= 50) {
-      toast.error("This folder already has 50 photos.");
+    if (folder.photos.length >= maxFolderPhotos) {
+      toast.error(`This folder already has ${maxFolderPhotos} items.`);
       return;
     }
-    updatePhotos((photos) => [...photos, { id: asset.id, url: asset.url, alt: "", visible: false }]);
-    toast.success("Photo added. Select it to display it in Gallery.");
+    updatePhotos((photos) => [...photos, { id: asset.id, url: asset.url, alt: "", visible: false, width: asset.width, height: asset.height }]);
+    toast.success(`${isVideoUrl(asset.url) ? "Video" : "Photo"} added. Tick Show, then save.`);
   }
 
   async function copyShareLink() {
@@ -153,23 +157,11 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
             </select>
           </label>
         </div>
-        <p className="text-sm text-muted-foreground">Add images from the library below, then select the photos you want visitors to see.</p>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {folder?.photos.map((photo, index) => <li key={photo.id} className="flex items-center gap-3 rounded-lg border p-2">
-            <Image src={photo.url} alt="" width={56} height={56} unoptimized className="size-14 rounded-md object-cover" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={photo.visible} onChange={(event) => updatePhotos((photos) =>
-                  photos.map((item) => item.id === photo.id ? { ...item, visible: event.target.checked } : item),
-                )} />
-                Show photo {index + 1}
-              </label>
-              <Input value={photo.alt} maxLength={200} aria-label={`Description for photo ${index + 1}`} placeholder="Describe the photo"
-                onChange={(event) => updatePhotos((photos) => photos.map((item) => item.id === photo.id ? { ...item, alt: event.target.value } : item))} />
-            </div>
-            <Button type="button" size="sm" variant="ghost" aria-label={`Remove photo ${index + 1} from folder`}
-              onClick={() => updatePhotos((photos) => photos.filter((item) => item.id !== photo.id))}>Remove</Button>
-          </li>)}
+        <p className="text-sm text-muted-foreground">Add images or videos from the library below, then tick the ones visitors should see. The newest upload comes first, after anything pinned. Each tag becomes a tab.</p>
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {folder?.photos.map((photo, index) => <PhotoDetails key={photo.id} photo={photo} index={index} knownTags={knownTags}
+            onChange={(change) => updatePhotos((photos) => photos.map((item) => item.id === photo.id ? { ...item, ...change } : item))}
+            onRemove={() => updatePhotos((photos) => photos.filter((item) => item.id !== photo.id))} />)}
         </ul>
       </>}
       </section>
@@ -216,8 +208,57 @@ export function PhotoGalleryManager({ initial = emptyPhotoGallery, children }: {
       {destination !== "share" && <Button type="button" onClick={() => void save()}>{saving ? "Saving…" : "Save homepage photos"}</Button>}
     </fieldset>
     {destination !== "share" && <p className="mb-3 text-sm text-muted-foreground">
-      {destination === "folder" ? "Select images below to add to the Library folder." : destination === "polaroid" ? "Select one image below for the Polaroid." : "Select images below to add frames to the Film Strip."}
+      {destination === "folder" ? `Select ${source}s below to add to the Library folder.` : destination === "polaroid" ? "Select one image below for the Polaroid." : "Select images below to add frames to the Film Strip."}
     </p>}
-    {children(!saving && (folder || destination !== "folder") ? addPhoto : undefined, destination === "share" ? "Use share link" : "Add photo")}
+    {destination === "folder" && <div role="group" aria-label="Choose from" className="mb-4 flex gap-2">
+      {([["image", "Images"], ["video", "Videos"]] as const).map(([id, label]) => <Button key={id} type="button" size="sm" variant={source === id ? "default" : "outline"}
+        aria-pressed={source === id} onClick={() => setSource(id)}>{label}</Button>)}
+    </div>}
+    {children(!saving && (folder || destination !== "folder") ? addPhoto : undefined, destination === "share" ? "Use share link" : kind === "video" ? "Add video" : "Add photo", kind)}
   </>;
+}
+
+/** Everything visitors can read about one photo or video. */
+function PhotoDetails({ photo, index, knownTags, onChange, onRemove }: {
+  photo: GalleryPhoto; index: number; knownTags: string[];
+  onChange: (change: Partial<GalleryPhoto>) => void; onRemove: () => void;
+}) {
+  // The typed text is kept as it is, so a comma or space is not removed while typing.
+  const [tagText, setTagText] = useState((photo.tags ?? []).join(", "));
+  const video = isVideoUrl(photo.url);
+  const noun = video ? "video" : "photo";
+  function writeTags(text: string) {
+    setTagText(text);
+    onChange({ tags: parseTags(text) });
+  }
+  const used = new Set((photo.tags ?? []).map((tag) => tag.toLowerCase()));
+  const suggestions = used.size < maxTags ? knownTags.filter((tag) => !used.has(tag.toLowerCase())) : [];
+
+  return <li className="flex items-start gap-3 rounded-lg border p-3">
+    {/* eslint-disable-next-line @next/next/no-img-element -- A small copy made by Cloudinary, which also covers videos and GIFs. */}
+    <img src={video ? videoPoster(photo.url) : resized(photo.url, "w_200,c_limit,q_auto,f_auto")} alt="" loading="lazy" className="w-20 shrink-0 rounded-md" />
+    <div className="min-w-0 flex-1 space-y-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={photo.visible} onChange={(event) => onChange({ visible: event.target.checked })} />
+          Show {noun} {index + 1}
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={Boolean(photo.pinned)} onChange={(event) => onChange({ pinned: event.target.checked })} />
+          Pin to top
+        </label>
+        <Button type="button" size="sm" variant="ghost" className="ml-auto" aria-label={`Remove ${noun} ${index + 1} from folder`} onClick={onRemove}>Remove</Button>
+      </div>
+      <Input value={photo.alt} maxLength={200} aria-label={`Title for ${noun} ${index + 1}`} placeholder="Title" onChange={(event) => onChange({ alt: event.target.value })} />
+      <Input value={tagText} maxLength={160} aria-label={`Tags for ${noun} ${index + 1}`} placeholder="Tags, such as memes, anime" onChange={(event) => writeTags(event.target.value)} />
+      {suggestions.length > 0 && <div className="flex flex-wrap gap-1">
+        {suggestions.map((tag) => <button key={tag} type="button" aria-label={`Add tag ${tag} to ${noun} ${index + 1}`}
+          className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2"
+          onClick={() => writeTags([...(photo.tags ?? []), tag].join(", "))}>+ {tag}</button>)}
+      </div>}
+      <Input value={photo.place ?? ""} maxLength={80} aria-label={`Place for ${noun} ${index + 1}`} placeholder="Where it was taken (optional)" onChange={(event) => onChange({ place: event.target.value })} />
+      <textarea value={photo.note ?? ""} maxLength={600} rows={2} aria-label={`Story for ${noun} ${index + 1}`} placeholder="The story, or why you like it (optional)"
+        className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:outline-2" onChange={(event) => onChange({ note: event.target.value })} />
+    </div>
+  </li>;
 }

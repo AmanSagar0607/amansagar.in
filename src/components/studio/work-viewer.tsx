@@ -71,7 +71,7 @@ export const WorkViewer = forwardRef<ViewerHandle>(function WorkViewer(_, ref) {
   }
 
   return (
-    <dialog ref={dialog} className="studio-viewer" aria-label={item?.title}
+    <dialog ref={dialog} className="studio-viewer" aria-label={item && (item.title || item.place || "Photo")}
       onCancel={(event) => { event.preventDefault(); void close(); }}
       onClick={(event) => { if (event.target === event.currentTarget) void close(); }}
       onKeyDown={(event) => {
@@ -80,11 +80,13 @@ export const WorkViewer = forwardRef<ViewerHandle>(function WorkViewer(_, ref) {
       }}>
       {item && <>
         <div ref={frame} className="studio-viewer-frame" data-kind={item.kind}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- The viewer needs the image's own proportions. */}
-          <img key={item.id} src={item.imageDark && document.documentElement.classList.contains("dark") ? item.imageDark : item.image} alt={item.kind === "photos" ? item.title : `${item.title} screenshot`} />
+          {item.video ? <video key={item.id} src={item.video} poster={item.image} controls autoPlay={!still()} loop playsInline aria-label={item.title || "Video"} />
+          /* eslint-disable-next-line @next/next/no-img-element -- The viewer needs the image's own proportions. */
+          : <img key={item.id} src={item.imageDark && document.documentElement.classList.contains("dark") ? item.imageDark : item.image} alt={item.kind === "photos" ? item.title || "Photo" : `${item.title} screenshot`} />}
         </div>
         <div className="studio-viewer-info" aria-live="polite">
-          <h2>{item.title}</h2>
+          {item.title && <h2>{item.title}</h2>}
+          {item.place && <p className="studio-viewer-place">{item.place}</p>}
           {item.text && <p>{item.text}</p>}
           {item.href && <p className="studio-viewer-links">
             {item.href.startsWith("/") && <Link href={item.href}>Read about it</Link>}
