@@ -157,6 +157,11 @@ a:is(:hover, :focus-visible) .studio-scribble path { stroke-dashoffset: 0; opaci
 .photo-sound { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; cursor: pointer; }
 .photo-sound:hover { background: rgb(0 0 0 / .7); }
 .photo-sound svg { width: 19px; height: 19px; }
+/* Touch screens have no hover, so the button always shows there. */
+@media (hover: hover) {
+  .photo-sound { opacity: 0; transition: opacity .2s, background-color .2s; }
+  .photo-wall li:is(:hover, :has(:focus-visible)) .photo-sound { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .photo-play { display: block; } .photo-sound { display: none; } }
 .photo-caption { position: absolute; left: 8px; bottom: 8px; display: grid; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 8px; background: var(--popover); color: var(--popover-foreground); font-size: 13px; line-height: 1.4; opacity: 0; translate: 0 4px; transition: opacity .2s, translate .2s var(--studio-ease); }
 .photo-caption > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -457,7 +462,31 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 .studio-building::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--studio-pink); }
 .studio-tile > .studio-building { position: absolute; top: 10px; left: 10px; z-index: 1; }
 
-/* QuickCut case study */
+/* A project film. It is never cropped: any spare room takes the film's own dark edge. */
+.film { display: block; width: 100%; height: 100%; object-fit: contain; background: #1b1211; }
+.film-frame { position: relative; overflow: hidden; background: #1b1211; }
+.film-open { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; outline: none; }
+.studio-cell:has(> .film-controls) { position: relative; }
+.film-controls { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 6px; transition: opacity .2s; }
+.film-controls button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; cursor: pointer; transition: background-color .2s; }
+.film-controls button:hover { background: rgb(0 0 0 / .75); }
+.film-controls button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.film-controls svg { width: 20px; height: 20px; }
+.studio-named .film-controls { right: auto; left: 10px; }
+/* On a small tile the buttons stay clear of the words in the film. */
+@media (hover: hover) {
+  div:not(.studio-named) > .studio-wall-frame .film-controls { top: 6px; right: 6px; gap: 4px; }
+  div:not(.studio-named) > .studio-wall-frame .film-controls button { width: 30px; height: 30px; }
+  div:not(.studio-named) > .studio-wall-frame .film-controls svg { width: 16px; height: 16px; }
+}
+/* Like the photo wall: on hover, always on touch, and whenever the film is stopped. */
+@media (hover: hover) {
+  .film-controls:not([data-paused]) { opacity: 0; }
+  :is(.studio-cell, .work-art, .film-frame):is(:hover, :focus-within) .film-controls { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .film-controls { transition: none; } }
+
+/* Veycadre case study */
 .qc { padding: 24px 0 64px; }
 .qc header { display: grid; gap: 12px; justify-items: start; }
 .qc h1 { font-family: var(--font-serif), Georgia, serif; font-size: clamp(48px, 8vw, 88px); line-height: 1; }
@@ -490,14 +519,12 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 .qc-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; max-height: 360px; overflow-y: auto; list-style: none; padding: 0; }
 .qc-icons li { display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--border); border-radius: 10px; }
 .qc-icons span { color: var(--muted-foreground); font-size: 11px; line-height: 14px; }
-.qc .qc-screen { margin: 0; }
-.qc .qc-screen[data-phone] img { width: min(390px, 100%); margin-inline: auto; }
-.qc-screen figcaption { padding: 10px 14px; color: var(--muted-foreground); font-size: 13px; }
+.qc-icon { border-radius: 16px; }
+.qc-intro { width: min(340px, 100%); border-radius: 16px; overflow: hidden; }
 .qc-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .qc-logos img[data-on] { width: min(300px, 100%); height: auto; padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
 .qc-logos img[data-on="light"] { background: #f7f3eb; }
 .qc-logos img[data-on="dark"] { background: #121214; }
-.qc .qc-board { width: 100%; height: auto; border-radius: 12px; }
 .qc-palette span { width: 120px; height: 80px; border: 1px solid var(--border); border-radius: 12px; }
 .qc-palette code { color: var(--muted-foreground); font-size: 13px; }
 @media (max-width: 720px) { .qc-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 28px; } .qc-crew li, .qc-flow li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

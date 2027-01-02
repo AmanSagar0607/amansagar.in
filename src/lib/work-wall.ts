@@ -24,8 +24,10 @@ export type WallItem = {
   icon?: string;
   stars?: number;
   year?: number;
-  /** Photos and clips only. */
+  /** A film shown in place of the image, with its still frame. */
   video?: string;
+  poster?: string;
+  /** Photos and clips only. */
   place?: string;
   tags?: string[];
   pinned?: boolean;

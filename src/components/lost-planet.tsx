@@ -27,7 +27,7 @@ export function LostPlanet() {
           {/* workshop */}
           <On at={98}><path d="M-19 2v-26h38V2Z" fill="#d9c7a3" /><path d="M-24-22 0-42l24 20Z" fill="#b3174f" /><path d="M-6 2v-15H6V2Z" fill="#5a3b27" /><path d="M9-19h6v7H9Z" fill="#ffd86b" /></On>
           <On at={132}><Pine /></On>
-          {/* clapperboard, for QuickCut */}
+          {/* clapperboard, for Veycadre */}
           <On at={164}><path d="M-18 2v-24h36V2Z" fill="#e9dfcb" /><path d="M-18-22v-7h36v7Z" fill="#181818" /><path d="m-18-31 35-9 2 7-35 9Z" fill="#181818" /><path d="m-11-33 6 5m6-8 6 5m6-8 6 5" stroke="#f7f3eb" strokeWidth="3" /><circle cx="-6" cy="-11" r="3" fill="#181818" /><circle cx="6" cy="-11" r="3" fill="#181818" /></On>
           <On at={205}><Bush leaf="#4f9a46" bloom="#cfe39a" /></On>
           {/* mailbox, for KnockMail */}

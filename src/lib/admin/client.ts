@@ -117,8 +117,8 @@ export async function listMedia(cursor?: string, kind: "image" | "video" = "imag
       typeof data.nextCursor === "string" ? data.nextCursor : undefined,
   };
 }
-export async function uploadMedia(file: File, destination?: string, kind: "image" | "video" = "image"): Promise<MediaAsset> {
-  const result = await directMediaUpload(file, kind, destination);
+export async function uploadMedia(file: File, destination?: string, kind: "image" | "video" = "image", onProgress?: (part: number) => void): Promise<MediaAsset> {
+  const result = await directMediaUpload(file, kind, destination, onProgress);
   return { id: result.asset_id, publicId: result.public_id, url: result.secure_url,
     displayName: result.display_name, format: result.format, bytes: result.bytes,
     width: result.width, height: result.height, createdAt: result.created_at };

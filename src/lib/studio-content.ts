@@ -15,7 +15,7 @@ import { studioCopy } from "@/lib/studio-copy";
 import { placements, studioProjects } from "@/lib/studio-curation";
 import type { WallItem } from "@/lib/work-wall";
 
-export const projectIcons: Record<string, string> = { knockmail: "/project-icons/knockmail.svg", quickcut: "/projects/quickcut/icon-red.svg", zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
+export const projectIcons: Record<string, string> = { knockmail: "/project-icons/knockmail.svg", veycadre: "/projects/veycadre/icon.webp", zappa: "/project-icons/zappa.png", truememory: "/project-icons/truememory.svg" };
 const yearOf = (date: unknown) => new Date(String(date)).getFullYear() || undefined;
 
 /** Everything the studio pages list, read once per request from the existing content sources. */
@@ -31,7 +31,7 @@ export const getStudioContent = cache(async () => {
   const toItem = ({ project, placement }: (typeof placed)[number]): WallItem => ({
     kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
     label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined, building: placement?.building,
-    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark,
+    image: placement?.image ?? (project.src || undefined), imageDark: placement?.imageDark, video: placement?.film?.src, poster: placement?.film?.poster,
     href: `/projects/${project.slug}`, site: project.link || undefined, source: project.githubUrl, agent: projectData(project),
     icon: projectIcons[project.slug ?? ""], stars: stars.get(project.githubUrl), year: yearOf(project.date),
   });

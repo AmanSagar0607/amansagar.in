@@ -57,25 +57,32 @@ describe("admin request client", () => {
   });
   it("preserves media cursor and sends signed uploads directly to storage", async () => {
     const calls = jest.fn<typeof fetch>(
-      async (_url, init) =>
+      async (_url) =>
         new Response(
           JSON.stringify(
             String(_url).includes("media-upload")
               ? { url: "https://api.cloudinary.com/v1_1/test/image/upload", params: { signature: "signed" } }
-              : init?.method === "POST"
-                ? { asset_id: "asset", public_id: "Aman-Portfolio/example", secure_url: "https://res.cloudinary.com/test/image/upload/example.png" }
-                : { assets: [], nextCursor: "next" },
+              : { assets: [], nextCursor: "next" },
           ),
           { status: 200 },
         ),
     );
     global.fetch = calls;
+    // The file itself goes by XMLHttpRequest, which can report progress.
+    const sent: { url: string; body: unknown; headers: Record<string, string> } = { url: "", body: null, headers: {} };
+    Object.assign(global, { XMLHttpRequest: class {
+      upload = {}; status = 200; onload?: () => void;
+      responseText = JSON.stringify({ asset_id: "asset", public_id: "Aman-Portfolio/example", secure_url: "https://res.cloudinary.com/test/image/upload/example.png" });
+      open(_method: string, url: string) { sent.url = url; }
+      setRequestHeader(name: string, value: string) { sent.headers[name] = value; }
+      send(body: unknown) { sent.body = body; this.onload?.(); }
+    } });
     expect((await listMedia("page+1")).nextCursor).toBe("next");
     expect(String(calls.mock.calls[0][0])).toContain("cursor=page%2B1");
     await uploadMedia(new File(["image"], "image.png", { type: "image/png" }));
-    const init = calls.mock.calls[2][1];
-    expect(init?.body).toBeInstanceOf(FormData);
-    expect(init?.headers).toMatchObject({ "Content-Range": "bytes 0-4/5" });
+    expect(sent.url).toBe("https://api.cloudinary.com/v1_1/test/image/upload");
+    expect(sent.body).toBeInstanceOf(FormData);
+    expect(sent.headers).toMatchObject({ "Content-Range": "bytes 0-4/5" });
   });
 });
 

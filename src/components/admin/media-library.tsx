@@ -9,7 +9,8 @@ import Image from "next/image";
 import { Clipboard, ImagePlus, Pencil, Search, Trash2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { maxVideoBytes } from "@/lib/admin/direct-upload";
+import { UploadProgress } from "./upload-progress";
+import { isHeavyVideo, isVideoFile, maxVideoBytes, needsConversion } from "@/lib/admin/direct-upload";
 import type { MediaAsset, MediaPage } from "@/lib/admin/media-service";
 import {
   Dialog,
@@ -22,7 +23,7 @@ import {
 
 type MediaActions = {
   list: (cursor: string) => Promise<MediaPage>;
-  upload: (file: File, destination?: string) => Promise<MediaAsset>;
+  upload: (file: File, destination?: string, onProgress?: (part: number) => void) => Promise<MediaAsset>;
   rename?: (id: string, name: string) => Promise<MediaAsset>;
   delete?: (id: string) => Promise<void>;
 };
@@ -55,7 +56,8 @@ export function MediaLibrary({
   /** From 0 to 1 while a video is being made smaller. */
   const [compressed, setCompressed] = useState<number>();
   const compression = useRef<AbortController>(null);
-  const oversized = videos && pendingFile !== undefined && pendingFile.size > maxVideoBytes;
+  const [sent, setSent] = useState(0);
+  const convert = videos && pendingFile !== undefined && needsConversion(pendingFile);
   const [folderFilter, setFolderFilter] = useState("all");
   const [assets, setAssets] = useState(initial.assets);
   const [cursor, setCursor] = useState(initial.nextCursor);
@@ -93,20 +95,21 @@ export function MediaLibrary({
       setBusy(false);
     }
   }
-  async function upload(file: File | undefined) {
+  async function upload(file: File | undefined, smaller = false) {
     if (!file) return;
-    if (videos && !["video/mp4", "video/webm"].includes(file.type)) {
-      setError("Choose an MP4 or WebM video.");
+    if (videos && !isVideoFile(file)) {
+      setError("Choose an MP4, MOV or WebM video.");
       return;
     }
     setBusy(true);
     setError("");
     setMessage("");
+    setSent(0);
     setUploading(true);
     try {
       const target = destination === "main" ? "main" : "personal" + (personalFolder.trim() ? "/" + personalFolder.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "");
       let ready = file;
-      if (videos && file.size > maxVideoBytes) {
+      if (videos && (smaller || needsConversion(file))) {
         const controller = new AbortController();
         compression.current = controller;
         setCompressed(0);
@@ -122,12 +125,12 @@ export function MediaLibrary({
         // Keep the smaller copy, so a failed upload can be retried without compressing again.
         setPendingFile(ready);
       }
-      const asset = await actions.upload(ready, target);
+      const asset = await actions.upload(ready, target, setSent);
       setAssets((current) => [
         asset,
         ...current.filter((existing) => existing.id !== asset.id),
       ]);
-      const done = title + (ready === file ? " uploaded." : ` compressed from ${megabytes(file.size)} to ${megabytes(ready.size)} and uploaded.`);
+      const done = title + (ready === file ? " uploaded." : ` prepared, from ${megabytes(file.size)} to ${megabytes(ready.size)} and uploaded.`);
       setMessage(done);
       toast.success(done);
       setPendingFile(undefined);
@@ -200,7 +203,7 @@ export function MediaLibrary({
             {compact ? "Media library" : videos ? "Public videos" : "Public images"}
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            {videos ? "MP4 or WebM. Anything over 100 MB is compressed here before it uploads. Anyone with the URL can view a video." : "Browse Main images and separate personal folders."}
+            {videos ? "MP4, MOV or WebM. Anything over 100 MB is compressed here before it uploads. Anyone with the URL can view a video." : "Browse Main images and separate personal folders."}
           </p>
         </div>
         <label className="bg-primary text-primary-foreground hover:bg-primary/90 focus-within:ring-ring inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium focus-within:ring-2">
@@ -209,7 +212,7 @@ export function MediaLibrary({
           <FormInput
             className="sr-only"
             type="file"
-            accept={videos ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/gif,image/avif"}
+            accept={videos ? "video/mp4,video/webm,video/quicktime" : "image/jpeg,image/png,image/webp,image/gif,image/avif"}
             disabled={busy}
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -232,16 +235,10 @@ export function MediaLibrary({
       </>}
       <Dialog open={!!pendingFile} onOpenChange={open => { if (!open && !uploading) setPendingFile(undefined); }}>
         <DialogContent onEscapeKeyDown={event => { if (uploading) event.preventDefault(); }} onInteractOutside={event => { if (uploading) event.preventDefault(); }}>
-          <DialogHeader><DialogTitle>{compressed !== undefined ? "Compressing video…" : uploading ? "Uploading " + noun + "…" : videos ? "Upload public video" : "Choose where to save"}</DialogTitle>
+          <DialogHeader><DialogTitle>{uploading ? "Uploading your " + noun : videos ? "Upload public video" : "Choose where to save"}</DialogTitle>
             <DialogDescription>{pendingFile?.name}</DialogDescription></DialogHeader>
-          {compressed !== undefined ? <div className="grid gap-4 rounded-2xl border border-dashed bg-muted/40 p-6">
-            <progress aria-label="Compressing video" value={compressed} max={1} className="h-2 w-full accent-foreground" />
-            <p className="text-sm tabular-nums">{Math.round(compressed * 100)}% done. This runs on your computer, and the upload starts when it finishes.</p>
-            <Button type="button" variant="outline" onClick={() => compression.current?.abort()}>Cancel</Button>
-          </div> : uploading ? <div role="status" aria-live="polite" className="grid min-h-40 place-content-center justify-items-center gap-4 rounded-2xl border border-dashed bg-muted/40">
-            <span className="size-10 rounded-full border-2 border-border border-t-foreground motion-safe:animate-spin" />
-            <p className="text-sm">Uploading to {videos ? "Public videos" : destination === "main" ? "Main" : "Personal" + (personalFolder ? " / " + personalFolder : "")}…</p>
-          </div> : <>
+          {uploading ? <UploadProgress step={compressed !== undefined ? { stage: "preparing", part: compressed } : { stage: "uploading", part: sent }}
+            name={pendingFile?.name ?? ""} bytes={pendingFile?.size ?? 0} onCancel={compressed !== undefined ? () => compression.current?.abort() : undefined} /> : <>
             {!videos && <label className="grid gap-2 text-sm">Save to
               <select className="rounded-md border bg-background p-2" value={destination} onChange={event => setDestination(event.target.value)}>
                 <option value="main">Main · project and website images</option><option value="personal">Personal · personal gallery photos</option>
@@ -250,12 +247,15 @@ export function MediaLibrary({
             {destination === "personal" && <label className="grid gap-2 text-sm">Personal folder name (optional)
               <FormInput value={personalFolder} maxLength={60} placeholder="travel" onChange={event => setPersonalFolder(event.target.value)} />
             </label>}
-            {oversized && <p className="text-sm text-muted-foreground">
-              This video is {megabytes(pendingFile.size)}, and storage accepts up to {megabytes(maxVideoBytes)}. It will be compressed first, at up to 1080p, to look as close to the original as possible. Your own file is not changed.
+            {convert && <p className="text-sm text-muted-foreground">
+              {pendingFile.size > maxVideoBytes ? `This video is ${megabytes(pendingFile.size)}, and storage accepts up to ${megabytes(maxVideoBytes)}. It will be compressed first,` : "This video format needs converting to MP4 first,"} at up to 1080p, to look as close to the original as possible. Your own file is not changed.
             </p>}
-            <Button type="button" disabled={busy} onClick={() => void upload(pendingFile)}>{oversized ? "Compress and upload" : "Upload " + noun}</Button>
+            {videos && !convert && pendingFile && isHeavyVideo(pendingFile) && <>
+              <p className="text-sm text-muted-foreground">This video is {megabytes(pendingFile.size)}. Making it smaller first is quicker on a slow connection, and keeps it at up to 1080p.</p>
+              <Button type="button" disabled={busy} onClick={() => void upload(pendingFile, true)}>Make smaller and upload</Button>
+            </>}
+            <Button type="button" variant={videos && !convert && pendingFile && isHeavyVideo(pendingFile) ? "outline" : "default"} disabled={busy} onClick={() => void upload(pendingFile)}>{convert ? (pendingFile.size > maxVideoBytes ? "Compress and upload" : "Convert and upload") : (videos && pendingFile && isHeavyVideo(pendingFile) ? "Upload the original" : "Upload " + noun)}</Button>
           </>}
-          {uploading && <p className="text-xs text-muted-foreground">Keep this window open until the upload completes.</p>}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </DialogContent>
       </Dialog>

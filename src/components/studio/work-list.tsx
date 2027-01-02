@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import { flushSync } from "react-dom";
 import { AgentReadable } from "@/components/agent-readable";
 import { agentAction } from "@/lib/agent-action";
+import { FilmControls, FilmPicture, useFilm, type FilmSource } from "./project-film";
 import { TabIcon, type TabIconName } from "./tab-icon";
 import "./work-list.css";
 
@@ -15,6 +16,8 @@ export type ListItem = {
   text?: string;
   /** Artwork drawn on the server: an image or a writing cover. */
   art: ReactNode;
+  /** Plays in place of the artwork. */
+  film?: FilmSource;
   /** A product mark shown in the list in place of the artwork. */
   mark?: ReactNode;
   /** Short facts shown on the cards that open under a row. */
@@ -81,7 +84,9 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
         {items.map((item, index) => {
           const row = <>
             <div className="work-row">
-              {shape === "grid"
+              {shape === "grid" && item.film
+                ? <span {...morph("media", item.id)} className="work-art" data-film><FilmArt source={item.film} title={item.title} onOpen={() => setOpen(item)} /></span>
+                : shape === "grid"
                 ? <button type="button" {...morph("media", item.id)} className="work-art" aria-haspopup="dialog" aria-label={`Preview ${item.title}`} onClick={() => setOpen(item)}>{item.art}</button>
                 : <span {...morph("media", item.id)} className="work-art" data-mark={item.mark ? "" : undefined} aria-hidden="true">{item.mark ?? item.art}</span>}
               <div className="work-text">
@@ -93,7 +98,7 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
               {item.meta?.[0] && <span className="work-meta">{item.meta[0]}</span>}
             </div>
             {shape === "list" && <div className="work-fan" aria-hidden="true"><div>
-              <span className="work-card">{item.art}</span>
+              <span className="work-card">{item.film ? <FanFilm source={item.film} /> : item.art}</span>
               {item.tags?.length ? <span className="work-card">{item.tags.slice(0, 3).map((tag) => <b key={tag}>{tag}</b>)}</span> : null}
               {item.meta?.length ? <span className="work-card">{item.meta.map((line) => <b key={line}>{line}</b>)}</span> : null}
             </div></div>}
@@ -109,7 +114,7 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
       {open && <dialog ref={dialog} className="work-view" aria-label={open.title} onClose={() => setOpen(null)}
         onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <button type="button" className="work-view-close" aria-label="Close preview" onClick={() => dialog.current?.close()}>×</button>
-        <div className="work-view-art">{open.art}</div>
+        <div className="work-view-art">{open.film ? <video src={open.film.src} poster={open.film.poster} controls muted loop playsInline autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} aria-label={`${open.title} film`} /> : open.art}</div>
         <div className="work-view-foot">
           <div><strong>{open.title}</strong>{open.text && <p>{open.text}</p>}</div>
           <Link href={open.visit ?? open.href} {...(open.visit?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>Visit ↗</Link>
@@ -117,4 +122,18 @@ export function WorkList({ heading, icon, items, label, schema, action, below, f
       </dialog>}
     </div>
   );
+}
+
+function FilmArt({ source, title, onOpen }: { source: FilmSource; title: string; onOpen: () => void }) {
+  const film = useFilm();
+  return <>
+    <FilmPicture film={film} source={source} />
+    <button type="button" className="film-open" aria-haspopup="dialog" aria-label={`Preview ${title}`} onClick={onOpen} />
+    <FilmControls film={film} title={title} />
+  </>;
+}
+
+/** The small card under a row. It is clipped until the row is hovered, so it plays and loads only then. */
+function FanFilm({ source }: { source: FilmSource }) {
+  return <FilmPicture film={useFilm()} source={source} />;
 }

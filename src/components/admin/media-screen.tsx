@@ -561,7 +561,7 @@ export function MediaScreen({
               selectLabel={selectLabel}
               actions={{
                 list: (cursor) => listMedia(cursor),
-                upload: uploadMedia,
+                upload: (file, destination, onProgress) => uploadMedia(file, destination, "image", onProgress),
                 rename: renameMedia,
                 delete: deleteMedia,
               }}
@@ -640,7 +640,7 @@ function VideoLibrary({ onSelect, selectLabel }: { onSelect?: (asset: MediaAsset
   if (!page) return <p role="status">Loading videos...</p>;
   return <MediaLibrary videos initial={page} onSelect={onSelect} selectLabel={selectLabel} actions={{
     list: cursor => listMedia(cursor, "video"),
-    upload: file => uploadMedia(file, "main", "video"),
+    upload: (file, _destination, onProgress) => uploadMedia(file, "main", "video", onProgress),
     delete: deleteMedia,
   }} />;
 }

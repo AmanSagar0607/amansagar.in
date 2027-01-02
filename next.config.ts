@@ -26,6 +26,19 @@ const nextConfig: NextConfig = {
       destination: "https://www.amansagar.in/:path*",
       statusCode: 301,
     }, {
+      // Veycadre was called QuickCut.
+      source: "/projects/quickcut.md",
+      destination: "/projects/veycadre.md",
+      permanent: true,
+    }, {
+      source: "/projects/quickcut/og.png",
+      destination: "/projects/veycadre/og.jpg",
+      permanent: true,
+    }, {
+      source: "/projects/quickcut/:path*",
+      destination: "/projects/veycadre/:path*",
+      permanent: true,
+    }, {
       source: "/blog/:path*",
       destination: "/writing/:path*",
       permanent: true,

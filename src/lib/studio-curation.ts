@@ -1,13 +1,15 @@
+import { veycadreFilm } from "./veycadre";
+
 /**
  * Where each project sits in the studio design. Titles, descriptions and links of CMS projects still come from the CMS;
  * this file only decides size, label and artwork. Projects not named here go to the archive and keep their pages.
  */
-export type Placement = { tier: "flagship" | "product" | "craft"; label: string; image?: string; imageDark?: string; building?: boolean };
+export type Placement = { tier: "flagship" | "product" | "craft"; label: string; image?: string; imageDark?: string; building?: boolean; film?: { src: string; poster: string } };
 
 const art = (name: string) => ({ image: `/studio/${name}-light.webp`, imageDark: `/studio/${name}-dark.webp` });
 
 export const placements: Record<string, Placement> = {
-  quickcut: { tier: "flagship", label: "AI video studio", building: true, image: "/projects/quickcut/cover.webp" },
+  veycadre: { tier: "flagship", label: "AI creative production studio", building: true, image: "/projects/veycadre/cover.webp", film: { src: veycadreFilm.small, poster: veycadreFilm.poster } },
   zappa: { tier: "product", label: "Web analytics", ...art("zappa") },
   truememory: { tier: "product", label: "Applied AI", ...art("truememory") },
 };
