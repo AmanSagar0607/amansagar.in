@@ -32,10 +32,10 @@ export function StoryReplies({ stories }: { stories: AdminStory[] }) {
   }
   return (
     <section className="space-y-3 border-t pt-4">
-      <h3 className="font-medium">Replies{replies?.length ? ` (${replies.length})` : ""}</h3>
-      <p className="text-muted-foreground text-sm">Only you can see these. Press Show to let visitors read one on the story.</p>
+      <h3 className="font-medium">Comments{replies?.length ? ` (${replies.length})` : ""}</h3>
+      <p className="text-muted-foreground text-sm">New comments are private. Visitors see one on the story only after you press Show.</p>
       {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
-      {replies?.length === 0 && <p className="text-muted-foreground text-sm">No replies yet.</p>}
+      {replies?.length === 0 && <p className="text-muted-foreground text-sm">No comments yet.</p>}
       <ul className="space-y-2">
         {replies?.map((reply) => <li key={reply.id} className="rounded-lg border p-3 text-sm">
           <p className="text-muted-foreground text-xs">{reply.name || "Visitor"} · {stories.find(({ id }) => id === reply.storyId)?.title ?? "Removed story"} · {when.format(new Date(reply.at))}</p>

@@ -8,9 +8,19 @@ const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLin
 const count = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
 
-/** Like, read replies and write one. Hidden when the counts cannot be reached. */
+/** What this browser has sent, so its owner can see it before it is shown to everyone. */
+const mineKey = (id: string) => `story-replies-${id}`;
+function readMine(id: string): Reply[] {
+  try {
+    const list: unknown = JSON.parse(localStorage.getItem(mineKey(id)) ?? "[]");
+    return Array.isArray(list) ? list.filter((item) => typeof item?.text === "string" && typeof item?.at === "string") : [];
+  } catch { return []; }
+}
+
+/** Like, read comments and write one. Hidden when the counts cannot be reached. */
 export function StoryBar({ id, title, onBusy }: { id: string; title: string; onBusy: (busy: boolean) => void }) {
   const [state, setState] = useState<{ likes: number; liked: boolean; replies: Reply[] }>();
+  const [mine, setMine] = useState<Reply[]>(() => readMine(id));
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -59,8 +69,11 @@ export function StoryBar({ id, title, onBusy }: { id: string; title: string; onB
     setSending(true);
     try {
       await send({ text, website: new FormData(form).get("website") });
+      const sent = [{ id: crypto.randomUUID(), name: "You", text: text.trim(), at: new Date().toISOString() }, ...mine].slice(0, 20);
+      setMine(sent);
+      try { localStorage.setItem(mineKey(id), JSON.stringify(sent)); } catch { /* Storage can be disabled. */ }
       setText("");
-      setTold("Sent. Thank you!");
+      setTold("Sent to Aman. Thank you!");
       (document.activeElement as HTMLElement | null)?.blur();
     } catch (error) {
       setTold(error instanceof Error ? error.message : "Could not send. Try again.");
@@ -73,15 +86,18 @@ export function StoryBar({ id, title, onBusy }: { id: string; title: string; onB
     if (!next) opener.current?.focus();
   }
 
+  const waiting = mine.filter((item) => !state.replies.some(({ text: shown }) => shown === item.text));
+  const total = state.replies.length + waiting.length;
+
   return (
     <div className="story-bar">
       <button type="button" className="story-like" aria-pressed={state.liked} aria-label={`Like ${title}, ${state.likes} ${state.likes === 1 ? "like" : "likes"}`} onClick={() => void like()}>
         <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="M12 20.3C6.5 16.4 3 13.2 3 9.1A4.9 4.9 0 0 1 7.9 4.2c1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3A4.9 4.9 0 0 1 21 9.1c0 4.1-3.5 7.3-9 11.2Z" /></svg>
         {state.likes > 0 && count.format(state.likes)}
       </button>
-      <button ref={opener} type="button" aria-expanded={open} aria-label={`Read replies, ${state.replies.length}`} onClick={() => toggle(true)}>
+      <button ref={opener} type="button" aria-expanded={open} aria-label={`Comments, ${total}`} onClick={() => toggle(true)}>
         <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="M20.5 20.5 19 16.2A8.8 8.8 0 1 0 16.2 19Z" /></svg>
-        {state.replies.length > 0 && count.format(state.replies.length)}
+        {total > 0 && count.format(total)}
       </button>
       <form onSubmit={(event) => void reply(event)}>
         <input name="text" value={text} maxLength={replyLimits.text} autoComplete="off" enterKeyHint="send" aria-label={`Reply to ${title}`} placeholder="Reply to Aman…"
@@ -92,10 +108,12 @@ export function StoryBar({ id, title, onBusy }: { id: string; title: string; onB
         </button>
       </form>
       <p role="status" className={told ? "story-told" : "sr-only"}>{told}</p>
-      {open && <div className="story-drawer" role="group" aria-label="Replies" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); toggle(false); } }}>
-        <header>Replies<button ref={close} type="button" aria-label="Close replies" onClick={() => toggle(false)}><svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
-        {state.replies.length ? <ul>{state.replies.map((item) => <li key={item.id}><span>{item.name || "Visitor"} · {day.format(new Date(item.at))}</span>{item.text}</li>)}</ul>
-          : <p>No replies to show yet. Yours goes to Aman first.</p>}
+      {open && <div className="story-drawer" role="group" aria-label="Comments" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); toggle(false); } }}>
+        <header>Comments<button ref={close} type="button" aria-label="Close comments" onClick={() => toggle(false)}><svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
+        {total ? <ul>
+          {waiting.map((item) => <li key={item.id} data-waiting=""><span>You · waiting for Aman to show it</span>{item.text}</li>)}
+          {state.replies.map((item) => <li key={item.id}><span>{item.name || "Visitor"} · {day.format(new Date(item.at))}</span>{item.text}</li>)}</ul>
+          : <p>No comments yet. Be the first: Aman reads each one before it appears here.</p>}
       </div>}
     </div>
   );

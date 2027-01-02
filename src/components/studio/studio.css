@@ -646,8 +646,17 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-who button:hover, .story-foot a:hover { background: rgb(255 255 255 / 28%); }
 .story-who svg, .story-foot svg { width: 18px; height: 18px; }
 .story-foot { position: absolute; inset: auto 0 0; display: grid; gap: 12px; padding: 40px 16px 18px; background: linear-gradient(transparent, rgb(0 0 0 / 85%)); pointer-events: none; }
-.story-words { display: flex; align-items: flex-end; gap: 14px; }
-.story-words > div { flex: 1; min-width: 0; }
+/* The caption sits on its own rounded card, so it reads well over any picture. */
+.story-words { display: flex; align-items: center; gap: 8px; }
+.story-words > :is(div, button) { display: grid; gap: 2px; min-width: 0; max-width: 100%; padding: 10px 16px; border-radius: 18px; background: rgb(12 12 12 / .62); backdrop-filter: blur(14px); text-align: start; pointer-events: auto; }
+.story-words > button { cursor: pointer; }
+.story-words > button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.story-words strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.story-words button span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.5; opacity: .85; overflow-wrap: anywhere; }
+.story-words button[aria-expanded="true"] { max-height: 45vh; overflow-y: auto; }
+.story-words button[aria-expanded="true"] span { display: block; }
+.story-words button[aria-expanded="true"] strong { white-space: normal; }
+.story-words > a { margin-left: auto; }
 .story-who time { margin-left: 7px; font-size: 12px; font-weight: 400; opacity: .7; }
 .story-who .story-song { display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; }
 .story-who .story-song svg { flex: none; width: 12px; height: 12px; }
@@ -665,19 +674,19 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-bar form button:disabled { opacity: .45; cursor: default; }
 .story-bar form svg { width: 20px; height: 20px; }
 .story-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.story-bar button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 12px; }
+.story-dialog .story-bar button:focus-visible { outline: 2px solid #fff !important; outline-offset: -2px; border-radius: 12px; }
 .story-told { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: 100%; padding: 7px 14px; border-radius: 99px; background: rgb(0 0 0 / .8); font-size: 13px; }
 .story-drawer { position: absolute; inset: auto -16px -18px; z-index: 3; display: grid; grid-template-rows: auto 1fr; max-height: 340px; padding: 8px 16px 22px; border-radius: 18px 18px 0 0; background: #17181a; animation: story-in .25s var(--studio-ease); }
 .story-drawer header { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500; }
 .story-drawer ul { display: grid; gap: 14px; align-content: start; margin: 4px 0 0; padding: 0; overflow-y: auto; list-style: none; }
 .story-drawer li { max-width: none; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.story-drawer li[data-waiting] { opacity: .75; }
+.story-drawer > p { padding: 14px 0; font-size: 14px; opacity: .75; }
 .story-drawer li span { display: block; font-size: 12px; opacity: .65; }
-.story-foot strong { font-size: 17px; font-weight: 500; }
-.story-foot p { margin-top: 2px; font-size: 13px; line-height: 1.5; opacity: .85; }
+.story-foot strong { font-size: 15px; font-weight: 600; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { .story-card, .story-cue, .story-drawer, .story-like svg { animation: none !important; } .story-trigger, .story-trigger .story-ring { transition: none !important; } }
 .story-touch:focus { outline: none; }
 .story-touch:focus-visible { outline: 2px solid #fff; outline-offset: -8px; border-radius: 24px; }
-.story-foot p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 /* On a phone a story takes the whole screen. */
 @media (max-width: 639px) {
   .story-dialog { width: 100vw; height: 100dvh; margin: 0; outline: none; }
