@@ -17,13 +17,6 @@ html[data-design="studio"].sky {
   --muted-foreground: #3f566b; --border: #bfd3e4; --line: #bfd3e4; --input: #a9c2d6; --surface: #e6f1f9; --ring: #a01347; --studio-pink: #a01347;
 }
 
-/* Garden */
-.studio-garden { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.studio-garden canvas { position: absolute; top: 0; width: 190px; height: 100vh; opacity: 0; transition: opacity .8s ease-out; }
-.studio-garden canvas[data-side="right"] { right: 0; }
-.studio-garden canvas[data-ready] { opacity: 1; }
-@media (max-width: 767px) { .studio-garden { display: none; } }
-
 /* Tabs and tools */
 .studio-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .studio-tab {
@@ -512,18 +505,6 @@ html[data-design="studio"] .studio-about .studio-about-row, .qc-row { grid-templ
 .studio-about-row > p:only-child { grid-column: 1; }
 .qc-crew li, .qc-flow li { grid-template-columns: 130px minmax(0, 1fr); }
 .qc dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-/* Keep the margins quieter than the meadow until the pointer approaches. */
-.studio-garden canvas {
-  filter: saturate(.78) brightness(.88);
-  transition: opacity .8s ease-out, filter 1.5s ease-out;
-}
-html.dark .studio-garden canvas { filter: saturate(.62) brightness(.78) hue-rotate(9deg); }
-.studio-garden canvas[data-near] { filter: none; }
-html.dark .studio-garden canvas[data-near] { filter: brightness(1.08); }
-@media (prefers-reduced-motion: reduce) {
-  .studio-garden canvas { transition: none; }
-}
 
 /* Column home: a Projects list or grid, then design tiles */
 .studio-views > .studio-heading { display: flex; align-items: center; justify-content: space-between; }

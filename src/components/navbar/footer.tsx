@@ -29,7 +29,7 @@ export const Footer = async ({ links, visibility }: { links: { label: string; hr
     ]);
   })();
   return (
-    <footer className="site-footer view-container mt-auto animate-slide-in px-0 pt-0 pb-0">
+    <footer className={`site-footer view-container mt-auto animate-slide-in px-0 pt-0 pb-0 ${styles.footer}`}>
       <div className="page-shell pt-8">
         <FooterDetailsVisibility settings={visibility}><SiteColophon links={links} /></FooterDetailsVisibility>
       </div>
