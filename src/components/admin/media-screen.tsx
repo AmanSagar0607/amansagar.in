@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 import type { PhotoGallery } from "@/lib/photo-gallery";
 import { PhotoGalleryManager } from "./photo-gallery-manager";
 
-type View = "overview" | "images" | "documents";
+type View = "overview" | "videos" | "images" | "documents";
 type RecentFile = {
   id: string;
   name: string;
@@ -55,6 +55,7 @@ type RecentFile = {
 const navigation = [
   { id: "overview" as const, label: "Overview", icon: LayoutDashboard },
   { id: "images" as const, label: "Public images", icon: ImageIcon },
+  { id: "videos" as const, label: "Public videos", icon: Grid2X2 },
   { id: "documents" as const, label: "Private PDFs", icon: FileText },
 ];
 
@@ -252,19 +253,20 @@ export function MediaScreen({
                   ? "Your files, in one place."
                   : view === "images"
                     ? "Public images"
-                    : "Private documents"}
+                    : view === "videos" ? "Public videos" : "Private documents"}
               </h1>
               <p className="mt-2 text-sm leading-6 text-zinc-400">
                 {view === "overview"
                   ? "A clear view of the assets you use and the documents you keep private."
                   : view === "images"
                     ? "Manage images used across your portfolio."
-                    : "Manage and preview PDFs available only to you."}
+                    : view === "videos" ? "Upload and manage public videos, including clips used in Stories." : "Manage and preview PDFs available only to you."}
               </p>
               {view === "overview" && (
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button type="button" onClick={() => setView("documents")} className="rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-2">Browse documents</button>
                   <button type="button" onClick={() => setView("images")} className="rounded-lg border border-white/10 bg-[#18181c] px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:bg-neutral-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-2">Browse images</button>
+                  <button type="button" onClick={() => setView("videos")} className="rounded-lg border border-white/10 bg-[#18181c] px-4 py-2.5 text-sm font-medium text-zinc-100 hover:bg-neutral-400/10">Browse videos</button>
                 </div>
               )}
             </div>
@@ -563,6 +565,7 @@ export function MediaScreen({
               />}
             </PhotoGalleryManager>
           )}
+          {view === "videos" && <VideoLibrary />}
           {view === "documents" && <DocumentLibrary />}
         </div>
       </main>
@@ -613,4 +616,28 @@ export function MediaScreen({
       </Dialog>
     </div>
   );
+}
+
+function VideoLibrary() {
+  const [page, setPage] = useState<MediaPage>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void listMedia(undefined, "video").then(
+      data => { if (active) setPage(data); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
+  }, [attempt]);
+  if (failed) return <p role="alert">Could not load videos. <Button onClick={() => {
+    setFailed(false);
+    setAttempt(value => value + 1);
+  }}>Retry</Button></p>;
+  if (!page) return <p role="status">Loading videos...</p>;
+  return <MediaLibrary videos initial={page} actions={{
+    list: cursor => listMedia(cursor, "video"),
+    upload: file => uploadMedia(file, "main", "video"),
+    delete: deleteMedia,
+  }} />;
 }

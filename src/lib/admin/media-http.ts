@@ -131,7 +131,9 @@ export function createMediaRouteHandlers(dependencies: MediaRouteDependencies) {
       await dependencies.authorize(request);
       const provider = await dependencies.providerFor(request);
       const cursor = request.nextUrl.searchParams.get("cursor") || undefined;
-      return respond(await provider.list(cursor));
+      return respond(request.nextUrl.searchParams.get("kind") === "video"
+        ? await provider.list(cursor, "video")
+        : await provider.list(cursor));
     } catch (error) {
       return errorResponse(error);
     }

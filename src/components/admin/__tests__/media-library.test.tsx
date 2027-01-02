@@ -58,3 +58,25 @@ describe("media library", () => {
     );
   });
 });
+test("uploads, previews, copies and deletes a public video", async () => {
+  const user = userEvent.setup();
+  const clip = { ...image("clip"), displayName: "Clip", format: "mp4",
+    url: "https://res.cloudinary.com/demo/video/upload/clip.mp4" };
+  const upload = jest.fn(async () => clip);
+  const remove = jest.fn(async () => {});
+  render(<MediaLibrary videos initial={{ assets: [] }}
+    actions={{ list: jest.fn(), upload, delete: remove }} />);
+  const file = new File(["clip"], "clip.mp4", { type: "video/mp4" });
+  await user.upload(screen.getByLabelText("Upload video"), file);
+  await user.click(screen.getByRole("button", { name: "Upload video" }));
+  expect(upload).toHaveBeenCalledWith(file, "main");
+  const player = await screen.findByLabelText("Clip");
+  expect(player).toHaveAttribute("controls");
+  expect(player).toHaveAttribute("src", clip.url);
+  await user.click(await screen.findByRole("button", { name: "Copy URL" }));
+  expect(await navigator.clipboard.readText()).toBe(clip.url);
+  await user.click(screen.getByRole("button", { name: "Delete Clip" }));
+  await user.click(screen.getByRole("button", { name: "Delete video" }));
+  expect(remove).toHaveBeenCalledWith("clip");
+  expect(player).not.toBeInTheDocument();
+});
