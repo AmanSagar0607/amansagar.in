@@ -1,4 +1,4 @@
-import { gardenDensity, watchGardenZoom } from "../studio/garden-art";
+import { canvasDensity, watchZoom } from "./canvas-density";
 import { buildScene, type Scene } from "./delhi-scene";
 import { crossingInterval, crossingSeconds, metroSound } from "./metro-sound";
 
@@ -103,7 +103,7 @@ export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement) {
   function build() {
     const box = still.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    const density = gardenDensity(box.width, box.height);
+    const density = canvasDensity(box.width, box.height);
     const dark = isDark();
     const size = `${box.width}x${box.height}@${density}`;
     const key = `${size} ${dark}`;
@@ -161,7 +161,7 @@ export function delhiField(still: HTMLCanvasElement, live: HTMLCanvasElement) {
   const resized = () => { if (wanted) rebuild(); };
   const size = new ResizeObserver(resized);
   const theme = new MutationObserver(() => { if (wanted) build(); });
-  const stopZoom = watchGardenZoom(resized);
+  const stopZoom = watchZoom(resized);
   approach.observe(still);
   viewport.observe(still);
   size.observe(still);

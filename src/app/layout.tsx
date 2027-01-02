@@ -3,7 +3,6 @@ import { WinterTheme } from "@/components/winter/winter-theme";
 import { defaultWinterTheme } from "@/lib/winter-theme";
 import "@/components/winter/winter.css";
 import { resolveSiteDesign } from "@/lib/site-design";
-import { Garden } from "@/components/studio/garden";
 import { studioCopy } from "@/lib/studio-copy";
 import { GlobalPlayground } from "@/components/global-playground";
 import { cookies, headers } from "next/headers";
@@ -186,7 +185,6 @@ export default async function RootLayout({
         >
           <div className="app-frame bg-background text-foreground min-h-screen" style={{ "--shell-max": `${shellWidth}px` } as CSSProperties}>
             {!studio && <style>{`@media (min-width: ${desktopCardsFrom}px) { [data-hero-desktop] { display: block; } [data-hero-mobile] { display: none; } }`}</style>}
-            {studio && <Garden />}
             {!studio && (!settings.siteBackground || settings.siteBackground === "glyph") && <div className="site-glyph-layer" aria-hidden="true">
               <GlyphBackground pointerScope="viewport" fontSize={12} />
             </div>}

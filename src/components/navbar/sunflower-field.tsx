@@ -19,7 +19,7 @@ export function SunflowerField() {
   if (!home) return null;
   return (
     <div className={styles.field} aria-hidden="true">
-      <div className={styles.scene} data-sunflower-field>
+      <div className={styles.scene}>
         <canvas ref={still} />
         <canvas ref={live} />
       </div>
