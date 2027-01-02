@@ -72,7 +72,9 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
   const [held, setPaused] = useState(false);
   /** Someone is writing or reading replies, so the story waits. */
   const [busy, setBusy] = useState(false);
-  const paused = held || busy;
+  /** The whole caption is open. */
+  const [reading, setReading] = useState(false);
+  const paused = held || busy || reading;
   // The server cannot know what was watched, so it leaves the cue out.
   const seenText = useSyncExternalStore(watchSeen, readSeen, () => undefined);
   const seen = (seenText ?? "").split(",");
@@ -95,6 +97,7 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
     if (bar.current) bar.current.style.transform = "scaleX(0)";
     setPaused(false);
     setBusy(false);
+    setReading(false);
     setReady(false);
     setIndex(next === null || next >= stories.length ? null : Math.max(0, next));
   }, [stories.length]);
@@ -205,7 +208,9 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
           </div>
           <div className="story-foot">
             <div className="story-words">
-            <div><strong>{story.title}</strong>{story.caption && <p>{story.caption}</p>}</div>
+            {story.caption
+              ? <button type="button" aria-expanded={reading} onClick={() => setReading(!reading)}><strong>{story.title}</strong><span>{story.caption}</span></button>
+              : <div><strong title={story.title}>{story.title}</strong></div>}
             {story.linkUrl && <Link href={story.linkUrl} aria-label={`Open ${story.title}`} {...(/^https?:/.test(story.linkUrl) ? { target: "_blank", rel: "noopener noreferrer" } : {})}><ArrowUpRight aria-hidden="true" /></Link>}
             </div>
             {story.open && <StoryBar key={story.id} id={story.id} title={story.title} onBusy={setBusy} />}
