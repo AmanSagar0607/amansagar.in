@@ -96,7 +96,9 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
     last = now;
     if (!reduced.matches) time += dt;
     ctx.clearRect(0, 0, width, height);
+    if (!width || !height) return;
     const flowers = [...wild.filter((_, i) => width > 760 || i % 3 === 1), ...planted].sort((a, b) => a.y - b.y);
+    const perches: Point[] = [];
     let next = 0;
     for (const row of rows) {
       for (const tuft of row) {
@@ -136,12 +138,16 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
           ctx.restore();
         }
         ctx.translate(0, -length);
+        if (flower.born < 0) {
+          perches.push({ x: x + Math.sin(tilt) * length, y: y - Math.cos(tilt) * length - length * 0.14 });
+        }
         ctx.rotate(tilt + x);
         const diameter = length * 0.51;
         ctx.drawImage(sunflower, -diameter / 2, -diameter / 2, diameter, diameter);
         ctx.restore();
       }
     }
+    if (perches.length > 1) butterfly(ctx, perches, time, height);
     if (!reduced.matches) schedule();
   }
 
@@ -194,4 +200,54 @@ export function meadow(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D)
       document.removeEventListener("visibilitychange", schedule);
     },
   };
+}
+
+function butterfly(ctx: CanvasRenderingContext2D, perches: Point[], time: number, height: number) {
+  const visit = Math.floor(time / 9);
+  const from = perches[visit % perches.length];
+  const to = perches[(visit + 1) % perches.length];
+  const t = Math.max(0, (time % 9 - 4) / 5);
+  const flight = Math.sin(Math.PI * t);
+  const progress = t * t * (3 - 2 * t);
+  const x = from.x + (to.x - from.x) * progress + flight * 24 * Math.sin(12 * t);
+  const lift = Math.min(height * 0.26, Math.min(from.y, to.y) - 22);
+  const y = from.y + (to.y - from.y) * progress - flight * lift * (0.84 + 0.15 * Math.sin(t * 25));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(0.24 + flight * Math.sin(time * 3) * 0.5);
+  const scale = Math.min(1.12, height / 260);
+  ctx.scale(scale, scale);
+  const flutter = Math.min(1, flight * 5);
+  const spread = (1 - flutter) * (0.46 + 0.23 * Math.sin(time * 2)) + flutter * (0.62 + 0.36 * Math.sin(time * 31));
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side * spread, 1);
+    ctx.fillStyle = "#241c19";
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.bezierCurveTo(5, -19, 25, -23, 13, -7);
+    ctx.bezierCurveTo(18, 2, 5, 5, 0, -2);
+    ctx.fill();
+    ctx.fillStyle = "#ff9734";
+    ctx.beginPath();
+    ctx.moveTo(1, -3);
+    ctx.quadraticCurveTo(8, -15, 14, -15);
+    ctx.quadraticCurveTo(13, -8, 1, -3);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(7, -3, 5, 2.7, -0.32, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = "#fff4cc";
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(15.7 - i, -15 + i * 3, 0.8, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.fillStyle = "#271911";
+  ctx.beginPath();
+  ctx.ellipse(0, -5, 1.4, 6, 0, 0, 7);
+  ctx.fill();
+  ctx.restore();
 }
