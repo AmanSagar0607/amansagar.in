@@ -90,7 +90,7 @@ export function StorySettings({ value, onChange }: { value: AdminStory[]; onChan
                 <Textarea className={field} maxLength={300} rows={2} value={story.description ?? ""} onChange={(event) => patch(story.id, { description: event.target.value })} />
               </label>
               <label className="block text-sm font-medium">Link (optional)
-                <Input className={field} maxLength={500} placeholder="/projects/quickcut or https://…" value={story.link ?? ""} onChange={(event) => patch(story.id, { link: event.target.value })} />
+                <Input className={field} maxLength={500} placeholder="/projects/veycadre or https://…" value={story.link ?? ""} onChange={(event) => patch(story.id, { link: event.target.value })} />
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 {picker(story.songUrl ? "Change song" : "Add song", "audio/mpeg,audio/mp4,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav", story.id, (url) => patch(story.id, { songUrl: url, songStart: 0, songEnd: defaultClip }))}

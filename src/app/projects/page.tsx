@@ -57,6 +57,7 @@ export default async function ProjectsPage() {
                 mark: projectIcons[project.slug ?? ""] ? <img src={projectIcons[project.slug ?? ""]} alt="" width="42" height="42" /> : project.title[0],
                 tags: project.technologies.map(({ name }) => name),
                 meta: project.date ? [String(new Date(project.date).getUTCFullYear())] : undefined,
+                film: placements[project.slug ?? ""]?.film,
                 art: project.src ? <Image src={project.src} alt="" fill sizes="(min-width: 640px) 600px, 92vw" /> : null,
               }))} />
             {archive.length > 0 && <details className="studio-archive">

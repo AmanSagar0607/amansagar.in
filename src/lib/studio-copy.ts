@@ -10,7 +10,7 @@ export const studioCopy = {
 
 /** The one line each featured project gets on the homepage, keyed by slug. */
 export const projectLines: Record<string, string> = {
-  quickcut: "In development: a local-first editor that AI assistants drive through MCP.",
+  veycadre: "AI creative production studio. Every frame, intentional.",
   zappa: "Tracks visitors and AI referrals: collector, dashboard and release.",
   truememory: "Memory, retrieval and search services that keep context across sessions.",
   knockmail: "Open source and self-hosted, in active development.",

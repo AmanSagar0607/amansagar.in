@@ -80,7 +80,7 @@ export const WorkViewer = forwardRef<ViewerHandle>(function WorkViewer(_, ref) {
       }}>
       {item && <>
         <div ref={frame} className="studio-viewer-frame" data-kind={item.kind}>
-          {item.video ? <video key={item.id} src={item.video} poster={item.image} controls autoPlay={!still()} loop playsInline aria-label={item.title || "Video"} />
+          {item.video ? <video key={item.id} src={item.video} poster={item.poster ?? item.image} muted={item.kind !== "photos"} controls autoPlay={!still()} loop playsInline aria-label={item.title || "Video"} />
           /* eslint-disable-next-line @next/next/no-img-element -- The viewer needs the image's own proportions. */
           : <img key={item.id} src={item.imageDark && document.documentElement.classList.contains("dark") ? item.imageDark : item.image} alt={item.kind === "photos" ? item.title || "Photo" : `${item.title} screenshot`} />}
         </div>

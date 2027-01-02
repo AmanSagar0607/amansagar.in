@@ -9,6 +9,7 @@ import { WritingCover } from "@/components/writing-cover";
 import { agentAction } from "@/lib/agent-action";
 import { selectForIndex, type WallItem, type WallKind } from "@/lib/work-wall";
 import { PhotoWall } from "./photo-wall";
+import { FilmControls, FilmPicture, useFilm } from "./project-film";
 import { ProjectRows } from "./project-rows";
 import { TabIcon } from "./tab-icon";
 import { WorkViewer, type ViewerHandle } from "./work-viewer";
@@ -106,6 +107,7 @@ export function WorkWall({ items, archive, links, children }: WorkProps) {
 }
 
 function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; onOpen: (event: MouseEvent<HTMLElement>) => void }) {
+  const film = useFilm();
   if (item.kind === "note") return <div className="studio-cell studio-shape-note studio-note" id={item.id}><p>{item.text}</p></div>;
 
   const viewer = opensViewer(item);
@@ -113,9 +115,10 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
   const shape = item.size ?? (item.kind === "photos" ? "photo" : item.kind === "writing" ? "cover" : "screen");
   const sizes = item.size ? "(min-width: 1280px) 541px, (min-width: 1024px) 560px, 92vw" : item.kind === "photos" ? "(min-width: 1024px) 268px, 46vw" : "(min-width: 1024px) 268px, 92vw";
   const media = (
-    <span className="studio-media" data-kind={item.kind}>
+    <span className="studio-media" data-kind={item.kind} data-film={item.video ? "" : undefined}>
       {item.kind === "writing" ? <WritingCover title={item.title} slug={item.slug!} image={item.image} />
         : item.motion ? <DesignItemPreview motion={item.motion} />
+        : item.video && item.poster ? <FilmPicture film={film} source={{ src: item.video, poster: item.poster }} />
         : item.image && <>
           <Image src={item.image} alt="" fill priority={priority} sizes={sizes} className={item.imageDark ? "studio-light-art" : undefined} />
           {item.imageDark && <Image src={item.imageDark} alt="" fill loading="lazy" sizes={sizes} className="studio-dark-art" />}
@@ -136,7 +139,8 @@ function Tile({ item, priority, onOpen }: { item: WallItem; priority: boolean; o
     : <Link href={item.href!} className="studio-tile" data-tile={item.id} aria-haspopup={viewer ? "dialog" : undefined} onClick={viewer ? onOpen : undefined}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         {...agentAction(item.agent ? "open-project" : "navigate", item.label ? `${item.title}, ${item.label}` : item.title, { href: item.href! })}>{media}{tag}{caption}</Link>;
+  const controls = item.video && item.poster && <FilmControls film={film} title={item.title} />;
   return item.agent
-    ? <AgentReadable as="article" schema="Project" data={item.agent} className={`studio-cell studio-shape-${shape}`}>{tile}</AgentReadable>
+    ? <AgentReadable as="article" schema="Project" data={item.agent} className={`studio-cell studio-shape-${shape}`}>{tile}{controls}</AgentReadable>
     : <div className={`studio-cell studio-shape-${shape}`}>{tile}</div>;
 }
