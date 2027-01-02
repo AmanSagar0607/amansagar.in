@@ -47,9 +47,13 @@ const watchSeen = (changed: () => void) => {
   return () => { window.removeEventListener(seenEvent, changed); window.removeEventListener("storage", changed); };
 };
 
-function ago(time: number) {
-  const hours = Math.max(0, (Date.now() - time) / 3_600_000);
-  return hours < 1 ? "now" : hours < 24 ? `${Math.floor(hours)}h` : hours < 168 ? `${Math.floor(hours / 24)}d` : `${Math.floor(hours / 168)}w`;
+/** "5 minutes ago", in the largest unit that fits. */
+export function ago(time: number, now = Date.now()) {
+  const minutes = Math.floor((now - time) / 60_000);
+  if (minutes < 1) return "Just now";
+  const [count, unit] = minutes < 60 ? [minutes, "minute"] : minutes < 1440 ? [Math.floor(minutes / 60), "hour"]
+    : minutes < 10080 ? [Math.floor(minutes / 1440), "day"] : [Math.floor(minutes / 10080), "week"];
+  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
 
 /** One arc for each story, bright until it has been watched. */
