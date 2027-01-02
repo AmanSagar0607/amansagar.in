@@ -36,7 +36,7 @@ export const uploadedAt = (url: string) => Number(url.match(/\/upload\/v(\d+)\//
 
 /** A lighter copy made by Cloudinary, such as an animated WebP for a GIF. */
 export const resized = (url: string, options: string) => url.replace("/upload/", `/upload/${options}/`);
-export const videoPoster = (url: string) => resized(url, "so_0,w_720,q_auto").replace(/\.\w+$/, ".jpg");
+export const videoPoster = (url: string) => resized(url, "so_0,w_1280,c_limit,q_auto").replace(/\.\w+$/, ".jpg");
 
 /** Pinned items first, then the newest upload. */
 export function newestFirst<T extends { url: string; pinned?: boolean }>(photos: T[]): T[] {

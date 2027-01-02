@@ -245,7 +245,7 @@ function PhotoDetails({ photo, index, knownTags, onChange, onRemove }: {
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={Boolean(photo.pinned)} onChange={(event) => onChange({ pinned: event.target.checked })} />
-          Pin to top
+          Pin to top, shown larger
         </label>
         <Button type="button" size="sm" variant="ghost" className="ml-auto" aria-label={`Remove ${noun} ${index + 1} from folder`} onClick={onRemove}>Remove</Button>
       </div>
