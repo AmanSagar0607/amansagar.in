@@ -23,6 +23,7 @@ import { ChevronLeft, ChevronRight, Code } from "@/components/icons";
 import { TechnologyMark } from "@/components/technology-mark";
 import type { TechnologyGroup } from "@/lib/admin/technology-stack";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DotIcon } from "@/components/studio/dot-icon";
 import { StudioWidgetsProvider } from "@/components/studio/studio-widgets";
 import styles from "./hero-playground.module.css";
 
@@ -273,13 +274,13 @@ function StackPanel({ groups }: { groups: TechnologyGroup[] }) {
   return (
     <div className="stack-window-content grid w-full items-start gap-4 sm:grid-cols-2">
       {groups.map(group => (
-        <section key={group.label} className="site-glass-card min-w-0 rounded-3xl border border-border/40 p-4"><GlassSurface />
+        <section key={group.label} className="stack-section site-glass-card min-w-0 rounded-3xl border border-border/40 p-4"><GlassSurface />
           <div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">{group.label}</h3><span className="font-mono text-[10px] text-muted-foreground">{String(group.items.length).padStart(2, "0")}</span></div>
           <ul className="flex flex-wrap gap-1.5">
             {group.items.map(label => (
               <li key={label} className="stack-chip">
-                <TechnologyMark name={label} className="stack-chip-icon"
-                  fallback={<span className="stack-chip-icon stack-chip-badge" aria-hidden>{label.slice(0, 2)}</span>} />
+                <span className="stack-chip-tile"><TechnologyMark name={label} className="stack-chip-icon"
+                  fallback={<span className="stack-chip-icon stack-chip-badge" aria-hidden>{label.slice(0, 2)}</span>} /></span>
                 <span>{label}</span>
               </li>
             ))}
@@ -423,16 +424,16 @@ export function HeroPlayground({ studio = false, children, activity, gallery, mu
             <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
               <div className="glass-window-controls" role="group" aria-label="Window controls">
                 <DialogClose data-ui-sound="activate" aria-label="Close experiment" className="glass-window-control" data-action="close">
-                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+                  <DotIcon name="close" />
                 </DialogClose>
                 <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="glass-window-control" data-action="minimize">
-                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 10h10" /></svg>
+                  <DotIcon name="minimize" />
                 </button>
                 <button type="button" aria-label={maximized ? "Restore experiment" : "Expand experiment"} onClick={() => setMaximized(!maximized)} className="glass-window-control" data-action="expand">
-                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d={maximized ? "M8 5v3H5m7 7v-3h3" : "M5 9V5h4m6 6v4h-4"} /><path d="m7 13 6-6" /></svg>
+                  <DotIcon name={maximized ? "restore" : "expand"} />
                 </button>
               </div>
-              <DialogTitle className="ml-2 text-xs font-medium">{active?.title}</DialogTitle>
+              <DialogTitle className="ml-2 flex items-center gap-2 text-xs font-medium">{studio && <DotIcon name="sunflower" />}{active?.title}</DialogTitle>
             </header>
             <div className={active?.id === "latest-post" ? "grid max-h-[calc(85dvh-4rem)] min-h-0 justify-items-center overflow-y-auto p-2" : active?.id === "bio" ? "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center overflow-y-auto p-2" : "grid max-h-[calc(85dvh-3rem)] min-h-0 justify-items-center gap-4 overflow-y-auto p-4 sm:p-6"}>
               <DialogDescription className={(wideWindow && active?.id !== "stack") || active?.id === "folder" ? "sr-only" : undefined}>{active?.detail}</DialogDescription>

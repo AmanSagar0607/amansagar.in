@@ -65,7 +65,8 @@ export function TechnologyMark({
   const mark = marks.get(name.toLowerCase().replace(/[^a-z0-9]/g, ""));
   if (!mark) return fallback;
 
-  const mono = mark.variants.mono;
+  // Motion only comes in yellow, which vanishes once it is turned grey, so its shape is used instead.
+  const mono = mark.variants.mono ?? (mark === motion ? mark.svg : undefined);
   const url = 'url("data:image/svg+xml,' + encodeURIComponent(mono ?? mark.svg) + '")';
 
   return (
