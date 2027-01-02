@@ -52,7 +52,7 @@ describe("media library", () => {
     const file = new File(["image"], "photo.png", { type: "image/png" });
     await user.upload(screen.getByLabelText("Upload image"), file);
     await user.click(screen.getByRole("button", { name: /^Upload image$/ }));
-    expect(upload).toHaveBeenCalledWith(file, "main");
+    expect(upload).toHaveBeenCalledWith(file, "main", expect.any(Function));
     expect((await screen.findAllByRole("alert"))[0]).toHaveTextContent(
       "Upload unavailable",
     );
@@ -69,7 +69,7 @@ test("uploads, previews, copies and deletes a public video", async () => {
   const file = new File(["clip"], "clip.mp4", { type: "video/mp4" });
   await user.upload(screen.getByLabelText("Upload video"), file);
   await user.click(screen.getByRole("button", { name: "Upload video" }));
-  expect(upload).toHaveBeenCalledWith(file, "main");
+  expect(upload).toHaveBeenCalledWith(file, "main", expect.any(Function));
   const player = await screen.findByLabelText("Clip");
   expect(player).toHaveAttribute("controls");
   expect(player).toHaveAttribute("src", clip.url);

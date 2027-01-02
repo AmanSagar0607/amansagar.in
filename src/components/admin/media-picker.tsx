@@ -79,7 +79,7 @@ export function MediaPicker({ onSelect }: { onSelect: (url: string) => void }) {
               initial={page}
               actions={{
                 list: (cursor) => listMedia(cursor),
-                upload: uploadMedia,
+                upload: (file, destination, onProgress) => uploadMedia(file, destination, "image", onProgress),
               }}
               onSelect={(asset) => {
                 onSelect(asset.url);
