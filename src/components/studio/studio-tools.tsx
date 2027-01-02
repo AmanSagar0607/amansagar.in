@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useAgentView } from "@/components/agent-readable";
 import { DockTip } from "@/components/navbar/dock-tip";
 import { handwriting } from "@/components/section-note";
@@ -21,7 +22,14 @@ function subscribeLayout(change: () => void) {
 export function useStudioLayout(initial: StudioLayout): StudioLayout {
   return useSyncExternalStore(subscribeLayout, () => (document.documentElement.dataset.layout as StudioLayout) ?? initial, () => initial);
 }
+/** The lead project flies to its new place while the introduction slides over and the rest fades. */
 function toggleLayout() {
+  const root = document.documentElement;
+  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return applyLayout();
+  root.dataset.layoutSwitch = "";
+  document.startViewTransition(() => flushSync(applyLayout)).finished.finally(() => { delete root.dataset.layoutSwitch; });
+}
+function applyLayout() {
   rememberLayoutHint();
   const next = document.documentElement.dataset.layout === "wall" ? "focus" : "wall";
   document.documentElement.dataset.layout = next;
@@ -125,12 +133,13 @@ function LayoutToggle() {
 
 function PlainTextToggle() {
   const context = useAgentView();
+  useShortcut("r", () => context?.setView(context.view === "machine" ? "human" : "machine"));
   if (!context) return null;
   const machine = context.view === "machine";
   const label = machine ? "Human view" : "Machine view";
   return (
-    <DockTip label={machine ? "Back to the page" : "Read as plain text"}>
-      <button type="button" className="dock-icon" data-ui-sound="activate" onClick={(event) => context.setView(machine ? "human" : "machine", event.currentTarget)}
+    <DockTip label={machine ? "Back to the page (R)" : "Plain text view (R)"}>
+      <button type="button" className="dock-icon" aria-keyshortcuts="R" data-ui-sound="activate" onClick={(event) => context.setView(machine ? "human" : "machine", event.currentTarget)}
         {...agentAction("set-view", label, { view: machine ? "human" : "machine" })}>
         <Icon><path d="M12 7V4M2.5 13v3m19-3v3" /><rect x="5" y="7" width="14" height="13" rx="4" /><path d="M9.5 12.5v2m5-2v2" /><circle cx="12" cy="3.5" r=".6" /></Icon>
       </button>
@@ -146,12 +155,14 @@ function SoundToggle() {
     window.addEventListener("tap-sounds-change", read);
     return () => window.removeEventListener("tap-sounds-change", read);
   }, []);
+  function toggle() {
+    store("tap-sounds", on ? "off" : "on");
+    window.dispatchEvent(new CustomEvent("tap-sounds-change", { detail: !on }));
+  }
+  useShortcut("m", toggle);
   return (
-    <DockTip label={on ? "Sounds on" : "Sounds off"}>
-      <button type="button" className="dock-icon" data-tap-toggle="" aria-pressed={on} onClick={() => {
-        store("tap-sounds", on ? "off" : "on");
-        window.dispatchEvent(new CustomEvent("tap-sounds-change", { detail: !on }));
-      }} {...agentAction("toggle-sound", "Interface sounds")}>
+    <DockTip label={on ? "Turn sound off (M)" : "Turn sound on (M)"}>
+      <button type="button" className="dock-icon" aria-keyshortcuts="M" data-tap-toggle="" aria-pressed={on} onClick={toggle} {...agentAction("toggle-sound", "Interface sounds")}>
         <Icon><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z" />{on ? <path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" /> : <path d="m16 10 4 4m0-4-4 4" />}</Icon>
       </button>
     </DockTip>
@@ -175,18 +186,18 @@ function ThemePicker() {
   return (
     <Popover>
       <DockTip label="Theme (D)">
-        <PopoverTrigger className="dock-icon" {...agentAction("open-theme", "Theme")}>
+        <PopoverTrigger className="dock-icon" aria-keyshortcuts="D" {...agentAction("open-theme", "Theme")}>
           <Icon><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" /></Icon>
         </PopoverTrigger>
       </DockTip>
       <PopoverContent aria-label="Theme" align="center" sideOffset={6} className="studio-themes">
         {themes.map(([id, label]) => (
-          <button key={id} type="button" aria-label={label} title={label} aria-pressed={mounted && theme === id} data-swatch={id} data-ui-sound="activate"
+          <button key={id} type="button" aria-label={label} aria-pressed={mounted && theme === id} data-swatch={id} data-ui-sound="activate"
             onClick={(event) => { if (theme !== id) revealTheme(() => setTheme(id), event.currentTarget); }}>
             <span>{mounted && theme === id && id !== "system" && <Icon><path d="m6 12.5 4 4 8-9" /></Icon>}</span>
           </button>
         ))}
-        <button type="button" aria-label="Snow" title="Snow" aria-pressed={snowing} data-swatch="snow" data-ui-sound="activate" onClick={() => {
+        <button type="button" aria-label="Snow" aria-pressed={snowing} data-swatch="snow" data-ui-sound="activate" onClick={() => {
           store(snowPreference, snowing ? "off" : "on");
           window.dispatchEvent(new Event(snowPreference));
         }}>

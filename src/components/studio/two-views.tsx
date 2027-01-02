@@ -26,7 +26,7 @@ export function TwoViews({ products, craft, children }: { products: WallItem[]; 
           meta: item.year ? [String(item.year)] : undefined,
           // eslint-disable-next-line @next/next/no-img-element -- Small local marks.
           mark: item.icon ? <img src={item.icon} alt="" width="42" height="42" /> : item.title[0],
-          film: item.video && item.poster ? { src: item.video, poster: item.poster } : undefined,
+          film: item.video && item.poster ? { src: item.video, poster: item.poster, ratio: item.width && item.height ? item.width / item.height : undefined } : undefined,
           art: item.image ? <>
             <Image src={item.image} alt="" fill sizes="(min-width: 640px) 600px, 92vw" className={item.imageDark ? "studio-light-art" : undefined} />
             {item.imageDark && <Image src={item.imageDark} alt="" fill sizes="(min-width: 640px) 600px, 92vw" className="studio-dark-art" />}

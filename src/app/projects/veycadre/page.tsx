@@ -7,7 +7,7 @@ import { AgentReadable } from "@/components/agent-readable";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isPublicPageVisible } from "@/lib/public-page-visibility";
 import { ProjectFilm } from "@/components/studio/project-film";
-import { veycadre, veycadreFilm, veycadreIntro } from "@/lib/veycadre";
+import { veycadre, veycadreIntro, getVeycadreFilm } from "@/lib/veycadre";
 import { Crew, Icons } from "./demos";
 
 const title = "Veycadre: Every frame, intentional.";
@@ -33,7 +33,7 @@ function Section({ id, heading, status, children }: { id: string; heading: strin
 
 export default async function VeycadrePage() {
   if (!(await isPublicPageVisible(url))) notFound();
-  const film = veycadreFilm((await getPublicSiteSettings()).photoGallery?.veycadreFilm);
+  const film = await getVeycadreFilm((await getPublicSiteSettings()).photoGallery?.veycadreFilm);
   return (
     <main className="qc">
       <AgentReadable schema="Project" data={{ id: "veycadre", title: "Veycadre", url, description: veycadre.overview, fields: { Tagline: "Every frame, intentional.", Status: "Building", Role: "Founder, Product Designer & Engineer", Category: "AI creative production studio", "Target public launch": "Early 2027, subject to product readiness" } }}>
@@ -48,8 +48,9 @@ export default async function VeycadrePage() {
             <div><dt>Target launch</dt><dd>Early 2027, if the product is ready</dd></div>
           </dl>
         </header>
-        <figure>
-          <ProjectFilm source={film} title="Veycadre" ratio="16 / 9" label="Concept film for Veycadre. It shows what the product is being built to do: plug in your own AI agent, cut on the beat, grade, set type, design sound and remember your fixes." />
+        {/* A tall film stays narrow enough to fit on the screen. */}
+        <figure style={{ maxWidth: `${Math.round(560 * film.width / film.height)}px` }}>
+          <ProjectFilm source={film} title="Veycadre" ratio={film.width / film.height} label="Concept film for Veycadre, showing what the product is being built to do." />
         </figure>
 
         <Section id="vision" heading="Vision">
@@ -71,7 +72,7 @@ export default async function VeycadrePage() {
             <Image src="/projects/veycadre/logo-light.webp" alt="Veycadre logo on a light background" width={1000} height={244} sizes="300px" data-on="light" />
             <Image src="/projects/veycadre/logo-dark.webp" alt="Veycadre logo on a dark background" width={1000} height={244} sizes="300px" data-on="dark" />
           </div>
-          <div className="qc-intro"><ProjectFilm source={veycadreIntro} title="Veycadre intro" ratio="4 / 5" label="Short brand intro: the logo drawn as a frame, then shown on a phone with the words Every frame, intentional." /></div>
+          {!film.isIntro && <div className="qc-intro"><ProjectFilm source={veycadreIntro} title="Veycadre intro" ratio="4 / 5" label="Short brand intro: the logo drawn as a frame, then shown on a phone with the words Every frame, intentional." /></div>}
         </Section>
         <Section id="crew" heading="The crew" status="Designed">
           <p>Six original felt characters. Each stands for a creative capability, not a separate hosted AI agent. Pick one and try its expressions.</p>

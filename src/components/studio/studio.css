@@ -64,12 +64,14 @@ html[data-design="studio"] :is(.studio-tab, .studio-tool-text, .studio-identity 
 }
 .dock-icon:hover svg { animation: studio-nod .32s var(--studio-ease); }
 @keyframes studio-nod { 40% { transform: scale(.88) rotate(-6deg); } }
-[data-slot="popover-content"].studio-themes { display: flex; width: auto; padding: 4px; border-radius: 20px; corner-shape: squircle; background: var(--popover); box-shadow: 0 8px 30px rgb(0 0 0 / 10%); }
-.studio-themes button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--studio-corner); cursor: pointer; }
+[data-slot="popover-content"].studio-themes { display: flex; flex-direction: column; width: auto; padding: 4px; border-radius: 20px; corner-shape: squircle; background: var(--popover); box-shadow: 0 8px 30px rgb(0 0 0 / 10%); }
+.studio-themes button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--studio-corner); cursor: pointer; }
 .studio-themes button > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--foreground) 24%, transparent); transition: scale .2s var(--studio-ease); }
 .studio-themes button:hover > span { scale: 1.12; }
 .studio-themes button[aria-pressed="true"] > span { box-shadow: 0 0 0 2px var(--popover), 0 0 0 3.5px var(--foreground); }
 .studio-themes svg { width: 15px; height: 15px; }
+.studio-themes button::after { content: attr(aria-label); position: absolute; right: calc(100% + 8px); padding: 5px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--popover); color: var(--popover-foreground); font-size: 13px; line-height: 18px; white-space: nowrap; opacity: 0; translate: 4px 0; pointer-events: none; transition: opacity .15s, translate .15s; }
+.studio-themes button:is(:hover, :focus-visible)::after { opacity: 1; translate: 0 0; }
 [data-swatch="system"] > span { background: linear-gradient(90deg, #fff 50%, #0a0a0a 50%); }
 [data-swatch="light"] > span { background: #fff; color: #0a0a0a; }
 [data-swatch="dark"] > span { background: #0a0a0a; color: #fff; }
@@ -103,6 +105,26 @@ html[data-design="studio"] { --studio-width: min(1152px, 100vw - 40px); }
 .studio-bio { display: grid; gap: 14px; margin-top: 18px; max-width: 34rem; text-wrap: pretty; }
 .studio-word { font-weight: 400; border-bottom: 1px dashed var(--muted-foreground); cursor: pointer; transition: border-color .2s, color .2s; }
 .studio-word:hover { color: var(--studio-pink); border-color: currentColor; }
+/* Open to work: sunflowers grow out of the words. */
+.open-word { position: relative; border-bottom: 1px dashed currentColor; color: #b8790a; font-weight: 500; white-space: nowrap; }
+.dark .open-word { color: #f2b632; }
+.open-garden { position: absolute; left: 50%; bottom: 92%; width: 150px; height: 76px; translate: -50% 0; overflow: visible; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, var(--background) 62%, transparent); transition: opacity .2s; }
+.open-stem { fill: none; stroke: #4f7a35; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s var(--studio-ease) var(--wait); }
+.open-leaf { fill: #6b9a45; scale: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: scale .3s var(--studio-ease) calc(var(--wait) + .2s); }
+.open-head { scale: 0; transition: scale .4s cubic-bezier(.34, 1.56, .64, 1) calc(var(--wait) + .3s); }
+.open-head ellipse { fill: #f5b417; stroke: #d98b0c; stroke-width: .5; }
+.open-head circle { fill: #4a2a12; }
+.open-head .open-seeds { fill: #8a5423; }
+.open-bee { translate: 168px 8px; transition: translate 1.1s var(--studio-ease) .35s; fill: #f2a916; stroke: #33200f; stroke-width: 1; }
+.open-bee .open-wing { fill: #dceaf0; stroke: none; }
+.open-hi.studio-hand { position: absolute; left: calc(50% + 72px); bottom: calc(100% + 26px); margin: 0; font-weight: 400; rotate: -7deg; opacity: 0; transition: opacity .25s .55s; pointer-events: none; }
+.open-word:is(:hover, :focus-visible) :is(.open-garden, .open-hi) { opacity: 1; }
+.open-word:is(:hover, :focus-visible) .open-stem { stroke-dashoffset: 0; }
+.open-word:is(:hover, :focus-visible) :is(.open-leaf, .open-head) { scale: 1; }
+.open-word:is(:hover, :focus-visible) .open-bee { translate: 117px 9px; }
+.open-word:is(:hover, :focus-visible) .open-flower { animation: open-sway 2.6s ease-in-out calc(var(--wait) + .7s) infinite alternate; }
+@keyframes open-sway { from { rotate: 0deg; } to { rotate: 3deg; } }
+@media (prefers-reduced-motion: reduce) { .open-garden *, .open-hi { animation: none !important; transition: none !important; } }
 .studio-links { list-style: none; margin: 24px 0 20px; padding: 0; font-size: 16px; font-weight: 400; }
 .studio-links :is(a, button) { display: inline-flex; align-items: baseline; min-height: 28px; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; }
 .studio-links :is(a, button):hover { text-decoration-color: var(--muted-foreground); }
@@ -458,12 +480,11 @@ html[data-design="studio"] .app-frame .article-cover { max-width: 760px; }
 .film-controls button:hover { background: rgb(0 0 0 / .75); }
 .film-controls button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .film-controls svg { width: 20px; height: 20px; }
-.studio-named .film-controls { right: auto; left: 10px; }
 /* On a small tile the buttons stay clear of the words in the film. */
 @media (hover: hover) {
-  div:not(.studio-named) > .studio-wall-frame .film-controls { top: 6px; right: 6px; gap: 4px; }
-  div:not(.studio-named) > .studio-wall-frame .film-controls button { width: 30px; height: 30px; }
-  div:not(.studio-named) > .studio-wall-frame .film-controls svg { width: 16px; height: 16px; }
+  .studio-wall-frame .film-controls { top: 6px; right: 6px; gap: 4px; }
+  .studio-wall-frame .film-controls button { width: 30px; height: 30px; }
+  .studio-wall-frame .film-controls svg { width: 16px; height: 16px; }
 }
 /* Like the photo wall: on hover, and always on touch. The film on a project page also shows them while it is stopped. */
 @media (hover: hover) {
@@ -540,6 +561,38 @@ html[data-design="studio"]:has(.studio-home:not(.studio-two)) { --studio-width: 
 
 /* As on the home page, the tools sit at the column's right edge; inner pages drop the tabs and go back with the arrow by the title. */
 html[data-design="studio"] .studio-bar-inner { flex-wrap: wrap; gap: 8px 12px; }
+/* On the home page the tools stay at the top, and the tabs rise to meet them once the page scrolls. */
+@media (min-width: 1024px) {
+  html[data-design="studio"] .studio-bar[data-home] { position: sticky; top: 0; z-index: 20; background: var(--background); }
+  html[data-design="studio"] .studio-bar[data-home] .studio-bar-inner { padding-block: 12px; }
+  html[data-layout="wall"] .studio-home { padding-top: 16px; }
+  html[data-layout="wall"] .studio-work > .studio-tabs { position: sticky; top: 12px; z-index: 21; width: max-content; max-width: 100%; }
+  /* Stays in place, or on a short screen stops with its last line still showing. */
+  html[data-layout="wall"] .studio-identity { top: min(84px, 100dvh - 790px); }
+}
+
+/* Switching layout: named parts travel, everything else fades. */
+html[data-layout-switch] .studio-who { view-transition-name: home-who; }
+html[data-layout-switch] .studio-bio { view-transition-name: home-bio; }
+html[data-layout-switch] .studio-links { view-transition-name: home-links; }
+html[data-layout-switch] .studio-bar { view-transition-name: home-bar; }
+html[data-layout-switch] #projects > li:first-child :is(.studio-media, .work-art) { view-transition-name: home-lead; }
+html[data-layout-switch]::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.3, 1, .3, 1); }
+html[data-layout-switch]::view-transition-old(root) { animation: layout-out .28s ease both; }
+html[data-layout-switch]::view-transition-new(root) { animation: layout-in .45s .2s ease both; }
+html[data-layout-switch]::view-transition-group(home-lead) { z-index: 2; }
+html[data-layout-switch]::view-transition-group(home-bar) { z-index: 3; }
+html[data-layout-switch]::view-transition-image-pair(home-lead) { overflow: clip; border-radius: 12px; }
+html[data-layout-switch]::view-transition-old(home-lead), html[data-layout-switch]::view-transition-new(home-lead) { width: 100%; height: 100%; object-fit: cover; }
+/* Text keeps its own size while it travels, because it wraps differently in each layout. */
+html[data-layout-switch]::view-transition-old(home-bio), html[data-layout-switch]::view-transition-new(home-bio), html[data-layout-switch]::view-transition-old(home-links), html[data-layout-switch]::view-transition-new(home-links), html[data-layout-switch]::view-transition-old(home-who), html[data-layout-switch]::view-transition-new(home-who) { width: auto; height: auto; }
+html[data-layout-switch]::view-transition-old(home-bio), html[data-layout-switch]::view-transition-old(home-links) { animation: layout-blur-out .3s ease both; }
+html[data-layout-switch]::view-transition-new(home-bio), html[data-layout-switch]::view-transition-new(home-links) { animation: layout-blur-in .5s .18s ease both; }
+@keyframes layout-out { to { opacity: 0; } }
+@keyframes layout-in { from { opacity: 0; } }
+@keyframes layout-blur-out { to { opacity: 0; filter: blur(6px); } }
+@keyframes layout-blur-in { from { opacity: 0; filter: blur(6px); } }
+
 html[data-design="studio"] .studio-bar:not([data-home]) .studio-tools { margin-left: auto; }
 html[data-design="studio"] .studio-bar:not([data-home]) .studio-tabs { display: none; }
 
@@ -736,25 +789,29 @@ html[data-design="studio"] .studio-two .studio-design .studio-wall > .studio-cel
 .work-list ul[data-shape="list"] .work-art[data-mark] { display: grid; place-items: center; width: 42px; height: 42px; background: var(--muted); color: var(--muted-foreground); font-size: 18px; font-weight: 500; }
 .work-list ul[data-shape="list"] .work-art[data-mark] img { object-fit: cover; }
 
-/* Two-column Index: the lead project across the top, then equal tiles, each named underneath */
-html[data-design="studio"] .studio-named .studio-wall { grid-auto-rows: auto; grid-auto-flow: row; gap: 18px 12px; }
-html[data-design="studio"] .studio-named .studio-wall > .studio-cell { grid-column: auto; grid-row: auto; }
-html[data-design="studio"] .studio-named .studio-wall > .studio-cell:first-child { grid-column: 1 / -1; }
-.studio-named .studio-tile { height: auto; overflow: visible; }
-.studio-named .studio-media { flex: none; aspect-ratio: 16 / 10; }
-.studio-named .studio-cell:first-child .studio-media { aspect-ratio: 16 / 9; }
-/* With three columns the lead project takes two, and the next two stack beside it at the same height. */
-@media (min-width: 1280px) {
-  html[data-design="studio"] .studio-named .studio-wall > .studio-cell:first-child:nth-last-child(n+3) { grid-column: span 2; grid-row: span 2; }
-  .studio-named .studio-cell:first-child:nth-last-child(n+3) ~ .studio-cell:is(:nth-child(2), :nth-child(3)) .studio-tile { height: 100%; }
-  .studio-named .studio-cell:first-child:nth-last-child(n+3) ~ .studio-cell:is(:nth-child(2), :nth-child(3)) .studio-media { flex: 1; aspect-ratio: auto; }
-}
-.studio-named .studio-caption { position: static; padding: 8px 0 0; background: transparent; color: var(--foreground); opacity: 1; translate: none; }
-.studio-named .studio-caption > span { display: grid; min-width: 0; }
-.studio-named .studio-caption svg { display: none; }
-.studio-named .studio-tile > .studio-building { top: 10px; right: 10px; bottom: auto; left: auto; }
-/* With two columns, a last tile left on its own takes the row. */
-@media (max-width: 1279px) { html[data-design="studio"] .studio-named .studio-wall > .studio-cell:last-child:nth-child(even) { grid-column: 1 / -1; } }
+/* Every project keeps its own shape, in even columns. Each tile carries a place for all three widths, and the page width picks one. */
+.index-wall { --gap: 10px; --columns: 2; --unit: calc((100cqw - var(--gap) * (var(--columns) - 1)) / var(--columns)); position: relative; height: calc(var(--tall) * var(--unit) + var(--breaks) * var(--gap)); --tall: var(--height-0); --breaks: var(--gaps-0); margin: 0; padding: 0; list-style: none; }
+.index-wall > li { --column: var(--column-0); --span: var(--span-0); --above: var(--above-0); --gaps: var(--gaps-0); --shape: var(--shape-0); --wide: calc(var(--span) * var(--unit) + (var(--span) - 1) * var(--gap)); position: absolute; left: calc(var(--column) * (var(--unit) + var(--gap))); top: calc(var(--above) * var(--unit) + var(--gaps) * var(--gap)); width: var(--wide); height: calc(var(--shape) * var(--wide)); max-width: none; }
+@media (min-width: 640px) { .index-wall { --gap: 12px; --tall: var(--height-1); --breaks: var(--gaps-1); } .index-wall > li { --column: var(--column-1); --span: var(--span-1); --above: var(--above-1); --gaps: var(--gaps-1); --shape: var(--shape-1); } }
+@media (min-width: 1280px) { .index-wall { --columns: 3; --tall: var(--height-2); --breaks: var(--gaps-2); } .index-wall > li { --column: var(--column-2); --span: var(--span-2); --above: var(--above-2); --gaps: var(--gaps-2); --shape: var(--shape-2); } }
+.index-wall :is(.studio-cell, .studio-tile) { height: 100%; }
+.index-wall .studio-tile { overflow: hidden; }
+.index-wall .studio-media { flex: 1; aspect-ratio: auto; }
+/* Light artwork stands out on a dark page, where dark screenshots sink into it. */
+.dark .index-wall .studio-light-art { display: block; filter: brightness(.94); }
+.dark .index-wall .studio-dark-art { display: none; }
+/* Names sit inside the frame, as they do on the photos. What it is follows on hover. */
+.index-wall .studio-caption { position: absolute; inset: auto auto 8px 8px; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 8px; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 0 0 1px var(--border); font-size: 13px; line-height: 1.5; opacity: 1; translate: none; }
+.index-wall .studio-caption > span { display: block; min-width: 0; }
+.index-wall .studio-caption :is(strong, span span) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.index-wall .studio-caption span span { max-width: 0; max-height: 0; font-size: 12px; transition: max-height .25s var(--studio-ease), max-width .25s var(--studio-ease); }
+.index-wall .studio-tile:is(:hover, :focus-visible) .studio-caption span span { max-width: 260px; max-height: 20px; }
+.index-wall .studio-caption svg { display: none; }
+.studio-dot { display: none; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--studio-pink); vertical-align: .08em; }
+.index-wall .studio-dot { display: inline-block; }
+/* The dot beside the name says it here; the word stays for screen readers. */
+.index-wall .studio-tile > .studio-building { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .index-wall .studio-caption span span { transition: none; } }
 
 .studio-intro-line { margin-bottom: 20px; }
 
