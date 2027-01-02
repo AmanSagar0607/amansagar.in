@@ -949,7 +949,7 @@ html[data-design="studio"] .studio-two .studio-jobs { display: grid; gap: 10px; 
 /* Windows: plain paper with a dotted grid, with the Mac’s three lights drawn in dots. */
 html[data-design="studio"] :is(.hero-window, .hero-window-dialog[data-slot="dialog-content"] .hero-window) { background: var(--background); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 45%); }
 html[data-design="studio"] .hero-window > [data-glass-surface] { display: none; }
-html[data-design="studio"] .hero-window > header { justify-content: flex-start; gap: 10px; padding: 8px 16px 8px 8px; border: 0; background: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) .8px, transparent 1.1px) 0 100% / 5px 5px repeat-x; cursor: grab; }
+html[data-design="studio"] .hero-window > header { justify-content: space-between; gap: 10px; padding: 8px 16px 8px 8px; user-select: none; border: 0; background: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) .8px, transparent 1.1px) 0 100% / 5px 5px repeat-x; cursor: grab; }
 html[data-design="studio"] .hero-window > header:active { cursor: grabbing; }
 html[data-design="studio"] .hero-window > header h2 { margin: 0; font-size: 15px; }
 html[data-design="studio"] .hero-window > header + div { background: radial-gradient(circle, color-mix(in oklab, var(--foreground) 9%, transparent) .8px, transparent 1.1px) 0 0 / 14px 14px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
@@ -957,7 +957,7 @@ html[data-design="studio"] .glass-window-controls { gap: 0; padding: 0; border: 
 html[data-design="studio"] .glass-window-control { flex-basis: 32px; width: 32px; height: 36px; border: 0; border-radius: 10px; background: none; box-shadow: none; }
 html[data-design="studio"] .glass-window-control .dot-icon { width: 19px; height: 19px; fill: var(--light); stroke: none; }
 html[data-design="studio"] .glass-window-control [data-ink="accent"] { fill: inherit; transition: fill .15s; }
-html[data-design="studio"] .glass-window-controls:is(:hover, :focus-within) [data-ink="accent"] { fill: #0a0a0ac9; }
+html[data-design="studio"] .glass-window-controls:is(:hover, :has(:focus-visible)) [data-ink="accent"] { fill: #0a0a0ac9; }
 html[data-design="studio"] .glass-window-control:hover { background: none; filter: brightness(1.08); }
 html[data-design="studio"] .glass-window-control[data-action="close"] { --light: #ff5f57; }
 html[data-design="studio"] .glass-window-control[data-action="minimize"] { --light: #f5b32b; }
@@ -1007,3 +1007,15 @@ html[data-design="studio"] .studio-two .studio-bio { gap: 22px; line-height: 1.7
 
 /* No room is kept for visitor numbers that are not there. */
 .studio-visitors:empty { display: none; }
+html[data-design="studio"] .hero-window-dialog { transition: max-width .32s var(--studio-ease); }
+
+/* A minimised window waits at the foot of the page, as it would in a dock. */
+.window-dock { position: fixed; bottom: 16px; left: 50%; z-index: 40; display: grid; place-items: center; width: 56px; height: 56px; translate: -50% 0; border: 1px solid var(--border); border-radius: 16px; background: var(--background); box-shadow: 0 10px 30px -10px rgb(0 0 0 / 35%); cursor: pointer; transition: scale .25s var(--studio-ease); animation: window-dock .3s var(--studio-ease); }
+.window-dock .dot-icon { width: 30px; height: 30px; }
+.window-dock > span { position: absolute; bottom: calc(100% + 8px); padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--popover); font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.window-dock:is(:hover, :focus-visible) { scale: 1.12; }
+.window-dock:is(:hover, :focus-visible) > span { opacity: 1; }
+.window-dock:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@keyframes window-dock { from { scale: .4; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .window-dock, html[data-design="studio"] .hero-window-dialog { animation: none; transition: none; } }
+@media (max-width: 639px) { html[data-design="studio"] .glass-window-control[data-action="expand"] { display: none; } }

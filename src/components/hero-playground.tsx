@@ -343,6 +343,24 @@ export function HeroPlayground({ studio = false, children, activity, gallery, mu
   const launchers = sortedItems.filter(item => item.id !== "bio" && item.id !== "ideas").filter(item => !isDetail(item.id) || profileDetails[item.id]).filter(item => (item.id !== "polaroid" || polaroid) && (item.id !== "film-strip" || filmStrip?.frames.length)).filter(item => layout[item.id] !== "hidden").map(item => ({ ...item, side: (layout[item.id] === "left" || layout[item.id] === "right" ? layout[item.id] : item.side) as "left" | "right" })).filter(item => (item.id !== "folder" || showLibrary) && (item.id !== "notepad" || notepad) && (item.id !== "stack" || stack.length));
   const launcher = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
+  const frame = useRef<HTMLDivElement | null>(null);
+  const restoring = useRef(false);
+
+  /** The window shrinks into its place at the foot of the page, or grows back out of it. */
+  function glide(element: HTMLElement, out: boolean) {
+    const box = element.getBoundingClientRect();
+    const away = { translate: `${window.innerWidth / 2 - box.left - box.width / 2}px ${window.innerHeight - 44 - box.top - box.height / 2}px`, scale: "0.08", opacity: 0.3 };
+    const here = { translate: "0px 0px", scale: "1", opacity: 1 };
+    return element.animate(out ? [here, away] : [away, here], { duration: 360, easing: out ? "cubic-bezier(.5, 0, .75, .3)" : "cubic-bezier(.2, .8, .3, 1)", fill: out ? "forwards" : "none" });
+  }
+  async function minimize() {
+    if (frame.current && !reduceMotion) await glide(frame.current, true).finished.catch(() => {});
+    setMinimized(true);
+  }
+  function restore() {
+    restoring.current = !reduceMotion;
+    setMinimized(false);
+  }
 
   function open(item: Item | typeof visitorsWindow, trigger: HTMLButtonElement) {
     if (item.id === "resume") {
@@ -419,14 +437,17 @@ export function HeroPlayground({ studio = false, children, activity, gallery, mu
           event.preventDefault();
           (minimized ? restoreButton.current : launcher.current)?.focus();
         }} className={`hero-window-dialog gap-0 border-0 bg-transparent p-0 shadow-none ${active?.id === "bio" ? "max-w-[17rem] sm:max-w-[17rem]" : active?.id === "latest-post" && !maximized ? "max-w-[calc(100vw-2rem)] sm:max-w-[24rem]" : maximized ? "sm:max-w-4xl" : active?.id === "folder" || wideWindow ? "sm:max-w-2xl" : "sm:max-w-lg"}`}>
-          <motion.div className="site-glass-card hero-window overflow-hidden rounded-3xl border shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragConstraints={{ left: -100, right: 100, top: -80, bottom: 80 }}>
+          <motion.div ref={(element: HTMLDivElement | null) => {
+            frame.current = element;
+            if (element && restoring.current) { restoring.current = false; glide(element, false); }
+          }} className="site-glass-card hero-window overflow-hidden rounded-3xl border shadow-2xl" key={active?.id} drag={!reduceMotion && !maximized} dragListener={false} dragControls={controls} dragMomentum={false} dragElastic={0.08} dragConstraints={studio ? { left: -520, right: 520, top: -260, bottom: 320 } : { left: -100, right: 100, top: -80, bottom: 80 }}>
             <GlassSurface frosted />
-            <header onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
+            <header onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest("button")) setMaximized(!maximized); }} onPointerDown={(event) => { if (!reduceMotion && !(event.target as HTMLElement).closest("button")) controls.start(event); }} className={`flex touch-none items-center gap-2 border-b px-3 py-3 ${active?.id === "stack" ? "bg-transparent" : "bg-muted/70"}`}>
               <div className="glass-window-controls" role="group" aria-label="Window controls">
                 <DialogClose data-ui-sound="activate" aria-label="Close experiment" className="glass-window-control" data-action="close">
                   <DotIcon name="close" />
                 </DialogClose>
-                <button type="button" aria-label="Minimize experiment" onClick={() => setMinimized(true)} className="glass-window-control" data-action="minimize">
+                <button type="button" aria-label="Minimize experiment" onClick={() => void minimize()} className="glass-window-control" data-action="minimize">
                   <DotIcon name="minimize" />
                 </button>
                 <button type="button" aria-label={maximized ? "Restore experiment" : "Expand experiment"} onClick={() => setMaximized(!maximized)} className="glass-window-control" data-action="expand">
@@ -451,7 +472,7 @@ export function HeroPlayground({ studio = false, children, activity, gallery, mu
           </motion.div>
         </DialogContent>
       </Dialog>
-      {active && minimized && <button ref={restoreButton} type="button" onClick={() => setMinimized(false)} className="fixed bottom-5 left-5 z-40 rounded-full border bg-background px-4 py-2 text-sm shadow-lg">Restore {active.title}</button>}
+      {active && minimized && <button ref={restoreButton} type="button" onClick={restore} className={studio ? "window-dock" : "fixed bottom-5 left-5 z-40 rounded-full border bg-background px-4 py-2 text-sm shadow-lg"}>{studio && <WindowIcon id={active.id} />}<span>Restore {active.title}</span></button>}
     </div>
   );
 }
