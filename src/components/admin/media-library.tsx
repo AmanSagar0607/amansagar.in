@@ -31,6 +31,7 @@ export function MediaLibrary({
   actions,
   onSelect,
   selectLabel = "Select",
+  videos = false,
   compact = false,
   references = {},
 }: {
@@ -38,9 +39,12 @@ export function MediaLibrary({
   actions: MediaActions;
   onSelect?: (asset: MediaAsset) => void;
   selectLabel?: string;
+  videos?: boolean;
   compact?: boolean;
   references?: Record<string, string[]>;
 }) {
+  const noun = videos ? "video" : "image";
+  const title = videos ? "Video" : "Image";
   const [destination, setDestination] = useState("main");
   const [personalFolder, setPersonalFolder] = useState("");
   const [pendingFile, setPendingFile] = useState<File>();
@@ -84,6 +88,10 @@ export function MediaLibrary({
   }
   async function upload(file: File | undefined) {
     if (!file) return;
+    if (videos && !["video/mp4", "video/webm"].includes(file.type)) {
+      setError("Choose an MP4 or WebM video.");
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -95,12 +103,12 @@ export function MediaLibrary({
         asset,
         ...current.filter((existing) => existing.id !== asset.id),
       ]);
-      setMessage("Image uploaded.");
-      toast.success("Image uploaded.");
+      setMessage(title + " uploaded.");
+      toast.success(title + " uploaded.");
       setPendingFile(undefined);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Could not upload this image.",
+        cause instanceof Error ? cause.message : "Could not upload this file.",
       );
     } finally {
       setBusy(false);
@@ -112,10 +120,10 @@ export function MediaLibrary({
     setMessage("");
     try {
       await copyWithFeedback(asset.url);
-      setMessage("Image URL copied.");
+      setMessage(title + " URL copied.");
     } catch {
       setError(
-        "Could not copy the image URL. You can open the image and copy its address.",
+        "Could not copy the URL. You can open the file and copy its address.",
       );
     }
   }
@@ -133,7 +141,7 @@ export function MediaLibrary({
       toast.success("Image name updated. Its public URL is unchanged.");
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Could not rename this image.",
+        cause instanceof Error ? cause.message : "Could not rename this file.",
       );
     } finally {
       setBusy(false);
@@ -149,11 +157,11 @@ export function MediaLibrary({
         current.filter((item) => item.id !== deleteTarget.id),
       );
       setDeleteTarget(null);
-      setMessage("Image deleted.");
-      toast.success("Image deleted.");
+      setMessage(title + " deleted.");
+      toast.success(title + " deleted.");
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Could not delete this image.",
+        cause instanceof Error ? cause.message : "Could not delete this file.",
       );
     } finally {
       setBusy(false);
@@ -164,19 +172,19 @@ export function MediaLibrary({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">
-            {compact ? "Media library" : "Public images"}
+            {compact ? "Media library" : videos ? "Public videos" : "Public images"}
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            Browse Main images and separate personal folders.
+            {videos ? "MP4 or WebM up to 100 MiB. Anyone with the URL can view a video." : "Browse Main images and separate personal folders."}
           </p>
         </div>
         <label className="bg-primary text-primary-foreground hover:bg-primary/90 focus-within:ring-ring inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium focus-within:ring-2">
           <ImagePlus className="size-4" aria-hidden />
-          Upload image
+          Upload {noun}
           <FormInput
             className="sr-only"
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+            accept={videos ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/gif,image/avif"}
             disabled={busy}
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -186,6 +194,7 @@ export function MediaLibrary({
           />
         </label>
       </div>
+      {!videos && <>
       <p className="text-muted-foreground text-xs">
         Images uploaded here are publicly accessible. JPEG, PNG, WebP, GIF or
         AVIF; maximum 50 MiB.
@@ -195,23 +204,24 @@ export function MediaLibrary({
           <option value="all">All folders</option><option value="main">Main</option><option value="personal">Personal folders</option>
         </select>
       </label>
+      </>}
       <Dialog open={!!pendingFile} onOpenChange={open => { if (!open && !uploading) setPendingFile(undefined); }}>
         <DialogContent onEscapeKeyDown={event => { if (uploading) event.preventDefault(); }} onInteractOutside={event => { if (uploading) event.preventDefault(); }}>
-          <DialogHeader><DialogTitle>{uploading ? "Uploading image…" : "Choose where to save"}</DialogTitle>
+          <DialogHeader><DialogTitle>{uploading ? "Uploading " + noun + "…" : videos ? "Upload public video" : "Choose where to save"}</DialogTitle>
             <DialogDescription>{pendingFile?.name}</DialogDescription></DialogHeader>
           {uploading ? <div role="status" aria-live="polite" className="grid min-h-40 place-content-center justify-items-center gap-4 rounded-2xl border border-dashed bg-muted/40">
             <span className="size-10 rounded-full border-2 border-border border-t-foreground motion-safe:animate-spin" />
-            <p className="text-sm">Uploading to {destination === "main" ? "Main" : "Personal" + (personalFolder ? " / " + personalFolder : "")}…</p>
+            <p className="text-sm">Uploading to {videos ? "Public videos" : destination === "main" ? "Main" : "Personal" + (personalFolder ? " / " + personalFolder : "")}…</p>
           </div> : <>
-            <label className="grid gap-2 text-sm">Save to
+            {!videos && <label className="grid gap-2 text-sm">Save to
               <select className="rounded-md border bg-background p-2" value={destination} onChange={event => setDestination(event.target.value)}>
                 <option value="main">Main · project and website images</option><option value="personal">Personal · personal gallery photos</option>
               </select>
-            </label>
+            </label>}
             {destination === "personal" && <label className="grid gap-2 text-sm">Personal folder name (optional)
               <FormInput value={personalFolder} maxLength={60} placeholder="travel" onChange={event => setPersonalFolder(event.target.value)} />
             </label>}
-            <Button type="button" disabled={busy} onClick={() => void upload(pendingFile)}>Upload image</Button>
+            <Button type="button" disabled={busy} onClick={() => void upload(pendingFile)}>Upload {noun}</Button>
           </>}
           {uploading && <p className="text-xs text-muted-foreground">Keep this window open until the upload completes.</p>}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
@@ -250,13 +260,15 @@ export function MediaLibrary({
             <li key={asset.id}>
               <Card className="h-full gap-0 overflow-hidden py-0">
                 <div className="bg-muted relative aspect-video">
-                  <Image
+                  {videos ? (
+                    <video controls playsInline preload="metadata" aria-label={asset.displayName || asset.publicId} src={asset.url} className="size-full object-contain" />
+                  ) : <Image
                     src={asset.url}
                     alt=""
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
                     className="object-cover"
-                  />
+                  />}
                 </div>
                 <CardContent className="space-y-3 p-4">
                   <p
@@ -339,7 +351,7 @@ export function MediaLibrary({
         <p className="text-muted-foreground rounded-lg border border-dashed px-4 py-10 text-center text-sm">
           {query
             ? "No loaded media matches your search."
-            : "No images in the portfolio media folder yet."}
+            : videos ? "No videos uploaded yet." : "No images in the portfolio media folder yet."}
         </p>
       )}
       {cursor && (
@@ -401,14 +413,13 @@ export function MediaLibrary({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete this image?</DialogTitle>
+            <DialogTitle>Delete this {noun}?</DialogTitle>
             <DialogDescription>
               <strong>
                 {deleteTarget?.displayName || deleteTarget?.publicId}
               </strong>{" "}
-              will be removed from public image storage. Cached copies may
-              remain temporarily. Any post, project, or profile that uses its
-              URL will show a broken image. Update those references before
+              will be removed from public {noun} storage. Cached copies may
+              remain temporarily. Any content using this URL, including Stories, will stop displaying the {noun}. Update those references before
               continuing.
             </DialogDescription>
           </DialogHeader>
@@ -437,7 +448,7 @@ export function MediaLibrary({
               disabled={busy}
               onClick={() => void remove()}
             >
-              {busy ? "Deletingâ€¦" : "Delete image"}
+              {busy ? "Deletingâ€¦" : "Delete " + noun}
             </Button>
           </DialogFooter>
         </DialogContent>

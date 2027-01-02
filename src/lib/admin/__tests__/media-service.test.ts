@@ -105,3 +105,18 @@ describe("protected portfolio media provider", () => {
     expect(JSON.stringify(result)).not.toContain("test-secret");
   });
 });
+it("lists Story videos separately and sends JSON for deletion by asset ID", async () => {
+  const id = "1234567890abcdef1234567890abcdef";
+  const clip = { ...raw, asset_id: id, public_id: "Aman-Portfolio-Video/clip",
+    secure_url: "https://res.cloudinary.com/test-cloud/video/upload/v1/Aman-Portfolio-Video/clip.webm", format: "webm" };
+  const request = jest.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ resources: [clip] }))
+    .mockResolvedValueOnce(Response.json({ deleted: { [id]: "deleted" } }));
+  const provider = new CloudinaryMediaProvider(async () => {}, credentials, request);
+  expect((await provider.list(undefined, "video")).assets[0].url).toBe(clip.secure_url);
+  const url = new URL(String(request.mock.calls[0][0]));
+  expect(url.pathname).toContain("/resources/video/upload");
+  expect(url.searchParams.get("prefix")).toBe("Aman-Portfolio-Video/");
+  await provider.delete(id);
+  expect(request.mock.calls[1][1]?.body).toEqual(JSON.stringify({ asset_ids: [id] }));
+});

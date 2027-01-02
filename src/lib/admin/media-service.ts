@@ -14,7 +14,7 @@ export type MediaAsset = {
 };
 export type MediaPage = { assets: MediaAsset[]; nextCursor?: string };
 export interface MediaProvider {
-  list(cursor?: string): Promise<MediaPage>;
+  list(cursor?: string, kind?: "image" | "video"): Promise<MediaPage>;
   upload(file: File, destination?: string): Promise<MediaAsset>;
   rename?(id: string, name: string): Promise<MediaAsset>;
   delete?(id: string): Promise<void>;
@@ -25,6 +25,7 @@ export interface CloudinaryCredentials {
   apiSecret: string;
 }
 const folder = "Aman-Portfolio";
+const folders = { image: folder, video: "Aman-Portfolio-Video" };
 const maxBytes = 4 * 1024 * 1024;
 const accepted = new Set([
   "image/jpeg",
@@ -51,7 +52,7 @@ function credentials(): CloudinaryCredentials {
 function text(input: unknown): string {
   return typeof input === "string" ? input : "";
 }
-function asset(input: unknown, cloudName: string): MediaAsset {
+function asset(input: unknown, cloudName: string, kind: "image" | "video" = "image"): MediaAsset {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new MediaProviderError("Invalid media response.");
   const data = input as Record<string, unknown>;
@@ -65,7 +66,7 @@ function asset(input: unknown, cloudName: string): MediaAsset {
     if (
       parsed.protocol !== "https:" ||
       parsed.hostname !== "res.cloudinary.com" ||
-      !parsed.pathname.startsWith(`/${cloudName}/image/upload/`)
+      !parsed.pathname.startsWith(`/${cloudName}/${kind}/upload/`)
     )
       throw new Error();
   } catch {
@@ -73,7 +74,7 @@ function asset(input: unknown, cloudName: string): MediaAsset {
   }
   if (
     !id ||
-    !publicId.startsWith(`${folder}/`) ||
+    !publicId.startsWith(`${folders[kind]}/`) ||
     !format ||
     !Number.isFinite(Date.parse(createdAt)) ||
     typeof data.bytes !== "number" ||
@@ -130,7 +131,7 @@ export class CloudinaryMediaProvider implements MediaProvider {
     private readonly getCredentials: () => CloudinaryCredentials = credentials,
     private readonly request: typeof fetch = fetch,
   ) {}
-  async list(cursor?: string): Promise<MediaPage> {
+  async list(cursor?: string, kind: "image" | "video" = "image"): Promise<MediaPage> {
     await this.requireAdmin();
     if (cursor && (cursor.length > 2048 || /[\u0000-\u001f]/.test(cursor)))
       throw new MediaProviderError("Invalid media cursor.");
@@ -138,9 +139,9 @@ export class CloudinaryMediaProvider implements MediaProvider {
     if (!/^[a-zA-Z0-9_-]+$/.test(cloudName) || !apiKey || !apiSecret)
       throw new MediaProviderError("Media storage is not configured.");
     const url = new URL(
-      `https://api.cloudinary.com/v1_1/${cloudName}/resources/image/upload`,
+      `https://api.cloudinary.com/v1_1/${cloudName}/resources/${kind}/upload`,
     );
-    url.searchParams.set("prefix", `${folder}/`);
+    url.searchParams.set("prefix", `${folders[kind]}/`);
     url.searchParams.set("max_results", "50");
     if (cursor) url.searchParams.set("next_cursor", cursor);
     const response = await this.request(url, {
@@ -159,7 +160,7 @@ export class CloudinaryMediaProvider implements MediaProvider {
     if (!Array.isArray(data.resources))
       throw new MediaProviderError("Invalid media response.");
     return {
-      assets: data.resources.map((item) => asset(item, cloudName)),
+      assets: data.resources.map((item) => asset(item, cloudName, kind)),
       nextCursor:
         typeof data.next_cursor === "string" ? data.next_cursor : undefined,
     };
@@ -253,7 +254,7 @@ export class CloudinaryMediaProvider implements MediaProvider {
           Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString("base64")}`,
           "Content-Type": "application/json",
         },
-        body: new URLSearchParams({ "asset_ids[]": id }),
+        body: JSON.stringify({ asset_ids: [id] }),
         cache: "no-store",
         redirect: "error",
       },

@@ -106,9 +106,9 @@ export async function reorderProjects(
   });
   return { revalidated: data.revalidated === true };
 }
-export async function listMedia(cursor?: string): Promise<MediaPage> {
+export async function listMedia(cursor?: string, kind: "image" | "video" = "image"): Promise<MediaPage> {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
-  const data = await call(`/api/admin/media${query}`);
+  const data = await call(`/api/admin/media${query}${kind === "video" ? (cursor ? "&" : "?") + "kind=video" : ""}`);
   if (!Array.isArray(data.assets))
     throw new AdminClientError("The server returned invalid media.", 502);
   return {
@@ -117,8 +117,8 @@ export async function listMedia(cursor?: string): Promise<MediaPage> {
       typeof data.nextCursor === "string" ? data.nextCursor : undefined,
   };
 }
-export async function uploadMedia(file: File, destination?: string): Promise<MediaAsset> {
-  const result = await directMediaUpload(file, "image", destination);
+export async function uploadMedia(file: File, destination?: string, kind: "image" | "video" = "image"): Promise<MediaAsset> {
+  const result = await directMediaUpload(file, kind, destination);
   return { id: result.asset_id, publicId: result.public_id, url: result.secure_url,
     displayName: result.display_name, format: result.format, bytes: result.bytes,
     width: result.width, height: result.height, createdAt: result.created_at };
