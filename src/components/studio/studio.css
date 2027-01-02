@@ -627,15 +627,16 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 .story-trigger:not([data-empty]):hover { scale: 1.05; }
 .story-trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .story-trigger img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.story-dialog { margin: auto; padding: 0; border: 0; background: none; max-width: none; max-height: none; overflow: visible; }
+.story-dialog { margin: auto; padding: 0; border: 0; background: none; max-width: none; max-height: none; overflow: visible; outline: none !important; }
 .story-dialog::backdrop { background: rgb(0 0 0 / 82%); backdrop-filter: blur(14px); }
 .story-card { position: relative; width: min(400px, 92vw, 85dvh * 9 / 16); aspect-ratio: 9 / 16; overflow: hidden; border-radius: 24px; background: #0c0c0c; color: #fff; animation: story-in .3s var(--studio-ease); }
 @keyframes story-in { from { opacity: 0; scale: .94; translate: 0 14px; } }
 .story-backdrop, .story-media { position: absolute; inset: 0; width: 100%; height: 100%; }
 .story-backdrop { object-fit: cover; filter: blur(30px) brightness(.45); scale: 1.15; }
 .story-media { object-fit: contain; }
+.story-media[data-fill] { object-fit: cover; }
 .story-touch { position: absolute; inset: 0; width: 100%; cursor: pointer; touch-action: none; user-select: none; }
-.story-top { position: absolute; inset: 0 0 auto; display: grid; gap: 10px; padding: 12px 14px 28px; background: linear-gradient(rgb(0 0 0 / 60%), transparent); pointer-events: none; }
+.story-top { position: absolute; inset: 0 0 auto; display: grid; gap: 10px; padding: 12px 14px 48px; background: linear-gradient(rgb(0 0 0 / 72%), rgb(0 0 0 / 45%) 55%, transparent); pointer-events: none; }
 .story-bars { display: flex; gap: 5px; }
 .story-bars i { flex: 1; height: 2px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 30%); }
 .story-bars span { display: block; height: 100%; background: #fff; transform-origin: left; }
@@ -692,6 +693,9 @@ html[data-design="studio"] .project-page .project-back { display: flex; margin-t
 @media (max-width: 639px) {
   .story-dialog { width: 100vw; height: 100dvh; margin: 0; outline: none; }
   .story-card { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  /* A phone is taller than a story, so the buttons go under the picture where there is room. */
+  .story-media { height: min(100%, 100vw * 16 / 9); }
+  .story-media[data-fill] { border-radius: 0 0 14px 14px; }
   .story-top { padding-top: max(12px, env(safe-area-inset-top)); }
   .story-foot { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
   .story-touch:focus-visible { border-radius: 0; }
