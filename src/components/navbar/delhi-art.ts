@@ -6,13 +6,13 @@ const day = {
   gold: "#f0a818", deep: "#cf7410", seed: "#5a3216", leaf: "#7d9a45", leafDeep: "#47642f", soil: "#c79a4c",
   stone: "#cf8a62", stoneDeep: "#8f4d3c", marble: "#cdbba8", marbleDeep: "#84716b", city: "#b79f96",
   tree: "#8fa365", treeDeep: "#55703f", water: "#9db4b4", light: "#f3b04a", steel: "#a9b2b6", steelDeep: "#5d6a72",
-  glass: "#3c4f5b", red: "#b0174b", bird: "#8a7f7a",
+  glass: "#3c4f5b", red: "#b0174b", bird: "#8a7f7a", cloud: "#a9c0cf",
 };
 const night: Palette = {
   gold: "#dca63a", deep: "#a4681d", seed: "#6b4322", leaf: "#4f7350", leafDeep: "#2f4d3b", soil: "#4a5a4e",
   stone: "#b98563", stoneDeep: "#6d4a42", marble: "#b4b8c6", marbleDeep: "#62677a", city: "#5b6580",
   tree: "#3f5f52", treeDeep: "#27413a", water: "#5d7597", light: "#efe6c4", steel: "#8f9db0", steelDeep: "#56637a",
-  glass: "#ffd27a", red: "#c8405a", bird: "#66708a",
+  glass: "#ffd27a", red: "#c8405a", bird: "#66708a", cloud: "#4a566e",
 };
 export const palette = (dark: boolean) => (dark ? night : day);
 
@@ -173,31 +173,61 @@ export function metro(ctx: CanvasRenderingContext2D, p: Palette, cars: number) {
   }
 }
 
-export type Plant = { canvas: HTMLCanvasElement; width: number; height: number };
+/** Puffs on a nearly level base. Dots thin out towards the top, where the light comes through. */
+export function cloud(size: number, variant: number, p: Palette, density: number): Part {
+  const width = size * 2.6;
+  const height = size;
+  const { canvas, ctx } = layer(width, height, density);
+  const random = randomFrom(97 + variant * 13);
+  stipple(ctx, { x: 0, y: 0, width, height }, 101 + variant, (c) => {
+    const body = new Path2D();
+    const puffs = 7;
+    for (let i = 0; i < puffs; i++) {
+      const at = (i + 0.5) / puffs;
+      const r = height * (0.16 + 0.27 * Math.sin(Math.PI * at) * (0.7 + random() * 0.5));
+      const x = width * (0.1 + 0.8 * at);
+      const y = height * 0.9 - r - random() * height * 0.08;
+      body.moveTo(x + r, y);
+      body.arc(x, y, r, 0, 7);
+      // Fill under the middle puffs only, so both ends stay round.
+      if (i > 0 && i < puffs - 1) body.rect(x - r * 0.7, y, r * 1.4, height * 0.9 - y);
+    }
+    const light = c.createLinearGradient(0, 0, 0, height * 0.9);
+    light.addColorStop(0, `${p.cloud}40`);
+    light.addColorStop(1, `${p.cloud}e0`);
+    c.fillStyle = light;
+    c.fill(body);
+  }, { cell: 2.6, dot: 0.4, fill: 0.9 });
+  return { canvas, width, height };
+}
+
+type Part = { canvas: HTMLCanvasElement; width: number; height: number };
+export type Plant = { size: number; stalk: Part; head: Part };
+
+/** Everything above the collar bends, so the head is a part of its own. Distances are in plant sizes. */
+const COLLAR = 1.42;
+const NECK = 0.5;
 
 /** A sunflower stippled at its final size, so a dot is the same size near or far. */
 export function sunflowerPlant(size: number, variant: number, p: Palette, density: number): Plant {
   const width = size * 1.5;
-  const height = size * 2.5;
-  const box = { x: 0, y: 0, width, height };
-  const { canvas, ctx } = layer(width, height, density);
+  const height = size * 1.75;
   const middle = width / 2;
   const radius = size * 0.43;
-  const headX = middle + Math.sin(variant * 2.1) * size * 0.08;
-  const headY = radius * 1.35;
   const style = { cell: size > 60 ? 2 : size > 30 ? 1.7 : 1.45, jitter: 0.5 };
 
-  stipple(ctx, box, 31 + variant, (c) => {
+  const stalk = layer(width, height, density);
+  stipple(stalk.ctx, { x: 0, y: 0, width, height }, 31 + variant, (c) => {
     c.strokeStyle = p.leafDeep;
     c.lineWidth = Math.max(1.4, size * 0.05);
     c.beginPath();
     c.moveTo(middle, height);
-    c.quadraticCurveTo(middle - size * 0.07, height * 0.6, headX, headY);
+    c.quadraticCurveTo(middle - size * 0.07, height - size * 0.8, middle, height - size * COLLAR);
     c.stroke();
-    const leaves = [[0.5, 1, 0.46], [0.62, -1, 0.54], [0.76, 1, 0.6], [0.86, -1, 0.5]];
-    for (const [at, side, span] of leaves) {
-      const y = height * (at + 0.03 * Math.sin(variant * 4 + at * 20));
-      const length = size * span * (0.9 + 0.2 * Math.sin(variant + at * 9));
+    const leaves = [[1.2, 1, 0.46], [0.9, -1, 0.54], [0.6, 1, 0.6], [0.35, -1, 0.5]];
+    for (const [up, side, span] of leaves) {
+      const y = height - size * (up + 0.07 * Math.sin(variant * 4 + up * 8));
+      const length = size * span * (0.9 + 0.2 * Math.sin(variant + up * 5));
       const tip = middle + side * length;
       c.fillStyle = across(c, middle, tip, p.leafDeep, p.leaf);
       c.beginPath();
@@ -208,8 +238,10 @@ export function sunflowerPlant(size: number, variant: number, p: Palette, densit
     }
   }, style);
 
-  stipple(ctx, box, 67 + variant, (c) => {
-    c.translate(headX, headY);
+  const face = radius * 2.4;
+  const head = layer(face, face, density);
+  stipple(head.ctx, { x: 0, y: 0, width: face, height: face }, 67 + variant, (c) => {
+    c.translate(face / 2, face / 2);
     c.rotate(Math.sin(variant) * 0.2);
     c.scale(0.82 + 0.16 * Math.sin(variant * 3), 1);
     for (const inner of [false, true]) {
@@ -235,5 +267,56 @@ export function sunflowerPlant(size: number, variant: number, p: Palette, densit
     c.arc(0, 0, radius * 0.17, 0, 7);
     c.fill();
   }, { ...style, fill: 1.2, dot: 0.46 });
-  return { canvas, width, height };
+  return {
+    size,
+    stalk: { canvas: stalk.canvas, width, height },
+    head: { canvas: head.canvas, width: face, height: face },
+  };
+}
+
+/** Where the head hangs, measured from the foot of the plant. A nod of 1 faces the ground. */
+export function headOffset(size: number, variant: number, nod: number) {
+  const side = variant % 2 ? 1 : -1;
+  const bend = side * (0.14 + nod * 1.15);
+  return { x: Math.sin(bend) * NECK * size, y: -(COLLAR + Math.cos(bend) * NECK) * size, side };
+}
+
+/** Draws with the foot of the plant at the origin. `open` grows the head after the stalk. */
+export function drawPlant(ctx: CanvasRenderingContext2D, { size, stalk, head }: Plant, variant: number, nod: number, p: Palette, open = 1) {
+  const at = headOffset(size, variant, nod);
+  ctx.drawImage(stalk.canvas, -stalk.width / 2, -stalk.height, stalk.width, stalk.height);
+  // The neck is a line of dots, like the rest of the drawing.
+  const dot = Math.max(1, Math.min(1.9, size * 0.035));
+  ctx.strokeStyle = p.leafDeep;
+  ctx.lineCap = "round";
+  ctx.lineWidth = dot;
+  ctx.setLineDash([0.01, dot * 1.05]);
+  ctx.beginPath();
+  for (const edge of [-0.45, 0.45]) {
+    ctx.moveTo(edge * dot, -COLLAR * size);
+    ctx.quadraticCurveTo(edge * dot + at.x * 0.1, -(COLLAR + NECK * (0.6 + 0.5 * nod)) * size, at.x + edge * dot, at.y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.translate(at.x, at.y);
+  ctx.rotate(at.side * nod * 0.5);
+  ctx.scale(open, open * (1 - nod * 0.4));
+  ctx.drawImage(head.canvas, -head.width / 2, -head.height / 2, head.width, head.height);
+  ctx.restore();
+}
+
+/** A bee about 15px long, facing right. */
+export function beeBody(density: number) {
+  const { canvas, ctx } = layer(18, 12, density);
+  stipple(ctx, { x: 0, y: 0, width: 18, height: 12 }, 89, (c) => {
+    c.fillStyle = "#3a2413";
+    c.beginPath();
+    c.ellipse(8, 6, 6.5, 4, 0, 0, 7);
+    c.arc(14, 5.4, 2.6, 0, 7);
+    c.fill();
+    c.fillStyle = "#f2a916";
+    for (const x of [4, 8]) c.fillRect(x, 2, 2.3, 8);
+  }, { cell: 1, dot: 0.56, jitter: 0.2, fill: 1.5 });
+  return canvas;
 }

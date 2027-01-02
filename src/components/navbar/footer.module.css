@@ -59,6 +59,77 @@
   height: 100%;
 }
 
+/* Only the land takes clicks, which leaves the sky free for the text in front of it. */
+.soil {
+  position: absolute;
+  inset: 52% 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.soil:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+
+.hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 180ms;
+  pointer-events: none;
+}
+
+.soil:focus-visible .hint {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .soil:hover .hint {
+    animation: plantingHint 3s ease both;
+  }
+}
+
+@keyframes plantingHint {
+  12%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.moon {
+  display: none;
+  position: absolute;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.moon:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.dark) .moon {
+    display: block;
+  }
+}
+
 @media (min-width: 768px) {
   .field {
     height: 24rem;

@@ -1,19 +1,34 @@
 import {
-  CAR, across, indiaGate, layer, lotusTemple, metro, palette, qutubMinar, randomFrom, stipple, sunflowerPlant,
+  CAR, across, cloud, drawPlant, indiaGate, layer, lotusTemple, metro, palette, qutubMinar, randomFrom, stipple, sunflowerPlant,
   type Palette, type Plant,
 } from "./delhi-art";
 
-type Placed = { x: number; y: number; z: number; variant: number; phase: number };
+export type Spot = { x: number; y: number; z: number; size: number; variant: number; phase: number };
 export type Scene = {
+  width: number;
+  height: number;
+  density: number;
   still: HTMLCanvasElement;
-  /** The nearest flowers, drawn live so they can sway. */
-  flowers: (Placed & { plant: Plant })[];
+  /** The nearest flowers, drawn live so they can move. Both themes give the same spots. */
+  near: Spot[];
+  plant: (size: number, variant: number) => Plant;
+  /** The ground under a point, kept to the depths where a flower is drawn live. */
+  ground: (x: number, y: number) => Pick<Spot, "x" | "y" | "z" | "size">;
+  moon: { x: number; y: number };
+  /** The daytime answer to the stars. `y` is fixed and the field lets them drift across. */
+  clouds: (ReturnType<typeof cloud> & { y: number })[];
   train: { canvas: HTMLCanvasElement; width: number; height: number; y: number };
   palette: Palette;
   dark: boolean;
 };
 
 const NEAR = 3.2;
+
+/** Flowers fall asleep one after another, and no two bow equally low. `night` runs from 0 to 1. */
+export function nodOf(phase: number, night: number) {
+  const t = Math.min(1, Math.max(0, night * 1.5 - phase / 12));
+  return t * t * (3 - 2 * t) * (0.84 + 0.16 * Math.sin(phase * 3));
+}
 
 /** Builds the field in short steps, so the caller can spread the work over several frames. */
 export function* buildScene(width: number, height: number, density: number, dark: boolean): Generator<void, Scene> {
@@ -29,13 +44,13 @@ export function* buildScene(width: number, height: number, density: number, dark
   const groundY = (z: number) => horizon + height * 0.5 / z;
   const groundX = (x: number, z: number) => width * 0.52 + x / z + width * 0.1 * (1 - 1 / z) ** 3;
 
-  // Moon and stars, or a low sun on the open side of the city.
+  // The moon hangs beside the 592px text column where there is room, otherwise below it.
+  const margin = (width - 592) / 2;
+  const moon = margin > 100
+    ? { x: width - margin + Math.min(80, margin / 2), y: height * 0.2 }
+    : { x: width * 0.66, y: height * 0.43 };
   if (dark) {
-    // Beside the 592px text column where there is room, otherwise below it.
-    const margin = (width - 592) / 2;
-    const beside = margin > 100;
-    const x = beside ? width - margin + Math.min(80, margin / 2) : width * 0.66;
-    const y = height * (beside ? 0.2 : 0.43);
+    const { x, y } = moon;
     const r = 22 * scale;
     const stars = randomFrom(5);
     ctx.fillStyle = p.light;
@@ -187,8 +202,9 @@ export function* buildScene(width: number, height: number, density: number, dark
     if (++steps % 40 === 0) yield;
   }
 
+  const sizeAt = (z: number) => Math.max(7, Math.round(80 * scale / z / 3) * 3);
   const placing = randomFrom(71);
-  const placed: Placed[] = [];
+  const placed: Spot[] = [];
   for (let z = 9.5; z > 1.02; z -= Math.max(0.34, z * 0.12)) {
     const count = Math.ceil(width * z / gap) + 2;
     for (let i = -count; i < count; i++) {
@@ -197,29 +213,41 @@ export function* buildScene(width: number, height: number, density: number, dark
       const missing = placing() < 0.16;
       const variant = Math.floor(placing() * 5);
       const phase = placing() * 6;
-      if (!missing && x > -70 && x < width + 70) placed.push({ x, y: groundY(depth), z: depth, variant, phase });
+      if (!missing && x > -70 && x < width + 70) placed.push({ x, y: groundY(depth), z: depth, size: sizeAt(depth), variant, phase });
     }
   }
   placed.sort((a, b) => b.z - a.z);
-  const plants = new Map<string, Plant>();
-  const flowers: Scene["flowers"] = [];
+  const plants = new Map<number, Plant>();
+  function plant(size: number, variant: number) {
+    const key = size * 8 + variant;
+    let found = plants.get(key);
+    if (!found) plants.set(key, found = sunflowerPlant(size, variant, p, density));
+    return found;
+  }
   for (const spot of placed) {
-    const size = Math.max(7, Math.round(80 * scale / spot.z / 3) * 3);
-    const key = `${size}-${spot.variant}`;
-    let plant = plants.get(key);
-    if (!plant) {
-      plant = sunflowerPlant(size, spot.variant, p, density);
-      plants.set(key, plant);
+    const known = plants.size;
+    const drawing = plant(spot.size, spot.variant);
+    if (plants.size > known) yield;
+    if (spot.z < NEAR) continue;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, 0.3 + 1.5 / spot.z);
+    ctx.translate(spot.x, spot.y);
+    drawPlant(ctx, drawing, spot.variant, nodOf(spot.phase, dark ? 1 : 0), p);
+    ctx.restore();
+  }
+  function ground(x: number, y: number) {
+    const z = Math.min(NEAR - 0.05, Math.max(1.04, height * 0.5 / Math.max(1, y - horizon)));
+    return { x: Math.min(width - 12, Math.max(12, x)), y: groundY(z), z, size: sizeAt(z) };
+  }
+
+  const clouds: Scene["clouds"] = [];
+  if (!dark) {
+    for (const [i, [size, y]] of [[58, 0.05], [38, 0.24], [48, 0.13], [32, 0.02]].entries()) {
+      if (small && i > 2) break;
+      clouds.push({ ...cloud(size * Math.max(0.75, scale), i, p, density), y: height * y });
       yield;
     }
-    if (spot.z < NEAR) {
-      flowers.push({ ...spot, plant });
-      continue;
-    }
-    ctx.globalAlpha = Math.min(1, 0.3 + 1.5 / spot.z);
-    ctx.drawImage(plant.canvas, spot.x - plant.width / 2, spot.y - plant.height, plant.width, plant.height);
   }
-  ctx.globalAlpha = 1;
 
   const unit = 0.56 * scale;
   const cars = small ? 4 : 6;
@@ -230,5 +258,5 @@ export function* buildScene(width: number, height: number, density: number, dark
     metro(c, p, cars);
   }, { cell: 1.05, dot: 0.58, fill: 1.5, jitter: 0.2 });
 
-  return { still, flowers, train: { canvas: body.canvas, ...train }, palette: p, dark };
+  return { width, height, density, clouds, still, near: placed.filter(({ z }) => z < NEAR), plant, ground, moon, train: { canvas: body.canvas, ...train }, palette: p, dark };
 }
