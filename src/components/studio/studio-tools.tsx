@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAgentView } from "@/components/agent-readable";
 import { DockTip } from "@/components/navbar/dock-tip";
+import { handwriting } from "@/components/section-note";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { agentAction } from "@/lib/agent-action";
 import { studioLayoutCookie, studioLayoutEvent, type StudioLayout } from "@/lib/studio-layout";
@@ -21,6 +22,7 @@ export function useStudioLayout(initial: StudioLayout): StudioLayout {
   return useSyncExternalStore(subscribeLayout, () => (document.documentElement.dataset.layout as StudioLayout) ?? initial, () => initial);
 }
 function toggleLayout() {
+  rememberLayoutHint();
   const next = document.documentElement.dataset.layout === "wall" ? "focus" : "wall";
   document.documentElement.dataset.layout = next;
   document.cookie = `${studioLayoutCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
@@ -46,17 +48,78 @@ const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 
+const layoutHintKey = "studio-layout-hint-seen";
+let shownThisVisit = false;
+
+function rememberLayoutHint() {
+  shownThisVisit = true;
+  store(layoutHintKey, "1");
+}
+
+function LayoutHint({ wall }: { wall: boolean }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (shownThisVisit) return;
+    try {
+      if (localStorage.getItem(layoutHintKey)) return;
+    } catch { /* Private browsing can restrict storage. */ }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: number;
+    function stop() {
+      window.clearTimeout(timer);
+      controller.abort();
+    }
+    function dismiss() {
+      stop();
+      setVisible(false);
+    }
+    function start() {
+      window.clearTimeout(timer);
+      if (shownThisVisit) return dismiss();
+      if (document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (window.scrollY > 20 || document.querySelector("dialog[open], [role=dialog]")) return;
+        rememberLayoutHint();
+        setVisible(true);
+        timer = window.setTimeout(dismiss, 5500);
+      }, 1400);
+    }
+    start();
+    document.addEventListener("visibilitychange", start, { signal });
+    window.addEventListener(studioLayoutEvent, dismiss, { signal });
+    window.addEventListener("pointerdown", dismiss, { signal, passive: true });
+    window.addEventListener("keydown", dismiss, { signal });
+    window.addEventListener("scroll", dismiss, { signal, passive: true });
+    return stop;
+  }, []);
+
+  if (!visible) return null;
+  return (
+    <span className={`studio-layout-hint ${handwriting.className}`} aria-hidden="true">
+      <svg viewBox="0 0 38 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path pathLength="1" d="M36 18C21 23 6 17 5 2M1 10Q4 5 5 2L12 8" />
+      </svg>
+      {wall ? "Try classic view" : "Try wall view"}
+    </span>
+  );
+}
+
 function LayoutToggle() {
   const wall = useStudioLayout("focus") === "wall";
   useShortcut("l", toggleLayout);
   const label = wall ? "Switch to classic layout" : "Switch to wall layout";
   return (
-    <DockTip label={`${label} (L)`}>
-      <button type="button" className="dock-icon" data-ui-sound="activate" onClick={toggleLayout} {...agentAction("set-layout", label)}>
-        <Icon><rect x="4" y="4" width="16" height="16" rx="4" />
-          <path className="studio-layout-line" d="M12 4v16" style={{ rotate: wall ? "0deg" : "90deg" }} /></Icon>
-      </button>
-    </DockTip>
+    <span className="studio-layout-switch">
+      <DockTip label={`${label} (L)`}>
+        <button type="button" className="dock-icon" aria-keyshortcuts="L" data-ui-sound="activate" onClick={toggleLayout} {...agentAction("set-layout", label)}>
+          <Icon><rect x="4" y="4" width="16" height="16" rx="4" />
+            <path className="studio-layout-line" d="M12 4v16" style={{ rotate: wall ? "0deg" : "90deg" }} /></Icon>
+        </button>
+      </DockTip>
+      <LayoutHint wall={wall} />
+    </span>
   );
 }
 
