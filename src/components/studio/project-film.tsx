@@ -32,6 +32,11 @@ export function useFilm(always = false): Film {
       // Sound never comes back by itself.
       film.muted = true;
       setHeard(false);
+      // A card goes back to its title, rather than stopping on whichever frame was showing.
+      if (!always && film.currentTime > 0) {
+        film.load();
+        setPlaying(false);
+      }
     };
     if (!always) return whenWatched(film, film.closest("li, .studio-cell") ?? film, change);
     const seen = new IntersectionObserver(([entry]) => change(entry.isIntersecting), { threshold: 0.3 });

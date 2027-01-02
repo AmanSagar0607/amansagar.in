@@ -29,7 +29,7 @@ export const getStudioContent = cache(async () => {
   const placed = allProjects.map((project) => ({ project, placement: placements[project.slug ?? ""] }));
   const stars = new Map(await Promise.all([...allProjects.map(({ githubUrl }) => githubUrl), ...studioProjects.map(({ source }) => source)]
     .map(async (url) => [url, await getRepoStars(url)] as const)));
-  const film = veycadreFilm(settings.photoGallery?.veycadreFilm).card;
+  const film = veycadreFilm(settings.photoGallery?.veycadreFilm);
   const toItem = ({ project, placement }: (typeof placed)[number]): WallItem => ({
     kind: placement?.tier === "craft" ? "craft" : "products", id: `project-${project.slug}`, title: project.title, text: project.description,
     label: placement?.label, size: placement?.tier === "flagship" ? "flagship" : undefined, building: placement?.building,

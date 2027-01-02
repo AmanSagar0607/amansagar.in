@@ -241,7 +241,7 @@ export function SocialStories({ stories, profile, hand, defaultDuration = 6 }: {
             <div className="story-who">
               {avatar}
               <div><strong>{profile.name}{story.postedAt && <time dateTime={new Date(story.postedAt).toISOString()}>{ago(story.postedAt)}</time>}</strong>
-                {story.songUrl && story.songTitle ? <span className="story-song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="17.5" cy="16" r="2.5" fill="currentColor" /></svg>{story.songTitle}</span> : <span>{story.label}</span>}</div>
+                {story.songUrl && story.songTitle ? <span className="story-song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="17.5" cy="16" r="2.5" fill="currentColor" /></svg><bdi>{story.songTitle}</bdi></span> : <span>{story.label}</span>}</div>
               {(moving || story.songUrl) && <button type="button" className="story-sound" aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)}>
                 <SoundIcon on={!muted} />
               </button>}
